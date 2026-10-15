@@ -29,17 +29,17 @@ echo " GeniousSonu Site Checkup — Core Loop Pre-Launch Audit\n";
 echo " Site URL: " . get_site_url() . "\n";
 echo " WP Version: " . get_bloginfo( 'version' ) . "\n";
 echo " PHP Version: " . PHP_VERSION . "\n";
-echo " Plugin Version: " . ( defined( 'WPSG_VERSION' ) ? WPSG_VERSION : 'Unknown' ) . "\n";
+echo " Plugin Version: " . ( defined( 'GENISICH_VERSION' ) ? GENISICH_VERSION : 'Unknown' ) . "\n";
 echo "=======================================================\n\n";
 
 // Confirm recent backup for safety gate
-WPSG_Backup_Guard::confirm_manual_backup();
+GENISICH_Backup_Guard::confirm_manual_backup();
 
-$registry = WPSG_Task_Registry::get_instance();
+$registry = GENISICH_Task_Registry::get_instance();
 $all_tasks = $registry->get_all();
 
 // 1. Enumerate sections and count tasks
-$sections = WPSG_Task_Registry::$sections;
+$sections = GENISICH_Task_Registry::$sections;
 $tasks_by_section = array();
 foreach ( $all_tasks as $id => $task ) {
 	$sec = $task->section;
@@ -56,17 +56,17 @@ foreach ( $sections as $sec_key => $sec_def ) {
 }
 echo "Total Catalog Tasks: " . count( $all_tasks ) . "\n\n";
 
-// Helper to get a valid reauth token matching WPSG_Session_Manager
-function wpsg_audit_get_reauth_token() {
+// Helper to get a valid reauth token matching GENISICH_Session_Manager
+function genisich_audit_get_reauth_token() {
 	$current_user_id = get_current_user_id();
 	if ( ! $current_user_id ) {
 		return null;
 	}
 	$random_token  = wp_generate_password( 32, false, false );
 	$session_token = function_exists( 'wp_get_session_token' ) ? wp_get_session_token() : 'default_session';
-	$auth_salt     = defined( 'AUTH_SALT' ) ? AUTH_SALT : 'wpsg_salt';
+	$auth_salt     = function_exists( 'wp_salt' ) ? wp_salt( 'auth' ) : 'genisich_salt';
 	$token_hash    = hash_hmac( 'sha256', $random_token, $session_token . $auth_salt );
-	$transient_key = 'wpsg_reauth_' . $current_user_id . '_' . substr( $token_hash, 0, 32 );
+	$transient_key = 'genisich_reauth_' . $current_user_id . '_' . substr( $token_hash, 0, 32 );
 	set_transient( $transient_key, $token_hash, 300 );
 	return $random_token;
 }
@@ -92,7 +92,7 @@ foreach ( $all_tasks as $task_id => $task ) {
 
 	// 1. Check UI Rendering / Serialization
 	try {
-		$db_rec = WPSG_Task_Runner::get_db_record( $task_id );
+		$db_rec = GENISICH_Task_Runner::get_db_record( $task_id );
 		$serialized = $task->to_array( $db_rec );
 		if ( is_array( $serialized ) && ! empty( $serialized['id'] ) && isset( $serialized['status'] ) ) {
 			$res['renders_in_ui'] = true;
@@ -105,10 +105,10 @@ foreach ( $all_tasks as $task_id => $task ) {
 
 	// 2. Level A: Automated Run, Physical Effect, Live Verification, Undo
 	if ( 'A' === $task->automation_level ) {
-		$reauth_token = wpsg_audit_get_reauth_token();
+		$reauth_token = genisich_audit_get_reauth_token();
 		
 		// Run task
-		$run_result = WPSG_Task_Runner::run( $task_id, $reauth_token );
+		$run_result = GENISICH_Task_Runner::run( $task_id, $reauth_token );
 		
 		if ( ! empty( $run_result['success'] ) ) {
 			$res['run_works'] = true;
@@ -125,13 +125,13 @@ foreach ( $all_tasks as $task_id => $task ) {
 
 		switch ( $task_id ) {
 			case 'trigger_backup':
-				$b_status = WPSG_Backup_Guard::get_backup_status();
+				$b_status = GENISICH_Backup_Guard::get_backup_status();
 				$physical_confirmed = ! empty( $b_status['is_recent'] );
 				$physical_desc = 'Backup timestamp: ' . ( $b_status['last_backup_date'] ?? 'N/A' );
 				break;
 
 			case 'toggle_auto_updates':
-				$active = WPSG_Plugin::get_instance()->is_task_active( 'toggle_auto_updates' );
+				$active = GENISICH_Plugin::get_instance()->is_task_active( 'toggle_auto_updates' );
 				$physical_confirmed = $active;
 				$physical_desc = 'toggle_auto_updates active in DB task status: ' . ( $active ? 'yes' : 'no' );
 				break;
@@ -158,49 +158,49 @@ foreach ( $all_tasks as $task_id => $task ) {
 				break;
 
 			case 'disable_xmlrpc':
-				$active = WPSG_Plugin::get_instance()->is_task_active( 'disable_xmlrpc' );
+				$active = GENISICH_Plugin::get_instance()->is_task_active( 'disable_xmlrpc' );
 				$physical_confirmed = $active;
 				$physical_desc = 'disable_xmlrpc active in DB task status: ' . ( $active ? 'yes' : 'no' );
 				break;
 
 			case 'restrict_rest_api':
-				$active = WPSG_Plugin::get_instance()->is_task_active( 'restrict_rest_api' );
+				$active = GENISICH_Plugin::get_instance()->is_task_active( 'restrict_rest_api' );
 				$physical_confirmed = $active;
 				$physical_desc = 'restrict_rest_api active in DB task status: ' . ( $active ? 'yes' : 'no' );
 				break;
 
 			case 'hide_php_version':
-				$physical_confirmed = WPSG_Htaccess_Manager::has_named_rule( 'HidePHPVersion' );
+				$physical_confirmed = GENISICH_Htaccess_Manager::has_named_rule( 'HidePHPVersion' );
 				$physical_desc = '.htaccess rule HidePHPVersion exists: ' . ( $physical_confirmed ? 'yes' : 'no' );
 				break;
 
 			case 'clickjacking_protection':
-				$physical_confirmed = WPSG_Htaccess_Manager::has_named_rule( 'Clickjacking' );
+				$physical_confirmed = GENISICH_Htaccess_Manager::has_named_rule( 'Clickjacking' );
 				$physical_desc = '.htaccess rule Clickjacking exists: ' . ( $physical_confirmed ? 'yes' : 'no' );
 				break;
 
 			case 'nosniff_header':
-				$physical_confirmed = WPSG_Htaccess_Manager::has_named_rule( 'MimeSniffing' );
+				$physical_confirmed = GENISICH_Htaccess_Manager::has_named_rule( 'MimeSniffing' );
 				$physical_desc = '.htaccess rule MimeSniffing exists: ' . ( $physical_confirmed ? 'yes' : 'no' );
 				break;
 
 			case 'hsts_header':
-				$physical_confirmed = WPSG_Htaccess_Manager::has_named_rule( 'HSTS' );
+				$physical_confirmed = GENISICH_Htaccess_Manager::has_named_rule( 'HSTS' );
 				$physical_desc = '.htaccess rule HSTS exists: ' . ( $physical_confirmed ? 'yes' : 'no' );
 				break;
 
 			case 'disable_directory_listing':
-				$physical_confirmed = WPSG_Htaccess_Manager::has_named_rule( 'DisableIndexes' );
+				$physical_confirmed = GENISICH_Htaccess_Manager::has_named_rule( 'DisableIndexes' );
 				$physical_desc = '.htaccess rule DisableIndexes exists: ' . ( $physical_confirmed ? 'yes' : 'no' );
 				break;
 
 			case 'protect_sensitive_files':
-				$physical_confirmed = WPSG_Htaccess_Manager::has_named_rule( 'ProtectSensitiveFiles' );
+				$physical_confirmed = GENISICH_Htaccess_Manager::has_named_rule( 'ProtectSensitiveFiles' );
 				$physical_desc = '.htaccess rule ProtectSensitiveFiles exists: ' . ( $physical_confirmed ? 'yes' : 'no' );
 				break;
 
 			case 'block_xmlrpc_htaccess':
-				$physical_confirmed = WPSG_Htaccess_Manager::has_named_rule( 'BlockXMLRPC' );
+				$physical_confirmed = GENISICH_Htaccess_Manager::has_named_rule( 'BlockXMLRPC' );
 				$physical_desc = '.htaccess rule BlockXMLRPC exists: ' . ( $physical_confirmed ? 'yes' : 'no' );
 				break;
 
@@ -211,9 +211,9 @@ foreach ( $all_tasks as $task_id => $task ) {
 				break;
 
 			case 'rotate_salts':
-				$last_rot = get_option( 'wpsg_salts_last_rotated' );
+				$last_rot = get_option( 'genisich_salts_last_rotated' );
 				$physical_confirmed = ! empty( $last_rot ) && ( time() - $last_rot < 60 );
-				$physical_desc = "wpsg_salts_last_rotated=$last_rot";
+				$physical_desc = "genisich_salts_last_rotated=$last_rot";
 				break;
 
 			case 'wp_debug_display_check':
@@ -229,54 +229,54 @@ foreach ( $all_tasks as $task_id => $task ) {
 				break;
 
 			case 'block_user_enumeration':
-				$opt = get_option( 'wpsg_block_user_enumeration' );
+				$opt = get_option( 'genisich_block_user_enumeration' );
 				$physical_confirmed = ( 1 == $opt );
-				$physical_desc = "wpsg_block_user_enumeration=$opt";
+				$physical_desc = "genisich_block_user_enumeration=$opt";
 				break;
 
 			case 'login_hardening':
-				$opt = get_option( 'wpsg_login_hardening' );
+				$opt = get_option( 'genisich_login_hardening' );
 				$physical_confirmed = ( 1 == $opt );
-				$physical_desc = "wpsg_login_hardening=$opt";
+				$physical_desc = "genisich_login_hardening=$opt";
 				break;
 
 			case 'hide_wordpress_fingerprint':
-				$opt = get_option( 'wpsg_hide_generator' );
+				$opt = get_option( 'genisich_hide_generator' );
 				$physical_confirmed = ( 1 == $opt );
-				$physical_desc = "wpsg_hide_generator=$opt";
+				$physical_desc = "genisich_hide_generator=$opt";
 				break;
 
 			case 'strip_script_versions':
-				$opt = get_option( 'wpsg_strip_ver' );
+				$opt = get_option( 'genisich_strip_ver' );
 				$physical_confirmed = ( 1 == $opt );
-				$physical_desc = "wpsg_strip_ver=$opt";
+				$physical_desc = "genisich_strip_ver=$opt";
 				break;
 
 			case 'deny_uploads_php':
-				$physical_confirmed = WPSG_Htaccess_Manager::has_named_rule( 'deny_uploads_php' );
+				$physical_confirmed = GENISICH_Htaccess_Manager::has_named_rule( 'deny_uploads_php' );
 				$physical_desc = '.htaccess rule deny_uploads_php exists: ' . ( $physical_confirmed ? 'yes' : 'no' );
 				break;
 
 			case 'basic_firewall_rules':
-				$physical_confirmed = WPSG_Htaccess_Manager::has_named_rule( 'basic_firewall_sqli' );
+				$physical_confirmed = GENISICH_Htaccess_Manager::has_named_rule( 'basic_firewall_sqli' );
 				$physical_desc = '.htaccess rule basic_firewall_sqli exists: ' . ( $physical_confirmed ? 'yes' : 'no' );
 				break;
 
 			case 'bad_bots_noise_reduction':
-				$physical_confirmed = WPSG_Htaccess_Manager::has_named_rule( 'bad_bots' );
+				$physical_confirmed = GENISICH_Htaccess_Manager::has_named_rule( 'bad_bots' );
 				$physical_desc = '.htaccess rule bad_bots exists: ' . ( $physical_confirmed ? 'yes' : 'no' );
 				break;
 
 			case 'security_headers_csp':
-				$opt = get_option( 'wpsg_csp_mode' );
+				$opt = get_option( 'genisich_csp_mode' );
 				$physical_confirmed = ( 'report_only' === $opt );
-				$physical_desc = "wpsg_csp_mode=$opt";
+				$physical_desc = "genisich_csp_mode=$opt";
 				break;
 
 			case 'admin_notice_focus_mode':
-				$opt = get_option( 'wpsg_focus_mode' );
+				$opt = get_option( 'genisich_focus_mode' );
 				$physical_confirmed = ( 1 == $opt );
-				$physical_desc = "wpsg_focus_mode=$opt";
+				$physical_desc = "genisich_focus_mode=$opt";
 				break;
 
 			default:
@@ -301,7 +301,7 @@ foreach ( $all_tasks as $task_id => $task ) {
 
 		// C. Check Audit Log Entry for Run
 		$log_entry = null;
-		$log_table = wpsg_get_table_name( 'audit_log' );
+		$log_table = genisich_get_table_name( 'audit_log' );
 		if ( false === $log_table ) {
 			fwrite( STDERR, "Unable to resolve the audit log table safely.\n" );
 			exit( 1 );
@@ -322,42 +322,42 @@ foreach ( $all_tasks as $task_id => $task ) {
 
 		// D. Verify Undo (if supported) AFTER confirming run & physical state
 		if ( $task->has_undo ) {
-			$reauth_token_undo = wpsg_audit_get_reauth_token();
-			$undo_result = WPSG_Task_Runner::undo( $task_id, $reauth_token_undo );
+			$reauth_token_undo = genisich_audit_get_reauth_token();
+			$undo_result = GENISICH_Task_Runner::undo( $task_id, $reauth_token_undo );
 
 			if ( ! empty( $undo_result['success'] ) ) {
 				// Re-verify physical reversal
 				$undo_physical_ok = false;
 				switch ( $task_id ) {
 					case 'toggle_auto_updates':
-						$undo_physical_ok = ! WPSG_Plugin::get_instance()->is_task_active( 'toggle_auto_updates' );
+						$undo_physical_ok = ! GENISICH_Plugin::get_instance()->is_task_active( 'toggle_auto_updates' );
 						break;
 					case 'disable_xmlrpc':
-						$undo_physical_ok = ! WPSG_Plugin::get_instance()->is_task_active( 'disable_xmlrpc' );
+						$undo_physical_ok = ! GENISICH_Plugin::get_instance()->is_task_active( 'disable_xmlrpc' );
 						break;
 					case 'restrict_rest_api':
-						$undo_physical_ok = ! WPSG_Plugin::get_instance()->is_task_active( 'restrict_rest_api' );
+						$undo_physical_ok = ! GENISICH_Plugin::get_instance()->is_task_active( 'restrict_rest_api' );
 						break;
 					case 'hide_php_version':
-						$undo_physical_ok = ! WPSG_Htaccess_Manager::has_named_rule( 'HidePHPVersion' );
+						$undo_physical_ok = ! GENISICH_Htaccess_Manager::has_named_rule( 'HidePHPVersion' );
 						break;
 					case 'clickjacking_protection':
-						$undo_physical_ok = ! WPSG_Htaccess_Manager::has_named_rule( 'Clickjacking' );
+						$undo_physical_ok = ! GENISICH_Htaccess_Manager::has_named_rule( 'Clickjacking' );
 						break;
 					case 'nosniff_header':
-						$undo_physical_ok = ! WPSG_Htaccess_Manager::has_named_rule( 'MimeSniffing' );
+						$undo_physical_ok = ! GENISICH_Htaccess_Manager::has_named_rule( 'MimeSniffing' );
 						break;
 					case 'hsts_header':
-						$undo_physical_ok = ! WPSG_Htaccess_Manager::has_named_rule( 'HSTS' );
+						$undo_physical_ok = ! GENISICH_Htaccess_Manager::has_named_rule( 'HSTS' );
 						break;
 					case 'disable_directory_listing':
-						$undo_physical_ok = ! WPSG_Htaccess_Manager::has_named_rule( 'DisableIndexes' );
+						$undo_physical_ok = ! GENISICH_Htaccess_Manager::has_named_rule( 'DisableIndexes' );
 						break;
 					case 'protect_sensitive_files':
-						$undo_physical_ok = ! WPSG_Htaccess_Manager::has_named_rule( 'ProtectSensitiveFiles' );
+						$undo_physical_ok = ! GENISICH_Htaccess_Manager::has_named_rule( 'ProtectSensitiveFiles' );
 						break;
 					case 'block_xmlrpc_htaccess':
-						$undo_physical_ok = ! WPSG_Htaccess_Manager::has_named_rule( 'BlockXMLRPC' );
+						$undo_physical_ok = ! GENISICH_Htaccess_Manager::has_named_rule( 'BlockXMLRPC' );
 						break;
 					case 'disable_file_edit':
 						$undo_physical_ok = true; // file edit disable is safe toggle
@@ -366,31 +366,31 @@ foreach ( $all_tasks as $task_id => $task ) {
 						$undo_physical_ok = ! file_exists( ABSPATH . '.well-known/security.txt' );
 						break;
 					case 'block_user_enumeration':
-						$undo_physical_ok = ( false === get_option( 'wpsg_block_user_enumeration' ) );
+						$undo_physical_ok = ( false === get_option( 'genisich_block_user_enumeration' ) );
 						break;
 					case 'login_hardening':
-						$undo_physical_ok = ( false === get_option( 'wpsg_login_hardening' ) );
+						$undo_physical_ok = ( false === get_option( 'genisich_login_hardening' ) );
 						break;
 					case 'hide_wordpress_fingerprint':
-						$undo_physical_ok = ( false === get_option( 'wpsg_hide_generator' ) );
+						$undo_physical_ok = ( false === get_option( 'genisich_hide_generator' ) );
 						break;
 					case 'strip_script_versions':
-						$undo_physical_ok = ( false === get_option( 'wpsg_strip_ver' ) );
+						$undo_physical_ok = ( false === get_option( 'genisich_strip_ver' ) );
 						break;
 					case 'deny_uploads_php':
-						$undo_physical_ok = ! WPSG_Htaccess_Manager::has_named_rule( 'deny_uploads_php' );
+						$undo_physical_ok = ! GENISICH_Htaccess_Manager::has_named_rule( 'deny_uploads_php' );
 						break;
 					case 'basic_firewall_rules':
-						$undo_physical_ok = ! WPSG_Htaccess_Manager::has_named_rule( 'basic_firewall_sqli' );
+						$undo_physical_ok = ! GENISICH_Htaccess_Manager::has_named_rule( 'basic_firewall_sqli' );
 						break;
 					case 'bad_bots_noise_reduction':
-						$undo_physical_ok = ! WPSG_Htaccess_Manager::has_named_rule( 'bad_bots' );
+						$undo_physical_ok = ! GENISICH_Htaccess_Manager::has_named_rule( 'bad_bots' );
 						break;
 					case 'security_headers_csp':
-						$undo_physical_ok = ( false === get_option( 'wpsg_csp_mode' ) );
+						$undo_physical_ok = ( false === get_option( 'genisich_csp_mode' ) );
 						break;
 					case 'admin_notice_focus_mode':
-						$undo_physical_ok = ( false === get_option( 'wpsg_focus_mode' ) );
+						$undo_physical_ok = ( false === get_option( 'genisich_focus_mode' ) );
 						break;
 					default:
 						$undo_physical_ok = true;
@@ -445,14 +445,14 @@ foreach ( $all_tasks as $task_id => $task ) {
 		$test_note = 'Audit note verified at ' . gmdate( 'Y-m-d H:i:s' );
 		$test_remind = gmdate( 'Y-m-d H:i:s', strtotime( '+15 days' ) );
 
-		WPSG_Task_Runner::update_db_status( $task_id, 'attention', 'C', $test_note, $test_remind );
-		$db_status_record = WPSG_Task_Runner::get_db_record( $task_id );
+		GENISICH_Task_Runner::update_db_status( $task_id, 'attention', 'C', $test_note, $test_remind );
+		$db_status_record = GENISICH_Task_Runner::get_db_record( $task_id );
 
 		if ( $db_status_record && $db_status_record->note === $test_note && $db_status_record->next_reminder_at === $test_remind ) {
 			$res['run_works'] = 'Manual / Note Saved';
 			$res['verify_confirms'] = true;
 			$res['audit_log_created'] = 'N/A (Manual)';
-			$res['evidence'][] = 'Note & 15-day reminder persisted to wp_wpsg_task_status';
+			$res['evidence'][] = 'Note & 15-day reminder persisted to wp_genisich_task_status';
 		} else {
 			$res['run_works'] = false;
 			$res['status'] = 'FAIL';
@@ -488,5 +488,5 @@ echo "Passed: $passed_count\n";
 echo "Failed: $failed_count\n\n";
 
 // Output JSON for downstream parsing
-file_put_contents( '/tmp/wpsg-audit-results.json', wp_json_encode( $audit_results, JSON_PRETTY_PRINT ) );
-echo "Results saved to /tmp/wpsg-audit-results.json\n";
+file_put_contents( '/tmp/genisich-audit-results.json', wp_json_encode( $audit_results, JSON_PRETTY_PRINT ) );
+echo "Results saved to /tmp/genisich-audit-results.json\n";

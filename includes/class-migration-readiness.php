@@ -18,9 +18,9 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /**
- * Class WPSG_Migration_Readiness
+ * Class GENISICH_Migration_Readiness
  */
-class WPSG_Migration_Readiness {
+class GENISICH_Migration_Readiness {
 
 	/**
 	 * Run bounded scan for hardcoded absolute URLs inside serialized database strings.
@@ -38,8 +38,8 @@ class WPSG_Migration_Readiness {
 			);
 		}
 
-		$options_table  = wpsg_get_table_name( 'options' );
-		$postmeta_table = wpsg_get_table_name( 'postmeta' );
+		$options_table  = genisich_get_table_name( 'options' );
+		$postmeta_table = genisich_get_table_name( 'postmeta' );
 		if ( false === $options_table || false === $postmeta_table ) {
 			return array(
 				'summary'  => array( 'total_findings' => 0, 'risk_level' => 'low' ),
@@ -93,7 +93,7 @@ class WPSG_Migration_Readiness {
 							'table'      => 'options',
 							'identifier' => sanitize_key( $row['option_name'] ),
 							'sample'     => self::extract_url_snippet( $val ),
-							'issue'      => __( 'Absolute URL inside serialized option value', 'genioussonu-security-hardening-audit' ),
+							'issue'      => __( 'Absolute URL inside serialized option value', 'genioussonu-site-checkup' ),
 						);
 					}
 				}
@@ -123,7 +123,7 @@ class WPSG_Migration_Readiness {
 							'table'      => 'postmeta',
 							'identifier' => 'Post #' . absint( $row['post_id'] ) . ' (' . sanitize_key( $row['meta_key'] ) . ')',
 							'sample'     => self::extract_url_snippet( $val ),
-							'issue'      => __( 'Absolute URL inside serialized postmeta', 'genioussonu-security-hardening-audit' ),
+							'issue'      => __( 'Absolute URL inside serialized postmeta', 'genioussonu-site-checkup' ),
 						);
 					}
 				}
@@ -214,8 +214,8 @@ class WPSG_Migration_Readiness {
 	public static function get_guidance( $site_host = '' ) {
 		$old_url = $site_host ? 'https://' . $site_host : 'https://oldsite.com';
 		return array(
-			'title'       => __( 'Why Serialized URLs Break Migrations', 'genioussonu-security-hardening-audit' ),
-			'explanation' => __( 'PHP serialized strings encode exact character counts (e.g. s:21:"https://oldsite.com"). If you perform a standard SQL search-and-replace, the new domain length will mismatch the declared byte count, causing PHP unserialize() to fail silently. This corrupts widgets, page builders, and theme options.', 'genioussonu-security-hardening-audit' ),
+			'title'       => __( 'Why Serialized URLs Break Migrations', 'genioussonu-site-checkup' ),
+			'explanation' => __( 'PHP serialized strings encode exact character counts (e.g. s:21:"https://oldsite.com"). If you perform a standard SQL search-and-replace, the new domain length will mismatch the declared byte count, causing PHP unserialize() to fail silently. This corrupts widgets, page builders, and theme options.', 'genioussonu-site-checkup' ),
 			'cli_command' => sprintf( 'wp search-replace "%s" "https://newsite.com" --all-tables --precise', esc_attr( $old_url ) ),
 			'recommended_tools' => array(
 				'WP-CLI search-replace (Official CLI method with serialization recalculation)',

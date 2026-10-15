@@ -2,13 +2,14 @@
  * GeniousSonu Site Checkup — Design Tokens System
  *
  * Extracted directly from the GeniousSonu Site Checkup Design Knowledge Base.
- * Single source of truth for all colors, spacing, typography, radii, and shadows.
+ * Single source of truth for all colors, spacing, typography, radii, elevation,
+ * transitions, z-indexes, and responsive variables.
  *
- * @package SiteCheckupPro
- * @version 1.0.0
+ * Strictly zero external fonts or CDN dependencies (WordPress native system font stack).
+ *
+ * @package GeniousSonu_Site_Checkup
+ * @version 1.3.3
  */
-
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
 
 :root {
 	/* ==========================================================================
@@ -17,174 +18,236 @@
 	   ========================================================================== */
 
 	/* Primary Brand (Anchor) */
-	--wpsg-color-brand: #2563EB;
-	--wpsg-color-brand-dark: #1D4ED8;
-	--wpsg-color-brand-subtle: #EFF6FF;
-	--wpsg-color-brand-border: #BFDBFE;
+	--genisich-color-brand: #2563EB;
+	--genisich-color-brand-dark: #1D4ED8;
+	--genisich-color-brand-subtle: #EFF6FF;
+	--genisich-color-brand-border: #BFDBFE;
 
 	/* Secondary Accent (Teal: used extremely selectively) */
-	--wpsg-color-accent: #14B8A6;
-	--wpsg-color-accent-subtle: #F0FDFA;
-	--wpsg-color-accent-border: #99F6E4;
+	--genisich-color-accent: #14B8A6;
+	--genisich-color-accent-subtle: #F0FDFA;
+	--genisich-color-accent-border: #99F6E4;
+
+	/* WordPress Admin Integration Theme Accent */
+	--genisich-color-wp-accent: var(--wp-admin-theme-color, #2271b1);
+	--genisich-color-wp-accent-dark: var(--wp-admin-theme-color-darker-10, #135e96);
 
 	/* Neutral Canvas & Surfaces */
-	--wpsg-color-bg: #F8FAFC;
-	--wpsg-color-surface: #FFFFFF;
-	--wpsg-color-surface-subtle: #F8FAFC;
-	--wpsg-color-surface-hover: #F1F5F9;
+	--genisich-color-bg: #F8FAFC;
+	--genisich-color-surface: #FFFFFF;
+	--genisich-color-surface-subtle: #F8FAFC;
+	--genisich-color-surface-hover: #F1F5F9;
+	--genisich-color-surface-active: #E2E8F0;
 
 	/* Borders */
-	--wpsg-color-border: #E2E8F0;
-	--wpsg-color-border-subtle: #F1F5F9;
-	--wpsg-color-border-strong: #CBD5E1;
-	--wpsg-color-border-focus: #2563EB;
+	--genisich-color-border: #E2E8F0;
+	--genisich-color-border-subtle: #F1F5F9;
+	--genisich-color-border-strong: #CBD5E1;
+	--genisich-color-border-focus: #2563EB;
 
-	/* Typography Hierarchy */
-	--wpsg-color-text-primary: #111827;
-	--wpsg-color-text-secondary: #64748B;
-	--wpsg-color-text-muted: #94A3B8;
-	--wpsg-color-text-inverse: #FFFFFF;
+	/* Typography Hierarchy (WCAG AA compliant contrast) */
+	--genisich-color-text-primary: #111827;      /* 15.8:1 on white */
+	--genisich-color-text-secondary: #475569;    /* 4.8:1 on white (AA compliant) */
+	--genisich-color-text-muted: #64748B;        /* Secondary notes */
+	--genisich-color-text-subtle: #94A3B8;       /* De-emphasized footnotes */
+	--genisich-color-text-inverse: #FFFFFF;
 
 	/* Semantic System States */
-	--wpsg-color-status-success: #16A34A;
-	--wpsg-color-status-success-bg: #F0FDF4;
-	--wpsg-color-status-success-border: #BBF7D0;
-	--wpsg-color-status-success-text: #15803D;
+	/* 1. Success / Passed / Verified */
+	--genisich-color-status-success: #16A34A;
+	--genisich-color-status-success-bg: #F0FDF4;
+	--genisich-color-status-success-border: #BBF7D0;
+	--genisich-color-status-success-text: #15803D;
 
-	--wpsg-color-status-attention: #D97706;
-	--wpsg-color-status-attention-bg: #FFFBEB;
-	--wpsg-color-status-attention-border: #FDE68A;
-	--wpsg-color-status-attention-text: #B45309;
+	/* 2. Attention / Action Required / Gate */
+	--genisich-color-status-attention: #D97706;
+	--genisich-color-status-attention-bg: #FFFBEB;
+	--genisich-color-status-attention-border: #FDE68A;
+	--genisich-color-status-attention-text: #B45309;
 
-	--wpsg-color-status-critical: #DC2626;
-	--wpsg-color-status-critical-bg: #FEF2F2;
-	--wpsg-color-status-critical-border: #FECACA;
-	--wpsg-color-status-critical-text: #B91C1C;
+	/* 3. Critical / Failed / Error */
+	--genisich-color-status-critical: #DC2626;
+	--genisich-color-status-critical-bg: #FEF2F2;
+	--genisich-color-status-critical-border: #FECACA;
+	--genisich-color-status-critical-text: #B91C1C;
 
-	--wpsg-color-status-neutral: #64748B;
-	--wpsg-color-status-neutral-bg: #F8FAFC;
-	--wpsg-color-status-neutral-border: #E2E8F0;
-	--wpsg-color-status-neutral-text: #475569;
+	/* 4. Neutral / Pending / Not Applicable */
+	--genisich-color-status-neutral: #64748B;
+	--genisich-color-status-neutral-bg: #F8FAFC;
+	--genisich-color-status-neutral-border: #E2E8F0;
+	--genisich-color-status-neutral-text: #475569;
 
-	--wpsg-color-status-unverified: #2563EB;
-	--wpsg-color-status-unverified-bg: #EFF6FF;
-	--wpsg-color-status-unverified-border: #BFDBFE;
-	--wpsg-color-status-unverified-text: #1D4ED8;
+	/* 5. Unverified / Staged */
+	--genisich-color-status-unverified: #2563EB;
+	--genisich-color-status-unverified-bg: #EFF6FF;
+	--genisich-color-status-unverified-border: #BFDBFE;
+	--genisich-color-status-unverified-text: #1D4ED8;
 
-	/* Category Accents */
-	--wpsg-color-slate-900: #0F172A;
-	--wpsg-color-purple: #9333EA;
-	--wpsg-color-purple-subtle: #FAF5FF;
-	--wpsg-color-orange: #EA580C;
-	--wpsg-color-orange-subtle: #FFF7ED;
-	--wpsg-color-yellow: #CA8A04;
-	--wpsg-color-yellow-subtle: #FEFCE8;
+	/* Category & Source Accents */
+	--genisich-color-slate-900: #0F172A;
+	--genisich-color-purple: #9333EA;
+	--genisich-color-purple-subtle: #FAF5FF;
+	--genisich-color-orange: #EA580C;
+	--genisich-color-orange-subtle: #FFF7ED;
+	--genisich-color-yellow: #CA8A04;
+	--genisich-color-yellow-subtle: #FEFCE8;
+
+	/* Multi-source Intelligence Tags */
+	--genisich-color-ghsa-bg: #FAF5FF;
+	--genisich-color-ghsa-text: #6B21A8;
+	--genisich-color-ghsa-border: #D8B4FE;
+	--genisich-color-patchstack-bg: #EFF6FF;
+	--genisich-color-patchstack-text: #0369A1;
+	--genisich-color-patchstack-border: #7DD3FC;
+	--genisich-color-osv-bg: #FFF7ED;
+	--genisich-color-osv-text: #C2410C;
+	--genisich-color-osv-border: #FED7AA;
+	--genisich-color-wpscan-bg: #FEFCE8;
+	--genisich-color-wpscan-text: #92400E;
+	--genisich-color-wpscan-border: #FDE68A;
 
 	/* Backward-compatibility aliases for existing variables */
-	--wpsg-brand: var(--wpsg-color-brand);
-	--wpsg-brand-hover: var(--wpsg-color-brand-dark);
-	--wpsg-brand-active: var(--wpsg-color-brand-dark);
-	--wpsg-brand-subtle: var(--wpsg-color-brand-subtle);
-	--wpsg-brand-border: var(--wpsg-color-brand-border);
-	--wpsg-accent: var(--wpsg-color-accent);
-	--wpsg-accent-subtle: var(--wpsg-color-accent-subtle);
-	--wpsg-accent-border: var(--wpsg-color-accent-border);
-	--wpsg-bg: var(--wpsg-color-bg);
-	--wpsg-surface: var(--wpsg-color-surface);
-	--wpsg-surface-subtle: var(--wpsg-color-surface-subtle);
-	--wpsg-surface-hover: var(--wpsg-color-surface-hover);
-	--wpsg-surface-elevated: var(--wpsg-color-surface);
-	--wpsg-border: var(--wpsg-color-border);
-	--wpsg-border-subtle: var(--wpsg-color-border-subtle);
-	--wpsg-border-strong: var(--wpsg-color-border-strong);
-	--wpsg-border-focus: var(--wpsg-color-border-focus);
-	--wpsg-text-primary: var(--wpsg-color-text-primary);
-	--wpsg-text-secondary: var(--wpsg-color-text-secondary);
-	--wpsg-text-muted: var(--wpsg-color-text-muted);
-	--wpsg-text-inverse: var(--wpsg-color-text-inverse);
-	--wpsg-success: var(--wpsg-color-status-success);
-	--wpsg-success-bg: var(--wpsg-color-status-success-bg);
-	--wpsg-success-border: var(--wpsg-color-status-success-border);
-	--wpsg-success-text: var(--wpsg-color-status-success-text);
-	--wpsg-attention: var(--wpsg-color-status-attention);
-	--wpsg-attention-bg: var(--wpsg-color-status-attention-bg);
-	--wpsg-attention-border: var(--wpsg-color-status-attention-border);
-	--wpsg-attention-text: var(--wpsg-color-status-attention-text);
-	--wpsg-critical: var(--wpsg-color-status-critical);
-	--wpsg-critical-bg: var(--wpsg-color-status-critical-bg);
-	--wpsg-critical-border: var(--wpsg-color-status-critical-border);
-	--wpsg-critical-text: var(--wpsg-color-status-critical-text);
-	--wpsg-neutral-state: var(--wpsg-color-status-neutral);
-	--wpsg-neutral-bg: var(--wpsg-color-status-neutral-bg);
-	--wpsg-neutral-border: var(--wpsg-color-status-neutral-border);
-	--wpsg-neutral-text: var(--wpsg-color-status-neutral-text);
-	--wpsg-unverified: var(--wpsg-color-status-unverified);
-	--wpsg-unverified-bg: var(--wpsg-color-status-unverified-bg);
-	--wpsg-unverified-border: var(--wpsg-color-status-unverified-border);
-	--wpsg-unverified-text: var(--wpsg-color-status-unverified-text);
+	--genisich-brand: var(--genisich-color-brand);
+	--genisich-brand-hover: var(--genisich-color-brand-dark);
+	--genisich-brand-active: var(--genisich-color-brand-dark);
+	--genisich-brand-subtle: var(--genisich-color-brand-subtle);
+	--genisich-brand-border: var(--genisich-color-brand-border);
+	--genisich-accent: var(--genisich-color-accent);
+	--genisich-accent-subtle: var(--genisich-color-accent-subtle);
+	--genisich-accent-border: var(--genisich-color-accent-border);
+	--genisich-bg: var(--genisich-color-bg);
+	--genisich-surface: var(--genisich-color-surface);
+	--genisich-surface-subtle: var(--genisich-color-surface-subtle);
+	--genisich-surface-hover: var(--genisich-color-surface-hover);
+	--genisich-surface-elevated: var(--genisich-color-surface);
+	--genisich-border: var(--genisich-color-border);
+	--genisich-border-subtle: var(--genisich-color-border-subtle);
+	--genisich-border-strong: var(--genisich-color-border-strong);
+	--genisich-border-focus: var(--genisich-color-border-focus);
+	--genisich-text-primary: var(--genisich-color-text-primary);
+	--genisich-text-secondary: var(--genisich-color-text-secondary);
+	--genisich-text-muted: var(--genisich-color-text-muted);
+	--genisich-text-inverse: var(--genisich-color-text-inverse);
+	--genisich-success: var(--genisich-color-status-success);
+	--genisich-success-bg: var(--genisich-color-status-success-bg);
+	--genisich-success-border: var(--genisich-color-status-success-border);
+	--genisich-success-text: var(--genisich-color-status-success-text);
+	--genisich-attention: var(--genisich-color-status-attention);
+	--genisich-attention-bg: var(--genisich-color-status-attention-bg);
+	--genisich-attention-border: var(--genisich-color-status-attention-border);
+	--genisich-attention-text: var(--genisich-color-status-attention-text);
+	--genisich-critical: var(--genisich-color-status-critical);
+	--genisich-critical-bg: var(--genisich-color-status-critical-bg);
+	--genisich-critical-border: var(--genisich-color-status-critical-border);
+	--genisich-critical-text: var(--genisich-color-status-critical-text);
+	--genisich-neutral-state: var(--genisich-color-status-neutral);
+	--genisich-neutral-bg: var(--genisich-color-status-neutral-bg);
+	--genisich-neutral-border: var(--genisich-color-status-neutral-border);
+	--genisich-neutral-text: var(--genisich-color-status-neutral-text);
+	--genisich-unverified: var(--genisich-color-status-unverified);
+	--genisich-unverified-bg: var(--genisich-color-status-unverified-bg);
+	--genisich-unverified-border: var(--genisich-color-status-unverified-border);
+	--genisich-unverified-text: var(--genisich-color-status-unverified-text);
+
+	/* Danger/Warning aliases */
+	--genisich-danger: var(--genisich-color-status-critical);
+	--genisich-danger-bg: var(--genisich-color-status-critical-bg);
+	--genisich-warning: var(--genisich-color-status-attention);
+	--genisich-warning-bg: var(--genisich-color-status-attention-bg);
+	--genisich-primary: var(--genisich-color-brand);
 
 	/* ==========================================================================
 	   Typography System
-	   Inter: 400 normal, 500 labels, 600 important, 700 structural emphasis only.
+	   WordPress-native system UI font stack (Zero external network requests).
 	   ========================================================================== */
-	--wpsg-font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
-	--wpsg-font-display: var(--wpsg-font-sans);
-	--wpsg-font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace;
+	--genisich-font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen-Sans, Ubuntu, Cantarell, "Helvetica Neue", sans-serif;
+	--genisich-font-display: var(--genisich-font-sans);
+	--genisich-font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
 
-	--wpsg-font-size-xs: 12px;       /* Metadata */
-	--wpsg-font-size-sm: 13px;       /* Secondary information */
-	--wpsg-font-size-base: 14px;     /* Body & buttons */
-	--wpsg-font-size-md: 16px;       /* Subheadings (15-16px) */
-	--wpsg-font-size-lg: 18px;       /* Section headings (18-20px) */
-	--wpsg-font-size-xl: 20px;       /* Section headings (18-20px) */
-	--wpsg-font-size-2xl: 26px;      /* Large heading (24-28px) */
-	--wpsg-font-size-metric: 32px;   /* Primary numerical values (28-36px) */
+	--genisich-font-size-xs: 12px;       /* Microcopy, tags, chips, status pills */
+	--genisich-font-size-sm: 13px;       /* Secondary metadata, table helper text */
+	--genisich-font-size-base: 14px;     /* Standard body copy & action buttons */
+	--genisich-font-size-md: 16px;       /* Subheadings & card titles */
+	--genisich-font-size-lg: 18px;       /* Section headings */
+	--genisich-font-size-xl: 20px;       /* Major module headings */
+	--genisich-font-size-2xl: 24px;      /* Page header title */
+	--genisich-font-size-metric: 32px;   /* Numerical KPI metrics (32px) */
 
-	--wpsg-font-weight-regular: 400;
-	--wpsg-font-weight-medium: 500;
-	--wpsg-font-weight-semibold: 600;
-	--wpsg-font-weight-bold: 700;
+	--genisich-font-weight-regular: 400;
+	--genisich-font-weight-medium: 500;
+	--genisich-font-weight-semibold: 600;
+	--genisich-font-weight-bold: 700;
 
-	--wpsg-line-height-tight: 1.25;
-	--wpsg-line-height-normal: 1.5;
-	--wpsg-line-height-relaxed: 1.625;
+	--genisich-line-height-tight: 1.25;
+	--genisich-line-height-normal: 1.5;
+	--genisich-line-height-relaxed: 1.625;
 
 	/* ==========================================================================
 	   8px Spatial System
-	   4, 8, 12, 16, 24, 32, 40, 48, 64
+	   4, 8, 12, 16, 20, 24, 32, 40, 48, 64
 	   ========================================================================== */
-	--wpsg-space-1: 4px;
-	--wpsg-space-2: 8px;
-	--wpsg-space-3: 12px;
-	--wpsg-space-4: 16px;
-	--wpsg-space-5: 20px;
-	--wpsg-space-6: 24px;
-	--wpsg-space-8: 32px;
-	--wpsg-space-10: 40px;
-	--wpsg-space-12: 48px;
-	--wpsg-space-16: 64px;
+	--genisich-space-1: 4px;
+	--genisich-space-2: 8px;
+	--genisich-space-3: 12px;
+	--genisich-space-4: 16px;
+	--genisich-space-5: 20px;
+	--genisich-space-6: 24px;
+	--genisich-space-8: 32px;
+	--genisich-space-10: 40px;
+	--genisich-space-12: 48px;
+	--genisich-space-16: 64px;
 
 	/* ==========================================================================
 	   Border Radii
-	   Recommended range: 6–10px. Moderately rounded, no excessive pill shapes.
+	   Restrained 6–10px per Design KB rules. Never excessive pill buttons.
 	   ========================================================================== */
-	--wpsg-radius-xs: 4px;
-	--wpsg-radius-sm: 6px;
-	--wpsg-radius-md: 8px;
-	--wpsg-radius-lg: 10px;
-	--wpsg-radius-xl: 10px;          /* Bound max to 10px per KB constraint */
-	--wpsg-radius-full: 9999px;      /* Strictly for status dots and circular badges */
+	--genisich-radius-xs: 4px;
+	--genisich-radius-sm: 6px;
+	--genisich-radius-md: 8px;
+	--genisich-radius-lg: 10px;
+	--genisich-radius-xl: 10px;
+	--genisich-radius-full: 9999px;      /* Status dots & circular avatars only */
 
 	/* ==========================================================================
-	   Depth & Shadows
-	   Subtle borders preferred. Shadows strictly for genuinely floating elements.
+	   Depth & Elevation (Restrained, subtle borders preferred)
 	   ========================================================================== */
-	--wpsg-shadow-none: none;
-	--wpsg-shadow-sm: 0 1px 2px 0 rgba(15, 23, 42, 0.04);
-	--wpsg-shadow-dropdown: 0 4px 6px -1px rgba(15, 23, 42, 0.08), 0 2px 4px -2px rgba(15, 23, 42, 0.04);
-	--wpsg-shadow-modal: 0 20px 25px -5px rgba(15, 23, 42, 0.1), 0 8px 10px -6px rgba(15, 23, 42, 0.04);
+	--genisich-shadow-none: none;
+	--genisich-shadow-sm: 0 1px 2px 0 rgba(15, 23, 42, 0.05);
+	--genisich-shadow-md: 0 4px 6px -1px rgba(15, 23, 42, 0.08), 0 2px 4px -2px rgba(15, 23, 42, 0.04);
+	--genisich-shadow-lg: 0 10px 15px -3px rgba(15, 23, 42, 0.08), 0 4px 6px -4px rgba(15, 23, 42, 0.03);
+	--genisich-shadow-modal: 0 20px 25px -5px rgba(15, 23, 42, 0.12), 0 8px 10px -6px rgba(15, 23, 42, 0.04);
+	--genisich-shadow-dropdown: 0 10px 15px -3px rgba(15, 23, 42, 0.1), 0 4px 6px -2px rgba(15, 23, 42, 0.05);
+	--genisich-shadow-sticky: 0 -4px 12px 0 rgba(15, 23, 42, 0.08);
 
-	/* Aliases */
-	--wpsg-shadow-md: var(--wpsg-shadow-dropdown);
-	--wpsg-shadow-lg: var(--wpsg-shadow-modal);
+	/* ==========================================================================
+	   Focus Rings & Accessibility
+	   ========================================================================== */
+	--genisich-focus-ring: 0 0 0 2px var(--genisich-color-surface), 0 0 0 4px var(--genisich-color-brand);
+	--genisich-focus-ring-danger: 0 0 0 2px var(--genisich-color-surface), 0 0 0 4px var(--genisich-color-status-critical);
+
+	/* ==========================================================================
+	   Skeleton Shimmer Loaders
+	   ========================================================================== */
+	--genisich-skeleton-bg: #E2E8F0;
+	--genisich-skeleton-highlight: #F1F5F9;
+
+	/* ==========================================================================
+	   Z-Index Hierarchy
+	   ========================================================================== */
+	--genisich-z-sticky: 90;
+	--genisich-z-dropdown: 100;
+	--genisich-z-drawer-backdrop: 190;
+	--genisich-z-drawer: 200;
+	--genisich-z-modal-backdrop: 99990;
+	--genisich-z-modal: 100000;
+	--genisich-z-toast: 100100;
+
+	/* ==========================================================================
+	   Transitions & Motion (Respects prefers-reduced-motion)
+	   ========================================================================== */
+	--genisich-transition-fast: 150ms cubic-bezier(0.4, 0, 0.2, 1);
+	--genisich-transition-normal: 250ms cubic-bezier(0.4, 0, 0.2, 1);
+
+	/* Dimensions */
+	--genisich-drawer-width: 460px;
 }

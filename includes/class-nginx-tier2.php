@@ -4,19 +4,19 @@
  *
  * Excluded from WordPress.org distribution packages.
  *
- * @package SiteCheckupPro
+ * @package GeniousSonu_Site_Checkup
  */
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-class WPSG_Nginx_Tier2 {
+class GENISICH_Nginx_Tier2 {
 
 	/**
 	 * Marker filename.
 	 */
-	const MARKER_NAME = '.wpsg-tier2-active';
+	const MARKER_NAME = '.genisich-tier2-active';
 
 	/**
 	 * Check if Tier 2 (Companion include directory + sudoers reload) is active.
@@ -27,19 +27,19 @@ class WPSG_Nginx_Tier2 {
 	 * @return bool
 	 */
 	public static function is_active() {
-		if ( defined( 'WPSG_NGINX_TIER2_ACTIVE' ) && WPSG_NGINX_TIER2_ACTIVE ) {
+		if ( defined( 'GENISICH_NGINX_TIER2_ACTIVE' ) && GENISICH_NGINX_TIER2_ACTIVE ) {
 			return true;
 		}
 
 		$conf_dir = self::get_conf_dir();
-		$marker   = defined( 'WPSG_NGINX_TIER2_MARKER' ) ? WPSG_NGINX_TIER2_MARKER : $conf_dir . self::MARKER_NAME;
+		$marker   = defined( 'GENISICH_NGINX_TIER2_MARKER' ) ? GENISICH_NGINX_TIER2_MARKER : $conf_dir . self::MARKER_NAME;
 
 		if ( ! file_exists( $marker ) ) {
 			return false;
 		}
 
 		// Security constraint: Marker file must be owned by UID 0 (root).
-		$bypass_owner = defined( 'WPSG_TEST_SUITE' ) && WPSG_TEST_SUITE;
+		$bypass_owner = defined( 'GENISICH_TEST_SUITE' ) && GENISICH_TEST_SUITE;
 		if ( ! $bypass_owner ) {
 			$owner = @fileowner( $marker );
 			if ( 0 !== $owner ) {
@@ -56,8 +56,8 @@ class WPSG_Nginx_Tier2 {
 	 * @return string
 	 */
 	public static function get_conf_dir() {
-		if ( defined( 'WPSG_NGINX_CONF_DIR' ) && WPSG_NGINX_CONF_DIR ) {
-			return trailingslashit( WPSG_NGINX_CONF_DIR );
+		if ( defined( 'GENISICH_NGINX_CONF_DIR' ) && GENISICH_NGINX_CONF_DIR ) {
+			return trailingslashit( GENISICH_NGINX_CONF_DIR );
 		}
 		return '/etc/nginx/genioussonu-site-checkup/';
 	}
@@ -110,7 +110,7 @@ class WPSG_Nginx_Tier2 {
 		}
 
 		// Allow test suites to mock execution via filter.
-		$mock = apply_filters( 'wpsg_pre_execute_system_command', null, $cmd );
+		$mock = apply_filters( 'genisich_pre_execute_system_command', null, $cmd );
 		if ( null !== $mock ) {
 			return $mock;
 		}
@@ -176,7 +176,7 @@ class WPSG_Nginx_Tier2 {
 		if ( false === @file_put_contents( $staging_file, $content ) ) {
 			return array(
 				'success' => false,
-				'message' => __( 'Could not write directive to Nginx staging path. Verify directory permissions.', 'genioussonu-security-hardening-audit' ),
+				'message' => __( 'Could not write directive to Nginx staging path. Verify directory permissions.', 'genioussonu-site-checkup' ),
 			);
 		}
 
@@ -188,7 +188,7 @@ class WPSG_Nginx_Tier2 {
 				'success' => false,
 				'message' => sprintf(
 					/* translators: %s: syntax test error message */
-					__( 'Nginx configuration test failed (%s). Rule was safely discarded before going live.', 'genioussonu-security-hardening-audit' ),
+					__( 'Nginx configuration test failed (%s). Rule was safely discarded before going live.', 'genioussonu-site-checkup' ),
 					$test_res['output']
 				),
 			);
@@ -199,7 +199,7 @@ class WPSG_Nginx_Tier2 {
 			@unlink( $staging_file );
 			return array(
 				'success' => false,
-				'message' => __( 'Could not atomically move validated config into live Nginx directory.', 'genioussonu-security-hardening-audit' ),
+				'message' => __( 'Could not atomically move validated config into live Nginx directory.', 'genioussonu-site-checkup' ),
 			);
 		}
 
@@ -214,13 +214,13 @@ class WPSG_Nginx_Tier2 {
 			return array(
 				'success' => false,
 				/* translators: %s: reload error output */
-				'message' => sprintf( __( 'Nginx reload failed: %s. Rule was rolled back.', 'genioussonu-security-hardening-audit' ), $reload_res['output'] ),
+				'message' => sprintf( __( 'Nginx reload failed: %s. Rule was rolled back.', 'genioussonu-site-checkup' ), $reload_res['output'] ),
 			);
 		}
 
 		return array(
 			'success' => true,
-			'message' => __( 'Nginx directive validated and applied successfully (Tier 2).', 'genioussonu-security-hardening-audit' ),
+			'message' => __( 'Nginx directive validated and applied successfully (Tier 2).', 'genioussonu-site-checkup' ),
 		);
 	}
 
@@ -246,7 +246,7 @@ class WPSG_Nginx_Tier2 {
 				@rename( $staging_file, $live_file );
 				return array(
 					'success' => false,
-					'message' => __( 'Nginx configuration test failed after removal attempt. Rolled back.', 'genioussonu-security-hardening-audit' ),
+					'message' => __( 'Nginx configuration test failed after removal attempt. Rolled back.', 'genioussonu-site-checkup' ),
 				);
 			}
 
@@ -256,7 +256,7 @@ class WPSG_Nginx_Tier2 {
 
 		return array(
 			'success' => true,
-			'message' => __( 'Nginx directive removed successfully (Tier 2).', 'genioussonu-security-hardening-audit' ),
+			'message' => __( 'Nginx directive removed successfully (Tier 2).', 'genioussonu-site-checkup' ),
 		);
 	}
 

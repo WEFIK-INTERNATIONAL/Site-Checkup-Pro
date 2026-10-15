@@ -18,26 +18,26 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /**
- * Class WPSG_Fingerprint_Guard
+ * Class GENISICH_Fingerprint_Guard
  */
-class WPSG_Fingerprint_Guard {
+class GENISICH_Fingerprint_Guard {
 
 	/**
 	 * Singleton instance.
 	 *
-	 * @var WPSG_Fingerprint_Guard|null
+	 * @var GENISICH_Fingerprint_Guard|null
 	 */
 	private static $instance = null;
 
 	/**
 	 * Transient key for CSP reports.
 	 */
-	const CSP_TRANSIENT = 'wpsg_csp_violations';
+	const CSP_TRANSIENT = 'genisich_csp_violations';
 
 	/**
 	 * Get singleton instance.
 	 *
-	 * @return WPSG_Fingerprint_Guard
+	 * @return GENISICH_Fingerprint_Guard
 	 */
 	public static function get_instance() {
 		if ( null === self::$instance ) {
@@ -51,19 +51,19 @@ class WPSG_Fingerprint_Guard {
 	 */
 	private function __construct() {
 		// 1. Remove WordPress generator version strings.
-		if ( get_option( 'wpsg_hide_generator', false ) ) {
+		if ( get_option( 'genisich_hide_generator', false ) ) {
 			remove_action( 'wp_head', 'wp_generator' );
 			add_filter( 'the_generator', '__return_empty_string' );
 		}
 
 		// 2. Opt-in: Strip ?ver= from enqueued scripts and stylesheets.
-		if ( get_option( 'wpsg_strip_ver', false ) ) {
+		if ( get_option( 'genisich_strip_ver', false ) ) {
 			add_filter( 'style_loader_src', array( $this, 'strip_version_query_arg' ), 9999 );
 			add_filter( 'script_loader_src', array( $this, 'strip_version_query_arg' ), 9999 );
 		}
 
 		// 3. CSP Header Dispatch.
-		$csp_mode = get_option( 'wpsg_csp_mode', '' );
+		$csp_mode = get_option( 'genisich_csp_mode', '' );
 		if ( in_array( $csp_mode, array( 'report_only', 'enforce' ), true ) ) {
 			add_action( 'send_headers', array( $this, 'send_csp_headers' ) );
 		}
@@ -90,7 +90,7 @@ class WPSG_Fingerprint_Guard {
 			return;
 		}
 
-		$csp_mode = get_option( 'wpsg_csp_mode', 'report_only' );
+		$csp_mode = get_option( 'genisich_csp_mode', 'report_only' );
 		$report_url = rest_url( 'genioussonu-site-checkup/v1/csp-report' );
 
 		$policy = "default-src 'self'; " .

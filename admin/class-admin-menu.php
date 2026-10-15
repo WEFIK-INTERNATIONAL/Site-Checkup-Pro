@@ -17,21 +17,21 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /**
- * Class WPSG_Admin_Menu
+ * Class GENISICH_Admin_Menu
  */
-class WPSG_Admin_Menu {
+class GENISICH_Admin_Menu {
 
 	/**
 	 * Singleton instance.
 	 *
-	 * @var WPSG_Admin_Menu|null
+	 * @var GENISICH_Admin_Menu|null
 	 */
 	private static $instance = null;
 
 	/**
 	 * Get singleton instance.
 	 *
-	 * @return WPSG_Admin_Menu
+	 * @return GENISICH_Admin_Menu
 	 */
 	public static function get_instance() {
 		if ( null === self::$instance ) {
@@ -49,33 +49,17 @@ class WPSG_Admin_Menu {
 		add_action( 'admin_enqueue_scripts', array( $this, 'enqueue_admin_menu_icon_styles' ) );
 
 		// Plugin action links and row meta on plugins.php.
-		$basename = defined( 'WPSG_BASENAME' ) ? WPSG_BASENAME : 'genioussonu-site-checkup/genioussonu-site-checkup.php';
+		$basename = defined( 'GENISICH_BASENAME' ) ? GENISICH_BASENAME : 'genioussonu-site-checkup/genioussonu-site-checkup.php';
 		add_filter( 'plugin_action_links_' . $basename, array( $this, 'add_action_links' ) );
 		add_filter( 'plugin_row_meta', array( $this, 'add_row_meta' ), 10, 2 );
 
-		// Clean, isolated workspace: Suppress external admin notices on GeniousSonu Site Checkup screens.
-		add_action( 'in_admin_header', array( $this, 'suppress_foreign_admin_notices' ), 100 );
-	}
-
-	/**
-	 * Suppress external WordPress admin notices on GeniousSonu Site Checkup screens
-	 * to prevent layout disruption and maintain an uncluttered, industry-standard UI.
-	 */
-	public function suppress_foreign_admin_notices() {
-		$screen = function_exists( 'get_current_screen' ) ? get_current_screen() : null;
-		if ( ! $screen || false === strpos( $screen->id, 'genioussonu-security-hardening-audit' ) ) {
-			return;
-		}
-
-		remove_all_actions( 'admin_notices' );
-		remove_all_actions( 'all_admin_notices' );
 	}
 
 	/**
 	 * Register admin menu and submenus.
 	 */
 	public function register_menu() {
-		$icon_svg_path = WPSG_PLUGIN_DIR . 'media/menu-icon.svg';
+		$icon_svg_path = GENISICH_PLUGIN_DIR . 'media/menu-icon.svg';
 		$icon = 'dashicons-shield';
 		if ( file_exists( $icon_svg_path ) ) {
 			$svg_content = file_get_contents( $icon_svg_path );
@@ -85,37 +69,37 @@ class WPSG_Admin_Menu {
 		}
 
 		$hook = add_menu_page(
-			__( 'GeniousSonu Site Checkup', 'genioussonu-security-hardening-audit' ),
-			__( 'Site Checkup', 'genioussonu-security-hardening-audit' ),
+			__( 'GeniousSonu Site Checkup', 'genioussonu-site-checkup' ),
+			__( 'Site Checkup', 'genioussonu-site-checkup' ),
 			'manage_options',
-			'genioussonu-security-hardening-audit',
+			'genioussonu-site-checkup',
 			array( $this, 'render_dashboard' ),
 			$icon,
 			75
 		);
 
 		add_submenu_page(
-			'genioussonu-security-hardening-audit',
-			__( 'Check-up Dashboard', 'genioussonu-security-hardening-audit' ),
-			__( 'Dashboard', 'genioussonu-security-hardening-audit' ),
+			'genioussonu-site-checkup',
+			__( 'Check-up Dashboard', 'genioussonu-site-checkup' ),
+			__( 'Dashboard', 'genioussonu-site-checkup' ),
 			'manage_options',
-			'genioussonu-security-hardening-audit',
+			'genioussonu-site-checkup',
 			array( $this, 'render_dashboard' )
 		);
 
 		add_submenu_page(
-			'genioussonu-security-hardening-audit',
-			__( 'Security Audit Log', 'genioussonu-security-hardening-audit' ),
-			__( 'Audit Log', 'genioussonu-security-hardening-audit' ),
+			'genioussonu-site-checkup',
+			__( 'Security Audit Log', 'genioussonu-site-checkup' ),
+			__( 'Audit Log', 'genioussonu-site-checkup' ),
 			'manage_options',
 			'genioussonu-site-checkup-audit',
 			array( $this, 'render_audit_log' )
 		);
 
 		add_submenu_page(
-			'genioussonu-security-hardening-audit',
-			__( 'SOP Coverage Report', 'genioussonu-security-hardening-audit' ),
-			__( 'Client Report', 'genioussonu-security-hardening-audit' ),
+			'genioussonu-site-checkup',
+			__( 'SOP Coverage Report', 'genioussonu-site-checkup' ),
+			__( 'Client Report', 'genioussonu-site-checkup' ),
 			'manage_options',
 			'genioussonu-site-checkup-report',
 			array( $this, 'render_report' )
@@ -130,39 +114,39 @@ class WPSG_Admin_Menu {
 	public function enqueue_assets( $hook ) {
 		// Strict screen check: Only enqueue on GeniousSonu Site Checkup admin screens!
 		$screen = function_exists( 'get_current_screen' ) ? get_current_screen() : null;
-		if ( ! $screen || false === strpos( $screen->id, 'genioussonu-security-hardening-audit' ) ) {
-			if ( false === strpos( $hook, 'genioussonu-security-hardening-audit' ) ) {
+		if ( ! $screen || false === strpos( $screen->id, 'genioussonu-site-checkup' ) ) {
+			if ( false === strpos( $hook, 'genioussonu-site-checkup' ) ) {
 				return;
 			}
 		}
 
-		$ver = ( defined( 'WP_DEBUG' ) && WP_DEBUG ) ? time() : WPSG_VERSION;
+		$ver = ( defined( 'WP_DEBUG' ) && WP_DEBUG ) ? time() : GENISICH_VERSION;
 
 		wp_enqueue_style(
-			'wpsg-design-tokens',
-			WPSG_PLUGIN_URL . 'admin/assets/css/design-tokens.css',
+			'genisich-design-tokens',
+			GENISICH_PLUGIN_URL . 'admin/assets/css/design-tokens.css',
 			array(),
 			$ver
 		);
 
 		wp_enqueue_style(
-			'wpsg-admin-css',
-			WPSG_PLUGIN_URL . 'admin/assets/css/admin.css',
-			array( 'dashicons', 'wpsg-design-tokens' ),
+			'genisich-admin-css',
+			GENISICH_PLUGIN_URL . 'admin/assets/css/admin.css',
+			array( 'dashicons', 'genisich-design-tokens' ),
 			$ver
 		);
 
 		wp_enqueue_script(
-			'wpsg-admin-js',
-			WPSG_PLUGIN_URL . 'admin/assets/js/admin.js',
+			'genisich-admin-js',
+			GENISICH_PLUGIN_URL . 'admin/assets/js/admin.js',
 			array( 'wp-api-fetch' ),
 			$ver,
 			true
 		);
 
 		wp_enqueue_script(
-			'wpsg-report-js',
-			WPSG_PLUGIN_URL . 'admin/assets/js/report.js',
+			'genisich-report-js',
+			GENISICH_PLUGIN_URL . 'admin/assets/js/report.js',
 			array(),
 			$ver,
 			true
@@ -175,9 +159,9 @@ class WPSG_Admin_Menu {
 				require_once $rest_path;
 			}
 		}
-		if ( class_exists( 'WPSG_Rest_Controller' ) ) {
+		if ( class_exists( 'GENISICH_Rest_Controller' ) ) {
 			try {
-				$initial_catalog = WPSG_Rest_Controller::get_instance()->get_tasks_catalog();
+				$initial_catalog = GENISICH_Rest_Controller::get_instance()->get_tasks_catalog();
 			} catch ( \Throwable $e ) {
 				if ( defined( 'WP_DEBUG' ) && WP_DEBUG ) {
 					// phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_error_log -- This call is reachable only when WP_DEBUG is enabled.
@@ -187,30 +171,30 @@ class WPSG_Admin_Menu {
 			}
 		}
 
-		wp_localize_script( 'wpsg-admin-js', 'wpsgData', array(
+		wp_localize_script( 'genisich-admin-js', 'genisichData', array(
 			'restUrl'          => esc_url_raw( rest_url( 'genioussonu-site-checkup/v1' ) ),
 			'nonce'            => wp_create_nonce( 'wp_rest' ),
 			'homeUrl'          => home_url(),
 			'adminUrl'         => admin_url(),
-			'mediaUrl'         => esc_url_raw( WPSG_PLUGIN_URL . 'media/' ),
-			'serverType'       => WPSG_Htaccess_Manager::get_server_type(),
-			'supportsHtaccess' => WPSG_Htaccess_Manager::supports_htaccess(),
-			'environmentType'  => class_exists( 'WPSG_Environment_Badge' ) ? WPSG_Environment_Badge::get_environment_type() : 'production',
+			'mediaUrl'         => esc_url_raw( GENISICH_PLUGIN_URL . 'media/' ),
+			'serverType'       => GENISICH_Htaccess_Manager::get_server_type(),
+			'supportsHtaccess' => GENISICH_Htaccess_Manager::supports_htaccess(),
+			'environmentType'  => class_exists( 'GENISICH_Environment_Badge' ) ? GENISICH_Environment_Badge::get_environment_type() : 'production',
 			'initialData'      => $initial_catalog,
 			'nonces'           => array(
-				'run_task'        => wp_create_nonce( 'wpsg_run_task' ),
-				'undo_task'       => wp_create_nonce( 'wpsg_undo_task' ),
-				'update_status'   => wp_create_nonce( 'wpsg_update_status' ),
-				'confirm_backup'  => wp_create_nonce( 'wpsg_confirm_backup' ),
-				'update_baseline' => wp_create_nonce( 'wpsg_update_baseline' ),
-				'set_login_slug'  => wp_create_nonce( 'wpsg_set_login_slug' ),
-				'restore_plugin'  => wp_create_nonce( 'wpsg_restore_plugin' ),
-				'delete_plugin'   => wp_create_nonce( 'wpsg_delete_plugin' ),
-				'reauth'          => wp_create_nonce( 'wpsg_reauth' ),
-				'destroy_session' => wp_create_nonce( 'wpsg_destroy_session' ),
-				'revoke_app_pass' => wp_create_nonce( 'wpsg_revoke_app_pass' ),
-				'dismiss_notice'  => wp_create_nonce( 'wpsg_dismiss_notice' ),
-				'integrity_scan'  => wp_create_nonce( 'wpsg_integrity_scan' ),
+				'run_task'        => wp_create_nonce( 'genisich_run_task' ),
+				'undo_task'       => wp_create_nonce( 'genisich_undo_task' ),
+				'update_status'   => wp_create_nonce( 'genisich_update_status' ),
+				'confirm_backup'  => wp_create_nonce( 'genisich_confirm_backup' ),
+				'update_baseline' => wp_create_nonce( 'genisich_update_baseline' ),
+				'set_login_slug'  => wp_create_nonce( 'genisich_set_login_slug' ),
+				'restore_plugin'  => wp_create_nonce( 'genisich_restore_plugin' ),
+				'delete_plugin'   => wp_create_nonce( 'genisich_delete_plugin' ),
+				'reauth'          => wp_create_nonce( 'genisich_reauth' ),
+				'destroy_session' => wp_create_nonce( 'genisich_destroy_session' ),
+				'revoke_app_pass' => wp_create_nonce( 'genisich_revoke_app_pass' ),
+				'dismiss_notice'  => wp_create_nonce( 'genisich_dismiss_notice' ),
+				'integrity_scan'  => wp_create_nonce( 'genisich_integrity_scan' ),
 			),
 		) );
 	}
@@ -220,13 +204,13 @@ class WPSG_Admin_Menu {
 	 */
 	public function render_dashboard() {
 		if ( ! current_user_can( 'manage_options' ) ) {
-			wp_die( esc_html__( 'Sorry, you are not allowed to access this page.', 'genioussonu-security-hardening-audit' ) );
+			wp_die( esc_html__( 'Sorry, you are not allowed to access this page.', 'genioussonu-site-checkup' ) );
 		}
 		try {
-			include WPSG_PLUGIN_DIR . 'admin/views/dashboard.php';
+			include GENISICH_PLUGIN_DIR . 'admin/views/dashboard.php';
 		} catch ( \Throwable $e ) {
 			/* translators: %s: error message */
-			echo '<div class="notice notice-error"><p>' . esc_html( sprintf( __( 'GeniousSonu Site Checkup encountered an unexpected error: %s', 'genioussonu-security-hardening-audit' ), $e->getMessage() ) ) . '</p></div>';
+			echo '<div class="notice notice-error"><p>' . esc_html( sprintf( __( 'GeniousSonu Site Checkup encountered an unexpected error: %s', 'genioussonu-site-checkup' ), $e->getMessage() ) ) . '</p></div>';
 		}
 	}
 
@@ -235,13 +219,13 @@ class WPSG_Admin_Menu {
 	 */
 	public function render_audit_log() {
 		if ( ! current_user_can( 'manage_options' ) ) {
-			wp_die( esc_html__( 'Sorry, you are not allowed to access this page.', 'genioussonu-security-hardening-audit' ) );
+			wp_die( esc_html__( 'Sorry, you are not allowed to access this page.', 'genioussonu-site-checkup' ) );
 		}
 		try {
-			include WPSG_PLUGIN_DIR . 'admin/views/dashboard.php';
+			include GENISICH_PLUGIN_DIR . 'admin/views/dashboard.php';
 		} catch ( \Throwable $e ) {
 			/* translators: %s: error message */
-			echo '<div class="notice notice-error"><p>' . esc_html( sprintf( __( 'GeniousSonu Site Checkup encountered an unexpected error: %s', 'genioussonu-security-hardening-audit' ), $e->getMessage() ) ) . '</p></div>';
+			echo '<div class="notice notice-error"><p>' . esc_html( sprintf( __( 'GeniousSonu Site Checkup encountered an unexpected error: %s', 'genioussonu-site-checkup' ), $e->getMessage() ) ) . '</p></div>';
 		}
 	}
 
@@ -250,13 +234,13 @@ class WPSG_Admin_Menu {
 	 */
 	public function render_report() {
 		if ( ! current_user_can( 'manage_options' ) ) {
-			wp_die( esc_html__( 'Sorry, you are not allowed to access this page.', 'genioussonu-security-hardening-audit' ) );
+			wp_die( esc_html__( 'Sorry, you are not allowed to access this page.', 'genioussonu-site-checkup' ) );
 		}
 		try {
-			include WPSG_PLUGIN_DIR . 'admin/views/report.php';
+			include GENISICH_PLUGIN_DIR . 'admin/views/report.php';
 		} catch ( \Throwable $e ) {
 			/* translators: %s: error message */
-			echo '<div class="notice notice-error"><p>' . esc_html( sprintf( __( 'GeniousSonu Site Checkup encountered an unexpected error generating the report: %s', 'genioussonu-security-hardening-audit' ), $e->getMessage() ) ) . '</p></div>';
+			echo '<div class="notice notice-error"><p>' . esc_html( sprintf( __( 'GeniousSonu Site Checkup encountered an unexpected error generating the report: %s', 'genioussonu-site-checkup' ), $e->getMessage() ) ) . '</p></div>';
 		}
 	}
 
@@ -271,7 +255,7 @@ class WPSG_Admin_Menu {
 		$settings_link = sprintf(
 			'<a href="%s">%s</a>',
 			esc_url( $settings_url ),
-			esc_html__( 'Settings', 'genioussonu-security-hardening-audit' )
+			esc_html__( 'Settings', 'genioussonu-site-checkup' )
 		);
 		array_unshift( $actions, $settings_link );
 		return $actions;
@@ -287,29 +271,29 @@ class WPSG_Admin_Menu {
 	 * @return array
 	 */
 	public function add_row_meta( $meta, $file ) {
-		$basename = defined( 'WPSG_BASENAME' ) ? WPSG_BASENAME : 'genioussonu-site-checkup/genioussonu-site-checkup.php';
+		$basename = defined( 'GENISICH_BASENAME' ) ? GENISICH_BASENAME : 'genioussonu-site-checkup/genioussonu-site-checkup.php';
 		if ( $basename !== $file ) {
 			return $meta;
 		}
 
-		$docs_url      = apply_filters( 'wpsg_docs_url', 'https://www.genioussonu.me/plugin/genioussonu-site-checkup/docs/' );
-		$tutorials_url = apply_filters( 'wpsg_tutorials_url', 'https://www.genioussonu.me/plugin/genioussonu-site-checkup/tutorials/' );
+		$docs_url      = apply_filters( 'genisich_docs_url', 'https://www.genioussonu.me/plugin/genioussonu-site-checkup/docs/' );
+		$tutorials_url = apply_filters( 'genisich_tutorials_url', 'https://www.genioussonu.me/plugin/genioussonu-site-checkup/tutorials/' );
 
 		$links = array(
 			sprintf(
 				'<a href="%s">%s</a>',
 				esc_url( admin_url( 'admin.php?page=genioussonu-site-checkup' ) ),
-				esc_html__( 'Settings', 'genioussonu-security-hardening-audit' )
+				esc_html__( 'Settings', 'genioussonu-site-checkup' )
 			),
 			sprintf(
 				'<a href="%s" target="_blank" rel="noopener noreferrer">%s</a>',
 				esc_url( $docs_url ),
-				esc_html__( 'Docs & FAQs', 'genioussonu-security-hardening-audit' )
+				esc_html__( 'Docs & FAQs', 'genioussonu-site-checkup' )
 			),
 			sprintf(
 				'<a href="%s" target="_blank" rel="noopener noreferrer">%s</a>',
 				esc_url( $tutorials_url ),
-				esc_html__( 'Video Tutorials', 'genioussonu-security-hardening-audit' )
+				esc_html__( 'Video Tutorials', 'genioussonu-site-checkup' )
 			),
 		);
 
@@ -322,8 +306,8 @@ class WPSG_Admin_Menu {
 	 * Ensures the custom brand mark is cleanly sized, centered, and smooth on hover.
 	 */
 	public function enqueue_admin_menu_icon_styles() {
-		$handle = 'wpsg-admin-menu-icon-styles';
-		wp_register_style( $handle, false, array(), WPSG_VERSION );
+		$handle = 'genisich-admin-menu-icon-styles';
+		wp_register_style( $handle, false, array(), GENISICH_VERSION );
 		wp_enqueue_style( $handle );
 		wp_add_inline_style(
 			$handle,

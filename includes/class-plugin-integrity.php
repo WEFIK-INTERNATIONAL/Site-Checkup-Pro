@@ -18,14 +18,14 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /**
- * Class WPSG_Plugin_Integrity
+ * Class GENISICH_Plugin_Integrity
  */
-class WPSG_Plugin_Integrity {
+class GENISICH_Plugin_Integrity {
 
 	/**
 	 * Transient key for caching WP.org API responses.
 	 */
-	const CACHE_KEY = 'wpsg_plugin_integrity_cache';
+	const CACHE_KEY = 'genisich_plugin_integrity_cache';
 
 	/**
 	 * Cache TTL: 24 hours.
@@ -85,7 +85,7 @@ class WPSG_Plugin_Integrity {
 				'plugins'  => $found,
 				'message'  => sprintf(
 					/* translators: 1: count of plugins, 2: list of names */
-					__( 'Found %1$d unwanted migration/management plugin(s) installed: %2$s. It is recommended to remove these after use.', 'genioussonu-security-hardening-audit' ),
+					__( 'Found %1$d unwanted migration/management plugin(s) installed: %2$s. It is recommended to remove these after use.', 'genioussonu-site-checkup' ),
 					count( $found ),
 					implode( ', ', $names )
 				),
@@ -95,7 +95,7 @@ class WPSG_Plugin_Integrity {
 		return array(
 			'status'  => 'done',
 			'plugins' => array(),
-			'message' => __( 'No leftover or risky development plugins detected from the denylist.', 'genioussonu-security-hardening-audit' ),
+			'message' => __( 'No leftover or risky development plugins detected from the denylist.', 'genioussonu-site-checkup' ),
 		);
 	}
 
@@ -106,10 +106,15 @@ class WPSG_Plugin_Integrity {
 	 */
 	public static function get_plugin_backup_dir() {
 		$upload_dir = wp_upload_dir();
-		$dir        = trailingslashit( $upload_dir['basedir'] ) . 'wpsg-backups/plugins/';
+		$base       = trailingslashit( $upload_dir['basedir'] ) . 'genioussonu-site-checkup/';
+		$dir        = $base . 'plugins/';
 
 		if ( ! file_exists( $dir ) ) {
 			wp_mkdir_p( $dir );
+		}
+
+		if ( ! file_exists( $base . 'index.php' ) ) {
+			file_put_contents( $base . 'index.php', "<?php\nhttp_response_code( 403 );\nexit;\n" );
 		}
 
 		// Ensure access-denial guards always exist across Apache, LiteSpeed, Nginx, and IIS.
@@ -214,7 +219,7 @@ class WPSG_Plugin_Integrity {
 		if ( ! $real_plugin_parent || ! $real_wp_plugins || 0 !== strpos( $real_plugin_parent, $real_wp_plugins ) ) {
 			return array(
 				'success' => false,
-				'message' => __( 'Security error: Invalid plugin file path.', 'genioussonu-security-hardening-audit' ),
+				'message' => __( 'Security error: Invalid plugin file path.', 'genioussonu-site-checkup' ),
 			);
 		}
 
@@ -223,7 +228,7 @@ class WPSG_Plugin_Integrity {
 		if ( ! $zip_path ) {
 			return array(
 				'success' => false,
-				'message' => __( 'Could not create a safety zip backup of the plugin directory. Deletion aborted.', 'genioussonu-security-hardening-audit' ),
+				'message' => __( 'Could not create a safety zip backup of the plugin directory. Deletion aborted.', 'genioussonu-site-checkup' ),
 			);
 		}
 
@@ -243,8 +248,8 @@ class WPSG_Plugin_Integrity {
 		}
 
 		// Store last backup path in option for undo.
-		update_option( 'wpsg_latest_deleted_plugin_slug', $slug );
-		update_option( 'wpsg_last_deleted_plugin_' . $slug, array(
+		update_option( 'genisich_latest_deleted_plugin_slug', $slug );
+		update_option( 'genisich_last_deleted_plugin_' . $slug, array(
 			'zip_path'    => $zip_path,
 			'plugin_path' => $clean_path,
 			'deleted_at'  => current_time( 'mysql' ),
@@ -254,7 +259,7 @@ class WPSG_Plugin_Integrity {
 			'success'  => true,
 			'message'  => sprintf(
 				/* translators: %s: slug */
-				__( 'Plugin %s was backed up to zip and safely deleted.', 'genioussonu-security-hardening-audit' ),
+				__( 'Plugin %s was backed up to zip and safely deleted.', 'genioussonu-site-checkup' ),
 				$slug
 			),
 			'zip_path' => $zip_path,
@@ -269,18 +274,18 @@ class WPSG_Plugin_Integrity {
 	 */
 	public static function restore_plugin( $slug ) {
 		$slug = sanitize_file_name( basename( $slug ) );
-		$data = get_option( 'wpsg_last_deleted_plugin_' . $slug );
+		$data = get_option( 'genisich_last_deleted_plugin_' . $slug );
 		if ( empty( $data ) || empty( $data['zip_path'] ) || ! file_exists( $data['zip_path'] ) ) {
 			return array(
 				'success' => false,
-				'message' => __( 'No valid zip backup found to restore this plugin.', 'genioussonu-security-hardening-audit' ),
+				'message' => __( 'No valid zip backup found to restore this plugin.', 'genioussonu-site-checkup' ),
 			);
 		}
 
 		if ( ! class_exists( 'ZipArchive' ) ) {
 			return array(
 				'success' => false,
-				'message' => __( 'ZipArchive extension is required for restoration.', 'genioussonu-security-hardening-audit' ),
+				'message' => __( 'ZipArchive extension is required for restoration.', 'genioussonu-site-checkup' ),
 			);
 		}
 
@@ -291,7 +296,7 @@ class WPSG_Plugin_Integrity {
 		if ( ! $real_wp_plugins ) {
 			return array(
 				'success' => false,
-				'message' => __( 'Cannot resolve plugins directory.', 'genioussonu-security-hardening-audit' ),
+				'message' => __( 'Cannot resolve plugins directory.', 'genioussonu-site-checkup' ),
 			);
 		}
 
@@ -304,7 +309,7 @@ class WPSG_Plugin_Integrity {
 					$zip->close();
 					return array(
 						'success' => false,
-						'message' => __( 'Security error: Malicious path traversal entries detected in zip archive.', 'genioussonu-security-hardening-audit' ),
+						'message' => __( 'Security error: Malicious path traversal entries detected in zip archive.', 'genioussonu-site-checkup' ),
 					);
 				}
 			}
@@ -316,13 +321,13 @@ class WPSG_Plugin_Integrity {
 			$zip->extractTo( $target_dir );
 			$zip->close();
 
-			delete_option( 'wpsg_last_deleted_plugin_' . $slug );
+			delete_option( 'genisich_last_deleted_plugin_' . $slug );
 
 			return array(
 				'success' => true,
 				'message' => sprintf(
 					/* translators: %s: slug */
-					__( 'Plugin %s has been restored from zip backup.', 'genioussonu-security-hardening-audit' ),
+					__( 'Plugin %s has been restored from zip backup.', 'genioussonu-site-checkup' ),
 					$slug
 				),
 			);
@@ -330,7 +335,7 @@ class WPSG_Plugin_Integrity {
 
 		return array(
 			'success' => false,
-			'message' => __( 'Failed to extract plugin zip archive.', 'genioussonu-security-hardening-audit' ),
+			'message' => __( 'Failed to extract plugin zip archive.', 'genioussonu-site-checkup' ),
 		);
 	}
 
@@ -342,12 +347,12 @@ class WPSG_Plugin_Integrity {
 	public static function undo_last_deletion() {
 		global $wpdb;
 
-		$recent_slug = get_option( 'wpsg_latest_deleted_plugin_slug', '' );
+		$recent_slug = get_option( 'genisich_latest_deleted_plugin_slug', '' );
 
-		$options_table = wpsg_get_table_name( 'options' );
+		$options_table = genisich_get_table_name( 'options' );
 		if ( empty( $recent_slug ) && false !== $options_table ) {
 			$options_table = esc_sql( $options_table );
-			$like = $wpdb->esc_like( 'wpsg_last_deleted_plugin_' ) . '%';
+			$like = $wpdb->esc_like( 'genisich_last_deleted_plugin_' ) . '%';
 			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, PluginCheck.Security.DirectDB.UnescapedDBParameter, WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Table identifier is allowlisted and escaped; LIKE pattern is prepared.
 			$row  = $wpdb->get_row(
 				$wpdb->prepare(
@@ -357,13 +362,13 @@ class WPSG_Plugin_Integrity {
 				)
 			);
 			if ( is_object( $row ) && isset( $row->option_name ) ) {
-				$recent_slug = str_replace( 'wpsg_last_deleted_plugin_', '', (string) $row->option_name );
+				$recent_slug = str_replace( 'genisich_last_deleted_plugin_', '', (string) $row->option_name );
 			}
 		}
 
 		if ( empty( $recent_slug ) ) {
 			foreach ( array_keys( self::$unwanted_slugs ) as $slug ) {
-				if ( get_option( 'wpsg_last_deleted_plugin_' . $slug ) ) {
+				if ( get_option( 'genisich_last_deleted_plugin_' . $slug ) ) {
 					$recent_slug = $slug;
 					break;
 				}
@@ -373,14 +378,14 @@ class WPSG_Plugin_Integrity {
 		if ( empty( $recent_slug ) ) {
 			return array(
 				'success' => false,
-				'message' => __( 'No recent plugin deletion archive found to restore.', 'genioussonu-security-hardening-audit' ),
+				'message' => __( 'No recent plugin deletion archive found to restore.', 'genioussonu-site-checkup' ),
 			);
 		}
 
 		$res = self::restore_plugin( $recent_slug );
 		if ( ! empty( $res['success'] ) ) {
-			delete_option( 'wpsg_latest_deleted_plugin_slug' );
-			delete_option( 'wpsg_last_deleted_plugin_' . $recent_slug );
+			delete_option( 'genisich_latest_deleted_plugin_slug' );
+			delete_option( 'genisich_last_deleted_plugin_' . $recent_slug );
 		}
 
 		return $res;
@@ -415,15 +420,15 @@ class WPSG_Plugin_Integrity {
 		if ( ! function_exists( 'plugins_api' ) ) {
 			return array(
 				'status'  => 'pending',
-				'message' => __( 'WordPress Plugin Information API is unavailable in this environment.', 'genioussonu-security-hardening-audit' ),
+				'message' => __( 'WordPress Plugin Information API is unavailable in this environment.', 'genioussonu-site-checkup' ),
 			);
 		}
 
-		$settings = get_option( 'wpsg_settings', array() );
+		$settings = get_option( 'genisich_settings', array() );
 		if ( empty( $settings['wporg_api_optin'] ) ) {
 			return array(
 				'status'  => 'pending',
-				'message' => __( 'WordPress.org API integration is disabled in settings. Enable it under Settings to check for closed plugins.', 'genioussonu-security-hardening-audit' ),
+				'message' => __( 'WordPress.org API integration is disabled in settings. Enable it under Settings to check for closed plugins.', 'genioussonu-site-checkup' ),
 				'details' => array(),
 			);
 		}
@@ -434,7 +439,7 @@ class WPSG_Plugin_Integrity {
 
 		foreach ( $all_plugins as $plugin_file => $data ) {
 			$slug = dirname( $plugin_file );
-			if ( '.' === $slug || empty( $slug ) || 'genioussonu-security-hardening-audit' === $slug ) {
+			if ( '.' === $slug || empty( $slug ) || 'genioussonu-site-checkup' === $slug ) {
 				continue;
 			}
 
@@ -453,7 +458,7 @@ class WPSG_Plugin_Integrity {
 							'slug'    => $slug,
 							'name'    => $data['Name'],
 							'version' => $data['Version'],
-							'reason'  => __( 'Removed or closed on WordPress.org', 'genioussonu-security-hardening-audit' ),
+							'reason'  => __( 'Removed or closed on WordPress.org', 'genioussonu-site-checkup' ),
 						);
 					}
 				}
@@ -470,12 +475,12 @@ class WPSG_Plugin_Integrity {
 			'message'      => empty( $closed )
 				? sprintf(
 					/* translators: %d: count */
-					__( 'All %d installed public plugins are active and verified on WordPress.org.', 'genioussonu-security-hardening-audit' ),
+					__( 'All %d installed public plugins are active and verified on WordPress.org.', 'genioussonu-site-checkup' ),
 					$total
 				)
 				: sprintf(
 					/* translators: %d: count */
-					__( 'Warning: %d plugin(s) appear to be removed or closed on WordPress.org.', 'genioussonu-security-hardening-audit' ),
+					__( 'Warning: %d plugin(s) appear to be removed or closed on WordPress.org.', 'genioussonu-site-checkup' ),
 					count( $closed )
 				),
 		);

@@ -18,9 +18,9 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /**
- * Class WPSG_Db_Health_Scanner
+ * Class GENISICH_Db_Health_Scanner
  */
-class WPSG_Db_Health_Scanner {
+class GENISICH_Db_Health_Scanner {
 
 	/**
 	 * Default threshold for maximum post revisions kept per post.
@@ -46,11 +46,11 @@ class WPSG_Db_Health_Scanner {
 
 		$current_time = time();
 
-		$posts_table    = wpsg_get_table_name( 'posts' );
-		$postmeta_table = wpsg_get_table_name( 'postmeta' );
-		$usermeta_table = wpsg_get_table_name( 'usermeta' );
-		$users_table    = wpsg_get_table_name( 'users' );
-		$options_table  = wpsg_get_table_name( 'options' );
+		$posts_table    = genisich_get_table_name( 'posts' );
+		$postmeta_table = genisich_get_table_name( 'postmeta' );
+		$usermeta_table = genisich_get_table_name( 'usermeta' );
+		$users_table    = genisich_get_table_name( 'users' );
+		$options_table  = genisich_get_table_name( 'options' );
 		if ( false === $posts_table || false === $postmeta_table || false === $usermeta_table || false === $users_table || false === $options_table ) {
 			return array(
 				'summary' => array( 'total_items' => 0, 'estimated_savings_kb' => 0 ),
@@ -127,31 +127,31 @@ class WPSG_Db_Health_Scanner {
 			),
 			'details' => array(
 				'orphaned_postmeta'  => array(
-					'label'        => __( 'Orphaned Post Metadata', 'genioussonu-security-hardening-audit' ),
+					'label'        => __( 'Orphaned Post Metadata', 'genioussonu-site-checkup' ),
 					'count'        => $orphaned_postmeta,
 					'estimated_kb' => $est_postmeta_kb,
-					'description'  => __( 'Meta keys referencing posts that no longer exist.', 'genioussonu-security-hardening-audit' ),
+					'description'  => __( 'Meta keys referencing posts that no longer exist.', 'genioussonu-site-checkup' ),
 				),
 				'orphaned_usermeta'  => array(
-					'label'        => __( 'Orphaned User Metadata', 'genioussonu-security-hardening-audit' ),
+					'label'        => __( 'Orphaned User Metadata', 'genioussonu-site-checkup' ),
 					'count'        => $orphaned_usermeta,
 					'estimated_kb' => $est_usermeta_kb,
-					'description'  => __( 'Meta keys referencing deleted user accounts.', 'genioussonu-security-hardening-audit' ),
+					'description'  => __( 'Meta keys referencing deleted user accounts.', 'genioussonu-site-checkup' ),
 				),
 				'expired_transients' => array(
-					'label'        => __( 'Expired Transients', 'genioussonu-security-hardening-audit' ),
+					'label'        => __( 'Expired Transients', 'genioussonu-site-checkup' ),
 					'count'        => $expired_transients,
 					'estimated_kb' => $est_transients_kb,
-					'description'  => __( 'Stale transient cache rows remaining in the options table.', 'genioussonu-security-hardening-audit' ),
+					'description'  => __( 'Stale transient cache rows remaining in the options table.', 'genioussonu-site-checkup' ),
 				),
 				'excess_revisions'   => array(
-					'label'        => __( 'Excess Post Revisions', 'genioussonu-security-hardening-audit' ),
+					'label'        => __( 'Excess Post Revisions', 'genioussonu-site-checkup' ),
 					'count'        => $excess_revisions,
 					'total_count'  => $total_revisions,
 					'threshold'    => $threshold,
 					'estimated_kb' => $est_revisions_kb,
 					/* translators: %d: revision threshold */
-					'description'  => sprintf( __( 'Post revisions beyond %d per post.', 'genioussonu-security-hardening-audit' ), $threshold ),
+					'description'  => sprintf( __( 'Post revisions beyond %d per post.', 'genioussonu-site-checkup' ), $threshold ),
 				),
 			),
 			'scanned_at' => current_time( 'mysql' ),
@@ -173,42 +173,42 @@ class WPSG_Db_Health_Scanner {
 
 		// 1. Authorization check
 		if ( ! current_user_can( 'manage_options' ) ) {
-			return array( 'success' => false, 'message' => __( 'Insufficient permissions to perform database cleanup.', 'genioussonu-security-hardening-audit' ) );
+			return array( 'success' => false, 'message' => __( 'Insufficient permissions to perform database cleanup.', 'genioussonu-site-checkup' ) );
 		}
 
 		// 2. Re-authentication verification
-		if ( class_exists( 'WPSG_Session_Manager' ) ) {
-			if ( ! WPSG_Session_Manager::validate_reauth_token( $reauth_token ) ) {
+		if ( class_exists( 'GENISICH_Session_Manager' ) ) {
+			if ( ! GENISICH_Session_Manager::validate_reauth_token( $reauth_token ) ) {
 				return array(
 					'success'      => false,
 					'needs_reauth' => true,
-					'message'      => __( 'Database cleanup requires fresh administrator password verification.', 'genioussonu-security-hardening-audit' ),
+					'message'      => __( 'Database cleanup requires fresh administrator password verification.', 'genioussonu-site-checkup' ),
 				);
 			}
 		}
 
 		// 3. Backup guard verification
-		if ( class_exists( 'WPSG_Backup_Guard' ) ) {
-			$backup_status = WPSG_Backup_Guard::get_backup_status();
+		if ( class_exists( 'GENISICH_Backup_Guard' ) ) {
+			$backup_status = GENISICH_Backup_Guard::get_backup_status();
 			if ( empty( $backup_status['is_recent'] ) ) {
 				return array(
 					'success'      => false,
 					'needs_backup' => true,
-					'message'      => __( 'Database cleanup blocked: No verified backup within 48 hours. Please verify or take a backup first.', 'genioussonu-security-hardening-audit' ),
+					'message'      => __( 'Database cleanup blocked: No verified backup within 48 hours. Please verify or take a backup first.', 'genioussonu-site-checkup' ),
 				);
 			}
 		}
 
 		$deleted_counts = array();
-		$posts_table    = wpsg_get_table_name( 'posts' );
-		$postmeta_table = wpsg_get_table_name( 'postmeta' );
-		$usermeta_table = wpsg_get_table_name( 'usermeta' );
-		$users_table    = wpsg_get_table_name( 'users' );
-		$options_table  = wpsg_get_table_name( 'options' );
+		$posts_table    = genisich_get_table_name( 'posts' );
+		$postmeta_table = genisich_get_table_name( 'postmeta' );
+		$usermeta_table = genisich_get_table_name( 'usermeta' );
+		$users_table    = genisich_get_table_name( 'users' );
+		$options_table  = genisich_get_table_name( 'options' );
 		if ( false === $posts_table || false === $postmeta_table || false === $usermeta_table || false === $users_table || false === $options_table ) {
 			return array(
 				'success' => false,
-				'message' => __( 'Database cleanup stopped because a database table name failed validation.', 'genioussonu-security-hardening-audit' ),
+				'message' => __( 'Database cleanup stopped because a database table name failed validation.', 'genioussonu-site-checkup' ),
 			);
 		}
 		$posts_table    = esc_sql( $posts_table );
@@ -312,8 +312,8 @@ class WPSG_Db_Health_Scanner {
 		$total_deleted = array_sum( $deleted_counts );
 
 		// 4. Log to audit trail
-		if ( class_exists( 'WPSG_Audit_Logger' ) ) {
-			WPSG_Audit_Logger::log(
+		if ( class_exists( 'GENISICH_Audit_Logger' ) ) {
+			GENISICH_Audit_Logger::log(
 				'db_health_cleanup',
 				sprintf( 'Database cleanup executed (%1$s): %2$d bloat items removed.', $type, $total_deleted ),
 				'admin',
@@ -326,7 +326,7 @@ class WPSG_Db_Health_Scanner {
 			'total_deleted'  => $total_deleted,
 			'deleted_counts' => $deleted_counts,
 			/* translators: %d: number of deleted items */
-			'message'        => sprintf( __( 'Database cleanup complete: %d orphaned items removed safely.', 'genioussonu-security-hardening-audit' ), $total_deleted ),
+			'message'        => sprintf( __( 'Database cleanup complete: %d orphaned items removed safely.', 'genioussonu-site-checkup' ), $total_deleted ),
 		);
 	}
 	// phpcs:enable WordPress.DB.PreparedSQL.InterpolatedNotPrepared

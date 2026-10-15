@@ -17,9 +17,9 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /**
- * Class WPSG_Cron_Auditor
+ * Class GENISICH_Cron_Auditor
  */
-class WPSG_Cron_Auditor {
+class GENISICH_Cron_Auditor {
 
 	/**
 	 * Run full audit on scheduled WP-Cron jobs.
@@ -148,7 +148,7 @@ class WPSG_Cron_Auditor {
 		}
 
 		// GeniousSonu Site Checkup
-		if ( 0 === strpos( $hook, 'wpsg_' ) ) {
+		if ( 0 === strpos( $hook, 'genisich_' ) ) {
 			return array( 'name' => 'GeniousSonu Site Checkup', 'type' => 'plugin' );
 		}
 

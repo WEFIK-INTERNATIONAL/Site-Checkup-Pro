@@ -1,9 +1,9 @@
 <?php
 /**
-* Child Theme Scaffolder
+ * Child Theme Guidance
  *
- * Scaffolds a proper child theme according to WordPress standards without online generators.
- *
+ * Provides step-by-step guidance to set up a proper child theme according to
+ * WordPress standards without generating executable files on the filesystem.
  *
  * @package GeniousSonu_Site_Checkup
  * @author  SK Sahinur Islam <https://www.genioussonu.me/>
@@ -17,9 +17,16 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /**
- * Class WPSG_Child_Theme
+ * Class GENISICH_Child_Theme
  */
-class WPSG_Child_Theme {
+class GENISICH_Child_Theme {
+
+	/**
+	 * WordPress child theme developer documentation URL.
+	 *
+	 * @var string
+	 */
+	const DOCS_URL = 'https://developer.wordpress.org/themes/advanced-topics/child-themes/';
 
 	/**
 	 * Check if the active theme is a child theme.
@@ -37,184 +44,78 @@ class WPSG_Child_Theme {
 				'parent_name'  => $theme->parent()->get( 'Name' ),
 				'message'      => sprintf(
 					/* translators: 1: theme name, 2: parent theme name */
-					__( 'Child theme is active: "%1$s" (Parent: %2$s).', 'genioussonu-security-hardening-audit' ),
+					__( 'Child theme is active: "%1$s" (Parent: %2$s).', 'genioussonu-site-checkup' ),
 					$theme->get( 'Name' ),
 					$theme->parent()->get( 'Name' )
 				),
 			);
 		}
 
-		// If a child theme was scaffolded (directory exists) but not yet activated,
-		// report 'done' — the dev still needs to manually activate it, but the
-		// scaffolding action itself succeeded. The task runner verifies the run
-		// result; activation is a separate manual step shown in the message.
-		$scaffolded_dir = get_option( 'wpsg_scaffolded_child_theme' );
-		if ( $scaffolded_dir && is_dir( $scaffolded_dir ) ) {
-			$child_slug = basename( $scaffolded_dir );
-			return array(
-				'status'       => 'done',
-				'is_child'     => false,
-				'scaffolded'   => true,
-				'theme_name'   => $theme->get( 'Name' ),
-				'child_slug'   => $child_slug,
-				'message'      => sprintf(
-					/* translators: 1: child slug, 2: themes URL */
-					__( 'Child theme "%1$s" scaffolded. Activate it under <a href="%2$s">Appearance &rarr; Themes</a> to complete setup.', 'genioussonu-security-hardening-audit' ),
-					esc_html( $child_slug ),
-					admin_url( 'themes.php' )
-				),
-			);
-		}
+		$parent_slug = $theme->get_stylesheet();
+		$child_slug  = $parent_slug . '-child';
 
 		return array(
 			'status'       => 'attention',
 			'is_child'     => false,
 			'theme_name'   => $theme->get( 'Name' ),
-			'parent_slug'  => $theme->get_stylesheet(),
+			'parent_slug'  => $parent_slug,
+			'child_slug'   => $child_slug,
 			'message'      => sprintf(
-				/* translators: %s: theme name */
-				__( 'Active theme "%s" is not a child theme. Modifications to parent theme will be overwritten during updates.', 'genioussonu-security-hardening-audit' ),
-				$theme->get( 'Name' )
+				/* translators: 1: theme name, 2: child folder name, 3: docs URL */
+				__( 'Active theme "%1$s" is not a child theme. To preserve modifications during updates: 1) Create folder wp-content/themes/%2$s/, 2) Add style.css with "Template: %1$s", 3) Enqueue styles in functions.php, 4) Activate in Appearance &rarr; Themes. See the <a href="%3$s" target="_blank" rel="noopener noreferrer">WordPress Child Themes Handbook</a>.', 'genioussonu-site-checkup' ),
+				esc_html( $theme->get( 'Name' ) ),
+				esc_html( $child_slug ),
+				esc_url( self::DOCS_URL )
 			),
+			'steps'        => array(
+				sprintf(
+					/* translators: %s: child theme directory name */
+					__( '1. Create a directory named "wp-content/themes/%s/".', 'genioussonu-site-checkup' ),
+					$child_slug
+				),
+				sprintf(
+					/* translators: 1: theme name, 2: parent slug */
+					__( '2. Create style.css with Theme Name: "%1$s Child" and Template: "%2$s".', 'genioussonu-site-checkup' ),
+					$theme->get( 'Name' ),
+					$parent_slug
+				),
+				__( '3. Create functions.php to enqueue the parent stylesheet via wp_enqueue_scripts.', 'genioussonu-site-checkup' ),
+				__( '4. Go to Appearance &rarr; Themes and activate your new child theme.', 'genioussonu-site-checkup' ),
+			),
+			'docs_url'     => self::DOCS_URL,
 		);
 	}
 
 	/**
-	 * Scaffold a child theme for the active parent theme.
+	 * Provide guided instructions for creating a child theme.
+	 *
+	 * Note: Following WordPress.org guidelines prohibiting PHP file generation,
+	 * this task provides step-by-step guidance rather than writing files.
 	 *
 	 * @return array
 	 */
 	public static function scaffold() {
-		$theme = wp_get_theme();
-
-		if ( $theme->parent() ) {
-			return array(
-				'success' => true,
-				'message' => __( 'Active theme is already a child theme.', 'genioussonu-security-hardening-audit' ),
-			);
-		}
-
-		$parent_slug = $theme->get_stylesheet();
-		$child_slug  = $parent_slug . '-child';
-		$child_dir   = get_theme_root() . '/' . $child_slug;
-
-		if ( is_dir( $child_dir ) ) {
-			// Directory already exists from a previous scaffold — treat as success (idempotent).
-			update_option( 'wpsg_scaffolded_child_theme', $child_dir );
-			return array(
-				'success'    => true,
-				'child_slug' => $child_slug,
-				'themes_url' => admin_url( 'themes.php' ),
-				'message'    => sprintf(
-					/* translators: 1: child slug, 2: themes url */
-					__( 'Child theme "%1$s" already exists. Activate it under <a href="%2$s">Appearance &rarr; Themes</a>.', 'genioussonu-security-hardening-audit' ),
-					$child_slug,
-					admin_url( 'themes.php' )
-				),
-			);
-		}
-
-		if ( ! wp_mkdir_p( $child_dir ) ) {
-			return array(
-				'success' => false,
-				'message' => __( 'Failed to create child theme directory. Check filesystem permissions.', 'genioussonu-security-hardening-audit' ),
-			);
-		}
-
-		// 1. Create style.css
-		$style_css = "/*\n" .
-			"Theme Name:   " . esc_html( $theme->get( 'Name' ) ) . " Child\n" .
-			"Theme URI:    " . esc_url( $theme->get( 'ThemeURI' ) ) . "\n" .
-			"Description:  " . esc_html( $theme->get( 'Name' ) ) . " Child Theme generated by GeniousSonu Site Checkup\n" .
-			"Author:       " . esc_html( $theme->get( 'Author' ) ) . "\n" .
-			"Template:     " . $parent_slug . "\n" .
-			"Version:      1.0.0\n" .
-			"Text Domain:  " . $child_slug . "\n" .
-			"*/\n";
-
-		file_put_contents( $child_dir . '/style.css', $style_css );
-
-		// 2. Create functions.php
-		$functions_php = "<?php\n" .
-			"/**\n" .
-			" * " . esc_html( $theme->get( 'Name' ) ) . " Child Theme Functions\n" .
-			" */\n\n" .
-			"add_action( 'wp_enqueue_scripts', function () {\n" .
-			"    wp_enqueue_style( '{$parent_slug}-parent-style', get_template_directory_uri() . '/style.css' );\n" .
-			"    wp_enqueue_style( '{$child_slug}-style', get_stylesheet_uri(), array( '{$parent_slug}-parent-style' ) );\n" .
-			"} );\n";
-
-		file_put_contents( $child_dir . '/functions.php', $functions_php );
-
-		// Store in option for undo
-		update_option( 'wpsg_scaffolded_child_theme', $child_dir );
-
 		return array(
-			'success'    => true,
-			'child_slug' => $child_slug,
-			'themes_url' => admin_url( 'themes.php' ),
-			'message'    => sprintf(
-				/* translators: 1: child slug, 2: themes url */
-				__( 'Child theme "%1$s" successfully created! You can now activate it under <a href="%2$s">Appearance &rarr; Themes</a>.', 'genioussonu-security-hardening-audit' ),
-				$child_slug,
-				admin_url( 'themes.php' )
+			'success'  => true,
+			'guided'   => true,
+			'docs_url' => self::DOCS_URL,
+			'message'  => sprintf(
+				/* translators: %s: docs URL */
+				__( 'Child theme creation is guided. Follow the WordPress Child Themes documentation at %s.', 'genioussonu-site-checkup' ),
+				self::DOCS_URL
 			),
 		);
 	}
 
 	/**
-	 * Undo child theme scaffolding if not yet active.
+	 * Undo / reset guidance.
 	 *
 	 * @return array
 	 */
 	public static function undo() {
-		$child_dir = get_option( 'wpsg_scaffolded_child_theme' );
-		if ( empty( $child_dir ) || ! is_dir( $child_dir ) ) {
-			return array(
-				'success' => false,
-				'message' => __( 'No scaffolded child theme found to remove.', 'genioussonu-security-hardening-audit' ),
-			);
-		}
-
-		$current = wp_get_theme()->get_stylesheet_directory();
-		if ( realpath( $current ) === realpath( $child_dir ) ) {
-			return array(
-				'success' => false,
-				'message' => __( 'Cannot delete child theme because it is currently the active theme.', 'genioussonu-security-hardening-audit' ),
-			);
-		}
-
-		// Security: verify directory is strictly inside theme root
-		$real_child  = realpath( $child_dir );
-		$real_themes = realpath( get_theme_root() );
-		if ( ! $real_child || ! $real_themes || 0 !== strpos( $real_child, $real_themes ) ) {
-			return array(
-				'success' => false,
-				'message' => __( 'Security error: Invalid child theme directory location.', 'genioussonu-security-hardening-audit' ),
-			);
-		}
-
-		// Delete files safely via WordPress filesystem methods.
-		wp_delete_file( $child_dir . '/style.css' );
-		wp_delete_file( $child_dir . '/functions.php' );
-
-		global $wp_filesystem;
-		if ( ! $wp_filesystem ) {
-			require_once ABSPATH . 'wp-admin/includes/file.php';
-			WP_Filesystem();
-		}
-
-		if ( $wp_filesystem ) {
-			$wp_filesystem->delete( $child_dir, true );
-		} else {
-			@rmdir( $child_dir ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_rmdir
-		}
-
-		delete_option( 'wpsg_scaffolded_child_theme' );
-
 		return array(
 			'success' => true,
-			'message' => __( 'Scaffolded child theme files removed.', 'genioussonu-security-hardening-audit' ),
+			'message' => __( 'Child theme guidance status reset.', 'genioussonu-site-checkup' ),
 		);
 	}
 }

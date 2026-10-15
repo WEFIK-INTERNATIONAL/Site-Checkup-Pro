@@ -19,9 +19,9 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /**
- * Class WPSG_HTTP_Verifier
+ * Class GENISICH_HTTP_Verifier
  */
-class WPSG_HTTP_Verifier {
+class GENISICH_HTTP_Verifier {
 
 	/**
 	 * In-memory response cache for the current request.
@@ -40,7 +40,7 @@ class WPSG_HTTP_Verifier {
 	/**
 	 * Header name used to tag internal self-verification probes.
 	 */
-	const VERIFY_HEADER = 'X-WPSG-Self-Verification';
+	const VERIFY_HEADER = 'X-GENISICH-Self-Verification';
 
 	/**
 	 * Generate an authenticated self-verification token.
@@ -49,8 +49,8 @@ class WPSG_HTTP_Verifier {
 	 */
 	public static function generate_verify_token() {
 		$time = time();
-		$salt = defined( 'AUTH_SALT' ) && AUTH_SALT ? AUTH_SALT : ( defined( 'AUTH_KEY' ) ? AUTH_KEY : 'wpsg_salt' );
-		$hmac = hash_hmac( 'sha256', "wpsg_self_verify:{$time}", $salt );
+		$salt = function_exists( 'wp_salt' ) ? wp_salt( 'nonce' ) : 'genisich_salt';
+		$hmac = hash_hmac( 'sha256', "genisich_self_verify:{$time}", $salt );
 
 		return "{$time}:{$hmac}";
 	}
@@ -62,8 +62,8 @@ class WPSG_HTTP_Verifier {
 	 */
 	public static function is_self_verification_request() {
 		$header = '';
-		if ( ! empty( $_SERVER['HTTP_X_WPSG_SELF_VERIFICATION'] ) ) {
-			$header = sanitize_text_field( wp_unslash( $_SERVER['HTTP_X_WPSG_SELF_VERIFICATION'] ) );
+		if ( ! empty( $_SERVER['HTTP_X_GENISICH_SELF_VERIFICATION'] ) ) {
+			$header = sanitize_text_field( wp_unslash( $_SERVER['HTTP_X_GENISICH_SELF_VERIFICATION'] ) );
 		} elseif ( function_exists( 'getallheaders' ) ) {
 			$headers = array_change_key_case( (array) getallheaders(), CASE_LOWER );
 			$lower_key = strtolower( self::VERIFY_HEADER );
@@ -89,8 +89,8 @@ class WPSG_HTTP_Verifier {
 			return false;
 		}
 
-		$salt          = defined( 'AUTH_SALT' ) && AUTH_SALT ? AUTH_SALT : ( defined( 'AUTH_KEY' ) ? AUTH_KEY : 'wpsg_salt' );
-		$expected_hmac = hash_hmac( 'sha256', "wpsg_self_verify:{$time}", $salt );
+		$salt          = function_exists( 'wp_salt' ) ? wp_salt( 'nonce' ) : 'genisich_salt';
+		$expected_hmac = hash_hmac( 'sha256', "genisich_self_verify:{$time}", $salt );
 
 		return hash_equals( $expected_hmac, $hmac );
 	}
@@ -114,16 +114,16 @@ class WPSG_HTTP_Verifier {
 		$target_p = wp_parse_url( $url );
 
 		if ( ! $home_p || ! $target_p || empty( $target_p['host'] ) ) {
-			return new WP_Error( 'invalid_loopback_url', __( 'Invalid loopback URL specified.', 'genioussonu-security-hardening-audit' ) );
+			return new WP_Error( 'invalid_loopback_url', __( 'Invalid loopback URL specified.', 'genioussonu-site-checkup' ) );
 		}
 
 		if ( strtolower( $home_p['host'] ) !== strtolower( $target_p['host'] ) ) {
-			return new WP_Error( 'forbidden_loopback_host', __( 'Loopback verification is strictly confined to home_url() host.', 'genioussonu-security-hardening-audit' ) );
+			return new WP_Error( 'forbidden_loopback_host', __( 'Loopback verification is strictly confined to home_url() host.', 'genioussonu-site-checkup' ) );
 		}
 
 		// Cache key by method, URL, and user-agent / query customizer
 		$ua_key    = ! empty( $custom_args['user-agent'] ) ? $custom_args['user-agent'] : 'default';
-		$cache_key = 'wpsg_v_' . hash( 'sha256', "{$method}:{$url}:{$ua_key}" );
+		$cache_key = 'genisich_v_' . hash( 'sha256', "{$method}:{$url}:{$ua_key}" );
 
 		if ( ! $force_fresh ) {
 			if ( isset( self::$memory_cache[ $cache_key ] ) ) {
@@ -255,7 +255,7 @@ class WPSG_HTTP_Verifier {
 				return array(
 					'verified' => false,
 					'status'   => 'pending',
-					'message'  => __( 'No HTTP verification procedure defined for this task.', 'genioussonu-security-hardening-audit' ),
+					'message'  => __( 'No HTTP verification procedure defined for this task.', 'genioussonu-site-checkup' ),
 				);
 		}
 	}
@@ -280,14 +280,14 @@ class WPSG_HTTP_Verifier {
 				'verified' => true,
 				'status'   => 'done',
 				/* translators: %s: header name */
-				'message'  => sprintf( __( 'Verified live: %s header confirmed.', 'genioussonu-security-hardening-audit' ), $has_x_frame ? "X-Frame-Options: {$x_frame}" : 'CSP frame-ancestors' ),
+				'message'  => sprintf( __( 'Verified live: %s header confirmed.', 'genioussonu-site-checkup' ), $has_x_frame ? "X-Frame-Options: {$x_frame}" : 'CSP frame-ancestors' ),
 			);
 		}
 
 		return array(
 			'verified' => false,
 			'status'   => 'applied_unverified',
-			'message'  => __( 'Directive applied, but live HTTP response lacks X-Frame-Options or CSP frame-ancestors header.', 'genioussonu-security-hardening-audit' ),
+			'message'  => __( 'Directive applied, but live HTTP response lacks X-Frame-Options or CSP frame-ancestors header.', 'genioussonu-site-checkup' ),
 		);
 	}
 
@@ -305,14 +305,14 @@ class WPSG_HTTP_Verifier {
 			return array(
 				'verified' => true,
 				'status'   => 'done',
-				'message'  => __( 'Verified live: X-Content-Type-Options: nosniff header confirmed.', 'genioussonu-security-hardening-audit' ),
+				'message'  => __( 'Verified live: X-Content-Type-Options: nosniff header confirmed.', 'genioussonu-site-checkup' ),
 			);
 		}
 
 		return array(
 			'verified' => false,
 			'status'   => 'applied_unverified',
-			'message'  => __( 'Directive applied, but live HTTP response lacks X-Content-Type-Options: nosniff header.', 'genioussonu-security-hardening-audit' ),
+			'message'  => __( 'Directive applied, but live HTTP response lacks X-Content-Type-Options: nosniff header.', 'genioussonu-site-checkup' ),
 		);
 	}
 
@@ -324,7 +324,7 @@ class WPSG_HTTP_Verifier {
 			return array(
 				'verified' => false,
 				'status'   => 'applied_unverified',
-				'message'  => __( 'HSTS directive is configured, but SSL/HTTPS is not active on this site. HSTS requires HTTPS.', 'genioussonu-security-hardening-audit' ),
+				'message'  => __( 'HSTS directive is configured, but SSL/HTTPS is not active on this site. HSTS requires HTTPS.', 'genioussonu-site-checkup' ),
 			);
 		}
 
@@ -339,14 +339,14 @@ class WPSG_HTTP_Verifier {
 				'verified' => true,
 				'status'   => 'done',
 				/* translators: %s: header value */
-				'message'  => sprintf( __( 'Verified live: Strict-Transport-Security confirmed (%s).', 'genioussonu-security-hardening-audit' ), $hsts ),
+				'message'  => sprintf( __( 'Verified live: Strict-Transport-Security confirmed (%s).', 'genioussonu-site-checkup' ), $hsts ),
 			);
 		}
 
 		return array(
 			'verified' => false,
 			'status'   => 'applied_unverified',
-			'message'  => __( 'HSTS rule applied, but live HTTP response lacks Strict-Transport-Security header.', 'genioussonu-security-hardening-audit' ),
+			'message'  => __( 'HSTS rule applied, but live HTTP response lacks Strict-Transport-Security header.', 'genioussonu-site-checkup' ),
 		);
 	}
 
@@ -363,7 +363,7 @@ class WPSG_HTTP_Verifier {
 			return array(
 				'verified' => true,
 				'status'   => 'done',
-				'message'  => __( 'Verified live: X-Powered-By header is successfully suppressed.', 'genioussonu-security-hardening-audit' ),
+				'message'  => __( 'Verified live: X-Powered-By header is successfully suppressed.', 'genioussonu-site-checkup' ),
 			);
 		}
 
@@ -371,7 +371,7 @@ class WPSG_HTTP_Verifier {
 			'verified' => false,
 			'status'   => 'applied_unverified',
 			/* translators: %s: header value */
-			'message'  => sprintf( __( 'X-Powered-By header is still visible in live response (%s).', 'genioussonu-security-hardening-audit' ), $res['headers']['x-powered-by'] ),
+			'message'  => sprintf( __( 'X-Powered-By header is still visible in live response (%s).', 'genioussonu-site-checkup' ), $res['headers']['x-powered-by'] ),
 		);
 	}
 
@@ -382,8 +382,16 @@ class WPSG_HTTP_Verifier {
 	 */
 	private static function verify_directory_listing( $force_fresh ) {
 		$uploads = wp_upload_dir();
-		$probe_dir = trailingslashit( $uploads['basedir'] ) . 'wpsg-probe';
-		$probe_url = trailingslashit( $uploads['baseurl'] ) . 'wpsg-probe/';
+		$base_dir = trailingslashit( $uploads['basedir'] ) . 'genioussonu-site-checkup';
+		$probe_dir = $base_dir . '/probe';
+		$probe_url = trailingslashit( $uploads['baseurl'] ) . 'genioussonu-site-checkup/probe/';
+
+		if ( ! is_dir( $base_dir ) ) {
+			wp_mkdir_p( $base_dir );
+		}
+		if ( ! file_exists( $base_dir . '/index.php' ) ) {
+			file_put_contents( $base_dir . '/index.php', "<?php\nhttp_response_code( 403 );\nexit;\n" );
+		}
 
 		if ( ! is_dir( $probe_dir ) ) {
 			wp_mkdir_p( $probe_dir );
@@ -398,6 +406,7 @@ class WPSG_HTTP_Verifier {
 		}
 
 		$res = self::fetch_loopback( $probe_url, 'GET', array(), $force_fresh );
+		@rmdir( $probe_dir ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_rmdir
 		if ( is_wp_error( $res ) ) {
 			return array( 'verified' => false, 'status' => 'applied_unverified', 'message' => $res->get_error_message() );
 		}
@@ -407,7 +416,7 @@ class WPSG_HTTP_Verifier {
 			return array(
 				'verified' => true,
 				'status'   => 'done',
-				'message'  => __( 'Verified live: Directory probe returned 403 Forbidden. Directory listing is blocked.', 'genioussonu-security-hardening-audit' ),
+				'message'  => __( 'Verified live: Directory probe returned 403 Forbidden. Directory listing is blocked.', 'genioussonu-site-checkup' ),
 			);
 		}
 
@@ -417,7 +426,7 @@ class WPSG_HTTP_Verifier {
 			return array(
 				'verified' => false,
 				'status'   => 'applied_unverified',
-				'message'  => __( 'Directory listing is still active: server returned an index directory listing.', 'genioussonu-security-hardening-audit' ),
+				'message'  => __( 'Directory listing is still active: server returned an index directory listing.', 'genioussonu-site-checkup' ),
 			);
 		}
 
@@ -427,14 +436,14 @@ class WPSG_HTTP_Verifier {
 				'verified' => true,
 				'status'   => 'done',
 				/* translators: %d: HTTP status code */
-				'message'  => sprintf( __( 'Verified live: Server denied directory listing (HTTP %d).', 'genioussonu-security-hardening-audit' ), $res['code'] ),
+				'message'  => sprintf( __( 'Verified live: Server denied directory listing (HTTP %d).', 'genioussonu-site-checkup' ), $res['code'] ),
 			);
 		}
 
 		return array(
 			'verified' => false,
 			'status'   => 'applied_unverified',
-			'message'  => __( 'Directory browsing directive could not be confirmed. Probe did not return 403 Forbidden.', 'genioussonu-security-hardening-audit' ),
+			'message'  => __( 'Directory browsing directive could not be confirmed. Probe did not return 403 Forbidden.', 'genioussonu-site-checkup' ),
 		);
 	}
 
@@ -472,7 +481,7 @@ class WPSG_HTTP_Verifier {
 			return array(
 				'verified' => true,
 				'status'   => 'done',
-				'message'  => __( 'Verified live: Direct web access to .env, wp-config.php, and readme.html is blocked.', 'genioussonu-security-hardening-audit' ),
+				'message'  => __( 'Verified live: Direct web access to .env, wp-config.php, and readme.html is blocked.', 'genioussonu-site-checkup' ),
 			);
 		}
 
@@ -480,7 +489,7 @@ class WPSG_HTTP_Verifier {
 			'verified' => false,
 			'status'   => 'applied_unverified',
 			/* translators: %s: evidence list of files */
-			'message'  => sprintf( __( 'Protection could not be confirmed: %s.', 'genioussonu-security-hardening-audit' ), implode( ', ', $evidence ) ),
+			'message'  => sprintf( __( 'Protection could not be confirmed: %s.', 'genioussonu-site-checkup' ), implode( ', ', $evidence ) ),
 		);
 	}
 
@@ -499,7 +508,7 @@ class WPSG_HTTP_Verifier {
 			return array(
 				'verified' => true,
 				'status'   => 'done',
-				'message'  => __( 'Verified live: Direct xmlrpc.php requests are blocked at server layer (HTTP 403 Forbidden).', 'genioussonu-security-hardening-audit' ),
+				'message'  => __( 'Verified live: Direct xmlrpc.php requests are blocked at server layer (HTTP 403 Forbidden).', 'genioussonu-site-checkup' ),
 			);
 		}
 
@@ -507,7 +516,7 @@ class WPSG_HTTP_Verifier {
 			'verified' => false,
 			'status'   => 'applied_unverified',
 			/* translators: %d: HTTP status code */
-			'message'  => sprintf( __( 'xmlrpc.php block could not be confirmed (server returned HTTP %d, expected 403).', 'genioussonu-security-hardening-audit' ), $res['code'] ),
+			'message'  => sprintf( __( 'xmlrpc.php block could not be confirmed (server returned HTTP %d, expected 403).', 'genioussonu-site-checkup' ), $res['code'] ),
 		);
 	}
 
@@ -518,7 +527,7 @@ class WPSG_HTTP_Verifier {
 	 */
 	private static function verify_uploads_php_denied( $force_fresh ) {
 		$uploads   = wp_upload_dir();
-		$probe_url = trailingslashit( $uploads['baseurl'] ) . 'wpsg-synthetic-probe-deny.php';
+		$probe_url = trailingslashit( $uploads['baseurl'] ) . 'genisich-synthetic-probe-deny.php';
 
 		$res = self::fetch_loopback( $probe_url, 'GET', array(), $force_fresh );
 		if ( is_wp_error( $res ) ) {
@@ -530,7 +539,7 @@ class WPSG_HTTP_Verifier {
 			return array(
 				'verified' => true,
 				'status'   => 'done',
-				'message'  => __( 'Verified live: PHP execution under /uploads/ blocked at server layer (synthetic probe returned 403).', 'genioussonu-security-hardening-audit' ),
+				'message'  => __( 'Verified live: PHP execution under /uploads/ blocked at server layer (synthetic probe returned 403).', 'genioussonu-site-checkup' ),
 			);
 		}
 
@@ -538,7 +547,7 @@ class WPSG_HTTP_Verifier {
 			'verified' => false,
 			'status'   => 'applied_unverified',
 			/* translators: %d: HTTP status code */
-			'message'  => sprintf( __( 'Uploads PHP execution block not confirmed: probe returned HTTP %d (expected 403 Forbidden).', 'genioussonu-security-hardening-audit' ), $res['code'] ),
+			'message'  => sprintf( __( 'Uploads PHP execution block not confirmed: probe returned HTTP %d (expected 403 Forbidden).', 'genioussonu-site-checkup' ), $res['code'] ),
 		);
 	}
 
@@ -546,7 +555,7 @@ class WPSG_HTTP_Verifier {
 	 * 9. Verify Basic Query String Firewall.
 	 */
 	private static function verify_basic_firewall( $force_fresh ) {
-		$probe_url = home_url( '/?wpsg_test_sqli=union+select' );
+		$probe_url = home_url( '/?genisich_test_sqli=union+select' );
 		$res       = self::fetch_loopback( $probe_url, 'GET', array(), $force_fresh );
 
 		if ( is_wp_error( $res ) ) {
@@ -557,7 +566,7 @@ class WPSG_HTTP_Verifier {
 			return array(
 				'verified' => true,
 				'status'   => 'done',
-				'message'  => __( 'Verified live: Malicious SQLi signature query string blocked (HTTP 403 Forbidden).', 'genioussonu-security-hardening-audit' ),
+				'message'  => __( 'Verified live: Malicious SQLi signature query string blocked (HTTP 403 Forbidden).', 'genioussonu-site-checkup' ),
 			);
 		}
 
@@ -565,7 +574,7 @@ class WPSG_HTTP_Verifier {
 			'verified' => false,
 			'status'   => 'applied_unverified',
 			/* translators: %d: HTTP status code */
-			'message'  => sprintf( __( 'Firewall rule not active: test probe returned HTTP %d (expected 403 Forbidden).', 'genioussonu-security-hardening-audit' ), $res['code'] ),
+			'message'  => sprintf( __( 'Firewall rule not active: test probe returned HTTP %d (expected 403 Forbidden).', 'genioussonu-site-checkup' ), $res['code'] ),
 		);
 	}
 
@@ -583,7 +592,7 @@ class WPSG_HTTP_Verifier {
 			return array(
 				'verified' => true,
 				'status'   => 'done',
-				'message'  => __( 'Verified live: Scanner User-Agent request blocked (HTTP 403 Forbidden).', 'genioussonu-security-hardening-audit' ),
+				'message'  => __( 'Verified live: Scanner User-Agent request blocked (HTTP 403 Forbidden).', 'genioussonu-site-checkup' ),
 			);
 		}
 
@@ -591,7 +600,7 @@ class WPSG_HTTP_Verifier {
 			'verified' => false,
 			'status'   => 'applied_unverified',
 			/* translators: %d: HTTP status code */
-			'message'  => sprintf( __( 'Bot filter not active: scanner User-Agent returned HTTP %d (expected 403 Forbidden).', 'genioussonu-security-hardening-audit' ), $res['code'] ),
+			'message'  => sprintf( __( 'Bot filter not active: scanner User-Agent returned HTTP %d (expected 403 Forbidden).', 'genioussonu-site-checkup' ), $res['code'] ),
 		);
 	}
 
@@ -609,14 +618,14 @@ class WPSG_HTTP_Verifier {
 			return array(
 				'verified' => false,
 				'status'   => 'applied_unverified',
-				'message'  => __( 'WordPress version meta tag is still visible in page HTML.', 'genioussonu-security-hardening-audit' ),
+				'message'  => __( 'WordPress version meta tag is still visible in page HTML.', 'genioussonu-site-checkup' ),
 			);
 		}
 
 		return array(
 			'verified' => true,
 			'status'   => 'done',
-			'message'  => __( 'Verified live: WordPress generator meta tag suppressed from HTML output.', 'genioussonu-security-hardening-audit' ),
+			'message'  => __( 'Verified live: WordPress generator meta tag suppressed from HTML output.', 'genioussonu-site-checkup' ),
 		);
 	}
 
@@ -638,7 +647,7 @@ class WPSG_HTTP_Verifier {
 				'status'   => 'done',
 				'message'  => sprintf(
 					/* translators: %s: CSP mode */
-					__( 'Verified live: CSP active in %s mode.', 'genioussonu-security-hardening-audit' ),
+					__( 'Verified live: CSP active in %s mode.', 'genioussonu-site-checkup' ),
 					$has_ro ? 'Report-Only' : 'Enforce'
 				),
 			);
@@ -647,7 +656,7 @@ class WPSG_HTTP_Verifier {
 		return array(
 			'verified' => false,
 			'status'   => 'applied_unverified',
-			'message'  => __( 'Content-Security-Policy header not detected on live HTTP response.', 'genioussonu-security-hardening-audit' ),
+			'message'  => __( 'Content-Security-Policy header not detected on live HTTP response.', 'genioussonu-site-checkup' ),
 		);
 	}
 
@@ -667,7 +676,7 @@ class WPSG_HTTP_Verifier {
 			return array(
 				'verified' => true,
 				'status'   => 'done',
-				'message'  => __( 'Verified live: /.well-known/security.txt responds with valid contact directives.', 'genioussonu-security-hardening-audit' ),
+				'message'  => __( 'Verified live: /.well-known/security.txt responds with valid contact directives.', 'genioussonu-site-checkup' ),
 			);
 		}
 
@@ -675,7 +684,7 @@ class WPSG_HTTP_Verifier {
 			'verified' => false,
 			'status'   => 'applied_unverified',
 			/* translators: %d: HTTP status code */
-			'message'  => sprintf( __( 'security.txt probe returned HTTP %d (expected 200 with Contact directive).', 'genioussonu-security-hardening-audit' ), $res['code'] ),
+			'message'  => sprintf( __( 'security.txt probe returned HTTP %d (expected 200 with Contact directive).', 'genioussonu-site-checkup' ), $res['code'] ),
 		);
 	}
 
@@ -683,17 +692,17 @@ class WPSG_HTTP_Verifier {
 	 * 14. Verify Login URL Rename.
 	 */
 	private static function verify_login_url_rename( $force_fresh ) {
-		$slug = get_option( 'wpsg_login_slug', '' );
+		$slug = get_option( 'genisich_login_slug', '' );
 		if ( empty( $slug ) ) {
 			return array(
 				'verified' => false,
 				'status'   => 'pending',
-				'message'  => __( 'Login URL rename is not configured.', 'genioussonu-security-hardening-audit' ),
+				'message'  => __( 'Login URL rename is not configured.', 'genioussonu-site-checkup' ),
 			);
 		}
 
 		// Probe standard wp-login.php
-		$res = self::fetch_loopback( home_url( '/wp-login.php' ), 'GET', array(), $force_fresh );
+		$res = self::fetch_loopback( site_url( 'wp-login.php', 'login' ), 'GET', array(), $force_fresh );
 		if ( is_wp_error( $res ) ) {
 			return array( 'verified' => false, 'status' => 'applied_unverified', 'message' => $res->get_error_message() );
 		}
@@ -704,7 +713,7 @@ class WPSG_HTTP_Verifier {
 			return array(
 				'verified' => false,
 				'status'   => 'applied_unverified',
-				'message'  => __( 'Direct /wp-login.php access still displays WordPress login form.', 'genioussonu-security-hardening-audit' ),
+				'message'  => __( 'Direct /wp-login.php access still displays WordPress login form.', 'genioussonu-site-checkup' ),
 			);
 		}
 
@@ -712,7 +721,7 @@ class WPSG_HTTP_Verifier {
 			'verified' => true,
 			'status'   => 'done',
 			/* translators: %s: custom login slug */
-			'message'  => sprintf( __( 'Verified live: Direct /wp-login.php access is protected. Custom slug /%s is active.', 'genioussonu-security-hardening-audit' ), esc_html( $slug ) ),
+			'message'  => sprintf( __( 'Verified live: Direct /wp-login.php access is protected. Custom slug /%s is active.', 'genioussonu-site-checkup' ), esc_html( $slug ) ),
 		);
 	}
 
@@ -720,7 +729,7 @@ class WPSG_HTTP_Verifier {
 	 * 15. Verify wp-config PHP Constants via fresh-process diagnostic probe.
 	 */
 	private static function verify_diagnostic_constant( $constant_name, $force_fresh, $expected_value = true ) {
-		$probe_url = home_url( '/wp-json/genioussonu-site-checkup/v1/diagnostic-probe' );
+		$probe_url = rest_url( 'genioussonu-site-checkup/v1/diagnostic-probe' );
 		$res       = self::fetch_loopback( $probe_url, 'GET', array(), $force_fresh );
 
 		if ( is_wp_error( $res ) ) {
@@ -732,7 +741,7 @@ class WPSG_HTTP_Verifier {
 						'verified' => true,
 						'status'   => 'done',
 						/* translators: 1: constant name, 2: value */
-						'message'  => sprintf( __( 'Constant %1$s is verified in current process (%2$s).', 'genioussonu-security-hardening-audit' ), $constant_name, $val ? 'true' : 'false' ),
+						'message'  => sprintf( __( 'Constant %1$s is verified in current process (%2$s).', 'genioussonu-site-checkup' ), $constant_name, $val ? 'true' : 'false' ),
 					);
 				}
 			}
@@ -747,7 +756,7 @@ class WPSG_HTTP_Verifier {
 					'verified' => true,
 					'status'   => 'done',
 					/* translators: 1: constant name, 2: value */
-					'message'  => sprintf( __( 'Verified live in fresh process: %1$s is set to %2$s.', 'genioussonu-security-hardening-audit' ), $constant_name, $actual ? 'true' : 'false' ),
+					'message'  => sprintf( __( 'Verified live in fresh process: %1$s is set to %2$s.', 'genioussonu-site-checkup' ), $constant_name, $actual ? 'true' : 'false' ),
 				);
 			}
 		}
@@ -756,7 +765,7 @@ class WPSG_HTTP_Verifier {
 			'verified' => false,
 			'status'   => 'applied_unverified',
 			/* translators: %s: constant name */
-			'message'  => sprintf( __( 'Constant %s could not be verified in fresh runtime process.', 'genioussonu-security-hardening-audit' ), $constant_name ),
+			'message'  => sprintf( __( 'Constant %s could not be verified in fresh runtime process.', 'genioussonu-site-checkup' ), $constant_name ),
 		);
 	}
 
@@ -765,7 +774,7 @@ class WPSG_HTTP_Verifier {
 	 */
 	private static function verify_user_enumeration( $force_fresh ) {
 		$res_author = self::fetch_loopback( home_url( '/?author=1' ), 'GET', array(), $force_fresh );
-		$res_rest   = self::fetch_loopback( home_url( '/wp-json/wp/v2/users' ), 'GET', array(), $force_fresh );
+		$res_rest   = self::fetch_loopback( rest_url( 'wp/v2/users' ), 'GET', array(), $force_fresh );
 
 		$author_blocked = ( ! is_wp_error( $res_author ) && ( 403 === $res_author['code'] || 301 === $res_author['code'] || 302 === $res_author['code'] || 200 !== $res_author['code'] ) );
 		$rest_blocked   = ( ! is_wp_error( $res_rest ) && ( 401 === $res_rest['code'] || 403 === $res_rest['code'] ) );
@@ -774,14 +783,14 @@ class WPSG_HTTP_Verifier {
 			return array(
 				'verified' => true,
 				'status'   => 'done',
-				'message'  => __( 'Verified live: Author query and unauthenticated user REST endpoints are protected.', 'genioussonu-security-hardening-audit' ),
+				'message'  => __( 'Verified live: Author query and unauthenticated user REST endpoints are protected.', 'genioussonu-site-checkup' ),
 			);
 		}
 
 		return array(
 			'verified' => false,
 			'status'   => 'applied_unverified',
-			'message'  => __( 'User enumeration protection could not be verified in live checks.', 'genioussonu-security-hardening-audit' ),
+			'message'  => __( 'User enumeration protection could not be verified in live checks.', 'genioussonu-site-checkup' ),
 		);
 	}
 }

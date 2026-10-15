@@ -3,7 +3,7 @@
  * Weekly Changelog Digest
  *
  * Aggregates pending plugin and theme updates from WordPress update transients,
- * extracts available changelog notes, delivers weekly alerts via WPSG_Alert_Dispatcher,
+ * extracts available changelog notes, delivers weekly alerts via GENISICH_Alert_Dispatcher,
  * and renders live update intelligence in the dashboard.
  *
  * @package GeniousSonu_Site_Checkup
@@ -18,26 +18,26 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /**
- * Class WPSG_Changelog_Digest
+ * Class GENISICH_Changelog_Digest
  */
-class WPSG_Changelog_Digest {
+class GENISICH_Changelog_Digest {
 
 	/**
 	 * Hook name for scheduled weekly cron.
 	 */
-	const CRON_HOOK = 'wpsg_weekly_changelog_digest';
+	const CRON_HOOK = 'genisich_weekly_changelog_digest';
 
 	/**
 	 * Singleton instance.
 	 *
-	 * @var WPSG_Changelog_Digest|null
+	 * @var GENISICH_Changelog_Digest|null
 	 */
 	private static $instance = null;
 
 	/**
 	 * Get singleton instance.
 	 *
-	 * @return WPSG_Changelog_Digest
+	 * @return GENISICH_Changelog_Digest
 	 */
 	public static function get_instance() {
 		if ( null === self::$instance ) {
@@ -142,14 +142,14 @@ class WPSG_Changelog_Digest {
 			return false;
 		}
 
-		if ( class_exists( 'WPSG_Alert_Dispatcher' ) ) {
+		if ( class_exists( 'GENISICH_Alert_Dispatcher' ) ) {
 			$total = $digest['summary']['total_updates'];
 			$msg   = sprintf(
 				/* translators: %d: total available updates */
-				__( 'Weekly Changelog Digest: %d update(s) available for installed plugins and themes.', 'genioussonu-security-hardening-audit' ),
+				__( 'Weekly Changelog Digest: %d update(s) available for installed plugins and themes.', 'genioussonu-site-checkup' ),
 				$total
 			);
-			return WPSG_Alert_Dispatcher::dispatch( 'weekly_changelog_digest', $msg, $digest['items'] );
+			return GENISICH_Alert_Dispatcher::dispatch( 'weekly_changelog_digest', $msg, $digest['items'] );
 		}
 
 		return false;

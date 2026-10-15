@@ -18,21 +18,21 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /**
- * Class WPSG_Session_Manager
+ * Class GENISICH_Session_Manager
  */
-class WPSG_Session_Manager {
+class GENISICH_Session_Manager {
 
 	/**
 	 * Singleton instance.
 	 *
-	 * @var WPSG_Session_Manager|null
+	 * @var GENISICH_Session_Manager|null
 	 */
 	private static $instance = null;
 
 	/**
 	 * Get singleton instance.
 	 *
-	 * @return WPSG_Session_Manager
+	 * @return GENISICH_Session_Manager
 	 */
 	public static function get_instance() {
 		if ( null === self::$instance ) {
@@ -119,7 +119,7 @@ class WPSG_Session_Manager {
 			if ( ! current_user_can( 'edit_users' ) ) {
 				return array(
 					'success' => false,
-					'message' => __( 'Permission denied. You cannot modify sessions for other users.', 'genioussonu-security-hardening-audit' ),
+					'message' => __( 'Permission denied. You cannot modify sessions for other users.', 'genioussonu-site-checkup' ),
 				);
 			}
 		}
@@ -127,7 +127,7 @@ class WPSG_Session_Manager {
 		if ( ! class_exists( 'WP_Session_Tokens' ) ) {
 			return array(
 				'success' => false,
-				'message' => __( 'WP_Session_Tokens not available.', 'genioussonu-security-hardening-audit' ),
+				'message' => __( 'WP_Session_Tokens not available.', 'genioussonu-site-checkup' ),
 			);
 		}
 
@@ -138,20 +138,20 @@ class WPSG_Session_Manager {
 		if ( ! isset( $sessions[ $verifier ] ) ) {
 			return array(
 				'success' => false,
-				'message' => __( 'Specified session not found for this user account.', 'genioussonu-security-hardening-audit' ),
+				'message' => __( 'Specified session not found for this user account.', 'genioussonu-site-checkup' ),
 			);
 		}
 
 		$manager->destroy( $verifier );
 
 		// If cross-user destruction, dispatch security alert.
-		if ( $current_user_id !== $target_user_id && class_exists( 'WPSG_Alert_Dispatcher' ) ) {
+		if ( $current_user_id !== $target_user_id && class_exists( 'GENISICH_Alert_Dispatcher' ) ) {
 			$target_user = get_userdata( $target_user_id );
-			WPSG_Alert_Dispatcher::dispatch(
+			GENISICH_Alert_Dispatcher::dispatch(
 				'session_terminated',
 				sprintf(
 					/* translators: 1: admin user, 2: target user */
-					__( 'Admin user #%1$d terminated a remote session for user "%2$s".', 'genioussonu-security-hardening-audit' ),
+					__( 'Admin user #%1$d terminated a remote session for user "%2$s".', 'genioussonu-site-checkup' ),
 					$current_user_id,
 					$target_user ? $target_user->user_login : $target_user_id
 				),
@@ -161,7 +161,7 @@ class WPSG_Session_Manager {
 
 		return array(
 			'success' => true,
-			'message' => __( 'Session terminated successfully.', 'genioussonu-security-hardening-audit' ),
+			'message' => __( 'Session terminated successfully.', 'genioussonu-site-checkup' ),
 		);
 	}
 
@@ -178,12 +178,12 @@ class WPSG_Session_Manager {
 		if ( $current_user_id !== $target_user_id && ! current_user_can( 'edit_users' ) ) {
 			return array(
 				'success' => false,
-				'message' => __( 'Permission denied.', 'genioussonu-security-hardening-audit' ),
+				'message' => __( 'Permission denied.', 'genioussonu-site-checkup' ),
 			);
 		}
 
 		if ( ! class_exists( 'WP_Session_Tokens' ) ) {
-			return array( 'success' => false, 'message' => __( 'WP_Session_Tokens not available.', 'genioussonu-security-hardening-audit' ) );
+			return array( 'success' => false, 'message' => __( 'WP_Session_Tokens not available.', 'genioussonu-site-checkup' ) );
 		}
 
 		$manager = WP_Session_Tokens::get_instance( $target_user_id );
@@ -197,7 +197,7 @@ class WPSG_Session_Manager {
 
 		return array(
 			'success' => true,
-			'message' => __( 'All other sessions have been logged out.', 'genioussonu-security-hardening-audit' ),
+			'message' => __( 'All other sessions have been logged out.', 'genioussonu-site-checkup' ),
 		);
 	}
 
@@ -267,21 +267,21 @@ class WPSG_Session_Manager {
 	public static function verify_password_and_grant_reauth( $password ) {
 		$current_user = wp_get_current_user();
 		if ( ! $current_user || ! $current_user->exists() ) {
-			return new WP_Error( 'not_authenticated', __( 'User session not found.', 'genioussonu-security-hardening-audit' ), array( 'status' => 401 ) );
+			return new WP_Error( 'not_authenticated', __( 'User session not found.', 'genioussonu-site-checkup' ), array( 'status' => 401 ) );
 		}
 
-		$client_ip = class_exists( 'WPSG_Login_Guard' ) ? WPSG_Login_Guard::get_client_ip() : '127.0.0.1';
-		$rate_key  = class_exists( 'WPSG_Login_Guard' ) ? WPSG_Login_Guard::get_rate_key( $client_ip, $current_user->user_login ) : 'rl_' . $client_ip;
+		$client_ip = class_exists( 'GENISICH_Login_Guard' ) ? GENISICH_Login_Guard::get_client_ip() : '127.0.0.1';
+		$rate_key  = class_exists( 'GENISICH_Login_Guard' ) ? GENISICH_Login_Guard::get_rate_key( $client_ip, $current_user->user_login ) : 'rl_' . $client_ip;
 
 		// 1. Check if user or IP is currently locked out!
-		if ( class_exists( 'WPSG_Login_Guard' ) ) {
-			$lockout = WPSG_Login_Guard::check_lockout( $rate_key );
+		if ( class_exists( 'GENISICH_Login_Guard' ) ) {
+			$lockout = GENISICH_Login_Guard::check_lockout( $rate_key );
 			if ( $lockout['is_locked'] ) {
 				return new WP_Error(
-					'wpsg_locked_out',
+					'genisich_locked_out',
 					sprintf(
 						/* translators: %d: minutes until retry allowed */
-						__( 'Too many failed attempts. Please try again in %d minute(s).', 'genioussonu-security-hardening-audit' ),
+						__( 'Too many failed attempts. Please try again in %d minute(s).', 'genioussonu-site-checkup' ),
 						max( 1, (int) ceil( $lockout['remaining_seconds'] / 60 ) )
 					),
 					array( 'status' => 429 )
@@ -292,13 +292,13 @@ class WPSG_Session_Manager {
 		// 2. Validate password
 		if ( ! wp_check_password( $password, $current_user->user_pass, $current_user->ID ) ) {
 			// Record failure in the exact same lockout database
-			if ( class_exists( 'WPSG_Login_Guard' ) ) {
-				WPSG_Login_Guard::record_failure( $client_ip, $current_user->user_login );
+			if ( class_exists( 'GENISICH_Login_Guard' ) ) {
+				GENISICH_Login_Guard::record_failure( $client_ip, $current_user->user_login );
 			}
 
 			return new WP_Error(
 				'invalid_password',
-				__( 'Incorrect administrator password.', 'genioussonu-security-hardening-audit' ),
+				__( 'Incorrect administrator password.', 'genioussonu-site-checkup' ),
 				array( 'status' => 403 )
 			);
 		}
@@ -307,11 +307,11 @@ class WPSG_Session_Manager {
 		$random_token   = wp_generate_password( 32, false, false );
 		$session_token  = function_exists( 'wp_get_session_token' ) ? wp_get_session_token() : 'default_session';
 		$user_pass_salt = substr( (string) $current_user->user_pass, 0, 16 );
-		$auth_salt      = defined( 'AUTH_SALT' ) ? AUTH_SALT : 'wpsg_salt';
+		$auth_salt      = function_exists( 'wp_salt' ) ? wp_salt( 'auth' ) : 'genisich_salt';
 		$token_hash     = hash_hmac( 'sha256', $random_token, $session_token . $user_pass_salt . $auth_salt );
 
 		// Store in transient for the 30-minute trusted window.
-		$transient_key = 'wpsg_reauth_' . $current_user->ID . '_' . substr( $token_hash, 0, 32 );
+		$transient_key = 'genisich_reauth_' . $current_user->ID . '_' . substr( $token_hash, 0, 32 );
 		$payload = array(
 			'token_hash' => $token_hash,
 			'user_id'    => $current_user->ID,
@@ -325,7 +325,7 @@ class WPSG_Session_Manager {
 			'success'      => true,
 			'reauth_token' => $random_token,
 			'expires_in'   => self::REAUTH_WINDOW_SECONDS,
-			'message'      => __( 'Password verified successfully.', 'genioussonu-security-hardening-audit' ),
+			'message'      => __( 'Password verified successfully.', 'genioussonu-site-checkup' ),
 		);
 	}
 
@@ -349,16 +349,16 @@ class WPSG_Session_Manager {
 
 		$session_token  = function_exists( 'wp_get_session_token' ) ? wp_get_session_token() : 'default_session';
 		$user_pass_salt = substr( (string) $current_user->user_pass, 0, 16 );
-		$auth_salt      = defined( 'AUTH_SALT' ) ? AUTH_SALT : 'wpsg_salt';
+		$auth_salt      = function_exists( 'wp_salt' ) ? wp_salt( 'auth' ) : 'genisich_salt';
 		$token_hash     = hash_hmac( 'sha256', $token, $session_token . $user_pass_salt . $auth_salt );
 
-		$transient_key = 'wpsg_reauth_' . $current_user->ID . '_' . substr( $token_hash, 0, 32 );
+		$transient_key = 'genisich_reauth_' . $current_user->ID . '_' . substr( $token_hash, 0, 32 );
 		$stored        = get_transient( $transient_key );
 
 		// Also check legacy token hash format (without user_pass_salt) for backward compatibility
 		if ( empty( $stored ) ) {
 			$legacy_hash = hash_hmac( 'sha256', $token, $session_token . $auth_salt );
-			$legacy_key  = 'wpsg_reauth_' . $current_user->ID . '_' . substr( $legacy_hash, 0, 32 );
+			$legacy_key  = 'genisich_reauth_' . $current_user->ID . '_' . substr( $legacy_hash, 0, 32 );
 			$stored      = get_transient( $legacy_key );
 			if ( ! empty( $stored ) ) {
 				$transient_key = $legacy_key;

@@ -1,7 +1,7 @@
 /**
  * GeniousSonu Site Checkup Client Report Helper
  *
- * @package SiteCheckupPro
+ * @package GeniousSonu_Site_Checkup
  * @version 1.0.0
  */
 

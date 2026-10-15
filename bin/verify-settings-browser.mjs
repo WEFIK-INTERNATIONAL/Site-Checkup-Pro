@@ -73,7 +73,7 @@ async function main() {
     console.log('Opening Settings modal...');
     const openRes = await send('Runtime.evaluate', {
         expression: `
-            const btn = document.querySelector('#wpsg-btn-open-settings') || document.querySelector('#wpsg-btn-trigger-settings');
+            const btn = document.querySelector('#genisich-btn-open-settings') || document.querySelector('#genisich-btn-trigger-settings');
             if (btn) {
                 btn.click();
                 'opened';
@@ -90,20 +90,20 @@ async function main() {
     const fillRes = await send('Runtime.evaluate', {
         expression: `
             (() => {
-                const ghsaOptin = document.querySelector('#wpsg-setting-ghsa-optin');
-                const ghsaKey = document.querySelector('#wpsg-setting-ghsa-key');
+                const ghsaOptin = document.querySelector('#genisich-setting-ghsa-optin');
+                const ghsaKey = document.querySelector('#genisich-setting-ghsa-key');
 
-                const osvOptin = document.querySelector('#wpsg-setting-osv-optin');
-                const osvKey = document.querySelector('#wpsg-setting-osv-key');
+                const osvOptin = document.querySelector('#genisich-setting-osv-optin');
+                const osvKey = document.querySelector('#genisich-setting-osv-key');
 
-                const nvdOptin = document.querySelector('#wpsg-setting-nvd-optin');
-                const nvdKey = document.querySelector('#wpsg-setting-nvd-key');
+                const nvdOptin = document.querySelector('#genisich-setting-nvd-optin');
+                const nvdKey = document.querySelector('#genisich-setting-nvd-key');
 
-                const cisaOptin = document.querySelector('#wpsg-setting-cisa-kev-optin');
-                const cisaKey = document.querySelector('#wpsg-setting-cisa-kev-key');
+                const cisaOptin = document.querySelector('#genisich-setting-cisa-kev-optin');
+                const cisaKey = document.querySelector('#genisich-setting-cisa-kev-key');
 
-                const wpscanOptin = document.querySelector('#wpsg-setting-wpscan-optin');
-                const wpscanKey = document.querySelector('#wpsg-setting-wpscan-token');
+                const wpscanOptin = document.querySelector('#genisich-setting-wpscan-optin');
+                const wpscanKey = document.querySelector('#genisich-setting-wpscan-token');
 
                 if (!ghsaOptin || !osvOptin || !nvdOptin || !cisaOptin || !wpscanOptin) {
                     return { error: 'Some optin checkboxes were not found in DOM' };
@@ -124,7 +124,7 @@ async function main() {
                 wpscanOptin.checked = true;
                 wpscanKey.value = 'wpscan_liveBrowserTestKey5';
 
-                const saveBtn = document.querySelector('#wpsg-btn-save-settings');
+                const saveBtn = document.querySelector('#genisich-btn-save-settings');
                 if (saveBtn) {
                     saveBtn.click();
                     return { status: 'saving_clicked' };
@@ -141,7 +141,7 @@ async function main() {
     for (let i = 0; i < 30; i++) {
         await new Promise(r => setTimeout(r, 500));
         const statusCheck = await send('Runtime.evaluate', {
-            expression: `document.querySelector('#wpsg-settings-save-status')?.textContent || ''`,
+            expression: `document.querySelector('#genisich-settings-save-status')?.textContent || ''`,
             returnByValue: true
         });
         const txt = statusCheck.result?.value || '';
@@ -163,7 +163,7 @@ async function main() {
     console.log('Reopening Settings modal to check persisted values...');
     await send('Runtime.evaluate', {
         expression: `
-            const btn = document.querySelector('#wpsg-btn-open-settings') || document.querySelector('#wpsg-btn-trigger-settings');
+            const btn = document.querySelector('#genisich-btn-open-settings') || document.querySelector('#genisich-btn-trigger-settings');
             if (btn) btn.click();
         `
     });
@@ -183,24 +183,24 @@ async function main() {
                 };
                 return {
                     ghsa: {
-                        checked: getChecked('#wpsg-setting-ghsa-optin'),
-                        status: getStatus('#wpsg-ghsa-masked-status')
+                        checked: getChecked('#genisich-setting-ghsa-optin'),
+                        status: getStatus('#genisich-ghsa-masked-status')
                     },
                     osv: {
-                        checked: getChecked('#wpsg-setting-osv-optin'),
-                        status: getStatus('#wpsg-osv-masked-status')
+                        checked: getChecked('#genisich-setting-osv-optin'),
+                        status: getStatus('#genisich-osv-masked-status')
                     },
                     nvd: {
-                        checked: getChecked('#wpsg-setting-nvd-optin'),
-                        status: getStatus('#wpsg-nvd-masked-status')
+                        checked: getChecked('#genisich-setting-nvd-optin'),
+                        status: getStatus('#genisich-nvd-masked-status')
                     },
                     cisa_kev: {
-                        checked: getChecked('#wpsg-setting-cisa-kev-optin'),
-                        status: getStatus('#wpsg-cisa-kev-masked-status')
+                        checked: getChecked('#genisich-setting-cisa-kev-optin'),
+                        status: getStatus('#genisich-cisa-kev-masked-status')
                     },
                     wpscan: {
-                        checked: getChecked('#wpsg-setting-wpscan-optin'),
-                        status: getStatus('#wpsg-wpscan-masked-status')
+                        checked: getChecked('#genisich-setting-wpscan-optin'),
+                        status: getStatus('#genisich-wpscan-masked-status')
                     }
                 };
             })()

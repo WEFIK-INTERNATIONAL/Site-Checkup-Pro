@@ -17,26 +17,26 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /**
- * Class WPSG_Environment_Badge
+ * Class GENISICH_Environment_Badge
  */
-class WPSG_Environment_Badge {
+class GENISICH_Environment_Badge {
 
 	/**
 	 * Option key for stored environment type.
 	 */
-	const OPTION_KEY = 'wpsg_environment_type';
+	const OPTION_KEY = 'genisich_environment_type';
 
 	/**
 	 * Singleton instance.
 	 *
-	 * @var WPSG_Environment_Badge|null
+	 * @var GENISICH_Environment_Badge|null
 	 */
 	private static $instance = null;
 
 	/**
 	 * Get singleton instance.
 	 *
-	 * @return WPSG_Environment_Badge
+	 * @return GENISICH_Environment_Badge
 	 */
 	public static function get_instance() {
 		if ( null === self::$instance ) {
@@ -160,31 +160,31 @@ class WPSG_Environment_Badge {
 		$confirmed = self::is_confirmed();
 
 		$labels = array(
-			'production'  => __( 'Production', 'genioussonu-security-hardening-audit' ),
-			'staging'     => __( 'Staging', 'genioussonu-security-hardening-audit' ),
-			'development' => __( 'Development', 'genioussonu-security-hardening-audit' ),
+			'production'  => __( 'Production', 'genioussonu-site-checkup' ),
+			'staging'     => __( 'Staging', 'genioussonu-site-checkup' ),
+			'development' => __( 'Development', 'genioussonu-site-checkup' ),
 		);
 
 		$label = isset( $labels[ $env ] ) ? $labels[ $env ] : ucfirst( $env );
 		/* translators: %s: environment name */
-		$confirmed_title = sprintf( __( 'Site Environment: %s', 'genioussonu-security-hardening-audit' ), $label );
+		$confirmed_title = sprintf( __( 'Site Environment: %s', 'genioussonu-site-checkup' ), $label );
 		/* translators: %s: environment name */
-		$unconfirmed_title = sprintf( __( 'Suggested Environment: %s (Unconfirmed)', 'genioussonu-security-hardening-audit' ), $label );
+		$unconfirmed_title = sprintf( __( 'Suggested Environment: %s (Unconfirmed)', 'genioussonu-site-checkup' ), $label );
 
 		$title = sprintf(
-			'<span class="wpsg-adminbar-badge wpsg-badge-%1$s" title="%2$s"><span class="wpsg-badge-dot"></span>%3$s%4$s</span>',
+			'<span class="genisich-adminbar-badge genisich-badge-%1$s" title="%2$s"><span class="genisich-badge-dot"></span>%3$s%4$s</span>',
 			esc_attr( $env ),
 			esc_attr( $confirmed ? $confirmed_title : $unconfirmed_title ),
 			esc_html( $label ),
-			$confirmed ? '' : ' <span class="wpsg-unconfirmed-mark">?</span>'
+			$confirmed ? '' : ' <span class="genisich-unconfirmed-mark">?</span>'
 		);
 
 		$wp_admin_bar->add_node( array(
-			'id'    => 'wpsg-env-badge',
+			'id'    => 'genisich-env-badge',
 			'title' => $title,
 			'href'  => admin_url( 'admin.php?page=genioussonu-site-checkup#settings' ),
 			'meta'  => array(
-				'class' => 'wpsg-env-badge-item',
+				'class' => 'genisich-env-badge-item',
 			),
 		) );
 	}
@@ -196,21 +196,21 @@ class WPSG_Environment_Badge {
 		if ( ! is_admin_bar_showing() ) {
 			return;
 		}
-		$handle = 'wpsg-environment-badge-styles';
-		wp_register_style( $handle, false, array(), WPSG_VERSION );
+		$handle = 'genisich-environment-badge-styles';
+		wp_register_style( $handle, false, array(), GENISICH_VERSION );
 		wp_enqueue_style( $handle );
 		wp_add_inline_style(
 			$handle,
-			'#wpadminbar .wpsg-env-badge-item > a { padding: 0 8px !important; display: flex !important; align-items: center !important; }' .
-			'.wpsg-adminbar-badge { display: inline-flex; align-items: center; gap: 5px; font-size: 11px; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; padding: 2px 7px; border-radius: 4px; line-height: 1.4; }' .
-			'.wpsg-badge-dot { width: 6px; height: 6px; border-radius: 50%; display: inline-block; }' .
-			'.wpsg-badge-production { background: rgba(239, 68, 68, 0.18); color: #fca5a5; border: 1px solid rgba(239, 68, 68, 0.4); }' .
-			'.wpsg-badge-production .wpsg-badge-dot { background: #ef4444; box-shadow: 0 0 6px #ef4444; }' .
-			'.wpsg-badge-staging { background: rgba(245, 158, 11, 0.18); color: #fde68a; border: 1px solid rgba(245, 158, 11, 0.4); }' .
-			'.wpsg-badge-staging .wpsg-badge-dot { background: #f59e0b; box-shadow: 0 0 6px #f59e0b; }' .
-			'.wpsg-badge-development { background: rgba(107, 114, 128, 0.22); color: #e5e7eb; border: 1px solid rgba(156, 163, 175, 0.35); }' .
-			'.wpsg-badge-development .wpsg-badge-dot { background: #9ca3af; }' .
-			'.wpsg-unconfirmed-mark { font-size: 10px; opacity: 0.75; margin-left: 2px; }'
+			'#wpadminbar .genisich-env-badge-item > a { padding: 0 8px !important; display: flex !important; align-items: center !important; }' .
+			'.genisich-adminbar-badge { display: inline-flex; align-items: center; gap: 5px; font-size: 11px; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; padding: 2px 7px; border-radius: 4px; line-height: 1.4; }' .
+			'.genisich-badge-dot { width: 6px; height: 6px; border-radius: 50%; display: inline-block; }' .
+			'.genisich-badge-production { background: rgba(239, 68, 68, 0.18); color: #fca5a5; border: 1px solid rgba(239, 68, 68, 0.4); }' .
+			'.genisich-badge-production .genisich-badge-dot { background: #ef4444; box-shadow: 0 0 6px #ef4444; }' .
+			'.genisich-badge-staging { background: rgba(245, 158, 11, 0.18); color: #fde68a; border: 1px solid rgba(245, 158, 11, 0.4); }' .
+			'.genisich-badge-staging .genisich-badge-dot { background: #f59e0b; box-shadow: 0 0 6px #f59e0b; }' .
+			'.genisich-badge-development { background: rgba(107, 114, 128, 0.22); color: #e5e7eb; border: 1px solid rgba(156, 163, 175, 0.35); }' .
+			'.genisich-badge-development .genisich-badge-dot { background: #9ca3af; }' .
+			'.genisich-unconfirmed-mark { font-size: 10px; opacity: 0.75; margin-left: 2px; }'
 		);
 	}
 }

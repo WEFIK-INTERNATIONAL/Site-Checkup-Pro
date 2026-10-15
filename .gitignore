@@ -1,7 +1,7 @@
 # Build and distribution artifacts
 build/
 genioussonu-site-checkup-*.zip
-genioussonu-security-hardening-audit-*.zip
+genioussonu-site-checkup-*.zip
 *.log
 *.tmp
 .DS_Store

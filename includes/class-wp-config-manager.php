@@ -17,9 +17,9 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /**
- * Class WPSG_Wp_Config_Manager
+ * Class GENISICH_Wp_Config_Manager
  */
-class WPSG_Wp_Config_Manager {
+class GENISICH_Wp_Config_Manager {
 
 	/**
 	 * Marker comment for injected constants.
@@ -33,6 +33,7 @@ class WPSG_Wp_Config_Manager {
 	 * @return string|false
 	 */
 	public static function get_config_path() {
+		// WordPress core provides no API function to locate wp-config.php; ABSPATH and dirname(ABSPATH) are the canonical locations.
 		if ( file_exists( ABSPATH . 'wp-config.php' ) ) {
 			return ABSPATH . 'wp-config.php';
 		}
@@ -55,25 +56,51 @@ class WPSG_Wp_Config_Manager {
 	}
 
 	/**
-	 * Create timestamped safety backup of wp-config.php.
+	 * Write content atomically to wp-config.php with in-memory rollback.
+	 * Never persists backups to disk or uploads.
 	 *
-	 * @return string|false Path to backup or false.
+	 * @param string $config_path Path to wp-config.php.
+	 * @param string $new_content New content to write.
+	 * @param string $original_content Original content held in memory.
+	 * @return bool True on success, false on failure.
 	 */
-	public static function backup_config() {
-		$config_path = self::get_config_path();
-		if ( ! $config_path || ! file_exists( $config_path ) ) {
+	private static function write_atomically( $config_path, $new_content, $original_content ) {
+		$dir       = dirname( $config_path );
+		$temp_path = $dir . '/.wp-config-temp-' . wp_generate_password( 16, false, false ) . '.tmp';
+
+		// Write to temp file in the same directory for same-filesystem atomic rename.
+		$written = file_put_contents( $temp_path, $new_content );
+		if ( false === $written ) {
+			if ( file_exists( $temp_path ) ) {
+				wp_delete_file( $temp_path );
+			}
 			return false;
 		}
 
-		$backup_dir  = WPSG_Htaccess_Manager::get_backup_dir();
-		$token       = wp_generate_password( 32, false, false );
-		$backup_file = $backup_dir . 'wp-config-' . gmdate( 'Ymd-His' ) . '-' . $token . '.bak';
-
-		if ( copy( $config_path, $backup_file ) ) {
-			return $backup_file;
+		// Validate temp file: must not be empty, must begin with PHP tag, must preserve basic config structure.
+		$temp_size = filesize( $temp_path );
+		if ( $temp_size < 100 || false === strpos( $new_content, '<?php' ) ) {
+			wp_delete_file( $temp_path );
+			return false;
 		}
 
-		return false;
+		// Perform atomic rename.
+		// phpcs:ignore WordPress.WP.AlternativeFunctions.rename_rename -- Atomic rename on same filesystem prevents corrupt half-written wp-config.php.
+		if ( ! @rename( $temp_path, $config_path ) ) {
+			// If rename fails, clean up temp file and restore original from memory.
+			if ( file_exists( $temp_path ) ) {
+				wp_delete_file( $temp_path );
+			}
+			file_put_contents( $config_path, $original_content );
+			return false;
+		}
+
+		// Ensure temp file is removed right after verification.
+		if ( file_exists( $temp_path ) ) {
+			wp_delete_file( $temp_path );
+		}
+
+		return true;
 	}
 
 	/**
@@ -87,7 +114,7 @@ class WPSG_Wp_Config_Manager {
 		if ( ! $config_path || ! wp_is_writable( $config_path ) ) {
 			return array(
 				'success' => false,
-				'message' => __( 'wp-config.php is not writable or could not be located.', 'genioussonu-security-hardening-audit' ),
+				'message' => __( 'wp-config.php is not writable or could not be located.', 'genioussonu-site-checkup' ),
 			);
 		}
 
@@ -103,20 +130,20 @@ class WPSG_Wp_Config_Manager {
 		if ( empty( $clean ) ) {
 			return array(
 				'success' => false,
-				'message' => __( 'No valid security constants specified.', 'genioussonu-security-hardening-audit' ),
+				'message' => __( 'No valid security constants specified.', 'genioussonu-site-checkup' ),
 			);
 		}
 
-		// Backup first.
-		$backup_path = self::backup_config();
-		if ( ! $backup_path ) {
+		// Hold original in memory during the write (no on-disk backup persistence).
+		$original_content = file_get_contents( $config_path );
+		if ( false === $original_content ) {
 			return array(
 				'success' => false,
-				'message' => __( 'Could not create safety backup of wp-config.php.', 'genioussonu-security-hardening-audit' ),
+				'message' => __( 'Could not read wp-config.php content into memory.', 'genioussonu-site-checkup' ),
 			);
 		}
 
-		$content = file_get_contents( $config_path );
+		$content = $original_content;
 
 		// Remove existing marker blocks if present (both current and legacy).
 		$legacy_pattern = '/\/\* BEGIN SiteCheckupPro-Config \*\/.*?\/\* END SiteCheckupPro-Config \*\/\n?/s';
@@ -141,20 +168,16 @@ class WPSG_Wp_Config_Manager {
 			$new_content = preg_replace( '/^<\?php\s+/m', "<?php\n" . $block, $content, 1 );
 		}
 
-		$written = file_put_contents( $config_path, $new_content );
-
-		if ( false === $written ) {
-			// Rollback.
-			copy( $backup_path, $config_path );
+		if ( ! self::write_atomically( $config_path, $new_content, $original_content ) ) {
 			return array(
 				'success' => false,
-				'message' => __( 'Failed to write updated constants to wp-config.php. Rolled back.', 'genioussonu-security-hardening-audit' ),
+				'message' => __( 'Failed to write updated constants to wp-config.php. Restored from memory.', 'genioussonu-site-checkup' ),
 			);
 		}
 
 		return array(
 			'success' => true,
-			'message' => __( 'Security constants updated successfully in wp-config.php.', 'genioussonu-security-hardening-audit' ),
+			'message' => __( 'Security constants updated successfully in wp-config.php.', 'genioussonu-site-checkup' ),
 		);
 	}
 
@@ -168,20 +191,20 @@ class WPSG_Wp_Config_Manager {
 		if ( ! $config_path || ! wp_is_writable( $config_path ) ) {
 			return array(
 				'success' => false,
-				'message' => __( 'wp-config.php is not writable.', 'genioussonu-security-hardening-audit' ),
+				'message' => __( 'wp-config.php is not writable.', 'genioussonu-site-checkup' ),
 			);
 		}
 
-		// Safety backup.
-		$backup_path = self::backup_config();
-		if ( ! $backup_path ) {
+		// Hold original in memory (no disk backups persisted).
+		$original_content = file_get_contents( $config_path );
+		if ( false === $original_content ) {
 			return array(
 				'success' => false,
-				'message' => __( 'Could not create safety backup of wp-config.php.', 'genioussonu-security-hardening-audit' ),
+				'message' => __( 'Could not read wp-config.php into memory.', 'genioussonu-site-checkup' ),
 			);
 		}
 
-		$content = file_get_contents( $config_path );
+		$content = $original_content;
 
 		$salts = array(
 			'AUTH_KEY',
@@ -194,8 +217,9 @@ class WPSG_Wp_Config_Manager {
 			'NONCE_SALT',
 		);
 
-		// Generate cryptographically secure salts without quotes or backreferences.
+		// Generate cryptographically secure salts locally without quoting or backreference flaws.
 		foreach ( $salts as $salt_key ) {
+			// Generate 64 characters of random characters locally.
 			$new_salt = wp_generate_password( 64, true, false );
 
 			// Replace existing define statement on its own line safely without preg backreference issues.
@@ -207,21 +231,19 @@ class WPSG_Wp_Config_Manager {
 			}
 		}
 
-		$written = file_put_contents( $config_path, $content );
-
-		if ( false === $written ) {
-			copy( $backup_path, $config_path );
+		if ( ! self::write_atomically( $config_path, $content, $original_content ) ) {
 			return array(
 				'success' => false,
-				'message' => __( 'Failed to write updated salts. Restored from backup.', 'genioussonu-security-hardening-audit' ),
+				'message' => __( 'Failed to write updated salts. Restored from memory.', 'genioussonu-site-checkup' ),
 			);
 		}
 
-		update_option( 'wpsg_salts_last_rotated', time() );
+		// Record rotation timestamp only. Never log or return old or new key material.
+		update_option( 'genisich_salts_last_rotated', time() );
 
 		return array(
 			'success' => true,
-			'message' => __( 'All 8 WordPress security salts rotated successfully.', 'genioussonu-security-hardening-audit' ),
+			'message' => __( 'All 8 WordPress security salts rotated successfully.', 'genioussonu-site-checkup' ),
 		);
 	}
 
@@ -242,7 +264,7 @@ class WPSG_Wp_Config_Manager {
 		return array(
 			'file'         => 'wp-config.php',
 			'insert_block' => $block,
-			'description'  => __( 'The following configuration block will be inserted into wp-config.php.', 'genioussonu-security-hardening-audit' ),
+			'description'  => __( 'The following configuration block will be inserted into wp-config.php.', 'genioussonu-site-checkup' ),
 		);
 	}
 

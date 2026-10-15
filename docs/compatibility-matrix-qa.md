@@ -51,7 +51,7 @@ _Architecture Guarantee_: GeniousSonu Site Checkup registers zero front-end rend
 | **Apache 2.4**                             | `.htaccess` Enabled     | Rule insertion, diff preview, markers | Full automated writing with atomic rollback                                         |
 | **LiteSpeed**                              | `.htaccess` Compatible  | High-speed rule recognition           | Full automated writing with immediate effect                                        |
 | **Nginx**                                  | Reverse Proxy / FastCGI | `.htaccess` unsupported detection     | Flags tasks as "Not Supported on Nginx"; provides 1-click copyable Nginx snippets   |
-| **Managed Read-Only** (WP Engine / Kinsta) | Read-only config        | File permissions locked down          | `WPSG_Compatibility_Guard` triggers graceful degradation with manual snippet notice |
+| **Managed Read-Only** (WP Engine / Kinsta) | Read-only config        | File permissions locked down          | `GENISICH_Compatibility_Guard` triggers graceful degradation with manual snippet notice |
 
 ---
 

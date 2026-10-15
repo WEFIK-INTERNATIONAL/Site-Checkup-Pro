@@ -18,14 +18,14 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /**
- * Class WPSG_Notice_Inbox
+ * Class GENISICH_Notice_Inbox
  */
-class WPSG_Notice_Inbox {
+class GENISICH_Notice_Inbox {
 
 	/**
 	 * Singleton instance.
 	 *
-	 * @var WPSG_Notice_Inbox|null
+	 * @var GENISICH_Notice_Inbox|null
 	 */
 	private static $instance = null;
 
@@ -39,7 +39,7 @@ class WPSG_Notice_Inbox {
 	/**
 	 * Get singleton instance.
 	 *
-	 * @return WPSG_Notice_Inbox
+	 * @return GENISICH_Notice_Inbox
 	 */
 	public static function get_instance() {
 		if ( null === self::$instance ) {
@@ -52,11 +52,31 @@ class WPSG_Notice_Inbox {
 	 * Constructor.
 	 */
 	private function __construct() {
-		// 1. Dashboard widget declutter at late priority 999
+		// 1. Dashboard widget declutter at late priority 999 (default OFF).
 		add_action( 'wp_dashboard_setup', array( $this, 'declutter_dashboard_widgets' ), 999 );
 
-		// 2. Buffer notices if Focus Mode is active
-		if ( is_admin() && get_option( 'wpsg_focus_mode', false ) ) {
+		// 2. Buffer notices if Focus Mode is active (default OFF; scoped to plugin screens unless sitewide explicitly enabled).
+		add_action( 'current_screen', array( $this, 'maybe_hook_notice_buffer' ) );
+	}
+
+	/**
+	 * Attach notice buffering only when scoped to plugin screens or explicitly enabled site-wide.
+	 *
+	 * @param WP_Screen|null $screen Current admin screen.
+	 */
+	public function maybe_hook_notice_buffer( $screen = null ) {
+		if ( ! is_admin() || ! get_option( 'genisich_focus_mode', false ) ) {
+			return;
+		}
+
+		$is_plugin_screen = false;
+		if ( $screen && ! empty( $screen->id ) ) {
+			$is_plugin_screen = ( false !== strpos( $screen->id, 'genioussonu-site-checkup' ) || false !== strpos( $screen->id, 'genisich' ) );
+		}
+
+		$is_sitewide = (bool) get_option( 'genisich_focus_mode_sitewide', false );
+
+		if ( $is_plugin_screen || $is_sitewide ) {
 			add_action( 'admin_notices', array( $this, 'start_notice_buffer' ), -9999 );
 			add_action( 'all_admin_notices', array( $this, 'start_notice_buffer' ), -9999 );
 			add_action( 'admin_notices', array( $this, 'end_notice_buffer' ), 9999 );
@@ -68,7 +88,7 @@ class WPSG_Notice_Inbox {
 	 * Declutter standard WordPress dashboard widgets at late priority.
 	 */
 	public function declutter_dashboard_widgets() {
-		if ( ! get_option( 'wpsg_declutter_dashboard', false ) ) {
+		if ( ! get_option( 'genisich_declutter_dashboard', false ) ) {
 			return;
 		}
 
@@ -104,16 +124,35 @@ class WPSG_Notice_Inbox {
 		// Sanitize all captured notice HTML before storage or display.
 		$safe_html = wp_kses_post( $clean_html );
 
-		$dismissed = get_option( 'wpsg_dismissed_notices', array() );
+		$dismissed = get_option( 'genisich_dismissed_notices', array() );
 		if ( ! is_array( $dismissed ) ) {
 			$dismissed = array();
 		}
 
-		// Hard allowlist: Core updates and GeniousSonu Site Checkup alerts must NEVER be dismissed!
-		$is_core_update = ( false !== strpos( $safe_html, 'update-nag' ) || ( false !== strpos( $safe_html, 'WordPress' ) && false !== strpos( $safe_html, 'update' ) ) );
-		$is_site_checkup = ( false !== strpos( $safe_html, 'genioussonu-security-hardening-audit' ) || false !== strpos( $safe_html, 'wpsg-' ) );
+		// Hard allowlist: Core updates and security notices must NEVER be suppressed!
+		$is_core_update = (
+			false !== strpos( $safe_html, 'update-nag' ) ||
+			false !== strpos( $safe_html, 'php-update-nag' ) ||
+			false !== strpos( $safe_html, 'wp-core-' ) ||
+			( false !== strpos( $safe_html, 'WordPress' ) && false !== strpos( $safe_html, 'update' ) )
+		);
 
-		if ( $is_core_update || $is_site_checkup ) {
+		$is_security_notice = (
+			false !== stripos( $safe_html, 'security' ) ||
+			false !== stripos( $safe_html, 'vulnerabilit' ) ||
+			false !== stripos( $safe_html, 'malware' ) ||
+			false !== stripos( $safe_html, 'critical' ) ||
+			false !== stripos( $safe_html, 'exploit' ) ||
+			false !== stripos( $safe_html, 'breach' ) ||
+			false !== stripos( $safe_html, 'firewall' )
+		);
+
+		$is_site_checkup = (
+			false !== strpos( $safe_html, 'genioussonu-site-checkup' ) ||
+			false !== strpos( $safe_html, 'genisich' )
+		);
+
+		if ( $is_core_update || $is_security_notice || $is_site_checkup ) {
 			// Always echo protected notices directly!
 			echo $safe_html; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
 			return;
@@ -137,14 +176,14 @@ class WPSG_Notice_Inbox {
 	 * @return bool
 	 */
 	public static function dismiss_notice( $notice_hash ) {
-		$dismissed = get_option( 'wpsg_dismissed_notices', array() );
+		$dismissed = get_option( 'genisich_dismissed_notices', array() );
 		if ( ! is_array( $dismissed ) ) {
 			$dismissed = array();
 		}
 
 		if ( ! in_array( $notice_hash, $dismissed, true ) ) {
 			$dismissed[] = sanitize_text_field( $notice_hash );
-			return update_option( 'wpsg_dismissed_notices', $dismissed );
+			return update_option( 'genisich_dismissed_notices', $dismissed );
 		}
 
 		return true;
@@ -156,6 +195,6 @@ class WPSG_Notice_Inbox {
 	 * @return bool
 	 */
 	public static function reset_dismissed_notices() {
-		return delete_option( 'wpsg_dismissed_notices' );
+		return delete_option( 'genisich_dismissed_notices' );
 	}
 }

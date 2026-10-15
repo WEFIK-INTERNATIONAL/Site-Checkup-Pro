@@ -15,21 +15,21 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /**
- * Class WPSG_Plugin
+ * Class GENISICH_Plugin
  */
-class WPSG_Plugin {
+class GENISICH_Plugin {
 
 	/**
 	 * Singleton instance.
 	 *
-	 * @var WPSG_Plugin|null
+	 * @var GENISICH_Plugin|null
 	 */
 	private static $instance = null;
 
 	/**
 	 * Get singleton instance.
 	 *
-	 * @return WPSG_Plugin
+	 * @return GENISICH_Plugin
 	 */
 	public static function get_instance() {
 		if ( null === self::$instance ) {
@@ -53,23 +53,24 @@ class WPSG_Plugin {
 	 * @var array
 	 */
 	public static $allowed_options = array(
-		'wpsg_trusted_baseline',
-		'wpsg_settings',
-		'wpsg_login_slug',
-		'wpsg_last_scan_time',
-		'wpsg_db_version',
-		'wpsg_manual_backup_confirmed_until',
-		'wpsg_block_user_enumeration',
-		'wpsg_login_hardening',
-		'wpsg_trusted_proxies',
-		'wpsg_dismissed_notices',
-		'wpsg_declutter_dashboard',
-		'wpsg_hide_generator',
-		'wpsg_strip_ver',
-		'wpsg_csp_mode',
-		'wpsg_alert_settings',
-		'wpsg_focus_mode',
-		'wpsg_environment_type',
+		'genisich_trusted_baseline',
+		'genisich_settings',
+		'genisich_login_slug',
+		'genisich_last_scan_time',
+		'genisich_db_version',
+		'genisich_manual_backup_confirmed_until',
+		'genisich_block_user_enumeration',
+		'genisich_login_hardening',
+		'genisich_trusted_proxies',
+		'genisich_dismissed_notices',
+		'genisich_declutter_dashboard',
+		'genisich_hide_generator',
+		'genisich_strip_ver',
+		'genisich_csp_mode',
+		'genisich_alert_settings',
+		'genisich_focus_mode',
+		'genisich_focus_mode_sitewide',
+		'genisich_environment_type',
 	);
 
 	/**
@@ -77,21 +78,21 @@ class WPSG_Plugin {
 	 */
 	private function init_components() {
 		// Schema upgrade check on version bump: ensures dbDelta runs on update, not just first install.
-		$installed_db_ver = get_option( 'wpsg_db_version', '0.0.0' );
-		if ( version_compare( $installed_db_ver, WPSG_VERSION, '<' ) ) {
-			if ( function_exists( 'wpsg_create_database_tables' ) ) {
-				wpsg_create_database_tables();
+		$installed_db_ver = get_option( 'genisich_db_version', '0.0.0' );
+		if ( version_compare( $installed_db_ver, GENISICH_VERSION, '<' ) ) {
+			if ( function_exists( 'genisich_create_database_tables' ) ) {
+				genisich_create_database_tables();
 			}
 		}
 
 		// Initialize Task Registry.
-		if ( class_exists( 'WPSG_Task_Registry' ) ) {
-			WPSG_Task_Registry::get_instance();
+		if ( class_exists( 'GENISICH_Task_Registry' ) ) {
+			GENISICH_Task_Registry::get_instance();
 		}
 
 		// Initialize Admin Interface.
-		if ( is_admin() && class_exists( 'WPSG_Admin_Menu' ) ) {
-			WPSG_Admin_Menu::get_instance();
+		if ( is_admin() && class_exists( 'GENISICH_Admin_Menu' ) ) {
+			GENISICH_Admin_Menu::get_instance();
 		}
 
 		// Initialize REST API on rest_api_init and during components load.
@@ -102,8 +103,8 @@ class WPSG_Plugin {
 					require_once $rest_path;
 				}
 			}
-			if ( class_exists( 'WPSG_Rest_Controller' ) ) {
-				WPSG_Rest_Controller::get_instance();
+			if ( class_exists( 'GENISICH_Rest_Controller' ) ) {
+				GENISICH_Rest_Controller::get_instance();
 			}
 		} );
 
@@ -113,63 +114,60 @@ class WPSG_Plugin {
 				require_once $rest_path;
 			}
 		}
-		if ( class_exists( 'WPSG_Rest_Controller' ) ) {
-			WPSG_Rest_Controller::get_instance();
+		if ( class_exists( 'GENISICH_Rest_Controller' ) ) {
+			GENISICH_Rest_Controller::get_instance();
 		}
 
 		// Initialize Scheduler.
-		if ( class_exists( 'WPSG_Scheduler' ) ) {
-			WPSG_Scheduler::get_instance();
+		if ( class_exists( 'GENISICH_Scheduler' ) ) {
+			GENISICH_Scheduler::get_instance();
 		}
 
 		// Initialize Login Renamer (if enabled and safe).
-		if ( class_exists( 'WPSG_Login_Renamer' ) ) {
-			WPSG_Login_Renamer::get_instance();
+		if ( class_exists( 'GENISICH_Login_Renamer' ) ) {
+			GENISICH_Login_Renamer::get_instance();
 		}
 
 		// Initialize Login Guard.
-		if ( class_exists( 'WPSG_Login_Guard' ) ) {
-			WPSG_Login_Guard::get_instance();
+		if ( class_exists( 'GENISICH_Login_Guard' ) ) {
+			GENISICH_Login_Guard::get_instance();
 		}
 
 		// Initialize Session Manager.
-		if ( class_exists( 'WPSG_Session_Manager' ) ) {
-			WPSG_Session_Manager::get_instance();
+		if ( class_exists( 'GENISICH_Session_Manager' ) ) {
+			GENISICH_Session_Manager::get_instance();
 		}
 
 		// Initialize User Enumeration Guard.
-		if ( class_exists( 'WPSG_Enumeration_Guard' ) ) {
-			WPSG_Enumeration_Guard::get_instance();
+		if ( class_exists( 'GENISICH_Enumeration_Guard' ) ) {
+			GENISICH_Enumeration_Guard::get_instance();
 		}
 
 		// Initialize Fingerprint Guard.
-		if ( class_exists( 'WPSG_Fingerprint_Guard' ) ) {
-			WPSG_Fingerprint_Guard::get_instance();
+		if ( class_exists( 'GENISICH_Fingerprint_Guard' ) ) {
+			GENISICH_Fingerprint_Guard::get_instance();
 		}
 
 		// Initialize Notice Inbox & Focus Mode.
-		if ( class_exists( 'WPSG_Notice_Inbox' ) ) {
-			WPSG_Notice_Inbox::get_instance();
+		if ( class_exists( 'GENISICH_Notice_Inbox' ) ) {
+			GENISICH_Notice_Inbox::get_instance();
 		}
 
 		// Initialize Environment Badge.
-		if ( class_exists( 'WPSG_Environment_Badge' ) ) {
-			WPSG_Environment_Badge::get_instance();
+		if ( class_exists( 'GENISICH_Environment_Badge' ) ) {
+			GENISICH_Environment_Badge::get_instance();
 		}
 
 		// Initialize Weekly Changelog Digest.
-		if ( class_exists( 'WPSG_Changelog_Digest' ) ) {
-			WPSG_Changelog_Digest::get_instance();
+		if ( class_exists( 'GENISICH_Changelog_Digest' ) ) {
+			GENISICH_Changelog_Digest::get_instance();
 		}
 
-		// Ensure Auto-Update support is registered for background updater.
-		add_filter( 'auto_update_plugin', array( $this, 'filter_auto_update_plugin' ), 10, 2 );
-
 		// Initialize Self-Hosted Update Checker (Excluded from WordPress.org directory releases per Guideline 8).
-		if ( file_exists( WPSG_PLUGIN_DIR . 'includes/class-update-checker.php' ) && defined( 'WPSG_PLUGIN_FILE' ) ) {
-			require_once WPSG_PLUGIN_DIR . 'includes/class-update-checker.php';
-			if ( class_exists( 'WPSG_Update_Checker' ) ) {
-				new WPSG_Update_Checker( WPSG_PLUGIN_FILE, WPSG_VERSION );
+		if ( file_exists( GENISICH_PLUGIN_DIR . 'includes/class-update-checker.php' ) && defined( 'GENISICH_PLUGIN_FILE' ) ) {
+			require_once GENISICH_PLUGIN_DIR . 'includes/class-update-checker.php';
+			if ( class_exists( 'GENISICH_Update_Checker' ) ) {
+				new GENISICH_Update_Checker( GENISICH_PLUGIN_FILE, GENISICH_VERSION );
 			}
 		}
 	}
@@ -234,7 +232,7 @@ class WPSG_Plugin {
 		if ( false !== strpos( $rest_route, '/wp/v2/users' ) ) {
 			return new WP_Error(
 				'rest_forbidden_user_enumeration',
-				__( 'User enumeration via REST API is disabled for unauthenticated visitors.', 'genioussonu-security-hardening-audit' ),
+				__( 'User enumeration via REST API is disabled for unauthenticated visitors.', 'genioussonu-site-checkup' ),
 				array( 'status' => rest_authorization_required_code() )
 			);
 		}
@@ -250,15 +248,15 @@ class WPSG_Plugin {
 	 */
 	public function is_task_active( $task_id ) {
 		global $wpdb;
-		$table_name = wpsg_get_table_name( 'task_status' );
+		$table_name = genisich_get_table_name( 'task_status' );
 		if ( false === $table_name ) {
 			return false;
 		}
 		$table_name = esc_sql( $table_name );
 
 		// Quick cached check or DB lookup.
-		$cache_key = 'wpsg_task_status_' . $task_id;
-		$status    = wp_cache_get( $cache_key, 'genioussonu-security-hardening-audit' );
+		$cache_key = 'genisich_task_status_' . $task_id;
+		$status    = wp_cache_get( $cache_key, 'genioussonu-site-checkup' );
 
 		if ( false === $status ) {
 			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, PluginCheck.Security.DirectDB.UnescapedDBParameter, WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Table identifier is allowlisted and escaped; task ID is prepared.
@@ -269,21 +267,21 @@ class WPSG_Plugin {
 					$task_id
 				)
 			);
-			wp_cache_set( $cache_key, $status, 'genioussonu-security-hardening-audit', 300 );
+			wp_cache_set( $cache_key, $status, 'genioussonu-site-checkup', 300 );
 		}
 
 		return ( 'done' === $status );
 	}
 
 	/**
-	 * Filter update transient (delegates to WPSG_Update_Checker if present).
+	 * Filter update transient (delegates to GENISICH_Update_Checker if present).
 	 *
 	 * @param object|false $transient The update transient.
 	 * @return object|false
 	 */
 	public function filter_update_plugins_transient( $transient ) {
-		if ( class_exists( 'WPSG_Update_Checker' ) ) {
-			return WPSG_Update_Checker::filter_update_plugins_transient( $transient );
+		if ( class_exists( 'GENISICH_Update_Checker' ) ) {
+			return GENISICH_Update_Checker::filter_update_plugins_transient( $transient );
 		}
 		return $transient;
 	}
@@ -297,7 +295,7 @@ class WPSG_Plugin {
 	 * @return bool|null
 	 */
 	public function filter_auto_update_plugin( $update, $item ) {
-		$basename = defined( 'WPSG_BASENAME' ) ? WPSG_BASENAME : 'genioussonu-site-checkup/genioussonu-site-checkup.php';
+		$basename = defined( 'GENISICH_BASENAME' ) ? GENISICH_BASENAME : 'genioussonu-site-checkup/genioussonu-site-checkup.php';
 		if ( isset( $item->plugin ) && $basename === $item->plugin ) {
 			$auto_updates = (array) get_site_option( 'auto_update_plugins', array() );
 			return in_array( $basename, $auto_updates, true );

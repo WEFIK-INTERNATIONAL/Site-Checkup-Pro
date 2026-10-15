@@ -20,7 +20,7 @@ set -euo pipefail
 
 # Require root privileges to run setup
 if [[ $EUID -ne 0 ]]; then
-   echo "Error: This script must be run as root (e.g. sudo bash setup-wpsg-nginx.sh)" >&2
+   echo "Error: This script must be run as root (e.g. sudo bash setup-genisich-nginx.sh)" >&2
    exit 1
 fi
 
@@ -50,8 +50,8 @@ echo "[1/4] Web server user identified as: ${WEB_USER}"
 # Define paths
 CONF_DIR="/etc/nginx/genioussonu-site-checkup"
 STAGING_DIR="${CONF_DIR}/.staging"
-MARKER_FILE="${CONF_DIR}/.wpsg-tier2-active"
-SUDOERS_FILE="/etc/sudoers.d/wpsg-nginx"
+MARKER_FILE="${CONF_DIR}/.genisich-tier2-active"
+SUDOERS_FILE="/etc/sudoers.d/genisich-nginx"
 
 # 1. Create include and staging directories with restricted permissions
 echo "[2/4] Setting up include directory: ${CONF_DIR}"

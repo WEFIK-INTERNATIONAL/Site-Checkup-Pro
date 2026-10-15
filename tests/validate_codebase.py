@@ -180,7 +180,7 @@ def verify_login_rate_key(ip, username):
 def verify_single_use_token():
     random_token = "mock_random_token_123456789"
     session_token = "mock_session_token"
-    salt = "wpsg_salt"
+    salt = "genisich_salt"
     token_hash = hmac.new(f"{session_token}{salt}".encode('utf-8'), random_token.encode('utf-8'), hashlib.sha256).hexdigest()
 
     store = {token_hash: True}

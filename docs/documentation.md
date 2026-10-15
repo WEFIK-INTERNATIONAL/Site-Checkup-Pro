@@ -26,6 +26,6 @@ If you ever experience a lockout when using the custom login URL feature:
 1. Access your site files via FTP, SSH, or your hosting control panel.
 2. Edit `wp-config.php` and add:
    ```php
-   define( 'WPSG_DISABLE_LOGIN_RENAME', true );
+   define( 'GENISICH_DISABLE_LOGIN_RENAME', true );
    ```
 3. Save the file. Access to `/wp-login.php` will immediately be restored.

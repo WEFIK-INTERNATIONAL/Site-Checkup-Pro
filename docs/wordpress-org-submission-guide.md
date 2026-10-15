@@ -12,7 +12,7 @@ Before uploading to `wordpress.org/plugins/developers/add/`, verify that every s
 
 | Checkpoint                  | Requirement                                                         | Verification Command / File                                     |
 | :-------------------------- | :------------------------------------------------------------------ | :-------------------------------------------------------------- |
-| **Version Alignment**       | Header Version = WPSG_VERSION = Stable tag = 1.0.0                  | `php bin/check-version-consistency.php --tag=v1.0.0`            |
+| **Version Alignment**       | Header Version = GENISICH_VERSION = Stable tag = 1.0.0                  | `php bin/check-version-consistency.php --tag=v1.0.0`            |
 | **Syntax & Lint**           | Zero parse errors, balanced braces across all 48 PHP files          | `python3 tests/validate_codebase.py`                            |
 | **Unit Test Suite**         | 100% pass rate across all 26 security checks                        | `php tests/test-suite.php`                                      |
 | **Trialware Compliance**    | Zero disabled features, zero license locks, 100% free functionality | Audited: `includes/class-task-registry.php`                     |

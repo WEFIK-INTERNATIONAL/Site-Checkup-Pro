@@ -18,21 +18,21 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /**
- * Class WPSG_Scheduler
+ * Class GENISICH_Scheduler
  */
-class WPSG_Scheduler {
+class GENISICH_Scheduler {
 
 	/**
 	 * Singleton instance.
 	 *
-	 * @var WPSG_Scheduler|null
+	 * @var GENISICH_Scheduler|null
 	 */
 	private static $instance = null;
 
 	/**
 	 * Get singleton instance.
 	 *
-	 * @return WPSG_Scheduler
+	 * @return GENISICH_Scheduler
 	 */
 	public static function get_instance() {
 		if ( null === self::$instance ) {
@@ -45,10 +45,10 @@ class WPSG_Scheduler {
 	 * Constructor.
 	 */
 	private function __construct() {
-		add_action( 'wpsg_scheduled_reminders', array( $this, 'run_daily_reminder_check' ) );
-		add_action( 'wpsg_prune_audit_logs', array( $this, 'run_audit_log_pruning' ) );
-		add_action( 'wpsg_prune_rate_limits', array( $this, 'run_rate_limits_pruning' ) );
-		add_action( 'wpsg_daily_integrity_scan', array( $this, 'run_daily_integrity_scan' ) );
+		add_action( 'genisich_scheduled_reminders', array( $this, 'run_daily_reminder_check' ) );
+		add_action( 'genisich_prune_audit_logs', array( $this, 'run_audit_log_pruning' ) );
+		add_action( 'genisich_prune_rate_limits', array( $this, 'run_rate_limits_pruning' ) );
+		add_action( 'genisich_daily_integrity_scan', array( $this, 'run_daily_integrity_scan' ) );
 		add_action( 'admin_notices', array( $this, 'render_due_reminder_notices' ) );
 	}
 
@@ -56,20 +56,20 @@ class WPSG_Scheduler {
 	 * Register recurring cron events.
 	 */
 	public static function register_schedules() {
-		if ( ! wp_next_scheduled( 'wpsg_scheduled_reminders' ) ) {
-			wp_schedule_event( time() + 3600, 'daily', 'wpsg_scheduled_reminders' );
+		if ( ! wp_next_scheduled( 'genisich_scheduled_reminders' ) ) {
+			wp_schedule_event( time() + 3600, 'daily', 'genisich_scheduled_reminders' );
 		}
 
-		if ( ! wp_next_scheduled( 'wpsg_prune_audit_logs' ) ) {
-			wp_schedule_event( time() + 7200, 'daily', 'wpsg_prune_audit_logs' );
+		if ( ! wp_next_scheduled( 'genisich_prune_audit_logs' ) ) {
+			wp_schedule_event( time() + 7200, 'daily', 'genisich_prune_audit_logs' );
 		}
 
-		if ( ! wp_next_scheduled( 'wpsg_prune_rate_limits' ) ) {
-			wp_schedule_event( time() + 8400, 'daily', 'wpsg_prune_rate_limits' );
+		if ( ! wp_next_scheduled( 'genisich_prune_rate_limits' ) ) {
+			wp_schedule_event( time() + 8400, 'daily', 'genisich_prune_rate_limits' );
 		}
 
-		if ( ! wp_next_scheduled( 'wpsg_daily_integrity_scan' ) ) {
-			wp_schedule_event( time() + 10800, 'daily', 'wpsg_daily_integrity_scan' );
+		if ( ! wp_next_scheduled( 'genisich_daily_integrity_scan' ) ) {
+			wp_schedule_event( time() + 10800, 'daily', 'genisich_daily_integrity_scan' );
 		}
 	}
 
@@ -77,10 +77,10 @@ class WPSG_Scheduler {
 	 * Clear scheduled cron events.
 	 */
 	public static function clear_schedules() {
-		wp_clear_scheduled_hook( 'wpsg_scheduled_reminders' );
-		wp_clear_scheduled_hook( 'wpsg_prune_audit_logs' );
-		wp_clear_scheduled_hook( 'wpsg_prune_rate_limits' );
-		wp_clear_scheduled_hook( 'wpsg_daily_integrity_scan' );
+		wp_clear_scheduled_hook( 'genisich_scheduled_reminders' );
+		wp_clear_scheduled_hook( 'genisich_prune_audit_logs' );
+		wp_clear_scheduled_hook( 'genisich_prune_rate_limits' );
+		wp_clear_scheduled_hook( 'genisich_daily_integrity_scan' );
 	}
 
 	/**
@@ -90,9 +90,9 @@ class WPSG_Scheduler {
 		$due_tasks = self::get_due_reminders();
 		if ( ! empty( $due_tasks ) ) {
 			// Update transient flag to trigger admin notice.
-			set_transient( 'wpsg_due_reminders_count', count( $due_tasks ), 86400 );
+			set_transient( 'genisich_due_reminders_count', count( $due_tasks ), 86400 );
 		} else {
-			delete_transient( 'wpsg_due_reminders_count' );
+			delete_transient( 'genisich_due_reminders_count' );
 		}
 	}
 
@@ -100,8 +100,8 @@ class WPSG_Scheduler {
 	 * Daily pruning of audit logs older than 12 months (365 days).
 	 */
 	public function run_audit_log_pruning() {
-		if ( class_exists( 'WPSG_Audit_Log' ) ) {
-			WPSG_Audit_Log::prune_old_logs( 365 );
+		if ( class_exists( 'GENISICH_Audit_Log' ) ) {
+			GENISICH_Audit_Log::prune_old_logs( 365 );
 		}
 	}
 
@@ -109,8 +109,8 @@ class WPSG_Scheduler {
 	 * Daily pruning of expired rate limit and lockout rows.
 	 */
 	public function run_rate_limits_pruning() {
-		if ( class_exists( 'WPSG_Login_Guard' ) ) {
-			WPSG_Login_Guard::prune_old_rate_limits();
+		if ( class_exists( 'GENISICH_Login_Guard' ) ) {
+			GENISICH_Login_Guard::prune_old_rate_limits();
 		}
 	}
 
@@ -118,8 +118,8 @@ class WPSG_Scheduler {
 	 * Daily automated integrity check.
 	 */
 	public function run_daily_integrity_scan() {
-		if ( class_exists( 'WPSG_Plugin_Integrity' ) ) {
-			WPSG_Plugin_Integrity::check_plugin_integrity( true );
+		if ( class_exists( 'GENISICH_Plugin_Integrity' ) ) {
+			GENISICH_Plugin_Integrity::check_plugin_integrity( true );
 		}
 	}
 
@@ -132,7 +132,7 @@ class WPSG_Scheduler {
 	public static function get_due_reminders() {
 		global $wpdb;
 
-		$table_name = wpsg_get_table_name( 'task_status' );
+		$table_name = genisich_get_table_name( 'task_status' );
 		if ( false === $table_name ) {
 			return array();
 		}
@@ -162,7 +162,7 @@ class WPSG_Scheduler {
 			return;
 		}
 
-		$due_count = (int) get_transient( 'wpsg_due_reminders_count' );
+		$due_count = (int) get_transient( 'genisich_due_reminders_count' );
 		if ( 0 === $due_count ) {
 			$due_tasks = self::get_due_reminders();
 			$due_count = count( $due_tasks );
@@ -172,16 +172,16 @@ class WPSG_Scheduler {
 			$url = admin_url( 'admin.php?page=genioussonu-site-checkup' );
 			printf(
 				'<div class="notice notice-warning is-dismissible"><p><strong>%1$s:</strong> %2$s <a href="%3$s">%4$s &rarr;</a></p></div>',
-				esc_html__( 'GeniousSonu Site Checkup Alert', 'genioussonu-security-hardening-audit' ),
+				esc_html__( 'GeniousSonu Site Checkup Alert', 'genioussonu-site-checkup' ),
 				esc_html(
 					sprintf(
 						/* translators: %d: count of due tasks */
-						__( 'You have %d recurring security task(s) or password rotations due today.', 'genioussonu-security-hardening-audit' ),
+						__( 'You have %d recurring security task(s) or password rotations due today.', 'genioussonu-site-checkup' ),
 						$due_count
 					)
 				),
 				esc_url( $url ),
-				esc_html__( 'View Check-up Dashboard', 'genioussonu-security-hardening-audit' )
+				esc_html__( 'View Check-up Dashboard', 'genioussonu-site-checkup' )
 			);
 		}
 	}

@@ -17,18 +17,18 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 if ( ! class_exists( 'WP_REST_Controller' ) ) {
-	$wpsg_rest_controller_file = defined( 'ABSPATH' )
+	$genisich_rest_controller_file = defined( 'ABSPATH' )
 		? ABSPATH . ( defined( 'WPINC' ) ? WPINC : 'wp-includes' ) . '/rest-api/endpoints/class-wp-rest-controller.php'
 		: '';
-	if ( $wpsg_rest_controller_file && file_exists( $wpsg_rest_controller_file ) ) {
-		require_once $wpsg_rest_controller_file;
+	if ( $genisich_rest_controller_file && file_exists( $genisich_rest_controller_file ) ) {
+		require_once $genisich_rest_controller_file;
 	}
 }
 
 /**
- * Class WPSG_Rest_Controller
+ * Class GENISICH_Rest_Controller
  */
-class WPSG_Rest_Controller extends WP_REST_Controller {
+class GENISICH_Rest_Controller extends WP_REST_Controller {
 
 	/**
 	 * Namespace for REST routes.
@@ -40,14 +40,14 @@ class WPSG_Rest_Controller extends WP_REST_Controller {
 	/**
 	 * Singleton instance.
 	 *
-	 * @var WPSG_Rest_Controller|null
+	 * @var GENISICH_Rest_Controller|null
 	 */
 	private static $instance = null;
 
 	/**
 	 * Get singleton instance.
 	 *
-	 * @return WPSG_Rest_Controller
+	 * @return GENISICH_Rest_Controller
 	 */
 	public static function get_instance() {
 		if ( null === self::$instance ) {
@@ -432,7 +432,7 @@ class WPSG_Rest_Controller extends WP_REST_Controller {
 		if ( ! current_user_can( 'manage_options' ) ) {
 			return new WP_Error(
 				'rest_forbidden',
-				__( 'You do not have administrative permissions to access GeniousSonu Site Checkup.', 'genioussonu-security-hardening-audit' ),
+				__( 'You do not have administrative permissions to access GeniousSonu Site Checkup.', 'genioussonu-site-checkup' ),
 				array( 'status' => rest_authorization_required_code() )
 			);
 		}
@@ -447,15 +447,15 @@ class WPSG_Rest_Controller extends WP_REST_Controller {
 	 * @return bool|WP_Error
 	 */
 	private function verify_action_nonce( $request, $action ) {
-		$nonce = $request->get_header( 'X-WPSG-Nonce' );
+		$nonce = $request->get_header( 'X-GENISICH-Nonce' );
 		if ( ! $nonce ) {
-			$nonce = $request->get_param( '_wpsg_nonce' );
+			$nonce = $request->get_param( '_genisich_nonce' );
 		}
 
-		if ( $nonce && ! wp_verify_nonce( $nonce, 'wpsg_' . $action ) ) {
+		if ( $nonce && ! wp_verify_nonce( $nonce, 'genisich_' . $action ) ) {
 			return new WP_Error(
 				'invalid_action_nonce',
-				__( 'Invalid or expired security token for this action.', 'genioussonu-security-hardening-audit' ),
+				__( 'Invalid or expired security token for this action.', 'genioussonu-site-checkup' ),
 				array( 'status' => 403 )
 			);
 		}
@@ -471,10 +471,10 @@ class WPSG_Rest_Controller extends WP_REST_Controller {
 	public function get_tasks_catalog() {
 		global $wpdb;
 
-		$registry = WPSG_Task_Registry::get_instance();
+		$registry = GENISICH_Task_Registry::get_instance();
 		$tasks    = $registry->get_all();
 
-		$status_table = wpsg_get_table_name( 'task_status' );
+		$status_table = genisich_get_table_name( 'task_status' );
 		if ( false !== $status_table ) {
 			$status_table = esc_sql( $status_table );
 		}
@@ -536,13 +536,13 @@ class WPSG_Rest_Controller extends WP_REST_Controller {
 			}
 		}
 
-		$server_type       = WPSG_Htaccess_Manager::get_server_type();
-		$supports_htaccess = WPSG_Htaccess_Manager::supports_htaccess();
-		$backup_status     = WPSG_Backup_Guard::get_backup_status();
+		$server_type       = GENISICH_Htaccess_Manager::get_server_type();
+		$supports_htaccess = GENISICH_Htaccess_Manager::supports_htaccess();
+		$backup_status     = GENISICH_Backup_Guard::get_backup_status();
 
 		return array(
 			'tasks'             => $serialized_tasks,
-			'sections'          => WPSG_Task_Registry::$sections,
+			'sections'          => GENISICH_Task_Registry::$sections,
 			'safe_instant_ids'  => $safe_instant_ids,
 			'total_count'       => $total_count,
 			'done_count'        => $done_count,
@@ -575,19 +575,19 @@ class WPSG_Rest_Controller extends WP_REST_Controller {
 			return $nonce_check;
 		}
 
-		if ( class_exists( 'WPSG_Login_Guard' ) ) {
-			$allowed = WPSG_Login_Guard::check_rate_limit( 'task_run_' . get_current_user_id(), 60, 60 );
+		if ( class_exists( 'GENISICH_Login_Guard' ) ) {
+			$allowed = GENISICH_Login_Guard::check_rate_limit( 'task_run_' . get_current_user_id(), 60, 60 );
 			if ( ! $allowed ) {
 				return new WP_Error(
 					'rate_limited',
-					__( 'Too many task execution requests. Please pause a moment.', 'genioussonu-security-hardening-audit' ),
+					__( 'Too many task execution requests. Please pause a moment.', 'genioussonu-site-checkup' ),
 					array( 'status' => 429 )
 				);
 			}
 		}
 
 		$task_id       = $request->get_param( 'id' );
-		$reauth_token  = $request->get_header( 'X-WPSG-Reauth' );
+		$reauth_token  = $request->get_header( 'X-GENISICH-Reauth' );
 		if ( ! $reauth_token ) {
 			$reauth_token = $request->get_param( 'reauth_token' );
 		}
@@ -598,7 +598,7 @@ class WPSG_Rest_Controller extends WP_REST_Controller {
 			$force_refresh = (bool) $request->get_param( 'force_refresh' );
 		}
 
-		$result = WPSG_Task_Runner::run( $task_id, $reauth_token, $force_refresh );
+		$result = GENISICH_Task_Runner::run( $task_id, $reauth_token, $force_refresh );
 
 		return rest_ensure_response( $result );
 	}
@@ -616,12 +616,12 @@ class WPSG_Rest_Controller extends WP_REST_Controller {
 		}
 
 		$task_id      = $request->get_param( 'id' );
-		$reauth_token = $request->get_header( 'X-WPSG-Reauth' );
+		$reauth_token = $request->get_header( 'X-GENISICH-Reauth' );
 		if ( ! $reauth_token ) {
 			$reauth_token = $request->get_param( 'reauth_token' );
 		}
 
-		$result = WPSG_Task_Runner::undo( $task_id, $reauth_token );
+		$result = GENISICH_Task_Runner::undo( $task_id, $reauth_token );
 
 		return rest_ensure_response( $result );
 	}
@@ -634,20 +634,20 @@ class WPSG_Rest_Controller extends WP_REST_Controller {
 	 */
 	public function verify_task( $request ) {
 		$task_id = $request->get_param( 'id' );
-		$task    = WPSG_Task_Registry::get_instance()->get( $task_id );
+		$task    = GENISICH_Task_Registry::get_instance()->get( $task_id );
 
 		if ( ! $task ) {
-			return new WP_Error( 'not_found', __( 'Task not found.', 'genioussonu-security-hardening-audit' ), array( 'status' => 404 ) );
+			return new WP_Error( 'not_found', __( 'Task not found.', 'genioussonu-site-checkup' ), array( 'status' => 404 ) );
 		}
 
-		$verification = class_exists( 'WPSG_HTTP_Verifier' )
-			? WPSG_HTTP_Verifier::verify_task( $task_id, true )
+		$verification = class_exists( 'GENISICH_HTTP_Verifier' )
+			? GENISICH_HTTP_Verifier::verify_task( $task_id, true )
 			: array( 'verified' => false, 'status' => 'pending', 'message' => '' );
 
 		$new_status = ! empty( $verification['verified'] ) ? 'done' : ( ! empty( $verification['status'] ) ? $verification['status'] : 'applied_unverified' );
 
 		// Update database status
-		WPSG_Task_Runner::update_db_status(
+		GENISICH_Task_Runner::update_db_status(
 			$task_id,
 			$new_status,
 			$task->automation_level,
@@ -679,11 +679,11 @@ class WPSG_Rest_Controller extends WP_REST_Controller {
 			return true;
 		}
 
-		if ( class_exists( 'WPSG_HTTP_Verifier' ) && WPSG_HTTP_Verifier::is_self_verification_request() ) {
+		if ( class_exists( 'GENISICH_HTTP_Verifier' ) && GENISICH_HTTP_Verifier::is_self_verification_request() ) {
 			return true;
 		}
 
-		return new WP_Error( 'rest_forbidden', __( 'Access denied.', 'genioussonu-security-hardening-audit' ), array( 'status' => 403 ) );
+		return new WP_Error( 'rest_forbidden', __( 'Access denied.', 'genioussonu-site-checkup' ), array( 'status' => 403 ) );
 	}
 
 	/**
@@ -699,7 +699,7 @@ class WPSG_Rest_Controller extends WP_REST_Controller {
 				'DISALLOW_FILE_EDIT' => defined( 'DISALLOW_FILE_EDIT' ) && DISALLOW_FILE_EDIT,
 				'WP_DEBUG_DISPLAY'   => defined( 'WP_DEBUG_DISPLAY' ) && ! WP_DEBUG_DISPLAY,
 			),
-			'login_slug' => get_option( 'wpsg_login_slug', '' ),
+			'login_slug' => get_option( 'genisich_login_slug', '' ),
 			'timestamp'  => time(),
 		) );
 	}
@@ -712,10 +712,10 @@ class WPSG_Rest_Controller extends WP_REST_Controller {
 	 */
 	public function get_diff( $request ) {
 		$task_id = $request->get_param( 'id' );
-		$task    = WPSG_Task_Registry::get_instance()->get( $task_id );
+		$task    = GENISICH_Task_Registry::get_instance()->get( $task_id );
 
 		if ( ! $task ) {
-			return new WP_Error( 'not_found', __( 'Task not found.', 'genioussonu-security-hardening-audit' ), array( 'status' => 404 ) );
+			return new WP_Error( 'not_found', __( 'Task not found.', 'genioussonu-site-checkup' ), array( 'status' => 404 ) );
 		}
 
 		$diff = $task->get_diff();
@@ -743,21 +743,21 @@ class WPSG_Rest_Controller extends WP_REST_Controller {
 		$note             = $request->get_param( 'note' );
 		$next_reminder_at = $request->get_param( 'next_reminder_at' );
 
-		$task = WPSG_Task_Registry::get_instance()->get( $task_id );
+		$task = GENISICH_Task_Registry::get_instance()->get( $task_id );
 		if ( ! $task ) {
-			return new WP_Error( 'not_found', __( 'Task not found.', 'genioussonu-security-hardening-audit' ), array( 'status' => 404 ) );
+			return new WP_Error( 'not_found', __( 'Task not found.', 'genioussonu-site-checkup' ), array( 'status' => 404 ) );
 		}
 
 		// Security constraint: Only Level C manual checklist tasks may have their status updated directly!
 		if ( 'C' !== $task->automation_level ) {
 			return new WP_Error(
 				'invalid_level',
-				__( 'Automated Level A and guided Level B tasks cannot be manually marked done. They must be executed or verified through their respective procedures.', 'genioussonu-security-hardening-audit' ),
+				__( 'Automated Level A and guided Level B tasks cannot be manually marked done. They must be executed or verified through their respective procedures.', 'genioussonu-site-checkup' ),
 				array( 'status' => 403 )
 			);
 		}
 
-		$updated = WPSG_Task_Runner::update_db_status(
+		$updated = GENISICH_Task_Runner::update_db_status(
 			$task_id,
 			$status ? $status : 'done',
 			$task->automation_level,
@@ -765,13 +765,13 @@ class WPSG_Rest_Controller extends WP_REST_Controller {
 			$next_reminder_at
 		);
 
-		WPSG_Audit_Log::log(
+		GENISICH_Audit_Log::log(
 			$task_id,
 			'mark_done',
 			null,
 			array( 'status' => $status, 'note' => $note ),
 			'success',
-			__( 'Manual SOP checklist item updated.', 'genioussonu-security-hardening-audit' )
+			__( 'Manual SOP checklist item updated.', 'genioussonu-site-checkup' )
 		);
 
 		return rest_ensure_response( array(
@@ -793,11 +793,11 @@ class WPSG_Rest_Controller extends WP_REST_Controller {
 			return $nonce_check;
 		}
 
-		WPSG_Backup_Guard::confirm_manual_backup();
+		GENISICH_Backup_Guard::confirm_manual_backup();
 
 		return rest_ensure_response( array(
 			'success' => true,
-			'message' => __( 'Manual backup confirmation recorded.', 'genioussonu-security-hardening-audit' ),
+			'message' => __( 'Manual backup confirmation recorded.', 'genioussonu-site-checkup' ),
 		) );
 	}
 
@@ -813,20 +813,20 @@ class WPSG_Rest_Controller extends WP_REST_Controller {
 			return $nonce_check;
 		}
 
-		$updated = WPSG_Scanner::update_baseline();
+		$updated = GENISICH_Scanner::update_baseline();
 
-		WPSG_Audit_Log::log(
+		GENISICH_Audit_Log::log(
 			'baseline_update',
 			'update_baseline',
 			null,
 			null,
 			'success',
-			__( 'Security baseline snapshot updated with current administrators and options.', 'genioussonu-security-hardening-audit' )
+			__( 'Security baseline snapshot updated with current administrators and options.', 'genioussonu-site-checkup' )
 		);
 
 		return rest_ensure_response( array(
 			'success' => $updated,
-			'message' => __( 'Baseline updated successfully.', 'genioussonu-security-hardening-audit' ),
+			'message' => __( 'Baseline updated successfully.', 'genioussonu-site-checkup' ),
 		) );
 	}
 
@@ -843,32 +843,32 @@ class WPSG_Rest_Controller extends WP_REST_Controller {
 		}
 
 		// Re-authentication check for state-changing login URL rename
-		$reauth_token = $request->get_header( 'X-WPSG-Reauth' );
+		$reauth_token = $request->get_header( 'X-GENISICH-Reauth' );
 		if ( ! $reauth_token ) {
 			$reauth_token = $request->get_param( 'reauth_token' );
 		}
-		if ( class_exists( 'WPSG_Session_Manager' ) && ! WPSG_Session_Manager::validate_reauth_token( $reauth_token ) ) {
+		if ( class_exists( 'GENISICH_Session_Manager' ) && ! GENISICH_Session_Manager::validate_reauth_token( $reauth_token ) ) {
 			return rest_ensure_response( array(
 				'success'         => false,
 				'reauth_required' => true,
-				'message'         => __( 'Administrator password confirmation is required before changing the login URL.', 'genioussonu-security-hardening-audit' ),
+				'message'         => __( 'Administrator password confirmation is required before changing the login URL.', 'genioussonu-site-checkup' ),
 			) );
 		}
 
 		$slug    = $request->get_param( 'slug' );
 		$confirm = $request->get_param( 'confirm' );
 
-		$result = WPSG_Login_Renamer::set_login_slug( $slug, $confirm );
+		$result = GENISICH_Login_Renamer::set_login_slug( $slug, $confirm );
 
 		if ( ! empty( $result['success'] ) ) {
-			WPSG_Audit_Log::log(
+			GENISICH_Audit_Log::log(
 				'login_url_rename',
 				'rename_login',
 				null,
 				array( 'slug_configured' => true ),
 				'success',
 				/* translators: %s: custom login slug */
-				sprintf( __( 'Custom login URL activated: /%s/', 'genioussonu-security-hardening-audit' ), $result['slug'] )
+				sprintf( __( 'Custom login URL activated: /%s/', 'genioussonu-site-checkup' ), $result['slug'] )
 			);
 		}
 
@@ -888,15 +888,15 @@ class WPSG_Rest_Controller extends WP_REST_Controller {
 		}
 
 		// Re-authentication check for destructive plugin removal
-		$reauth_token = $request->get_header( 'X-WPSG-Reauth' );
+		$reauth_token = $request->get_header( 'X-GENISICH-Reauth' );
 		if ( ! $reauth_token ) {
 			$reauth_token = $request->get_param( 'reauth_token' );
 		}
-		if ( class_exists( 'WPSG_Session_Manager' ) && ! WPSG_Session_Manager::validate_reauth_token( $reauth_token ) ) {
+		if ( class_exists( 'GENISICH_Session_Manager' ) && ! GENISICH_Session_Manager::validate_reauth_token( $reauth_token ) ) {
 			return rest_ensure_response( array(
 				'success'         => false,
 				'reauth_required' => true,
-				'message'         => __( 'Administrator password confirmation is required before deleting plugins.', 'genioussonu-security-hardening-audit' ),
+				'message'         => __( 'Administrator password confirmation is required before deleting plugins.', 'genioussonu-site-checkup' ),
 			) );
 		}
 
@@ -921,10 +921,10 @@ class WPSG_Rest_Controller extends WP_REST_Controller {
 			}
 		}
 
-		$result = WPSG_Plugin_Integrity::safe_delete_plugin( $plugin_path );
+		$result = GENISICH_Plugin_Integrity::safe_delete_plugin( $plugin_path );
 
 		if ( ! empty( $result['success'] ) ) {
-			WPSG_Audit_Log::log(
+			GENISICH_Audit_Log::log(
 				'detect_unwanted_plugins',
 				'delete_plugin',
 				'attention',
@@ -950,7 +950,7 @@ class WPSG_Rest_Controller extends WP_REST_Controller {
 		}
 
 		$slug   = $request->get_param( 'slug' );
-		$result = WPSG_Plugin_Integrity::restore_plugin( $slug );
+		$result = GENISICH_Plugin_Integrity::restore_plugin( $slug );
 
 		return rest_ensure_response( $result );
 	}
@@ -965,7 +965,7 @@ class WPSG_Rest_Controller extends WP_REST_Controller {
 		$limit  = $request->get_param( 'limit' ) ? absint( $request->get_param( 'limit' ) ) : 50;
 		$offset = $request->get_param( 'offset' ) ? absint( $request->get_param( 'offset' ) ) : 0;
 
-		$logs = WPSG_Audit_Log::get_logs( $limit, $offset );
+		$logs = GENISICH_Audit_Log::get_logs( $limit, $offset );
 
 		return rest_ensure_response( array(
 			'logs' => $logs,
@@ -979,7 +979,7 @@ class WPSG_Rest_Controller extends WP_REST_Controller {
 	 * @return WP_REST_Response
 	 */
 	public function get_report( $request ) {
-		$data = WPSG_Report_Generator::get_report_data();
+		$data = GENISICH_Report_Generator::get_report_data();
 		return rest_ensure_response( $data );
 	}
 
@@ -999,14 +999,14 @@ class WPSG_Rest_Controller extends WP_REST_Controller {
 
 		$password = $request->get_param( 'password' );
 		if ( empty( $password ) || ! is_string( $password ) ) {
-			return new WP_Error( 'missing_password', __( 'Password is required.', 'genioussonu-security-hardening-audit' ), array( 'status' => 400 ) );
+			return new WP_Error( 'missing_password', __( 'Password is required.', 'genioussonu-site-checkup' ), array( 'status' => 400 ) );
 		}
 
-		if ( ! class_exists( 'WPSG_Session_Manager' ) ) {
-			return new WP_Error( 'unavailable', __( 'Session manager is not available.', 'genioussonu-security-hardening-audit' ), array( 'status' => 500 ) );
+		if ( ! class_exists( 'GENISICH_Session_Manager' ) ) {
+			return new WP_Error( 'unavailable', __( 'Session manager is not available.', 'genioussonu-site-checkup' ), array( 'status' => 500 ) );
 		}
 
-		$result = WPSG_Session_Manager::verify_password_and_grant_reauth( $password );
+		$result = GENISICH_Session_Manager::verify_password_and_grant_reauth( $password );
 
 		if ( is_wp_error( $result ) ) {
 			return $result;
@@ -1027,10 +1027,10 @@ class WPSG_Rest_Controller extends WP_REST_Controller {
 
 		// IDOR guard: viewing another user's sessions requires edit_users capability
 		if ( $target_user_id !== $current_user_id && ! current_user_can( 'edit_users' ) ) {
-			return new WP_Error( 'rest_forbidden', __( 'You cannot inspect sessions for other users.', 'genioussonu-security-hardening-audit' ), array( 'status' => 403 ) );
+			return new WP_Error( 'rest_forbidden', __( 'You cannot inspect sessions for other users.', 'genioussonu-site-checkup' ), array( 'status' => 403 ) );
 		}
 
-		$sessions = WPSG_Session_Manager::get_user_sessions( $target_user_id );
+		$sessions = GENISICH_Session_Manager::get_user_sessions( $target_user_id );
 
 		return rest_ensure_response( array(
 			'user_id'  => $target_user_id,
@@ -1055,10 +1055,10 @@ class WPSG_Rest_Controller extends WP_REST_Controller {
 		$verifier        = sanitize_text_field( $request->get_param( 'verifier' ) );
 
 		if ( empty( $verifier ) ) {
-			return new WP_Error( 'missing_verifier', __( 'Session verifier required.', 'genioussonu-security-hardening-audit' ), array( 'status' => 400 ) );
+			return new WP_Error( 'missing_verifier', __( 'Session verifier required.', 'genioussonu-site-checkup' ), array( 'status' => 400 ) );
 		}
 
-		$result = WPSG_Session_Manager::destroy_session( $target_user_id, $verifier );
+		$result = GENISICH_Session_Manager::destroy_session( $target_user_id, $verifier );
 
 		return rest_ensure_response( $result );
 	}
@@ -1078,7 +1078,7 @@ class WPSG_Rest_Controller extends WP_REST_Controller {
 		$current_user_id = get_current_user_id();
 		$target_user_id  = $request->get_param( 'user_id' ) ? absint( $request->get_param( 'user_id' ) ) : $current_user_id;
 
-		$result = WPSG_Session_Manager::destroy_other_sessions( $target_user_id );
+		$result = GENISICH_Session_Manager::destroy_other_sessions( $target_user_id );
 
 		return rest_ensure_response( $result );
 	}
@@ -1090,7 +1090,7 @@ class WPSG_Rest_Controller extends WP_REST_Controller {
 	 * @return WP_REST_Response
 	 */
 	public function get_app_passwords( $request ) {
-		$passwords = WPSG_App_Password_Manager::get_all_application_passwords();
+		$passwords = GENISICH_App_Password_Manager::get_all_application_passwords();
 
 		return rest_ensure_response( array(
 			'passwords' => $passwords,
@@ -1111,12 +1111,12 @@ class WPSG_Rest_Controller extends WP_REST_Controller {
 
 		$user_id      = absint( $request->get_param( 'user_id' ) );
 		$uuid         = sanitize_text_field( $request->get_param( 'uuid' ) );
-		$reauth_token = $request->get_header( 'X-WPSG-Reauth' );
+		$reauth_token = $request->get_header( 'X-GENISICH-Reauth' );
 		if ( ! $reauth_token ) {
 			$reauth_token = $request->get_param( 'reauth_token' );
 		}
 
-		$result = WPSG_App_Password_Manager::revoke_password( $user_id, $uuid, $reauth_token );
+		$result = GENISICH_App_Password_Manager::revoke_password( $user_id, $uuid, $reauth_token );
 
 		return rest_ensure_response( $result );
 	}
@@ -1130,15 +1130,15 @@ class WPSG_Rest_Controller extends WP_REST_Controller {
 	 * @return WP_REST_Response|WP_Error
 	 */
 	public function receive_csp_report( $request ) {
-		$client_ip = class_exists( 'WPSG_Login_Guard' ) ? WPSG_Login_Guard::get_client_ip() : '127.0.0.1';
+		$client_ip = class_exists( 'GENISICH_Login_Guard' ) ? GENISICH_Login_Guard::get_client_ip() : '127.0.0.1';
 
 		// Rate limit: max 60 reports per minute per IP
-		if ( class_exists( 'WPSG_Login_Guard' ) ) {
-			$allowed = WPSG_Login_Guard::check_rate_limit( 'csp_' . $client_ip, 60, 60 );
+		if ( class_exists( 'GENISICH_Login_Guard' ) ) {
+			$allowed = GENISICH_Login_Guard::check_rate_limit( 'csp_' . $client_ip, 60, 60 );
 			if ( ! $allowed ) {
 				return new WP_Error(
 					'rate_limited',
-					__( 'Too many reports from this IP.', 'genioussonu-security-hardening-audit' ),
+					__( 'Too many reports from this IP.', 'genioussonu-site-checkup' ),
 					array( 'status' => 429 )
 				);
 			}
@@ -1150,7 +1150,7 @@ class WPSG_Rest_Controller extends WP_REST_Controller {
 		if ( strlen( $body ) > 10240 ) {
 			return new WP_Error(
 				'payload_too_large',
-				__( 'CSP report payload exceeds 10KB size limit.', 'genioussonu-security-hardening-audit' ),
+				__( 'CSP report payload exceeds 10KB size limit.', 'genioussonu-site-checkup' ),
 				array( 'status' => 413 )
 			);
 		}
@@ -1159,15 +1159,15 @@ class WPSG_Rest_Controller extends WP_REST_Controller {
 		if ( ! is_array( $data ) ) {
 			return new WP_Error(
 				'invalid_json',
-				__( 'Invalid JSON payload.', 'genioussonu-security-hardening-audit' ),
+				__( 'Invalid JSON payload.', 'genioussonu-site-checkup' ),
 				array( 'status' => 400 )
 			);
 		}
 
 		$violation = isset( $data['csp-report'] ) && is_array( $data['csp-report'] ) ? $data['csp-report'] : $data;
 
-		if ( class_exists( 'WPSG_Fingerprint_Guard' ) ) {
-			WPSG_Fingerprint_Guard::record_csp_violation( $violation );
+		if ( class_exists( 'GENISICH_Fingerprint_Guard' ) ) {
+			GENISICH_Fingerprint_Guard::record_csp_violation( $violation );
 		}
 
 		return rest_ensure_response( array( 'received' => true ) );
@@ -1180,7 +1180,7 @@ class WPSG_Rest_Controller extends WP_REST_Controller {
 	 * @return WP_REST_Response
 	 */
 	public function get_csp_reports( $request ) {
-		$reports = class_exists( 'WPSG_Fingerprint_Guard' ) ? WPSG_Fingerprint_Guard::get_csp_violations() : array();
+		$reports = class_exists( 'GENISICH_Fingerprint_Guard' ) ? GENISICH_Fingerprint_Guard::get_csp_violations() : array();
 
 		return rest_ensure_response( array(
 			'reports' => $reports,
@@ -1200,7 +1200,7 @@ class WPSG_Rest_Controller extends WP_REST_Controller {
 		}
 
 		$hash    = sanitize_text_field( $request->get_param( 'hash' ) );
-		$success = class_exists( 'WPSG_Notice_Inbox' ) ? WPSG_Notice_Inbox::dismiss_notice( $hash ) : false;
+		$success = class_exists( 'GENISICH_Notice_Inbox' ) ? GENISICH_Notice_Inbox::dismiss_notice( $hash ) : false;
 
 		return rest_ensure_response( array( 'success' => $success ) );
 	}
@@ -1217,7 +1217,7 @@ class WPSG_Rest_Controller extends WP_REST_Controller {
 			return $nonce_check;
 		}
 
-		$success = class_exists( 'WPSG_Notice_Inbox' ) ? WPSG_Notice_Inbox::reset_dismissed_notices() : false;
+		$success = class_exists( 'GENISICH_Notice_Inbox' ) ? GENISICH_Notice_Inbox::reset_dismissed_notices() : false;
 
 		return rest_ensure_response( array( 'success' => $success ) );
 	}
@@ -1229,8 +1229,8 @@ class WPSG_Rest_Controller extends WP_REST_Controller {
 	 * @return WP_REST_Response
 	 */
 	public function get_integrity_status( $request ) {
-		$checksums = class_exists( 'WPSG_Integrity_Monitor' ) ? WPSG_Integrity_Monitor::check_core_checksums( false ) : array();
-		$execs     = class_exists( 'WPSG_Integrity_Monitor' ) ? WPSG_Integrity_Monitor::scan_uploads_for_executables() : array();
+		$checksums = class_exists( 'GENISICH_Integrity_Monitor' ) ? GENISICH_Integrity_Monitor::check_core_checksums( false ) : array();
+		$execs     = class_exists( 'GENISICH_Integrity_Monitor' ) ? GENISICH_Integrity_Monitor::scan_uploads_for_executables() : array();
 
 		return rest_ensure_response( array(
 			'checksums'   => $checksums,
@@ -1250,8 +1250,8 @@ class WPSG_Rest_Controller extends WP_REST_Controller {
 			return $nonce_check;
 		}
 
-		$checksums = class_exists( 'WPSG_Integrity_Monitor' ) ? WPSG_Integrity_Monitor::check_core_checksums( true ) : array();
-		$execs     = class_exists( 'WPSG_Integrity_Monitor' ) ? WPSG_Integrity_Monitor::scan_uploads_for_executables() : array();
+		$checksums = class_exists( 'GENISICH_Integrity_Monitor' ) ? GENISICH_Integrity_Monitor::check_core_checksums( true ) : array();
+		$execs     = class_exists( 'GENISICH_Integrity_Monitor' ) ? GENISICH_Integrity_Monitor::scan_uploads_for_executables() : array();
 
 		return rest_ensure_response( array(
 			'checksums'   => $checksums,
@@ -1267,7 +1267,7 @@ class WPSG_Rest_Controller extends WP_REST_Controller {
 	 * @return WP_REST_Response
 	 */
 	public function get_settings( $request ) {
-		$settings = get_option( 'wpsg_settings', array() );
+		$settings = get_option( 'genisich_settings', array() );
 		if ( ! is_array( $settings ) ) {
 			$settings = array();
 		}
@@ -1311,16 +1311,16 @@ class WPSG_Rest_Controller extends WP_REST_Controller {
 				'incident_contact_notes'    => isset( $settings['incident_contact_notes'] ) ? $settings['incident_contact_notes'] : '',
 				'agency_name'               => isset( $settings['agency_name'] ) ? $settings['agency_name'] : '',
 				// Hosting Panel Integration (Tier 1)
-				'hosting_panel_detected'    => class_exists( 'WPSG_Hosting_Panel_Bridge' ) ? WPSG_Hosting_Panel_Bridge::detect_panel() : array(),
+				'hosting_panel_detected'    => class_exists( 'GENISICH_Hosting_Panel_Bridge' ) ? GENISICH_Hosting_Panel_Bridge::detect_panel() : array(),
 				'hosting_panel_type'        => isset( $settings['hosting_panel_type'] ) ? $settings['hosting_panel_type'] : 'auto',
 				'hosting_panel_url'         => isset( $settings['hosting_panel_url'] ) ? $settings['hosting_panel_url'] : '',
 				'has_hosting_panel_key'     => ! empty( $settings['hosting_panel_key_enc'] ),
 				'hosting_panel_has_token'   => ! empty( $settings['hosting_panel_key_enc'] ),
 				'hosting_panel_key_masked'  => ! empty( $settings['hosting_panel_key_enc'] ) ? '••••••••' : '',
 				'hosting_panel_optin'       => ! empty( $settings['hosting_panel_optin'] ),
-				'supports_htaccess'         => class_exists( 'WPSG_Htaccess_Manager' ) ? WPSG_Htaccess_Manager::supports_htaccess() : false,
-				'has_nginx_tier1'           => class_exists( 'WPSG_Htaccess_Manager' ) ? WPSG_Htaccess_Manager::has_nginx_tier1() : false,
-				'has_nginx_tier2'           => class_exists( 'WPSG_Htaccess_Manager' ) ? WPSG_Htaccess_Manager::has_nginx_tier2() : false,
+				'supports_htaccess'         => class_exists( 'GENISICH_Htaccess_Manager' ) ? GENISICH_Htaccess_Manager::supports_htaccess() : false,
+				'has_nginx_tier1'           => class_exists( 'GENISICH_Htaccess_Manager' ) ? GENISICH_Htaccess_Manager::has_nginx_tier1() : false,
+				'has_nginx_tier2'           => class_exists( 'GENISICH_Htaccess_Manager' ) ? GENISICH_Htaccess_Manager::has_nginx_tier2() : false,
 			),
 		) );
 	}
@@ -1362,7 +1362,7 @@ class WPSG_Rest_Controller extends WP_REST_Controller {
 			$params = $request->get_params();
 		}
 
-		$current_settings = get_option( 'wpsg_settings', array() );
+		$current_settings = get_option( 'genisich_settings', array() );
 		if ( ! is_array( $current_settings ) ) {
 			$current_settings = array();
 		}
@@ -1388,7 +1388,7 @@ class WPSG_Rest_Controller extends WP_REST_Controller {
 		if ( null !== $token_input ) {
 			$raw_panel_key = trim( $token_input );
 			if ( '' !== $raw_panel_key && false === strpos( $raw_panel_key, '•' ) ) {
-				$current_settings['hosting_panel_key_enc'] = WPSG_Encryption::encrypt( $raw_panel_key );
+				$current_settings['hosting_panel_key_enc'] = GENISICH_Encryption::encrypt( $raw_panel_key );
 			} elseif ( '' === $raw_panel_key ) {
 				unset( $current_settings['hosting_panel_key_enc'] );
 			}
@@ -1405,7 +1405,7 @@ class WPSG_Rest_Controller extends WP_REST_Controller {
 		if ( null !== $wpscan_input ) {
 			$raw_wpscan_key = trim( $wpscan_input );
 			if ( '' !== $raw_wpscan_key && false === strpos( $raw_wpscan_key, '•' ) ) {
-				$current_settings['wpscan_api_key_enc'] = WPSG_Encryption::encrypt( $raw_wpscan_key, WPSG_Encryption::HKDF_INFO_WPSCAN );
+				$current_settings['wpscan_api_key_enc'] = GENISICH_Encryption::encrypt( $raw_wpscan_key, GENISICH_Encryption::HKDF_INFO_WPSCAN );
 			} elseif ( '' === $raw_wpscan_key ) {
 				unset( $current_settings['wpscan_api_key_enc'] );
 			}
@@ -1421,7 +1421,7 @@ class WPSG_Rest_Controller extends WP_REST_Controller {
 		if ( null !== $ghsa_input ) {
 			$raw_ghsa_key = trim( $ghsa_input );
 			if ( '' !== $raw_ghsa_key && false === strpos( $raw_ghsa_key, '•' ) ) {
-				$current_settings['ghsa_api_key_enc'] = WPSG_Encryption::encrypt( $raw_ghsa_key, WPSG_Encryption::HKDF_INFO_GHSA );
+				$current_settings['ghsa_api_key_enc'] = GENISICH_Encryption::encrypt( $raw_ghsa_key, GENISICH_Encryption::HKDF_INFO_GHSA );
 			} elseif ( '' === $raw_ghsa_key ) {
 				unset( $current_settings['ghsa_api_key_enc'] );
 			}
@@ -1431,7 +1431,7 @@ class WPSG_Rest_Controller extends WP_REST_Controller {
 		if ( array_key_exists( 'osv_api_key', $params ) ) {
 			$raw_osv_key = trim( (string) $params['osv_api_key'] );
 			if ( '' !== $raw_osv_key && false === strpos( $raw_osv_key, '•' ) ) {
-				$current_settings['osv_api_key_enc'] = WPSG_Encryption::encrypt( $raw_osv_key, WPSG_Encryption::HKDF_INFO_OSV );
+				$current_settings['osv_api_key_enc'] = GENISICH_Encryption::encrypt( $raw_osv_key, GENISICH_Encryption::HKDF_INFO_OSV );
 			} elseif ( '' === $raw_osv_key ) {
 				unset( $current_settings['osv_api_key_enc'] );
 			}
@@ -1441,7 +1441,7 @@ class WPSG_Rest_Controller extends WP_REST_Controller {
 		if ( array_key_exists( 'nvd_api_key', $params ) ) {
 			$raw_nvd_key = trim( (string) $params['nvd_api_key'] );
 			if ( '' !== $raw_nvd_key && false === strpos( $raw_nvd_key, '•' ) ) {
-				$current_settings['nvd_api_key_enc'] = WPSG_Encryption::encrypt( $raw_nvd_key, WPSG_Encryption::HKDF_INFO_NVD );
+				$current_settings['nvd_api_key_enc'] = GENISICH_Encryption::encrypt( $raw_nvd_key, GENISICH_Encryption::HKDF_INFO_NVD );
 			} elseif ( '' === $raw_nvd_key ) {
 				unset( $current_settings['nvd_api_key_enc'] );
 			}
@@ -1451,22 +1451,22 @@ class WPSG_Rest_Controller extends WP_REST_Controller {
 		if ( array_key_exists( 'cisa_kev_api_key', $params ) ) {
 			$raw_cisa_key = trim( (string) $params['cisa_kev_api_key'] );
 			if ( '' !== $raw_cisa_key && false === strpos( $raw_cisa_key, '•' ) ) {
-				$current_settings['cisa_kev_api_key_enc'] = WPSG_Encryption::encrypt( $raw_cisa_key, WPSG_Encryption::HKDF_INFO_CISA_KEV );
+				$current_settings['cisa_kev_api_key_enc'] = GENISICH_Encryption::encrypt( $raw_cisa_key, GENISICH_Encryption::HKDF_INFO_CISA_KEV );
 			} elseif ( '' === $raw_cisa_key ) {
 				unset( $current_settings['cisa_kev_api_key_enc'] );
 			}
 		}
 
-		update_option( 'wpsg_settings', $current_settings );
+		update_option( 'genisich_settings', $current_settings );
 
 		// Invalidate vulnerability cache if API keys or opt-ins were updated
 		if ( array_key_exists( 'patchstack_api_key', $params ) || null !== $wpscan_input || array_key_exists( 'nvd_api_key', $params ) || null !== $ghsa_input || array_key_exists( 'osv_api_key', $params ) || array_key_exists( 'cisa_kev_api_key', $params ) ) {
-			delete_transient( 'wpsg_vulnerability_cache' );
+			delete_transient( 'genisich_vulnerability_cache' );
 		}
 
 		return rest_ensure_response( array(
 			'success' => true,
-			'message' => __( 'Plugin settings updated successfully.', 'genioussonu-security-hardening-audit' ),
+			'message' => __( 'Plugin settings updated successfully.', 'genioussonu-site-checkup' ),
 		) );
 	}
 
@@ -1477,9 +1477,9 @@ class WPSG_Rest_Controller extends WP_REST_Controller {
 	 * @return WP_REST_Response
 	 */
 	public function get_vulnerabilities( $request ) {
-		$data = class_exists( 'WPSG_Vulnerability_Checker' )
-			? WPSG_Vulnerability_Checker::get_vulnerability_status( false )
-			: array( 'status' => 'pending', 'message' => __( 'Vulnerability module unavailable.', 'genioussonu-security-hardening-audit' ) );
+		$data = class_exists( 'GENISICH_Vulnerability_Checker' )
+			? GENISICH_Vulnerability_Checker::get_vulnerability_status( false )
+			: array( 'status' => 'pending', 'message' => __( 'Vulnerability module unavailable.', 'genioussonu-site-checkup' ) );
 
 		return rest_ensure_response( $data );
 	}
@@ -1491,9 +1491,9 @@ class WPSG_Rest_Controller extends WP_REST_Controller {
 	 * @return WP_REST_Response
 	 */
 	public function scan_vulnerabilities( $request ) {
-		$data = class_exists( 'WPSG_Vulnerability_Checker' )
-			? WPSG_Vulnerability_Checker::get_vulnerability_status( true )
-			: array( 'status' => 'pending', 'message' => __( 'Vulnerability module unavailable.', 'genioussonu-security-hardening-audit' ) );
+		$data = class_exists( 'GENISICH_Vulnerability_Checker' )
+			? GENISICH_Vulnerability_Checker::get_vulnerability_status( true )
+			: array( 'status' => 'pending', 'message' => __( 'Vulnerability module unavailable.', 'genioussonu-site-checkup' ) );
 
 		return rest_ensure_response( $data );
 	}
@@ -1510,21 +1510,21 @@ class WPSG_Rest_Controller extends WP_REST_Controller {
 
 		if ( empty( $slug ) ) {
 			return new WP_Error(
-				'wpsg_missing_param',
-				__( 'Component slug is required.', 'genioussonu-security-hardening-audit' ),
+				'genisich_missing_param',
+				__( 'Component slug is required.', 'genioussonu-site-checkup' ),
 				array( 'status' => 400 )
 			);
 		}
 
-		if ( ! class_exists( 'WPSG_Vulnerability_Checker' ) ) {
+		if ( ! class_exists( 'GENISICH_Vulnerability_Checker' ) ) {
 			return new WP_Error(
-				'wpsg_module_missing',
-				__( 'Vulnerability checker module unavailable.', 'genioussonu-security-hardening-audit' ),
+				'genisich_module_missing',
+				__( 'Vulnerability checker module unavailable.', 'genioussonu-site-checkup' ),
 				array( 'status' => 500 )
 			);
 		}
 
-		$result = WPSG_Vulnerability_Checker::verify_fix( $slug, $type ? $type : 'plugin' );
+		$result = GENISICH_Vulnerability_Checker::verify_fix( $slug, $type ? $type : 'plugin' );
 		return rest_ensure_response( $result );
 	}
 
@@ -1536,9 +1536,9 @@ class WPSG_Rest_Controller extends WP_REST_Controller {
 	 */
 	public function generate_security_txt( $request ) {
 		$contact = $request->get_param( 'contact' );
-		$result  = class_exists( 'WPSG_Security_Txt' )
-			? WPSG_Security_Txt::generate( $contact )
-			: array( 'success' => false, 'message' => __( 'Security.txt module unavailable.', 'genioussonu-security-hardening-audit' ) );
+		$result  = class_exists( 'GENISICH_Security_Txt' )
+			? GENISICH_Security_Txt::generate( $contact )
+			: array( 'success' => false, 'message' => __( 'Security.txt module unavailable.', 'genioussonu-site-checkup' ) );
 
 		return rest_ensure_response( $result );
 	}
@@ -1549,10 +1549,10 @@ class WPSG_Rest_Controller extends WP_REST_Controller {
 	 * @return WP_REST_Response
 	 */
 	public function dismiss_review_prompt() {
-		update_option( 'wpsg_review_prompt_dismissed', true );
+		update_option( 'genisich_review_prompt_dismissed', true );
 		return rest_ensure_response( array(
 			'success' => true,
-			'message' => __( 'Review prompt dismissed.', 'genioussonu-security-hardening-audit' ),
+			'message' => __( 'Review prompt dismissed.', 'genioussonu-site-checkup' ),
 		) );
 	}
 
@@ -1563,11 +1563,11 @@ class WPSG_Rest_Controller extends WP_REST_Controller {
 	 * @return WP_REST_Response|WP_Error
 	 */
 	public function get_rest_audit( $request ) {
-		if ( ! class_exists( 'WPSG_Rest_Auditor' ) ) {
-			return new WP_Error( 'wpsg_class_missing', __( 'REST API Auditor component missing.', 'genioussonu-security-hardening-audit' ), array( 'status' => 500 ) );
+		if ( ! class_exists( 'GENISICH_Rest_Auditor' ) ) {
+			return new WP_Error( 'genisich_class_missing', __( 'REST API Auditor component missing.', 'genioussonu-site-checkup' ), array( 'status' => 500 ) );
 		}
 
-		$results = WPSG_Rest_Auditor::audit_routes();
+		$results = GENISICH_Rest_Auditor::audit_routes();
 		return rest_ensure_response( array(
 			'success' => true,
 			'data'    => $results,
@@ -1581,11 +1581,11 @@ class WPSG_Rest_Controller extends WP_REST_Controller {
 	 * @return WP_REST_Response|WP_Error
 	 */
 	public function get_diagnostic_snapshot( $request ) {
-		if ( ! class_exists( 'WPSG_Diagnostic_Snapshot' ) ) {
-			return new WP_Error( 'wpsg_class_missing', __( 'Diagnostic Snapshot component missing.', 'genioussonu-security-hardening-audit' ), array( 'status' => 500 ) );
+		if ( ! class_exists( 'GENISICH_Diagnostic_Snapshot' ) ) {
+			return new WP_Error( 'genisich_class_missing', __( 'Diagnostic Snapshot component missing.', 'genioussonu-site-checkup' ), array( 'status' => 500 ) );
 		}
 
-		$snapshot = WPSG_Diagnostic_Snapshot::compile();
+		$snapshot = GENISICH_Diagnostic_Snapshot::compile();
 		return rest_ensure_response( array(
 			'success' => true,
 			'data'    => $snapshot,
@@ -1599,11 +1599,11 @@ class WPSG_Rest_Controller extends WP_REST_Controller {
 	 * @return WP_REST_Response|WP_Error
 	 */
 	public function get_cron_audit( $request ) {
-		if ( ! class_exists( 'WPSG_Cron_Auditor' ) ) {
-			return new WP_Error( 'wpsg_class_missing', __( 'Cron Auditor component missing.', 'genioussonu-security-hardening-audit' ), array( 'status' => 500 ) );
+		if ( ! class_exists( 'GENISICH_Cron_Auditor' ) ) {
+			return new WP_Error( 'genisich_class_missing', __( 'Cron Auditor component missing.', 'genioussonu-site-checkup' ), array( 'status' => 500 ) );
 		}
 
-		$audit = WPSG_Cron_Auditor::audit_cron_jobs();
+		$audit = GENISICH_Cron_Auditor::audit_cron_jobs();
 		return rest_ensure_response( array(
 			'success' => true,
 			'data'    => $audit,
@@ -1617,11 +1617,11 @@ class WPSG_Rest_Controller extends WP_REST_Controller {
 	 * @return WP_REST_Response|WP_Error
 	 */
 	public function get_db_health( $request ) {
-		if ( ! class_exists( 'WPSG_Db_Health_Scanner' ) ) {
-			return new WP_Error( 'wpsg_class_missing', __( 'Database Health Scanner component missing.', 'genioussonu-security-hardening-audit' ), array( 'status' => 500 ) );
+		if ( ! class_exists( 'GENISICH_Db_Health_Scanner' ) ) {
+			return new WP_Error( 'genisich_class_missing', __( 'Database Health Scanner component missing.', 'genioussonu-site-checkup' ), array( 'status' => 500 ) );
 		}
 
-		$scan = WPSG_Db_Health_Scanner::scan();
+		$scan = GENISICH_Db_Health_Scanner::scan();
 		return rest_ensure_response( array(
 			'success' => true,
 			'data'    => $scan,
@@ -1635,8 +1635,8 @@ class WPSG_Rest_Controller extends WP_REST_Controller {
 	 * @return WP_REST_Response|WP_Error
 	 */
 	public function clean_db_health( $request ) {
-		if ( ! class_exists( 'WPSG_Db_Health_Scanner' ) ) {
-			return new WP_Error( 'wpsg_class_missing', __( 'Database Health Scanner component missing.', 'genioussonu-security-hardening-audit' ), array( 'status' => 500 ) );
+		if ( ! class_exists( 'GENISICH_Db_Health_Scanner' ) ) {
+			return new WP_Error( 'genisich_class_missing', __( 'Database Health Scanner component missing.', 'genioussonu-site-checkup' ), array( 'status' => 500 ) );
 		}
 
 		$type = $request->get_param( 'type' );
@@ -1644,20 +1644,20 @@ class WPSG_Rest_Controller extends WP_REST_Controller {
 			$type = 'all';
 		}
 
-		$reauth_token = $request->get_header( 'X-WPSG-Reauth' );
+		$reauth_token = $request->get_header( 'X-GENISICH-Reauth' );
 		if ( empty( $reauth_token ) ) {
 			$reauth_token = $request->get_param( 'reauth_token' );
 		}
 
-		$result = WPSG_Db_Health_Scanner::cleanup( $type, $reauth_token );
+		$result = GENISICH_Db_Health_Scanner::cleanup( $type, $reauth_token );
 		if ( ! empty( $result['needs_reauth'] ) ) {
-			return new WP_Error( 'wpsg_reauth_required', $result['message'], array( 'status' => 403, 'needs_reauth' => true ) );
+			return new WP_Error( 'genisich_reauth_required', $result['message'], array( 'status' => 403, 'needs_reauth' => true ) );
 		}
 		if ( ! empty( $result['needs_backup'] ) ) {
-			return new WP_Error( 'wpsg_backup_required', $result['message'], array( 'status' => 412, 'needs_backup' => true ) );
+			return new WP_Error( 'genisich_backup_required', $result['message'], array( 'status' => 412, 'needs_backup' => true ) );
 		}
 		if ( empty( $result['success'] ) ) {
-			return new WP_Error( 'wpsg_cleanup_failed', $result['message'], array( 'status' => 400 ) );
+			return new WP_Error( 'genisich_cleanup_failed', $result['message'], array( 'status' => 400 ) );
 		}
 
 		return rest_ensure_response( $result );
@@ -1670,11 +1670,11 @@ class WPSG_Rest_Controller extends WP_REST_Controller {
 	 * @return WP_REST_Response|WP_Error
 	 */
 	public function get_migration_readiness( $request ) {
-		if ( ! class_exists( 'WPSG_Migration_Readiness' ) ) {
-			return new WP_Error( 'wpsg_class_missing', __( 'Migration Readiness component missing.', 'genioussonu-security-hardening-audit' ), array( 'status' => 500 ) );
+		if ( ! class_exists( 'GENISICH_Migration_Readiness' ) ) {
+			return new WP_Error( 'genisich_class_missing', __( 'Migration Readiness component missing.', 'genioussonu-site-checkup' ), array( 'status' => 500 ) );
 		}
 
-		$scan = WPSG_Migration_Readiness::scan();
+		$scan = GENISICH_Migration_Readiness::scan();
 		return rest_ensure_response( array(
 			'success' => true,
 			'data'    => $scan,
@@ -1688,11 +1688,11 @@ class WPSG_Rest_Controller extends WP_REST_Controller {
 	 * @return WP_REST_Response|WP_Error
 	 */
 	public function get_changelog_digest( $request ) {
-		if ( ! class_exists( 'WPSG_Changelog_Digest' ) ) {
-			return new WP_Error( 'wpsg_class_missing', __( 'Changelog Digest component missing.', 'genioussonu-security-hardening-audit' ), array( 'status' => 500 ) );
+		if ( ! class_exists( 'GENISICH_Changelog_Digest' ) ) {
+			return new WP_Error( 'genisich_class_missing', __( 'Changelog Digest component missing.', 'genioussonu-site-checkup' ), array( 'status' => 500 ) );
 		}
 
-		$digest = WPSG_Changelog_Digest::compile_digest();
+		$digest = GENISICH_Changelog_Digest::compile_digest();
 		return rest_ensure_response( array(
 			'success' => true,
 			'data'    => $digest,

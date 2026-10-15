@@ -15,7 +15,7 @@ if ( ! defined( 'ABSPATH' ) ) {
  * @param string $table_key Logical table key.
  * @return string|false Escaped table identifier, or false for an invalid key/prefix.
  */
-function wpsg_get_table_name( $table_key ) {
+function genisich_get_table_name( $table_key ) {
 	global $wpdb;
 
 	if ( ! isset( $wpdb->prefix ) || ! is_string( $wpdb->prefix ) || ! preg_match( '/^[a-zA-Z0-9_]+$/', $wpdb->prefix ) ) {
@@ -27,9 +27,9 @@ function wpsg_get_table_name( $table_key ) {
 		$table_name = ! empty( $wpdb->{$table_key} ) ? $wpdb->{$table_key} : $wpdb->prefix . $table_key;
 	} else {
 		$plugin_tables = array(
-			'task_status' => 'wpsg_task_status',
-			'audit_log'   => 'wpsg_audit_log',
-			'rate_limits' => 'wpsg_rate_limits',
+			'task_status' => 'genisich_task_status',
+			'audit_log'   => 'genisich_audit_log',
+			'rate_limits' => 'genisich_rate_limits',
 		);
 		if ( ! isset( $plugin_tables[ $table_key ] ) ) {
 			return false;

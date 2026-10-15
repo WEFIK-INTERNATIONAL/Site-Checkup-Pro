@@ -18,9 +18,9 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /**
- * Class WPSG_App_Password_Manager
+ * Class GENISICH_App_Password_Manager
  */
-class WPSG_App_Password_Manager {
+class GENISICH_App_Password_Manager {
 
 	/**
 	 * Get all application passwords across all users.
@@ -50,8 +50,8 @@ class WPSG_App_Password_Manager {
 						'user_login'   => $u->user_login,
 						'display_name' => $u->display_name,
 						'created'      => ! empty( $p['created'] ) ? gmdate( 'Y-m-d H:i:s', $p['created'] ) : '',
-						'last_used'    => ! empty( $p['last_used'] ) ? gmdate( 'Y-m-d H:i:s', $p['last_used'] ) : __( 'Never', 'genioussonu-security-hardening-audit' ),
-						'last_ip'      => ! empty( $p['last_ip'] ) ? $p['last_ip'] : __( 'N/A', 'genioussonu-security-hardening-audit' ),
+						'last_used'    => ! empty( $p['last_used'] ) ? gmdate( 'Y-m-d H:i:s', $p['last_used'] ) : __( 'Never', 'genioussonu-site-checkup' ),
+						'last_ip'      => ! empty( $p['last_ip'] ) ? $p['last_ip'] : __( 'N/A', 'genioussonu-site-checkup' ),
 					);
 				}
 			}
@@ -72,17 +72,17 @@ class WPSG_App_Password_Manager {
 		if ( ! current_user_can( 'manage_options' ) ) {
 			return array(
 				'success' => false,
-				'message' => __( 'Permission denied. Administrator capabilities required.', 'genioussonu-security-hardening-audit' ),
+				'message' => __( 'Permission denied. Administrator capabilities required.', 'genioussonu-site-checkup' ),
 			);
 		}
 
 		// Re-authentication check
-		if ( class_exists( 'WPSG_Session_Manager' ) ) {
-			if ( ! WPSG_Session_Manager::validate_and_consume_reauth_token( $reauth_token ) ) {
+		if ( class_exists( 'GENISICH_Session_Manager' ) ) {
+			if ( ! GENISICH_Session_Manager::validate_and_consume_reauth_token( $reauth_token ) ) {
 				return array(
 					'success'         => false,
 					'reauth_required' => true,
-					'message'         => __( 'Re-authentication required: please confirm your password to revoke credentials.', 'genioussonu-security-hardening-audit' ),
+					'message'         => __( 'Re-authentication required: please confirm your password to revoke credentials.', 'genioussonu-site-checkup' ),
 				);
 			}
 		}
@@ -90,34 +90,34 @@ class WPSG_App_Password_Manager {
 		if ( ! class_exists( 'WP_Application_Passwords' ) ) {
 			return array(
 				'success' => false,
-				'message' => __( 'Application Passwords not supported on this WordPress installation.', 'genioussonu-security-hardening-audit' ),
+				'message' => __( 'Application Passwords not supported on this WordPress installation.', 'genioussonu-site-checkup' ),
 			);
 		}
 
 		$deleted = WP_Application_Passwords::delete_application_password( $user_id, $uuid );
 
 		if ( $deleted ) {
-			if ( class_exists( 'WPSG_Audit_Log' ) ) {
-				WPSG_Audit_Log::log(
+			if ( class_exists( 'GENISICH_Audit_Log' ) ) {
+				GENISICH_Audit_Log::log(
 					'app_password_revoke',
 					'revoke',
 					null,
 					array( 'target_user_id' => $user_id, 'uuid' => $uuid ),
 					'success',
 					/* translators: %s: application password UUID */
-					sprintf( __( 'Application password %s revoked.', 'genioussonu-security-hardening-audit' ), $uuid )
+					sprintf( __( 'Application password %s revoked.', 'genioussonu-site-checkup' ), $uuid )
 				);
 			}
 
 			return array(
 				'success' => true,
-				'message' => __( 'Application password revoked successfully.', 'genioussonu-security-hardening-audit' ),
+				'message' => __( 'Application password revoked successfully.', 'genioussonu-site-checkup' ),
 			);
 		}
 
 		return array(
 			'success' => false,
-			'message' => __( 'Could not revoke specified application password.', 'genioussonu-security-hardening-audit' ),
+			'message' => __( 'Could not revoke specified application password.', 'genioussonu-site-checkup' ),
 		);
 	}
 }

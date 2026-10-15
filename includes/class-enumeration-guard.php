@@ -18,26 +18,26 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /**
- * Class WPSG_Enumeration_Guard
+ * Class GENISICH_Enumeration_Guard
  */
-class WPSG_Enumeration_Guard {
+class GENISICH_Enumeration_Guard {
 
 	/**
 	 * Singleton instance.
 	 *
-	 * @var WPSG_Enumeration_Guard|null
+	 * @var GENISICH_Enumeration_Guard|null
 	 */
 	private static $instance = null;
 
 	/**
 	 * Option key for toggling protection.
 	 */
-	const OPTION_KEY = 'wpsg_block_user_enumeration';
+	const OPTION_KEY = 'genisich_block_user_enumeration';
 
 	/**
 	 * Get singleton instance.
 	 *
-	 * @return WPSG_Enumeration_Guard
+	 * @return GENISICH_Enumeration_Guard
 	 */
 	public static function get_instance() {
 		if ( null === self::$instance ) {
@@ -85,12 +85,12 @@ class WPSG_Enumeration_Guard {
 
 		$warnings = array();
 		if ( ! empty( $theme_has_author_template ) ) {
-			$warnings[] = __( 'Active theme contains an author.php template (designed for public author profiles).', 'genioussonu-security-hardening-audit' );
+			$warnings[] = __( 'Active theme contains an author.php template (designed for public author profiles).', 'genioussonu-site-checkup' );
 		}
 		if ( $author_count > 1 ) {
 			$warnings[] = sprintf(
 				/* translators: %d: author count */
-				__( 'Multiple authors detected (%d registered authors). Multi-author blogs usually expect public author archive pages.', 'genioussonu-security-hardening-audit' ),
+				__( 'Multiple authors detected (%d registered authors). Multi-author blogs usually expect public author archive pages.', 'genioussonu-site-checkup' ),
 				$author_count
 			);
 		}
@@ -100,7 +100,7 @@ class WPSG_Enumeration_Guard {
 			'warnings'      => $warnings,
 			'message'       => ! empty( $warnings )
 				? implode( ' ', $warnings )
-				: __( 'Single-author / business site detected. Safe to block author enumeration.', 'genioussonu-security-hardening-audit' ),
+				: __( 'Single-author / business site detected. Safe to block author enumeration.', 'genioussonu-site-checkup' ),
 		);
 	}
 

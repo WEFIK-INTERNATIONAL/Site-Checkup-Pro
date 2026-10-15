@@ -19,7 +19,7 @@ if ( ! defined( 'ABSPATH' ) ) {
  *
  * @return void
  */
-function wpsg_create_database_tables() {
+function genisich_create_database_tables() {
 	global $wpdb;
 
 	require_once ABSPATH . 'wp-admin/includes/upgrade.php';
@@ -28,9 +28,9 @@ function wpsg_create_database_tables() {
 
 	// Table: Task Status
 	// Note dbDelta requirements: 2 spaces after PRIMARY KEY, uppercase types, column per line.
-	$table_status = wpsg_get_table_name( 'task_status' );
-	$table_audit  = wpsg_get_table_name( 'audit_log' );
-	$table_rates  = wpsg_get_table_name( 'rate_limits' );
+	$table_status = genisich_get_table_name( 'task_status' );
+	$table_audit  = genisich_get_table_name( 'audit_log' );
+	$table_rates  = genisich_get_table_name( 'rate_limits' );
 	if ( false === $table_status || false === $table_audit || false === $table_rates ) {
 		return;
 	}
@@ -89,7 +89,7 @@ function wpsg_create_database_tables() {
 	dbDelta( $sql_rate_limits );
 
 	// Store current schema version in options
-	update_option( 'wpsg_db_version', WPSG_VERSION );
+	update_option( 'genisich_db_version', GENISICH_VERSION );
 }
 
 /**
@@ -97,12 +97,12 @@ function wpsg_create_database_tables() {
  *
  * @return void
  */
-function wpsg_drop_database_tables() {
+function genisich_drop_database_tables() {
 	global $wpdb;
 
-	$table_status      = wpsg_get_table_name( 'task_status' );
-	$table_audit       = wpsg_get_table_name( 'audit_log' );
-	$table_rate_limits = wpsg_get_table_name( 'rate_limits' );
+	$table_status      = genisich_get_table_name( 'task_status' );
+	$table_audit       = genisich_get_table_name( 'audit_log' );
+	$table_rate_limits = genisich_get_table_name( 'rate_limits' );
 	if ( false === $table_status || false === $table_audit || false === $table_rate_limits ) {
 		return;
 	}
@@ -113,7 +113,7 @@ function wpsg_drop_database_tables() {
 	// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.DirectDatabaseQuery.SchemaChange, PluginCheck.Security.DirectDB.UnescapedDBParameter, WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Each table identifier is allowlisted and escaped.
 	$wpdb->query( "DROP TABLE IF EXISTS {$table_status}, {$table_audit}, {$table_rate_limits};" );
 
-	delete_option( 'wpsg_db_version' );
-	delete_option( 'wpsg_trusted_baseline' );
-	delete_option( 'wpsg_settings' );
+	delete_option( 'genisich_db_version' );
+	delete_option( 'genisich_trusted_baseline' );
+	delete_option( 'genisich_settings' );
 }

@@ -17,9 +17,9 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /**
- * Class WPSG_Security_Txt
+ * Class GENISICH_Security_Txt
  */
-class WPSG_Security_Txt {
+class GENISICH_Security_Txt {
 
 	/**
 	 * Locate the canonical document root for placing /.well-known/ files.
@@ -33,6 +33,7 @@ class WPSG_Security_Txt {
 			$candidates[] = realpath( sanitize_text_field( wp_unslash( $_SERVER['DOCUMENT_ROOT'] ) ) );
 		}
 
+		// WordPress has no core API function for webroot file creation; get_home_path() and ABSPATH locate the site root.
 		if ( function_exists( 'get_home_path' ) ) {
 			$candidates[] = realpath( get_home_path() );
 		}
@@ -75,7 +76,7 @@ class WPSG_Security_Txt {
 				'status'  => 'attention',
 				'exists'  => false,
 				'path'    => $file ? $file : '/.well-known/security.txt',
-				'message' => __( 'Missing /.well-known/security.txt. Generating one provides a standardized contact channel for responsible vulnerability disclosure.', 'genioussonu-security-hardening-audit' ),
+				'message' => __( 'Missing /.well-known/security.txt. Generating one provides a standardized contact channel for responsible vulnerability disclosure.', 'genioussonu-site-checkup' ),
 			);
 		}
 
@@ -85,7 +86,7 @@ class WPSG_Security_Txt {
 				'status'  => 'attention',
 				'exists'  => true,
 				'path'    => $file,
-				'message' => __( 'A /.well-known/security.txt file exists but does not contain a valid Contact: directive.', 'genioussonu-security-hardening-audit' ),
+				'message' => __( 'A /.well-known/security.txt file exists but does not contain a valid Contact: directive.', 'genioussonu-site-checkup' ),
 			);
 		}
 
@@ -93,7 +94,7 @@ class WPSG_Security_Txt {
 			'status'  => 'done',
 			'exists'  => true,
 			'path'    => $file,
-			'message' => __( 'RFC 9116 security disclosure file is present at /.well-known/security.txt and correctly formatted.', 'genioussonu-security-hardening-audit' ),
+			'message' => __( 'RFC 9116 security disclosure file is present at /.well-known/security.txt and correctly formatted.', 'genioussonu-site-checkup' ),
 		);
 	}
 
@@ -108,7 +109,7 @@ class WPSG_Security_Txt {
 		if ( ! $doc_root ) {
 			return array(
 				'success' => false,
-				'message' => __( 'Could not determine the web server document root.', 'genioussonu-security-hardening-audit' ),
+				'message' => __( 'Could not determine the web server document root.', 'genioussonu-site-checkup' ),
 			);
 		}
 
@@ -121,7 +122,7 @@ class WPSG_Security_Txt {
 				return array(
 					'success' => false,
 					/* translators: %s: directory path */
-					'message' => sprintf( __( 'The directory %s is not writable by the web server.', 'genioussonu-security-hardening-audit' ), esc_html( $well_known_dir ) ),
+					'message' => sprintf( __( 'The directory %s is not writable by the web server.', 'genioussonu-site-checkup' ), esc_html( $well_known_dir ) ),
 				);
 			}
 		} else {
@@ -129,7 +130,7 @@ class WPSG_Security_Txt {
 				return array(
 					'success' => false,
 					/* translators: %s: document root path */
-					'message' => sprintf( __( 'Document root %s is not writable to create /.well-known/.', 'genioussonu-security-hardening-audit' ), esc_html( $doc_root ) ),
+					'message' => sprintf( __( 'Document root %s is not writable to create /.well-known/.', 'genioussonu-site-checkup' ), esc_html( $doc_root ) ),
 				);
 			}
 			wp_mkdir_p( $well_known_dir );
@@ -140,16 +141,16 @@ class WPSG_Security_Txt {
 		if ( ! $real_dir || 0 !== strpos( $real_dir, $doc_root ) ) {
 			return array(
 				'success' => false,
-				'message' => __( 'Security error: Destination directory resolves outside of the approved document root.', 'genioussonu-security-hardening-audit' ),
+				'message' => __( 'Security error: Destination directory resolves outside of the approved document root.', 'genioussonu-site-checkup' ),
 			);
 		}
 
 		// Backup existing file if present for safe undo
 		if ( file_exists( $target_file ) ) {
-			$backup_dir = WPSG_Htaccess_Manager::get_backup_dir();
+			$backup_dir = GENISICH_Htaccess_Manager::get_backup_dir();
 			$backup_dst = $backup_dir . 'security-txt-' . gmdate( 'Ymd-His' ) . '.bak';
 			copy( $target_file, $backup_dst );
-			update_option( 'wpsg_last_security_txt_backup', $backup_dst );
+			update_option( 'genisich_last_security_txt_backup', $backup_dst );
 		}
 
 		// Resolve Contact detail
@@ -157,7 +158,7 @@ class WPSG_Security_Txt {
 		if ( ! empty( $custom_contact ) ) {
 			$contact = sanitize_text_field( $custom_contact );
 		} else {
-			$settings = get_option( 'wpsg_settings', array() );
+			$settings = get_option( 'genisich_settings', array() );
 			if ( ! empty( $settings['incident_contact_email'] ) ) {
 				$contact = 'mailto:' . sanitize_email( $settings['incident_contact_email'] );
 			} else {
@@ -179,7 +180,7 @@ class WPSG_Security_Txt {
 		if ( false === $written ) {
 			return array(
 				'success' => false,
-				'message' => __( 'Failed to write security.txt to /.well-known/ directory.', 'genioussonu-security-hardening-audit' ),
+				'message' => __( 'Failed to write security.txt to /.well-known/ directory.', 'genioussonu-site-checkup' ),
 			);
 		}
 
@@ -189,7 +190,7 @@ class WPSG_Security_Txt {
 
 		return array(
 			'success'  => true,
-			'message'  => __( 'RFC 9116 security.txt successfully generated at /.well-known/security.txt.', 'genioussonu-security-hardening-audit' ),
+			'message'  => __( 'RFC 9116 security.txt successfully generated at /.well-known/security.txt.', 'genioussonu-site-checkup' ),
 			'file'     => $target_file,
 		);
 	}
@@ -204,25 +205,25 @@ class WPSG_Security_Txt {
 		if ( ! $target_file || ! file_exists( $target_file ) ) {
 			return array(
 				'success' => false,
-				'message' => __( 'security.txt file does not exist.', 'genioussonu-security-hardening-audit' ),
+				'message' => __( 'security.txt file does not exist.', 'genioussonu-site-checkup' ),
 			);
 		}
 
-		$backup = get_option( 'wpsg_last_security_txt_backup' );
+		$backup = get_option( 'genisich_last_security_txt_backup' );
 		if ( ! empty( $backup ) && file_exists( $backup ) ) {
 			// phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_copy
 			copy( $backup, $target_file );
-			delete_option( 'wpsg_last_security_txt_backup' );
+			delete_option( 'genisich_last_security_txt_backup' );
 			return array(
 				'success' => true,
-				'message' => __( 'Previous security.txt restored from backup.', 'genioussonu-security-hardening-audit' ),
+				'message' => __( 'Previous security.txt restored from backup.', 'genioussonu-site-checkup' ),
 			);
 		}
 
 		wp_delete_file( $target_file );
 		return array(
 			'success' => true,
-			'message' => __( 'security.txt file was removed.', 'genioussonu-security-hardening-audit' ),
+			'message' => __( 'security.txt file was removed.', 'genioussonu-site-checkup' ),
 		);
 	}
 }

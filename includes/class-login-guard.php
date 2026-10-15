@@ -19,21 +19,21 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /**
- * Class WPSG_Login_Guard
+ * Class GENISICH_Login_Guard
  */
-class WPSG_Login_Guard {
+class GENISICH_Login_Guard {
 
 	/**
 	 * Singleton instance.
 	 *
-	 * @var WPSG_Login_Guard|null
+	 * @var GENISICH_Login_Guard|null
 	 */
 	private static $instance = null;
 
 	/**
 	 * Get singleton instance.
 	 *
-	 * @return WPSG_Login_Guard
+	 * @return GENISICH_Login_Guard
 	 */
 	public static function get_instance() {
 		if ( null === self::$instance ) {
@@ -71,7 +71,7 @@ class WPSG_Login_Guard {
 	 */
 	public static function get_client_ip() {
 		$remote_addr = isset( $_SERVER['REMOTE_ADDR'] ) ? sanitize_text_field( wp_unslash( $_SERVER['REMOTE_ADDR'] ) ) : '127.0.0.1';
-		$trusted_proxies = get_option( 'wpsg_trusted_proxies', array() );
+		$trusted_proxies = get_option( 'genisich_trusted_proxies', array() );
 
 		// If no trusted proxies configured, strictly use REMOTE_ADDR.
 		if ( empty( $trusted_proxies ) || ! is_array( $trusted_proxies ) || ! in_array( $remote_addr, $trusted_proxies, true ) ) {
@@ -116,7 +116,7 @@ class WPSG_Login_Guard {
 	 */
 	public function preflight_lockout_check( $user, $username, $password ) {
 		// Exclude internal self-verification probes
-		if ( class_exists( 'WPSG_HTTP_Verifier' ) && WPSG_HTTP_Verifier::is_self_verification_request() ) {
+		if ( class_exists( 'GENISICH_HTTP_Verifier' ) && GENISICH_HTTP_Verifier::is_self_verification_request() ) {
 			return $user;
 		}
 
@@ -131,10 +131,10 @@ class WPSG_Login_Guard {
 		if ( $lockout['is_locked'] ) {
 			$remaining_minutes = max( 1, (int) ceil( $lockout['remaining_seconds'] / 60 ) );
 			return new WP_Error(
-				'wpsg_locked_out',
+				'genisich_locked_out',
 				sprintf(
 					/* translators: %d: remaining minutes */
-					__( 'Too many failed login attempts. Please wait %d minute(s) before trying again.', 'genioussonu-security-hardening-audit' ),
+					__( 'Too many failed login attempts. Please wait %d minute(s) before trying again.', 'genioussonu-site-checkup' ),
 					$remaining_minutes
 				)
 			);
@@ -147,10 +147,10 @@ class WPSG_Login_Guard {
 		if ( $global_lock['is_locked'] ) {
 			$remaining_minutes = max( 1, (int) ceil( $global_lock['remaining_seconds'] / 60 ) );
 			return new WP_Error(
-				'wpsg_global_locked_out',
+				'genisich_global_locked_out',
 				sprintf(
 					/* translators: %d: remaining minutes */
-					__( 'Account temporarily protected due to suspicious activity. Please wait %d minute(s).', 'genioussonu-security-hardening-audit' ),
+					__( 'Account temporarily protected due to suspicious activity. Please wait %d minute(s).', 'genioussonu-site-checkup' ),
 					$remaining_minutes
 				)
 			);
@@ -167,7 +167,7 @@ class WPSG_Login_Guard {
 	 */
 	public function on_login_failed( $username, $error = null ) {
 		// Exclude internal self-verification probes from recording failures
-		if ( class_exists( 'WPSG_HTTP_Verifier' ) && WPSG_HTTP_Verifier::is_self_verification_request() ) {
+		if ( class_exists( 'GENISICH_HTTP_Verifier' ) && GENISICH_HTTP_Verifier::is_self_verification_request() ) {
 			return;
 		}
 
@@ -190,7 +190,7 @@ class WPSG_Login_Guard {
 	public static function record_failure( $client_ip, $username ) {
 		global $wpdb;
 
-		$table_name = wpsg_get_table_name( 'rate_limits' );
+		$table_name = genisich_get_table_name( 'rate_limits' );
 		if ( false === $table_name ) {
 			return array( 'attempts' => 0, 'locked' => false, 'lock_seconds' => 0 );
 		}
@@ -285,12 +285,12 @@ class WPSG_Login_Guard {
 			);
 
 			// Trigger security alert for distributed credential-stuffing attack
-			if ( class_exists( 'WPSG_Alert_Dispatcher' ) ) {
-				WPSG_Alert_Dispatcher::dispatch(
+			if ( class_exists( 'GENISICH_Alert_Dispatcher' ) ) {
+				GENISICH_Alert_Dispatcher::dispatch(
 					'distributed_attack',
 					sprintf(
 						/* translators: %s: username */
-						__( 'Distributed brute-force attack detected on username "%s" (50+ failed attempts). Account temporarily protected.', 'genioussonu-security-hardening-audit' ),
+						__( 'Distributed brute-force attack detected on username "%s" (50+ failed attempts). Account temporarily protected.', 'genioussonu-site-checkup' ),
 						$clean_user
 					),
 					array( 'target_user' => $clean_user, 'total_attempts' => $user_attempts )
@@ -299,13 +299,13 @@ class WPSG_Login_Guard {
 		}
 
 		// 5. Redacted audit log entry (STRICTLY NEVER LOG PASSWORDS)
-		if ( class_exists( 'WPSG_Audit_Log' ) ) {
+		if ( class_exists( 'GENISICH_Audit_Log' ) ) {
 			/* translators: 1: client IP address, 2: lockout seconds, 3: attempt count */
-			$locked_msg = sprintf( __( 'IP %1$s locked out for %2$d seconds after %3$d failed login attempts.', 'genioussonu-security-hardening-audit' ), $client_ip, $lock_seconds, $attempts );
+			$locked_msg = sprintf( __( 'IP %1$s locked out for %2$d seconds after %3$d failed login attempts.', 'genioussonu-site-checkup' ), $client_ip, $lock_seconds, $attempts );
 			/* translators: 1: username, 2: client IP address */
-			$failed_msg = sprintf( __( 'Failed login recorded for user "%1$s" from %2$s.', 'genioussonu-security-hardening-audit' ), $clean_user, $client_ip );
+			$failed_msg = sprintf( __( 'Failed login recorded for user "%1$s" from %2$s.', 'genioussonu-site-checkup' ), $clean_user, $client_ip );
 
-			WPSG_Audit_Log::log(
+			GENISICH_Audit_Log::log(
 				'login_guard',
 				'failed_attempt',
 				null,
@@ -336,7 +336,7 @@ class WPSG_Login_Guard {
 			return array( 'is_locked' => false, 'remaining_seconds' => 0 );
 		}
 
-		$table_name = wpsg_get_table_name( 'rate_limits' );
+		$table_name = genisich_get_table_name( 'rate_limits' );
 		if ( false === $table_name ) {
 			return array( 'is_locked' => false, 'remaining_seconds' => 0 );
 		}
@@ -381,7 +381,7 @@ class WPSG_Login_Guard {
 	public static function check_rate_limit( $action_key, $max_limit = 10, $window_sec = 60 ) {
 		global $wpdb;
 
-		$table_name = wpsg_get_table_name( 'rate_limits' );
+		$table_name = genisich_get_table_name( 'rate_limits' );
 		if ( false === $table_name ) {
 			return false;
 		}
@@ -458,7 +458,7 @@ class WPSG_Login_Guard {
 	public static function prune_old_rate_limits() {
 		global $wpdb;
 
-		$table_name = wpsg_get_table_name( 'rate_limits' );
+		$table_name = genisich_get_table_name( 'rate_limits' );
 		if ( false === $table_name ) {
 			return 0;
 		}
@@ -482,8 +482,8 @@ class WPSG_Login_Guard {
 	 * @return string
 	 */
 	public function mask_login_errors( $errors ) {
-		if ( ! empty( $errors ) && false === strpos( $errors, 'wpsg_locked_out' ) ) {
-			return '<strong>' . esc_html__( 'Error:', 'genioussonu-security-hardening-audit' ) . '</strong> ' . esc_html__( 'Invalid username or password.', 'genioussonu-security-hardening-audit' );
+		if ( ! empty( $errors ) && false === strpos( $errors, 'genisich_locked_out' ) ) {
+			return '<strong>' . esc_html__( 'Error:', 'genioussonu-site-checkup' ) . '</strong> ' . esc_html__( 'Invalid username or password.', 'genioussonu-site-checkup' );
 		}
 		return $errors;
 	}
@@ -492,7 +492,7 @@ class WPSG_Login_Guard {
 	 * Inject hidden honeypot field into login and comment forms.
 	 */
 	public function inject_honeypot() {
-		echo '<input type="text" name="wpsg_hp_field" value="" style="display:none !important; position:absolute !important; left:-9999px !important;" tabindex="-1" autocomplete="off" aria-hidden="true" />';
+		echo '<input type="text" name="genisich_hp_field" value="" style="display:none !important; position:absolute !important; left:-9999px !important;" tabindex="-1" autocomplete="off" aria-hidden="true" />';
 	}
 
 	/**
@@ -502,11 +502,11 @@ class WPSG_Login_Guard {
 	 * @return WP_User|WP_Error
 	 */
 	public function validate_login_honeypot( $user ) {
-		if ( class_exists( 'WPSG_HTTP_Verifier' ) && WPSG_HTTP_Verifier::is_self_verification_request() ) {
+		if ( class_exists( 'GENISICH_HTTP_Verifier' ) && GENISICH_HTTP_Verifier::is_self_verification_request() ) {
 			return $user;
 		}
 
-		if ( ! empty( $_POST['wpsg_hp_field'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Missing
+		if ( ! empty( $_POST['genisich_hp_field'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Missing
 			// Bot filled honeypot! Terminate silently without error message.
 			status_header( 200 );
 			exit;
@@ -521,7 +521,7 @@ class WPSG_Login_Guard {
 	 * @return array
 	 */
 	public function validate_comment_honeypot( $commentdata ) {
-		if ( ! empty( $_POST['wpsg_hp_field'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Missing
+		if ( ! empty( $_POST['genisich_hp_field'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Missing
 			// Silently drop spam submission.
 			status_header( 200 );
 			exit;

@@ -17,9 +17,9 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /**
- * Class WPSG_Backup_Guard
+ * Class GENISICH_Backup_Guard
  */
-class WPSG_Backup_Guard {
+class GENISICH_Backup_Guard {
 
 	/**
 	 * Default maximum allowed age of backup in hours (48h).
@@ -72,7 +72,7 @@ class WPSG_Backup_Guard {
 				'last_backup_time'  => null,
 				'is_recent'         => false,
 				'trigger_url'       => admin_url( 'options-general.php?page=updraftplus' ),
-				'message'           => __( 'UpdraftPlus is active, but no completed backups were found.', 'genioussonu-security-hardening-audit' ),
+				'message'           => __( 'UpdraftPlus is active, but no completed backups were found.', 'genioussonu-site-checkup' ),
 			);
 		}
 
@@ -107,7 +107,7 @@ class WPSG_Backup_Guard {
 				'last_backup_time'  => null,
 				'is_recent'         => false,
 				'trigger_url'       => admin_url( 'admin.php?page=WPvivid' ),
-				'message'           => __( 'WPvivid is active, but no completed backups were found.', 'genioussonu-security-hardening-audit' ),
+				'message'           => __( 'WPvivid is active, but no completed backups were found.', 'genioussonu-site-checkup' ),
 			);
 		}
 
@@ -119,18 +119,18 @@ class WPSG_Backup_Guard {
 				'last_backup_time'  => null,
 				'is_recent'         => false,
 				'trigger_url'       => admin_url( 'admin.php?page=backwpupjobs' ),
-				'message'           => __( 'BackWPup is active. Please verify a recent backup has run.', 'genioussonu-security-hardening-audit' ),
+				'message'           => __( 'BackWPup is active. Please verify a recent backup has run.', 'genioussonu-site-checkup' ),
 			);
 		}
 
 		// 4. Check Manual Confirmation fallback (e.g. cPanel / hosting snapshot confirmed by dev)
-		$manual_ts = (int) get_option( 'wpsg_manual_backup_confirmed_at', 0 );
+		$manual_ts = (int) get_option( 'genisich_manual_backup_confirmed_at', 0 );
 		if ( $manual_ts > 0 ) {
 			$age_hours = round( ( $now - $manual_ts ) / 3600, 1 );
 			if ( $age_hours <= $max_age_hours ) {
 				return array(
 					'has_backup_plugin' => false,
-					'plugin_name'       => __( 'Manual Host/cPanel Backup', 'genioussonu-security-hardening-audit' ),
+					'plugin_name'       => __( 'Manual Host/cPanel Backup', 'genioussonu-site-checkup' ),
 					'last_backup_time'  => $manual_ts,
 					'last_backup_date'  => gmdate( 'Y-m-d H:i:s', $manual_ts ),
 					'age_hours'         => $age_hours,
@@ -147,7 +147,7 @@ class WPSG_Backup_Guard {
 			'last_backup_time'  => null,
 			'is_recent'         => false,
 			'trigger_url'       => admin_url( 'plugin-install.php?s=updraftplus&tab=search&type=term' ),
-			'message'           => __( 'No active backup plugin or recent host backup detected within the last 48 hours.', 'genioussonu-security-hardening-audit' ),
+			'message'           => __( 'No active backup plugin or recent host backup detected within the last 48 hours.', 'genioussonu-site-checkup' ),
 		);
 	}
 
@@ -157,6 +157,6 @@ class WPSG_Backup_Guard {
 	 * @return bool
 	 */
 	public static function confirm_manual_backup() {
-		return update_option( 'wpsg_manual_backup_confirmed_at', current_time( 'timestamp' ) );
+		return update_option( 'genisich_manual_backup_confirmed_at', current_time( 'timestamp' ) );
 	}
 }

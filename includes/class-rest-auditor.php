@@ -17,9 +17,9 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /**
- * Class WPSG_Rest_Auditor
+ * Class GENISICH_Rest_Auditor
  */
-class WPSG_Rest_Auditor {
+class GENISICH_Rest_Auditor {
 
 	/**
 	 * Run complete REST API security audit.
@@ -139,32 +139,32 @@ class WPSG_Rest_Auditor {
 		if ( empty( $callback ) ) {
 			return array(
 				'type'   => 'public',
-				'label'  => __( 'Publicly Accessible', 'genioussonu-security-hardening-audit' ),
-				'detail' => __( 'No permission_callback registered (open to unauthenticated access).', 'genioussonu-security-hardening-audit' ),
+				'label'  => __( 'Publicly Accessible', 'genioussonu-site-checkup' ),
+				'detail' => __( 'No permission_callback registered (open to unauthenticated access).', 'genioussonu-site-checkup' ),
 			);
 		}
 
 		if ( is_string( $callback ) && '__return_true' === $callback ) {
 			return array(
 				'type'   => 'public',
-				'label'  => __( 'Publicly Accessible', 'genioussonu-security-hardening-audit' ),
-				'detail' => __( 'Explicit __return_true callback registered.', 'genioussonu-security-hardening-audit' ),
+				'label'  => __( 'Publicly Accessible', 'genioussonu-site-checkup' ),
+				'detail' => __( 'Explicit __return_true callback registered.', 'genioussonu-site-checkup' ),
 			);
 		}
 
 		if ( is_string( $callback ) && '__return_false' === $callback ) {
 			return array(
 				'type'   => 'protected',
-				'label'  => __( 'Protected', 'genioussonu-security-hardening-audit' ),
-				'detail' => __( 'Explicit __return_false callback registered (always forbidden).', 'genioussonu-security-hardening-audit' ),
+				'label'  => __( 'Protected', 'genioussonu-site-checkup' ),
+				'detail' => __( 'Explicit __return_false callback registered (always forbidden).', 'genioussonu-site-checkup' ),
 			);
 		}
 
 		if ( is_string( $callback ) && 'is_user_logged_in' === $callback ) {
 			return array(
 				'type'   => 'protected',
-				'label'  => __( 'Protected', 'genioussonu-security-hardening-audit' ),
-				'detail' => __( 'Requires logged-in WordPress user.', 'genioussonu-security-hardening-audit' ),
+				'label'  => __( 'Protected', 'genioussonu-site-checkup' ),
+				'detail' => __( 'Requires logged-in WordPress user.', 'genioussonu-site-checkup' ),
 			);
 		}
 
@@ -183,21 +183,21 @@ class WPSG_Rest_Auditor {
 						if ( false !== strpos( $class_name, 'Posts' ) || false !== strpos( $class_name, 'Terms' ) || false !== strpos( $class_name, 'Attachments' ) ) {
 							return array(
 								'type'   => 'public',
-								'label'  => __( 'Publicly Accessible', 'genioussonu-security-hardening-audit' ),
+								'label'  => __( 'Publicly Accessible', 'genioussonu-site-checkup' ),
 								'detail' => sprintf( '%s::%s (Core public read check)', $class_name, $method ),
 							);
 						}
 					}
 					return array(
 						'type'   => 'protected',
-						'label'  => __( 'Protected', 'genioussonu-security-hardening-audit' ),
+						'label'  => __( 'Protected', 'genioussonu-site-checkup' ),
 						'detail' => sprintf( '%s::%s (WP_REST_Controller capability guard)', $class_name, $method ),
 					);
 				}
 
 				return array(
 					'type'   => 'protected',
-					'label'  => __( 'Protected', 'genioussonu-security-hardening-audit' ),
+					'label'  => __( 'Protected', 'genioussonu-site-checkup' ),
 					'detail' => sprintf( '%s::%s', $class_name, $method ),
 				);
 			}
@@ -210,7 +210,7 @@ class WPSG_Rest_Auditor {
 					if ( false !== stripos( $code, 'current_user_can' ) || false !== stripos( $code, 'user_can' ) || false !== stripos( $code, 'is_user_logged_in' ) ) {
 						return array(
 							'type'   => 'protected',
-							'label'  => __( 'Protected', 'genioussonu-security-hardening-audit' ),
+							'label'  => __( 'Protected', 'genioussonu-site-checkup' ),
 							'detail' => sprintf( '%s::%s (Verified capability check)', $class_name, $method ),
 						);
 					}
@@ -221,7 +221,7 @@ class WPSG_Rest_Auditor {
 
 			return array(
 				'type'   => 'needs_review',
-				'label'  => __( 'Needs Review', 'genioussonu-security-hardening-audit' ),
+				'label'  => __( 'Needs Review', 'genioussonu-site-checkup' ),
 				'detail' => sprintf( '%s::%s (Custom verification callback)', $class_name, $method ),
 			);
 		}
@@ -234,15 +234,15 @@ class WPSG_Rest_Auditor {
 				if ( false !== stripos( $code, 'current_user_can' ) || false !== stripos( $code, 'user_can' ) || false !== stripos( $code, 'is_user_logged_in' ) ) {
 					return array(
 						'type'   => 'protected',
-						'label'  => __( 'Protected', 'genioussonu-security-hardening-audit' ),
-						'detail' => __( 'Closure with capability/auth verification check', 'genioussonu-security-hardening-audit' ),
+						'label'  => __( 'Protected', 'genioussonu-site-checkup' ),
+						'detail' => __( 'Closure with capability/auth verification check', 'genioussonu-site-checkup' ),
 					);
 				}
 				if ( false !== stripos( $code, 'return true' ) && false === stripos( $code, 'current_user_can' ) ) {
 					return array(
 						'type'   => 'public',
-						'label'  => __( 'Publicly Accessible', 'genioussonu-security-hardening-audit' ),
-						'detail' => __( 'Closure unconditionally returning true', 'genioussonu-security-hardening-audit' ),
+						'label'  => __( 'Publicly Accessible', 'genioussonu-site-checkup' ),
+						'detail' => __( 'Closure unconditionally returning true', 'genioussonu-site-checkup' ),
 					);
 				}
 			} catch ( Exception $e ) {
@@ -251,15 +251,15 @@ class WPSG_Rest_Auditor {
 
 			return array(
 				'type'   => 'needs_review',
-				'label'  => __( 'Needs Review', 'genioussonu-security-hardening-audit' ),
-				'detail' => __( 'Anonymous closure callback (inspect code)', 'genioussonu-security-hardening-audit' ),
+				'label'  => __( 'Needs Review', 'genioussonu-site-checkup' ),
+				'detail' => __( 'Anonymous closure callback (inspect code)', 'genioussonu-site-checkup' ),
 			);
 		}
 
 		return array(
 			'type'   => 'needs_review',
-			'label'  => __( 'Needs Review', 'genioussonu-security-hardening-audit' ),
-			'detail' => is_string( $callback ) ? $callback : __( 'Dynamic callback', 'genioussonu-security-hardening-audit' ),
+			'label'  => __( 'Needs Review', 'genioussonu-site-checkup' ),
+			'detail' => is_string( $callback ) ? $callback : __( 'Dynamic callback', 'genioussonu-site-checkup' ),
 		);
 	}
 

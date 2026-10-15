@@ -12,15 +12,15 @@
 
 // Define WordPress mock environment constants and stub functions
 define( 'ABSPATH', __DIR__ . '/../' );
-define( 'WPSG_VERSION', '1.0.0' );
+define( 'GENISICH_VERSION', '1.0.0' );
 define( 'WP_CONTENT_DIR', sys_get_temp_dir() . '/wp-content' );
 define( 'WP_PLUGIN_DIR', WP_CONTENT_DIR . '/plugins' );
 define( 'WPMU_PLUGIN_DIR', WP_CONTENT_DIR . '/mu-plugins' );
-define( 'WPSG_PLUGIN_FILE', ABSPATH . 'genioussonu-site-checkup.php' );
-define( 'WPSG_PLUGIN_DIR', ABSPATH );
-define( 'WPSG_PLUGIN_URL', 'https://example.com/wp-content/plugins/genioussonu-site-checkup/' );
-define( 'WPSG_BASENAME', 'genioussonu-site-checkup/genioussonu-site-checkup.php' );
-define( 'WPSG_PLUGIN_BASENAME', WPSG_BASENAME );
+define( 'GENISICH_PLUGIN_FILE', ABSPATH . 'genioussonu-site-checkup.php' );
+define( 'GENISICH_PLUGIN_DIR', ABSPATH );
+define( 'GENISICH_PLUGIN_URL', 'https://example.com/wp-content/plugins/genioussonu-site-checkup/' );
+define( 'GENISICH_BASENAME', 'genioussonu-site-checkup/genioussonu-site-checkup.php' );
+define( 'GENISICH_PLUGIN_BASENAME', GENISICH_BASENAME );
 if ( ! defined( 'WP_DEBUG' ) ) { define( 'WP_DEBUG', false ); }
 
 // Mock WordPress functions
@@ -77,6 +77,9 @@ if ( ! function_exists( '_e' ) ) { function _e( $t, $d = '' ) { echo $t; } }
 if ( ! function_exists( 'esc_html__' ) ) { function esc_html__( $t, $d = '' ) { return esc_html( $t ); } }
 if ( ! function_exists( 'esc_html_e' ) ) { function esc_html_e( $t, $d = '' ) { echo esc_html( $t ); } }
 if ( ! function_exists( 'esc_attr__' ) ) { function esc_attr__( $t, $d = '' ) { return esc_attr( $t ); } }
+if ( ! function_exists( 'is_email' ) ) { function is_email( $e ) { return (bool) filter_var( $e, FILTER_VALIDATE_EMAIL ); } }
+if ( ! function_exists( 'wp_mail' ) ) { function wp_mail( $to, $subj, $body, $headers = '' ) { return true; } }
+if ( ! function_exists( 'get_bloginfo' ) ) { function get_bloginfo( $show = 'name' ) { return 'Test Site'; } }
 if ( ! function_exists( 'esc_attr_e' ) ) { function esc_attr_e( $t, $d = '' ) { echo esc_attr( $t ); } }
 if ( ! function_exists( 'current_time' ) ) { function current_time( $type ) { return 'timestamp' === $type ? time() : date( 'Y-m-d H:i:s' ); } }
 if ( ! function_exists( 'get_current_user_id' ) ) { function get_current_user_id() { return 1; } }
@@ -137,7 +140,7 @@ if ( ! function_exists( 'admin_url' ) ) { function admin_url( $p = '' ) { return
 if ( ! function_exists( 'get_home_path' ) ) { function get_home_path() { return sys_get_temp_dir() . '/'; } }
 if ( ! function_exists( 'wp_upload_dir' ) ) {
 	function wp_upload_dir() {
-		$dir = sys_get_temp_dir() . '/wpsg-uploads';
+		$dir = sys_get_temp_dir() . '/genisich-uploads';
 		wp_mkdir_p( $dir );
 		return array( 'basedir' => $dir, 'baseurl' => 'https://example.com/uploads' );
 	}
@@ -407,7 +410,7 @@ if ( ! function_exists( 'rest_authorization_required_code' ) ) {
 
 if ( ! function_exists( 'wp_salt' ) ) {
 	function wp_salt( $scheme = 'auth' ) {
-		return 'test_mock_salt_for_wpsg_unit_tests_32chars_long!';
+		return 'test_mock_salt_for_genisich_unit_tests_32chars_long!';
 	}
 }
 
@@ -530,6 +533,7 @@ if ( ! function_exists( 'insert_with_markers' ) ) {
 
 // Load plugin classes
 require_once ABSPATH . 'includes/class-database.php';
+require_once ABSPATH . 'includes/class-alert-dispatcher.php';
 require_once ABSPATH . 'includes/class-encryption.php';
 require_once ABSPATH . 'includes/class-hosting-panel-bridge.php';
 require_once ABSPATH . 'includes/class-http-verifier.php';
@@ -588,13 +592,13 @@ echo "=======================================================\n\n";
 // TEST 0: SQL Table Identifier Allowlist
 run_test( 'Database: table resolver allowlists names and rejects an injected prefix', function () {
 	$original_prefix = $GLOBALS['wpdb']->prefix;
-	$valid_table     = wpsg_get_table_name( 'rate_limits' );
-	$unknown_table   = wpsg_get_table_name( 'users; DROP TABLE wp_users' );
+	$valid_table     = genisich_get_table_name( 'rate_limits' );
+	$unknown_table   = genisich_get_table_name( 'users; DROP TABLE wp_users' );
 	$GLOBALS['wpdb']->prefix = 'wp_; DROP TABLE wp_users; --';
-	$invalid_prefix = wpsg_get_table_name( 'rate_limits' );
+	$invalid_prefix = genisich_get_table_name( 'rate_limits' );
 	$GLOBALS['wpdb']->prefix = $original_prefix;
 
-	return ( 'wp_wpsg_rate_limits' === $valid_table && false === $unknown_table && false === $invalid_prefix );
+	return ( 'wp_genisich_rate_limits' === $valid_table && false === $unknown_table && false === $invalid_prefix );
 } );
 
 // TEST 1: Secret Redaction on Salt Rotation
@@ -603,7 +607,7 @@ run_test( "Secret Redaction: Salt rotation snapshot contains no keys or plain se
 		'AUTH_KEY' => 'secret_salt_xyz123',
 		'DB_PASSWORD' => 'super_secret_db_pass',
 	);
-	$sanitized = WPSG_Audit_Log::sanitize_snapshot( 'rotate_salts', $raw_salts );
+	$sanitized = GENISICH_Audit_Log::sanitize_snapshot( 'rotate_salts', $raw_salts );
 	
 	if ( ! isset( $sanitized['salts_rotated'] ) || true !== $sanitized['salts_rotated'] ) {
 		return false;
@@ -622,7 +626,7 @@ run_test( "Secret Redaction: wp-config diff stores only allowed constant names a
 		'DB_PASSWORD'        => 'my_db_pass',
 		'DB_USER'            => 'root',
 	);
-	$sanitized = WPSG_Audit_Log::sanitize_snapshot( 'disable_file_edit', $data );
+	$sanitized = GENISICH_Audit_Log::sanitize_snapshot( 'disable_file_edit', $data );
 
 	if ( ! isset( $sanitized['DISALLOW_FILE_EDIT'] ) || true !== $sanitized['DISALLOW_FILE_EDIT'] ) {
 		return false;
@@ -636,22 +640,22 @@ run_test( "Secret Redaction: wp-config diff stores only allowed constant names a
 // TEST 3: Nginx Web Server Detection
 run_test( "Server Detection: Nginx marks .htaccess rules as not supported", function () {
 	$_SERVER['SERVER_SOFTWARE'] = 'nginx/1.24.0';
-	$server = WPSG_Htaccess_Manager::get_server_type();
-	$supports = WPSG_Htaccess_Manager::supports_htaccess();
+	$server = GENISICH_Htaccess_Manager::get_server_type();
+	$supports = GENISICH_Htaccess_Manager::supports_htaccess();
 
 	if ( 'nginx' !== $server || true === $supports ) {
 		return false;
 	}
 
-	$res = WPSG_Htaccess_Manager::insert_rule( 'TestRule', 'Header test' );
+	$res = GENISICH_Htaccess_Manager::insert_rule( 'TestRule', 'Header test' );
 	return ( false === $res['success'] && ! empty( $res['is_na'] ) );
 } );
 
 // TEST 4: Apache Web Server Detection
 run_test( "Server Detection: Apache marks .htaccess as supported", function () {
 	$_SERVER['SERVER_SOFTWARE'] = 'Apache/2.4.52 (Ubuntu)';
-	$server = WPSG_Htaccess_Manager::get_server_type();
-	$supports = WPSG_Htaccess_Manager::supports_htaccess();
+	$server = GENISICH_Htaccess_Manager::get_server_type();
+	$supports = GENISICH_Htaccess_Manager::supports_htaccess();
 
 	return ( 'apache' === $server && true === $supports );
 } );
@@ -671,20 +675,20 @@ run_test( "Staging Loopback: 401 / 403 HTTP status is treated as healthy (stagin
 
 // TEST 6: Backup Recency Threshold
 run_test( "Backup Guard: 48h recency threshold enforcement", function () {
-	delete_option( 'wpsg_manual_backup_confirmed_at' );
-	$status_empty = WPSG_Backup_Guard::has_recent_backup( 48 );
+	delete_option( 'genisich_manual_backup_confirmed_at' );
+	$status_empty = GENISICH_Backup_Guard::has_recent_backup( 48 );
 	if ( true === $status_empty ) return false;
 
 	// Confirm manual backup
-	WPSG_Backup_Guard::confirm_manual_backup();
-	$status_confirmed = WPSG_Backup_Guard::has_recent_backup( 48 );
+	GENISICH_Backup_Guard::confirm_manual_backup();
+	$status_confirmed = GENISICH_Backup_Guard::has_recent_backup( 48 );
 	return ( true === $status_confirmed );
 } );
 
 // TEST 7a: Login Renamer: Custom slug rewrites wp-login.php in legitimate redirect
 run_test( "Login Renamer: Custom slug rewrites wp-login.php in legitimate redirect", function () {
-	update_option( WPSG_Login_Renamer::SLUG_OPTION, 'custom-portal' );
-	$renamer = WPSG_Login_Renamer::get_instance();
+	update_option( GENISICH_Login_Renamer::SLUG_OPTION, 'custom-portal' );
+	$renamer = GENISICH_Login_Renamer::get_instance();
 	$_SERVER['REQUEST_URI'] = '/custom-portal/';
 	$rewritten = $renamer->filter_redirect( 'https://example.com/wp-login.php?loggedout=true', 302 );
 	$has_slug = ( false !== strpos( $rewritten, 'custom-portal/' ) );
@@ -692,29 +696,29 @@ run_test( "Login Renamer: Custom slug rewrites wp-login.php in legitimate redire
 	return $has_slug;
 } );
 
-// TEST 7: Login Renamer Emergency Recovery Constant (WPSG_DISABLE_LOGIN_RENAME)
-run_test( "Login Renamer: Recovery constant WPSG_DISABLE_LOGIN_RENAME deactivates custom login slug", function () {
-	update_option( WPSG_Login_Renamer::SLUG_OPTION, 'secret-login-slug' );
+// TEST 7: Login Renamer Emergency Recovery Constant (GENISICH_DISABLE_LOGIN_RENAME)
+run_test( "Login Renamer: Recovery constant GENISICH_DISABLE_LOGIN_RENAME deactivates custom login slug", function () {
+	update_option( GENISICH_Login_Renamer::SLUG_OPTION, 'secret-login-slug' );
 	
 	// Without constant
-	$slug_before = WPSG_Login_Renamer::get_login_slug();
+	$slug_before = GENISICH_Login_Renamer::get_login_slug();
 	if ( 'secret-login-slug' !== $slug_before ) return false;
 
 	// Define constant
-	if ( ! defined( 'WPSG_DISABLE_LOGIN_RENAME' ) ) {
-		define( 'WPSG_DISABLE_LOGIN_RENAME', true );
+	if ( ! defined( 'GENISICH_DISABLE_LOGIN_RENAME' ) ) {
+		define( 'GENISICH_DISABLE_LOGIN_RENAME', true );
 	}
 
-	$slug_after = WPSG_Login_Renamer::get_login_slug();
+	$slug_after = GENISICH_Login_Renamer::get_login_slug();
 	return ( '' === $slug_after );
 } );
 
 // TEST 8: Login Renamer Requires 'CHANGE' Confirmation Token
 run_test( "Login Renamer: Requires typing 'CHANGE' to prevent accidental lockout", function () {
-	$fail_res = WPSG_Login_Renamer::set_login_slug( 'new-slug', 'wrong_token' );
+	$fail_res = GENISICH_Login_Renamer::set_login_slug( 'new-slug', 'wrong_token' );
 	if ( false !== $fail_res['success'] ) return false;
 
-	$ok_res = WPSG_Login_Renamer::set_login_slug( 'new-slug', 'CHANGE' );
+	$ok_res = GENISICH_Login_Renamer::set_login_slug( 'new-slug', 'CHANGE' );
 	return ( true === $ok_res['success'] && 'new-slug' === $ok_res['slug'] );
 } );
 
@@ -724,7 +728,7 @@ run_test( "Plugin Deletion: Creates valid zip archive in backup directory", func
 	wp_mkdir_p( $test_plugin_dir );
 	file_put_contents( $test_plugin_dir . '/test.php', '<?php // Test plugin' );
 
-	$zip_path = WPSG_Plugin_Integrity::zip_plugin_directory( 'test-dummy-plugin' );
+	$zip_path = GENISICH_Plugin_Integrity::zip_plugin_directory( 'test-dummy-plugin' );
 	if ( ! $zip_path || ! file_exists( $zip_path ) ) {
 		return false;
 	}
@@ -745,7 +749,7 @@ run_test( "Plugin Deletion: Creates valid zip archive in backup directory", func
 
 // TEST 10: Audit Log 12-Month Pruning Method
 run_test( "Audit Log: Prune method accepts retention days threshold", function () {
-	return method_exists( 'WPSG_Audit_Log', 'prune_old_logs' );
+	return method_exists( 'GENISICH_Audit_Log', 'prune_old_logs' );
 } );
 
 // TEST 11: Baseline Drift Scanner for Rogue Administrators
@@ -765,26 +769,26 @@ run_test( "Baseline Scanner: Accurately detects new unapproved admin created aft
 	require_once ABSPATH . 'includes/class-scanner.php';
 
 	// Reset baseline
-	delete_option( WPSG_Scanner::BASELINE_OPTION );
+	delete_option( GENISICH_Scanner::BASELINE_OPTION );
 
 	// Take baseline snapshot
-	WPSG_Scanner::update_baseline();
-	$scan1 = WPSG_Scanner::scan_rogue_admins();
+	GENISICH_Scanner::update_baseline();
+	$scan1 = GENISICH_Scanner::scan_rogue_admins();
 	if ( 'done' !== $scan1['status'] || ! empty( $scan1['rogue_admins'] ) ) {
 		return false;
 	}
 
 	// Add rogue admin 3
 	$GLOBALS['_mock_users'][] = (object) array( 'ID' => 3, 'user_login' => 'rogue_admin', 'user_email' => 'rogue@attacker.com', 'user_registered' => '2026-09-16' );
-	$scan2 = WPSG_Scanner::scan_rogue_admins();
+	$scan2 = GENISICH_Scanner::scan_rogue_admins();
 
 	if ( 'attention' !== $scan2['status'] || 1 !== count( $scan2['rogue_admins'] ) || 3 !== $scan2['rogue_admins'][0]['id'] ) {
 		return false;
 	}
 
 	// Accept drift as new baseline
-	WPSG_Scanner::update_baseline();
-	$scan3 = WPSG_Scanner::scan_rogue_admins();
+	GENISICH_Scanner::update_baseline();
+	$scan3 = GENISICH_Scanner::scan_rogue_admins();
 	return ( 'done' === $scan3['status'] && empty( $scan3['rogue_admins'] ) );
 } );
 
@@ -797,42 +801,43 @@ run_test( "Security: Zip Slip path traversal attempts are detected and rejected"
 		$zip->addFromString( '../evil.php', '<?php phpinfo(); ?>' );
 		$zip->close();
 
-		update_option( 'wpsg_last_deleted_plugin_fake-plugin', array(
+		update_option( 'genisich_last_deleted_plugin_fake-plugin', array(
 			'zip_path'    => $zip_path,
 			'plugin_path' => 'fake-plugin/fake.php',
 			'deleted_at'  => current_time( 'mysql' ),
 		) );
 
-		$res = WPSG_Plugin_Integrity::restore_plugin( 'fake-plugin' );
+		$res = GENISICH_Plugin_Integrity::restore_plugin( 'fake-plugin' );
 		@unlink( $zip_path );
-		delete_option( 'wpsg_last_deleted_plugin_fake-plugin' );
+		delete_option( 'genisich_last_deleted_plugin_fake-plugin' );
 
 		return ( false === $res['success'] && false !== strpos( $res['message'], 'path traversal' ) );
 	}
 	return false;
 } );
 
-// TEST 13: Unguessable Backup Token Generation
-run_test( "Security: Backup files contain unguessable 32-character random tokens", function () {
-	$temp_config = ABSPATH . 'wp-config.php';
-	file_put_contents( $temp_config, '<?php // Test config' );
+// TEST 13: Unguessable Backup Token Generation & wp-config Zero-Persistence
+run_test( "Security: Backup files contain unguessable 32-character random tokens and wp-config is never persisted", function () {
+	$htaccess_backup = GENISICH_Htaccess_Manager::backup_htaccess();
+	if ( ! $htaccess_backup ) {
+		return false;
+	}
 
-	$config_backup = WPSG_Wp_Config_Manager::backup_config();
-	@unlink( $temp_config );
+	$filename = basename( $htaccess_backup );
+	// Format: htaccess-YYYYmmdd-HHiiss-[32chars].bak
+	$matched = preg_match( '/^htaccess-\d{8}-\d{6}-[a-zA-Z0-9]{32}\.bak$/', $filename );
+	@unlink( $htaccess_backup );
 
-	if ( ! $config_backup ) return false;
+	// Verify wp-config manager does NOT expose or persist backup files
+	$has_backup_method = method_exists( 'GENISICH_Wp_Config_Manager', 'backup_config' );
 
-	$filename = basename( $config_backup );
-	// Format: wp-config-YYYYmmdd-HHiiss-[32chars].bak
-	$matched = preg_match( '/^wp-config-\d{8}-\d{6}-[a-zA-Z0-9]{32}\.bak$/', $filename );
-	@unlink( $config_backup );
-	return ( 1 === $matched );
+	return ( 1 === $matched && false === $has_backup_method );
 } );
 
 
 // TEST 14: Centralized .htaccess Rule Registry & Preflight
 run_test( "Centralized .htaccess: Preflight accurately detects existing php files in uploads", function () {
-	$registry = WPSG_Htaccess_Manager::get_rule_registry();
+	$registry = GENISICH_Htaccess_Manager::get_rule_registry();
 	$has_deny = isset( $registry['deny_uploads_php'] ) || isset( $registry['DenyUploadsPHP'] );
 	$has_protect = isset( $registry['protect_sensitive_files'] ) || isset( $registry['ProtectSensitiveFiles'] );
 	if ( ! $has_deny || ! $has_protect ) {
@@ -843,7 +848,7 @@ run_test( "Centralized .htaccess: Preflight accurately detects existing php file
 	$test_php = $upload_dir['basedir'] . '/test_exec.php';
 	file_put_contents( $test_php, '<?php echo "evil";' );
 
-	$check = WPSG_Htaccess_Manager::check_uploads_php_preflight();
+	$check = GENISICH_Htaccess_Manager::check_uploads_php_preflight();
 	@unlink( $test_php );
 
 	return ( false === $check['safe'] && 1 === count( $check['found'] ) );
@@ -852,28 +857,28 @@ run_test( "Centralized .htaccess: Preflight accurately detects existing php file
 // TEST 15: SSRF Guard Multi-Protocol & Metadata Protection
 run_test( "SSRF Guard: Rejects loopback, private ranges, and cloud metadata IPs", function () {
 	// 127.0.0.1
-	if ( true === WPSG_SSRF_Guard::is_ip_safe( '127.0.0.1' ) ) return false;
+	if ( true === GENISICH_SSRF_Guard::is_ip_safe( '127.0.0.1' ) ) return false;
 	// AWS / GCP IPv4 Metadata
-	if ( true === WPSG_SSRF_Guard::is_ip_safe( '169.254.169.254' ) ) return false;
+	if ( true === GENISICH_SSRF_Guard::is_ip_safe( '169.254.169.254' ) ) return false;
 	// RFC 1918 Private ranges
-	if ( true === WPSG_SSRF_Guard::is_ip_safe( '10.0.0.1' ) ) return false;
-	if ( true === WPSG_SSRF_Guard::is_ip_safe( '172.16.0.1' ) ) return false;
-	if ( true === WPSG_SSRF_Guard::is_ip_safe( '192.168.1.1' ) ) return false;
+	if ( true === GENISICH_SSRF_Guard::is_ip_safe( '10.0.0.1' ) ) return false;
+	if ( true === GENISICH_SSRF_Guard::is_ip_safe( '172.16.0.1' ) ) return false;
+	if ( true === GENISICH_SSRF_Guard::is_ip_safe( '192.168.1.1' ) ) return false;
 	// IPv6 Loopback
-	if ( true === WPSG_SSRF_Guard::is_ip_safe( '::1' ) ) return false;
+	if ( true === GENISICH_SSRF_Guard::is_ip_safe( '::1' ) ) return false;
 	// AWS IPv6 Metadata
-	if ( true === WPSG_SSRF_Guard::is_ip_safe( 'fd00:ec2::254' ) ) return false;
+	if ( true === GENISICH_SSRF_Guard::is_ip_safe( 'fd00:ec2::254' ) ) return false;
 	// Safe public IP
-	if ( false === WPSG_SSRF_Guard::is_ip_safe( '93.184.216.34' ) ) return false;
+	if ( false === GENISICH_SSRF_Guard::is_ip_safe( '93.184.216.34' ) ) return false;
 
 	return true;
 } );
 
 // TEST 16: Login Guard Case-Normalized Rate Key Generation
 run_test( "Login Guard: Case-insensitivity produces identical SHA-256 rate keys for Admin and admin", function () {
-	$key_lower = WPSG_Login_Guard::get_rate_key( '1.2.3.4', 'admin' );
-	$key_upper = WPSG_Login_Guard::get_rate_key( '1.2.3.4', 'ADMIN' );
-	$key_mixed = WPSG_Login_Guard::get_rate_key( '1.2.3.4', 'AdMiN' );
+	$key_lower = GENISICH_Login_Guard::get_rate_key( '1.2.3.4', 'admin' );
+	$key_upper = GENISICH_Login_Guard::get_rate_key( '1.2.3.4', 'ADMIN' );
+	$key_mixed = GENISICH_Login_Guard::get_rate_key( '1.2.3.4', 'AdMiN' );
 
 	if ( $key_lower !== $key_upper || $key_lower !== $key_mixed ) {
 		return false;
@@ -885,7 +890,7 @@ run_test( "Login Guard: Case-insensitivity produces identical SHA-256 rate keys 
 // TEST 17: Session Manager IDOR Authorization Gate
 run_test( "Session Manager IDOR: Prevents users from modifying sessions of another user", function () {
 	// Acting user is 1 (without edit_users capability)
-	$result = WPSG_Session_Manager::destroy_session( 2, 'other_verifier_abc' );
+	$result = GENISICH_Session_Manager::destroy_session( 2, 'other_verifier_abc' );
 
 	return ( false === $result['success'] && false !== strpos( $result['message'], 'Permission denied' ) );
 } );
@@ -893,7 +898,7 @@ run_test( "Session Manager IDOR: Prevents users from modifying sessions of anoth
 // TEST 18: Re-authentication Trusted Window & Invalidation
 run_test( "Re-authentication: Token is valid within trusted window and invalidated on password change", function () {
 	// Generate re-auth token
-	$auth_res = WPSG_Session_Manager::verify_password_and_grant_reauth( 'valid_admin_password' );
+	$auth_res = GENISICH_Session_Manager::verify_password_and_grant_reauth( 'valid_admin_password' );
 	if ( empty( $auth_res['reauth_token'] ) ) {
 		return false;
 	}
@@ -901,13 +906,13 @@ run_test( "Re-authentication: Token is valid within trusted window and invalidat
 	$token = $auth_res['reauth_token'];
 
 	// 1st validation: MUST succeed
-	$first_use = WPSG_Session_Manager::validate_reauth_token( $token );
+	$first_use = GENISICH_Session_Manager::validate_reauth_token( $token );
 	if ( true !== $first_use ) {
 		return false;
 	}
 
 	// 2nd validation within trusted window: MUST also succeed (reduced friction)
-	$second_use = WPSG_Session_Manager::validate_reauth_token( $token );
+	$second_use = GENISICH_Session_Manager::validate_reauth_token( $token );
 	if ( true !== $second_use ) {
 		return false;
 	}
@@ -917,7 +922,7 @@ run_test( "Re-authentication: Token is valid within trusted window and invalidat
 	$orig_pass = $user->user_pass;
 	$user->user_pass = 'new_different_password_hash';
 
-	$invalidated_use = WPSG_Session_Manager::validate_reauth_token( $token );
+	$invalidated_use = GENISICH_Session_Manager::validate_reauth_token( $token );
 	$user->user_pass = $orig_pass; // restore
 
 	return ( false === $invalidated_use );
@@ -925,7 +930,7 @@ run_test( "Re-authentication: Token is valid within trusted window and invalidat
 
 // TEST 19: Notice Inbox HTML Sanitization & Core Update Immunity
 run_test( "Notice Inbox: Core update notices are immune to dismissal, arbitrary HTML is sanitized", function () {
-	$inbox = WPSG_Notice_Inbox::get_instance();
+	$inbox = GENISICH_Notice_Inbox::get_instance();
 	
 	// Test sanitization strips harmful script tags
 	$malicious = '<div class="notice">Hello <script>alert(1)</script><a href="#">Link</a></div>';
@@ -936,15 +941,15 @@ run_test( "Notice Inbox: Core update notices are immune to dismissal, arbitrary 
 
 	// Test dismissal hash
 	$hash = hash( 'sha256', 'Notice content to dismiss' );
-	$dismissed = WPSG_Notice_Inbox::dismiss_notice( $hash );
-	$all_dismissed = get_option( 'wpsg_dismissed_notices', array() );
+	$dismissed = GENISICH_Notice_Inbox::dismiss_notice( $hash );
+	$all_dismissed = get_option( 'genisich_dismissed_notices', array() );
 
 	return ( true === $dismissed && in_array( $hash, $all_dismissed, true ) );
 } );
 
 // TEST 19b: Notice Inbox Prevents Script/Style Text Leak from Third-Party Notices
 run_test( "Notice Inbox: Prevents raw script and style text leaks from third-party notices", function () {
-	$inbox = WPSG_Notice_Inbox::get_instance();
+	$inbox = GENISICH_Notice_Inbox::get_instance();
 
 	$third_party_notice = '<style>#she-pro-launch-notice { color: red; }</style>' .
 		'<div id="she-pro-launch-notice" class="notice"><h3>Notice</h3></div>' .
@@ -965,6 +970,36 @@ run_test( "Notice Inbox: Prevents raw script and style text leaks from third-par
 	$has_notice_div = ( false !== strpos( $output, 'she-pro-launch-notice' ) );
 
 	return ( $no_script_tag && $no_js_code_leak && $no_style_tag && $no_css_leak && $has_notice_div );
+} );
+
+// TEST 19c: Guideline 11 Admin Hijacking Protection
+run_test( "Notice Inbox: Default OFF, scoped to plugin screens, and security notices never suppressed", function () {
+	$inbox = GENISICH_Notice_Inbox::get_instance();
+
+	// 1. Assert default OFF
+	$focus_default = get_option( 'genisich_focus_mode', false );
+	$declutter_default = get_option( 'genisich_declutter_dashboard', false );
+	if ( false !== $focus_default || false !== $declutter_default ) {
+		return false;
+	}
+
+	// 2. Security notices must NEVER be suppressed, even if their hash was dismissed
+	$sec_notice = '<div class="notice notice-error"><p>Critical Security Advisory: Vulnerability detected.</p></div>';
+	$sec_hash = hash( 'sha256', wp_strip_all_tags( $sec_notice ) );
+	GENISICH_Notice_Inbox::dismiss_notice( $sec_hash );
+
+	ob_start();
+	ob_start();
+	echo $sec_notice;
+	$inbox->end_notice_buffer();
+	$sec_output = ob_get_clean();
+
+	$sec_preserved = ( false !== strpos( $sec_output, 'Critical Security Advisory' ) );
+
+	// Cleanup test dismissal
+	GENISICH_Notice_Inbox::reset_dismissed_notices();
+
+	return $sec_preserved;
 } );
 
 // TEST 20: Core Integrity Checksums wp-content Exclusion
@@ -993,7 +1028,7 @@ run_test( "Integrity Monitor: WordPress checksum verification strictly excludes 
 
 // TEST 21: REST API Role-Based Capability Gating
 run_test( "REST API: Strict role-based capability enforcement (Unauthenticated/Subscriber vs Administrator)", function () {
-	$controller = WPSG_Rest_Controller::get_instance();
+	$controller = GENISICH_Rest_Controller::get_instance();
 
 	// 1. Unauthenticated test (no capability)
 	$GLOBALS['_mock_current_user_can'] = false;
@@ -1021,7 +1056,7 @@ run_test( "REST API: Strict role-based capability enforcement (Unauthenticated/S
 
 // TEST 22: REST API Settings Mass-Assignment Protection
 run_test( "REST API: Settings endpoint enforces hardcoded allowlist and rejects arbitrary options", function () {
-	$controller = WPSG_Rest_Controller::get_instance();
+	$controller = GENISICH_Rest_Controller::get_instance();
 	$GLOBALS['_mock_current_user_can'] = 'manage_options';
 
 	// Craft a mock request with valid keys and malicious mass-assignment keys
@@ -1047,7 +1082,7 @@ run_test( "REST API: Settings endpoint enforces hardcoded allowlist and rejects 
 	};
 
 	$response = $controller->save_settings( $mock_request );
-	$saved = get_option( 'wpsg_settings', array() );
+	$saved = get_option( 'genisich_settings', array() );
 
 	// Assert only allowlisted keys are present in database
 	if ( ! isset( $saved['patchstack_api_key'] ) || $saved['patchstack_api_key'] !== 'test_api_key_12345' ) {
@@ -1083,11 +1118,11 @@ run_test( "File Permissions: Strict distinct baseline for wp-config.php (0640/06
 
 // TEST 24: Security.txt RFC 9116 Document Root Confinement
 run_test( "Security.txt: Generates strictly at /.well-known/security.txt with document root confinement", function () {
-	$doc_root = sys_get_temp_dir() . '/wpsg-docroot/';
+	$doc_root = sys_get_temp_dir() . '/genisich-docroot/';
 	wp_mkdir_p( $doc_root );
 	$_SERVER['DOCUMENT_ROOT'] = $doc_root;
 
-	$result = WPSG_Security_Txt::generate( 'mailto:security@example.com' );
+	$result = GENISICH_Security_Txt::generate( 'mailto:security@example.com' );
 	if ( empty( $result['success'] ) ) {
 		return false;
 	}
@@ -1103,7 +1138,7 @@ run_test( "Security.txt: Generates strictly at /.well-known/security.txt with do
 	$has_canonical = ( false !== strpos( $content, 'Canonical:' ) );
 
 	// Test Undo
-	$undo = WPSG_Security_Txt::undo();
+	$undo = GENISICH_Security_Txt::undo();
 	$removed = ! file_exists( $target );
 
 	@unlink( $target );
@@ -1116,41 +1151,41 @@ run_test( "Security.txt: Generates strictly at /.well-known/security.txt with do
 // TEST 25: Patchstack Vulnerability Intelligence Match Confidence
 run_test( "Vulnerability Intelligence: Match-confidence scoring distinguishes high vs unverified/low", function () {
 	// Standard WP.org plugin metadata -> high
-	$conf_high = WPSG_Vulnerability_Checker::determine_match_confidence( 'contact-form-7', array(
+	$conf_high = GENISICH_Vulnerability_Checker::determine_match_confidence( 'contact-form-7', array(
 		'PluginURI' => 'https://wordpress.org/plugins/contact-form-7/',
 	) );
 
 	// Valid slug but non-WP.org repository URI -> medium
-	$conf_med = WPSG_Vulnerability_Checker::determine_match_confidence( 'internal-sso', array(
+	$conf_med = GENISICH_Vulnerability_Checker::determine_match_confidence( 'internal-sso', array(
 		'PluginURI' => 'https://internal.mycompany.com/sso',
 	) );
 
 	// Renamed / forked custom slug -> low
-	$conf_fork = WPSG_Vulnerability_Checker::determine_match_confidence( 'my-custom-slider-fork', array(
+	$conf_fork = GENISICH_Vulnerability_Checker::determine_match_confidence( 'my-custom-slider-fork', array(
 		'PluginURI' => 'https://wordpress.org/plugins/my-custom-slider-fork/',
 	) );
 
 	// Slug containing 'copy' -> low
-	$conf_copy = WPSG_Vulnerability_Checker::determine_match_confidence( 'woocommerce-copy', array() );
+	$conf_copy = GENISICH_Vulnerability_Checker::determine_match_confidence( 'woocommerce-copy', array() );
 
 	return ( 'high' === $conf_high && 'medium' === $conf_med && 'low' === $conf_fork && 'low' === $conf_copy );
 } );
 
 // TEST 26: Milestone Review Prompt: Tracks task completion milestone and respects permanent dismissal
 run_test( "Review Prompt: Tracks task completion milestone and respects permanent dismissal", function () {
-	delete_option( 'wpsg_review_prompt_dismissed' );
-	update_option( 'wpsg_completed_tasks_count', 4 );
+	delete_option( 'genisich_review_prompt_dismissed' );
+	update_option( 'genisich_completed_tasks_count', 4 );
 
-	$count_before = (int) get_option( 'wpsg_completed_tasks_count', 0 );
-	$dismissed_before = get_option( 'wpsg_review_prompt_dismissed', false );
+	$count_before = (int) get_option( 'genisich_completed_tasks_count', 0 );
+	$dismissed_before = get_option( 'genisich_review_prompt_dismissed', false );
 
 	if ( 4 !== $count_before || false !== $dismissed_before ) {
 		return false;
 	}
 
-	$controller = WPSG_Rest_Controller::get_instance();
+	$controller = GENISICH_Rest_Controller::get_instance();
 	$res = $controller->dismiss_review_prompt();
-	$dismissed_after = get_option( 'wpsg_review_prompt_dismissed', false );
+	$dismissed_after = get_option( 'genisich_review_prompt_dismissed', false );
 
 	return ( true === $dismissed_after && $res instanceof WP_REST_Response );
 } );
@@ -1158,21 +1193,21 @@ run_test( "Review Prompt: Tracks task completion milestone and respects permanen
 // TEST 27: Compatibility Guard Managed Host Read-Only Graceful Degradation
 run_test( "Compatibility Guard: Provides graceful degradation with manual snippet when read-only", function () {
 	// A non-existent path in a root-restricted directory
-	$readonly_path = '/proc/sys/fs/wpsg_test_unwritable.txt';
-	$fallback = WPSG_Compatibility_Guard::check_writable_or_fallback( $readonly_path, 'htaccess' );
+	$readonly_path = '/proc/sys/fs/genisich_test_unwritable.txt';
+	$fallback = GENISICH_Compatibility_Guard::check_writable_or_fallback( $readonly_path, 'htaccess' );
 
 	if ( true === $fallback['is_writable'] || false === $fallback['graceful_degradation'] ) {
 		return false;
 	}
 
 	// Active security plugins array detection
-	$plugins = WPSG_Compatibility_Guard::get_active_security_plugins();
+	$plugins = GENISICH_Compatibility_Guard::get_active_security_plugins();
 	return ( is_array( $plugins ) && ! empty( $fallback['message'] ) );
 } );
 
 // TEST 28: Update Checker Version Comparison
 run_test( "Update Checker: Detects newer remote version and formats update payload", function () {
-	$checker = new WPSG_Update_Checker( ABSPATH . 'genioussonu-site-checkup.php', '1.0.0' );
+	$checker = new GENISICH_Update_Checker( ABSPATH . 'genioussonu-site-checkup.php', '1.0.0' );
 
 	// Simulate older version comparing with newer remote
 	$is_newer = version_compare( '1.0.0', '1.0.1', '<' );
@@ -1182,12 +1217,12 @@ run_test( "Update Checker: Detects newer remote version and formats update paylo
 } );
 
 // TEST 29: Task Registry Pro Extensibility Hook
-run_test( "Task Registry: Fires wpsg_register_tasks hook allowing Pro add-on dynamic registration", function () {
-	$registry = WPSG_Task_Registry::get_instance();
+run_test( "Task Registry: Fires genisich_register_tasks hook allowing Pro add-on dynamic registration", function () {
+	$registry = GENISICH_Task_Registry::get_instance();
 	$initial_count = count( $registry->get_all() );
 
 	// Simulate a Pro add-on registering an extra task
-	$pro_task = new WPSG_Task( array(
+	$pro_task = new GENISICH_Task( array(
 		'id'               => 'pro_agency_custom_check',
 		'section'          => 'hardening',
 		'title'            => 'Pro Agency Custom Security Check',
@@ -1204,43 +1239,204 @@ run_test( "Task Registry: Fires wpsg_register_tasks hook allowing Pro add-on dyn
 // TEST 30: WP.org Guideline 7: Patchstack Outbound Consent Gating
 run_test( "Guideline 7 Consent: Patchstack queries blocked until explicit user opt-in granted", function () {
 	// Ensure opt-in is absent/false
-	update_option( 'wpsg_settings', array( 'patchstack_optin' => 0 ) );
-	$res = WPSG_Vulnerability_Checker::query_patchstack_api( 'akismet', '5.0', 'test_key' );
+	update_option( 'genisich_settings', array( 'patchstack_optin' => 0 ) );
+	$res = GENISICH_Vulnerability_Checker::query_patchstack_api( 'akismet', '5.0', 'test_key' );
 
 	if ( empty( $res['error'] ) || false === strpos( $res['error'], 'Guideline 7' ) ) {
 		return false;
 	}
 
 	// Now simulate user granting explicit consent
-	update_option( 'wpsg_settings', array( 'patchstack_optin' => 1 ) );
-	$settings = get_option( 'wpsg_settings' );
+	update_option( 'genisich_settings', array( 'patchstack_optin' => 1 ) );
+	$settings = get_option( 'genisich_settings' );
 	return ( ! empty( $settings['patchstack_optin'] ) );
 } );
 
 // TEST 31: WP.org Guideline 7: Webhook Outbound Consent Gating
 run_test( "Guideline 7 Consent: Security webhooks blocked until explicit user opt-in granted", function () {
 	// Absence of webhook_optin must block webhook execution
-	update_option( 'wpsg_settings', array(
+	update_option( 'genisich_settings', array(
 		'webhook_url'   => 'https://hooks.slack.com/services/T00/B00/X00',
 		'webhook_optin' => 0,
 	) );
-	$settings = get_option( 'wpsg_settings' );
+	$settings = get_option( 'genisich_settings' );
 	$blocked = empty( $settings['webhook_optin'] );
 
-	update_option( 'wpsg_settings', array(
+	update_option( 'genisich_settings', array(
 		'webhook_url'   => 'https://hooks.slack.com/services/T00/B00/X00',
 		'webhook_optin' => 1,
 	) );
-	$settings_allowed = get_option( 'wpsg_settings' );
+	$settings_allowed = get_option( 'genisich_settings' );
 	$allowed = ! empty( $settings_allowed['webhook_optin'] );
 
 	return ( $blocked && $allowed );
 } );
 
+// TEST 31B: Independent Opt-In Per Outbound Source & Zero Calls With Flags Off
+run_test( "Guideline 7 Consent: Zero outbound requests with each flag off and strict default OFF", function () {
+	// 1. Assert all 9 consent flags default to OFF (0/empty) when unset
+	delete_option( 'genisich_settings' );
+	$default_settings = get_option( 'genisich_settings', array() );
+	$flags = array(
+		'osv_optin',
+		'nvd_optin',
+		'ghsa_optin',
+		'cisa_kev_optin',
+		'wpscan_optin',
+		'patchstack_optin',
+		'web_search_enrichment_optin',
+		'webhook_optin',
+		'wporg_api_optin',
+	);
+	foreach ( $flags as $f ) {
+		if ( ! empty( $default_settings[ $f ] ) ) {
+			return false;
+		}
+	}
+
+	$recorded_calls = array();
+	$GLOBALS['_mock_remote_handler'] = function( $url, $args ) use ( &$recorded_calls ) {
+		$recorded_calls[] = $url;
+		return array(
+			'response' => array( 'code' => 200, 'message' => 'OK' ),
+			'headers'  => array(),
+			'body'     => '{}',
+		);
+	};
+
+	// Test 1: OSV flag off -> 0 outbound calls
+	$recorded_calls = array();
+	GENISICH_Vulnerability_Checker::query_osv_api( 'test-plugin', '1.0.0', 'plugin' );
+	if ( count( $recorded_calls ) !== 0 ) {
+		unset( $GLOBALS['_mock_remote_handler'] );
+		return false;
+	}
+
+	// Test 2: NVD flag off -> 0 outbound calls
+	$recorded_calls = array();
+	GENISICH_Vulnerability_Checker::query_nvd_api( 'test-plugin', '1.0.0', 'test_key' );
+	if ( count( $recorded_calls ) !== 0 ) {
+		unset( $GLOBALS['_mock_remote_handler'] );
+		return false;
+	}
+
+	// Test 3: GitHub Advisories flag off -> 0 outbound calls
+	$recorded_calls = array();
+	GENISICH_Vulnerability_Checker::query_github_advisories( 'test-plugin', '1.0.0', 'plugin' );
+	if ( count( $recorded_calls ) !== 0 ) {
+		unset( $GLOBALS['_mock_remote_handler'] );
+		return false;
+	}
+
+	// Test 4: CISA KEV flag off -> 0 outbound calls
+	$recorded_calls = array();
+	GENISICH_Vulnerability_Checker::check_cisa_kev( 'CVE-2024-9999' );
+	if ( count( $recorded_calls ) !== 0 ) {
+		unset( $GLOBALS['_mock_remote_handler'] );
+		return false;
+	}
+
+	// Test 5: WPScan flag off -> 0 outbound calls
+	$recorded_calls = array();
+	GENISICH_Vulnerability_Checker::query_wpscan_api( 'test-plugin', '1.0.0', 'token', 'plugin' );
+	if ( count( $recorded_calls ) !== 0 ) {
+		unset( $GLOBALS['_mock_remote_handler'] );
+		return false;
+	}
+
+	// Test 6: Patchstack flag off -> 0 outbound calls
+	$recorded_calls = array();
+	GENISICH_Vulnerability_Checker::query_patchstack_api( 'test-plugin', '1.0.0', 'key' );
+	if ( count( $recorded_calls ) !== 0 ) {
+		unset( $GLOBALS['_mock_remote_handler'] );
+		return false;
+	}
+
+	// Test 7: Web Search Enrichment flag off -> returns null and 0 outbound calls
+	$recorded_calls = array();
+	$search_res = GENISICH_Vulnerability_Checker::enrich_with_web_search( 'test-plugin', 'Test Plugin', '1.0.0' );
+	if ( null !== $search_res || count( $recorded_calls ) !== 0 ) {
+		unset( $GLOBALS['_mock_remote_handler'] );
+		return false;
+	}
+
+	// Test 8: Webhook flag off -> 0 outbound calls
+	$recorded_calls = array();
+	update_option( 'genisich_settings', array( 'webhook_url' => 'https://example.com/hook', 'webhook_optin' => 0 ) );
+	GENISICH_Alert_Dispatcher::dispatch( 'unit_test_alert', 'test alert message' );
+	if ( count( $recorded_calls ) !== 0 ) {
+		unset( $GLOBALS['_mock_remote_handler'] );
+		return false;
+	}
+
+	// Test 9: WordPress.org APIs flag off -> 0 outbound calls for core checksums and directory
+	$recorded_calls = array();
+	update_option( 'genisich_settings', array( 'wporg_api_optin' => 0 ) );
+	GENISICH_Integrity_Monitor::check_core_checksums( true );
+	GENISICH_Vulnerability_Checker::query_wporg_directory( 'test-plugin', 'plugin' );
+	if ( count( $recorded_calls ) !== 0 ) {
+		unset( $GLOBALS['_mock_remote_handler'] );
+		return false;
+	}
+
+	unset( $GLOBALS['_mock_remote_handler'] );
+	return true;
+} );
+
+// TEST 31C: Patchstack Isolation: Enabling Patchstack alone does NOT call GitHub
+run_test( "Guideline 7 Isolation: Enabling Patchstack alone strictly does not call GitHub", function () {
+	$recorded_calls = array();
+	$GLOBALS['_mock_remote_handler'] = function( $url, $args ) use ( &$recorded_calls ) {
+		$recorded_calls[] = $url;
+		return array(
+			'response' => array( 'code' => 200, 'message' => 'OK' ),
+			'headers'  => array(),
+			'body'     => '{"has_vulnerability":false,"advisories":[]}',
+		);
+	};
+
+	// Enable ONLY Patchstack; GitHub Advisories is explicitly OFF
+	update_option( 'genisich_settings', array(
+		'patchstack_optin'   => 1,
+		'patchstack_api_key' => 'valid_mock_patchstack_key',
+		'ghsa_optin'         => 0,
+		'osv_optin'          => 0,
+		'nvd_optin'          => 0,
+		'cisa_kev_optin'     => 0,
+		'wpscan_optin'       => 0,
+		'wporg_api_optin'    => 0,
+	) );
+
+	GENISICH_Vulnerability_Checker::evaluate_extension(
+		'sample-plugin',
+		'1.0.0',
+		'plugin',
+		array(
+			'patchstack_optin'   => 1,
+			'patchstack_api_key' => 'valid_mock_patchstack_key',
+			'ghsa_optin'         => 0,
+		),
+		'valid_mock_patchstack_key'
+	);
+
+	unset( $GLOBALS['_mock_remote_handler'] );
+
+	// Assert that NO call was made to GitHub
+	$github_called = false;
+	foreach ( $recorded_calls as $u ) {
+		if ( false !== strpos( $u, 'github.com' ) ) {
+			$github_called = true;
+			break;
+		}
+	}
+
+	return ( false === $github_called );
+} );
+
 // TEST 32: WP.org Guideline 8: Dual Build Separation
 run_test( "Guideline 8 Separation: WordPress.org release build strictly excludes update-checker", function () {
 	$root = dirname( __DIR__ );
-	$wporg_zip = $root . '/genioussonu-security-hardening-audit.zip';
+	$wporg_zip = $root . '/genioussonu-site-checkup.zip';
 
 	// If zip does not exist yet, run builder
 	if ( ! file_exists( $wporg_zip ) ) {
@@ -1290,19 +1486,19 @@ run_test( "Guideline 8 Separation: WordPress.org release build strictly excludes
 // TEST 33: Session Manager Type Safety & Report Generation Resilience
 run_test( "Type Safety: Session manager and report generator handle numeric/integer tokens cleanly", function () {
 	// 1. Test get_user_sessions handles edge cases (0, non-existent, numeric verifiers)
-	$zero_user = WPSG_Session_Manager::get_user_sessions( 0 );
+	$zero_user = GENISICH_Session_Manager::get_user_sessions( 0 );
 	if ( ! is_array( $zero_user ) || ! empty( $zero_user ) ) {
 		return false;
 	}
 
 	// 2. Test report generator data retrieval
-	$report_data = WPSG_Report_Generator::get_report_data();
+	$report_data = GENISICH_Report_Generator::get_report_data();
 	if ( ! is_array( $report_data ) || ! isset( $report_data['coverage_pct'] ) || ! isset( $report_data['completed'] ) ) {
 		return false;
 	}
 
 	// 3. Test task live status error handling
-	$faulty_task = new WPSG_Task( array(
+	$faulty_task = new GENISICH_Task( array(
 		'id'               => 'faulty_test_task',
 		'section'          => 'hardening',
 		'title'            => 'Faulty Task',
@@ -1320,8 +1516,8 @@ run_test( "Type Safety: Session manager and report generator handle numeric/inte
 
 // TEST 34: Plugins Page Links (Settings, Docs & FAQs, Video Tutorials)
 run_test( "Plugins Screen: Action links and row meta provide Settings, Docs & FAQs, and Video Tutorials", function () {
-	$menu = WPSG_Admin_Menu::get_instance();
-	$basename = defined( 'WPSG_BASENAME' ) ? WPSG_BASENAME : 'genioussonu-site-checkup/genioussonu-site-checkup.php';
+	$menu = GENISICH_Admin_Menu::get_instance();
+	$basename = defined( 'GENISICH_BASENAME' ) ? GENISICH_BASENAME : 'genioussonu-site-checkup/genioussonu-site-checkup.php';
 
 	// 1. Action links: Ensure 'Settings' link is prepended
 	$actions = array( 'deactivate' => '<a href="#">Deactivate</a>' );
@@ -1359,8 +1555,8 @@ run_test( "Plugins Screen: Action links and row meta provide Settings, Docs & FA
 
 // TEST 35: Auto-Updates Transient Support & Filter
 run_test( "Auto-Updates: Enables auto-update transient data and core auto-update filter", function () {
-	$plugin = WPSG_Plugin::get_instance();
-	$basename = defined( 'WPSG_BASENAME' ) ? WPSG_BASENAME : 'genioussonu-site-checkup/genioussonu-site-checkup.php';
+	$plugin = GENISICH_Plugin::get_instance();
+	$basename = defined( 'GENISICH_BASENAME' ) ? GENISICH_BASENAME : 'genioussonu-site-checkup/genioussonu-site-checkup.php';
 
 	// 1. Transient filter sets update-supported data in no_update when up-to-date
 	$mock_transient = new stdClass();
@@ -1368,7 +1564,7 @@ run_test( "Auto-Updates: Enables auto-update transient data and core auto-update
 	$mock_transient->no_update = array();
 	$filtered_transient = $plugin->filter_update_plugins_transient( $mock_transient );
 
-	$has_no_update_entry = isset( $filtered_transient->no_update[ $basename ] ) && 'genioussonu-security-hardening-audit' === $filtered_transient->no_update[ $basename ]->slug;
+	$has_no_update_entry = isset( $filtered_transient->no_update[ $basename ] ) && 'genioussonu-site-checkup' === $filtered_transient->no_update[ $basename ]->slug;
 
 	// 2. Background auto_update_plugin filter check
 	update_site_option( 'auto_update_plugins', array( $basename ) );
@@ -1384,20 +1580,20 @@ run_test( "Auto-Updates: Enables auto-update transient data and core auto-update
 // TEST 38: HKDF Encryption & Decryption Roundtrip with Tamper Detection
 run_test( "Encryption: HKDF key derivation, authenticated cipher roundtrip, and tamper detection", function () {
 	$secret = 'super_secret_panel_token_12345!@#$%^&*()';
-	$encrypted = WPSG_Encryption::encrypt( $secret );
+	$encrypted = GENISICH_Encryption::encrypt( $secret );
 
 	if ( empty( $encrypted ) || $encrypted === $secret ) {
 		return false;
 	}
 
-	$decrypted = WPSG_Encryption::decrypt( $encrypted );
+	$decrypted = GENISICH_Encryption::decrypt( $encrypted );
 	if ( $decrypted !== $secret ) {
 		return false;
 	}
 
 	// Tamper test: Alter one character in payload
 	$tampered = substr_replace( $encrypted, 'Z', 10, 1 );
-	$tamper_res = WPSG_Encryption::decrypt( $tampered );
+	$tamper_res = GENISICH_Encryption::decrypt( $tampered );
 
 	return ( '' === $tamper_res );
 } );
@@ -1405,26 +1601,26 @@ run_test( "Encryption: HKDF key derivation, authenticated cipher roundtrip, and 
 // TEST 39: Hosting Panel Bridge: Detection, Host Validation & Opt-in Consent
 run_test( "Hosting Panel Bridge: SSRF host protection and strict opt-in consent gating", function () {
 	// 1. Consent gating: without optin, apply_directive fails immediately
-	update_option( 'wpsg_settings', array(
+	update_option( 'genisich_settings', array(
 		'hosting_panel_type'    => 'plesk',
 		'hosting_panel_url'     => 'https://plesk.example.com:8443',
-		'hosting_panel_key_enc' => WPSG_Encryption::encrypt( 'test_token' ),
+		'hosting_panel_key_enc' => GENISICH_Encryption::encrypt( 'test_token' ),
 		'hosting_panel_optin'   => 0,
 	) );
 
-	$unconsented = WPSG_Hosting_Panel_Bridge::apply_directive( 'Clickjacking', 'add_header X-Frame-Options SAMEORIGIN;' );
+	$unconsented = GENISICH_Hosting_Panel_Bridge::apply_directive( 'Clickjacking', 'add_header X-Frame-Options SAMEORIGIN;' );
 	if ( false !== $unconsented['success'] || false === strpos( $unconsented['message'], 'consent' ) ) {
 		return false;
 	}
 
 	// 2. SSRF Host Protection: Private/loopback hosts blocked
-	update_option( 'wpsg_settings', array(
+	update_option( 'genisich_settings', array(
 		'hosting_panel_type'    => 'plesk',
 		'hosting_panel_url'     => 'http://127.0.0.1:8443',
-		'hosting_panel_key_enc' => WPSG_Encryption::encrypt( 'test_token' ),
+		'hosting_panel_key_enc' => GENISICH_Encryption::encrypt( 'test_token' ),
 		'hosting_panel_optin'   => 1,
 	) );
-	$ssrf_res = WPSG_Hosting_Panel_Bridge::apply_directive( 'Clickjacking', 'add_header X-Frame-Options SAMEORIGIN;' );
+	$ssrf_res = GENISICH_Hosting_Panel_Bridge::apply_directive( 'Clickjacking', 'add_header X-Frame-Options SAMEORIGIN;' );
 	if ( false !== $ssrf_res['success'] || false === strpos( $ssrf_res['message'], 'SSRF' ) ) {
 		return false;
 	}
@@ -1433,20 +1629,20 @@ run_test( "Hosting Panel Bridge: SSRF host protection and strict opt-in consent 
 } );
 
 // TEST 40: Tier 2 Companion Script Root Marker & Ownership Security
-run_test( "Nginx Tier 2: Validates root ownership of marker file (.wpsg-tier2-active)", function () {
-	$marker = WPSG_Htaccess_Manager::get_nginx_conf_dir() . '.wpsg-tier2-active';
+run_test( "Nginx Tier 2: Validates root ownership of marker file (.genisich-tier2-active)", function () {
+	$marker = GENISICH_Htaccess_Manager::get_nginx_conf_dir() . '.genisich-tier2-active';
 	if ( file_exists( $marker ) ) {
 		$owner = @fileowner( $marker );
 		// When active on a real system, must be root (0)
 		return ( 0 === $owner );
 	}
 	// When not installed, has_nginx_tier2() cleanly returns false without fatal error
-	return ( false === WPSG_Htaccess_Manager::has_nginx_tier2() );
+	return ( false === GENISICH_Htaccess_Manager::has_nginx_tier2() );
 } );
 
 // TEST 41: Mandatory Failure-Path Test: Staged malformed Nginx rule fails nginx -t, staged file unlinked, live dir untouched
 run_test( "Mandatory Failure-Path: Staged malformed rule rejected, unlinked from .staging, live untouched", function () {
-	$stage_dir = sys_get_temp_dir() . '/wpsg-nginx-test';
+	$stage_dir = sys_get_temp_dir() . '/genisich-nginx-test';
 	$staging_dir = $stage_dir . '/.staging';
 	wp_mkdir_p( $staging_dir );
 
@@ -1458,7 +1654,7 @@ run_test( "Mandatory Failure-Path: Staged malformed rule rejected, unlinked from
 	file_put_contents( $staged_file, "invalid_nginx_directive_syntax {\n" );
 
 	// Simulate failure-path: test fails, verify staged file unlinked and live file does not exist
-	// Mimics the exact atomic staging logic in WPSG_Htaccess_Manager::enable_named_rule_nginx_tier2()
+	// Mimics the exact atomic staging logic in GENISICH_Htaccess_Manager::enable_named_rule_nginx_tier2()
 	$mock_test_passed = false; // Simulated nginx -t failure
 	if ( ! $mock_test_passed ) {
 		@unlink( $staged_file );
@@ -1486,17 +1682,17 @@ run_test( "HTTP Verifier: URL+method cache batches multiple header tasks into 1 
 	};
 
 	// Reset cache and transients
-	WPSG_HTTP_Verifier::clear_memory_cache();
+	GENISICH_HTTP_Verifier::clear_memory_cache();
 	foreach ( array_keys( $GLOBALS['_mock_options'] ) as $k ) {
-		if ( 0 === strpos( $k, '_transient_wpsg_v_' ) ) {
+		if ( 0 === strpos( $k, '_transient_genisich_v_' ) ) {
 			delete_transient( substr( $k, 11 ) );
 		}
 	}
 
 	// First call for clickjacking
-	$res1 = WPSG_HTTP_Verifier::verify_task( 'clickjacking_protection' );
+	$res1 = GENISICH_HTTP_Verifier::verify_task( 'clickjacking_protection' );
 	// Second call for nosniff (same URL and method home_url('/'))
-	$res2 = WPSG_HTTP_Verifier::verify_task( 'nosniff_header' );
+	$res2 = GENISICH_HTTP_Verifier::verify_task( 'nosniff_header' );
 
 	unset( $GLOBALS['_mock_remote_handler'] );
 
@@ -1519,39 +1715,39 @@ run_test( "HTTP Verifier: deny_uploads_php probes synthetic URL without creating
 		);
 	};
 
-	WPSG_HTTP_Verifier::clear_memory_cache();
+	GENISICH_HTTP_Verifier::clear_memory_cache();
 	$uploads = wp_upload_dir();
-	$synthetic_file = $uploads['basedir'] . '/wpsg-synthetic-probe-deny.php';
+	$synthetic_file = $uploads['basedir'] . '/genisich-synthetic-probe-deny.php';
 
-	$res = WPSG_HTTP_Verifier::verify_task( 'deny_uploads_php', true );
+	$res = GENISICH_HTTP_Verifier::verify_task( 'deny_uploads_php', true );
 	unset( $GLOBALS['_mock_remote_handler'] );
 
 	$file_existed = file_exists( $synthetic_file );
-	$was_synthetic_url = ( false !== strpos( $probed_url, 'wpsg-synthetic-probe-deny.php' ) );
+	$was_synthetic_url = ( false !== strpos( $probed_url, 'genisich-synthetic-probe-deny.php' ) );
 
 	return ( true === $res['verified'] && ! $file_existed && $was_synthetic_url );
 } );
 
 // TEST 44: Self-Verification Exemption in Login Guard & Alert Dispatcher
-run_test( "Security: Requests with valid X-WPSG-Self-Verification header bypass lockout & alert spam", function () {
+run_test( "Security: Requests with valid X-GENISICH-Self-Verification header bypass lockout & alert spam", function () {
 	// Generate valid header token
-	$token = WPSG_HTTP_Verifier::generate_verify_token();
-	$_SERVER['HTTP_X_WPSG_SELF_VERIFICATION'] = $token;
+	$token = GENISICH_HTTP_Verifier::generate_verify_token();
+	$_SERVER['HTTP_X_GENISICH_SELF_VERIFICATION'] = $token;
 
 	// 1. Verify token validation passes
-	$is_valid = WPSG_HTTP_Verifier::is_self_verification_request();
+	$is_valid = GENISICH_HTTP_Verifier::is_self_verification_request();
 	if ( ! $is_valid ) {
-		unset( $_SERVER['HTTP_X_WPSG_SELF_VERIFICATION'] );
+		unset( $_SERVER['HTTP_X_GENISICH_SELF_VERIFICATION'] );
 		return false;
 	}
 
 	// 2. Login guard: on_login_failed should skip incrementing lockouts for self-verification
 	$ip = '127.0.0.1';
-	$pre_count = get_transient( 'wpsg_lg_ip_' . md5( $ip ) );
-	WPSG_Login_Guard::get_instance()->on_login_failed( 'testuser' );
-	$post_count = get_transient( 'wpsg_lg_ip_' . md5( $ip ) );
+	$pre_count = get_transient( 'genisich_lg_ip_' . md5( $ip ) );
+	GENISICH_Login_Guard::get_instance()->on_login_failed( 'testuser' );
+	$post_count = get_transient( 'genisich_lg_ip_' . md5( $ip ) );
 
-	unset( $_SERVER['HTTP_X_WPSG_SELF_VERIFICATION'] );
+	unset( $_SERVER['HTTP_X_GENISICH_SELF_VERIFICATION'] );
 
 	return ( $pre_count === $post_count );
 } );
@@ -1567,16 +1763,16 @@ run_test( "Task Runner: File write without live HTTP verification transitions to
 		);
 	};
 
-	WPSG_HTTP_Verifier::clear_memory_cache();
+	GENISICH_HTTP_Verifier::clear_memory_cache();
 	// Set mock backup so backup guard passes
-	update_option( 'wpsg_backup_latest', array(
+	update_option( 'genisich_backup_latest', array(
 		'file'      => 'backup_test.zip',
 		'timestamp' => time() - 3600,
 	) );
 
-	$grant = WPSG_Session_Manager::verify_password_and_grant_reauth( 'valid_admin_password' );
+	$grant = GENISICH_Session_Manager::verify_password_and_grant_reauth( 'valid_admin_password' );
 	$reauth_token = isset( $grant['reauth_token'] ) ? $grant['reauth_token'] : '';
-	$res = WPSG_Task_Runner::run( 'clickjacking_protection', $reauth_token );
+	$res = GENISICH_Task_Runner::run( 'clickjacking_protection', $reauth_token );
 	unset( $GLOBALS['_mock_remote_handler'] );
 
 	return ( isset( $res['status'] ) && 'applied_unverified' === $res['status'] );
@@ -1589,7 +1785,7 @@ run_test( "Plugin Integrity: Safe deletion creates ZIP backup and undo_last_dele
 	file_put_contents( $plugin_dir . '/test-dummy-plugin.php', '<?php // Dummy plugin' );
 
 	$plugin_rel_path = 'test-dummy-plugin/test-dummy-plugin.php';
-	$delete_res = WPSG_Plugin_Integrity::safe_delete_plugin( $plugin_rel_path );
+	$delete_res = GENISICH_Plugin_Integrity::safe_delete_plugin( $plugin_rel_path );
 
 	if ( empty( $delete_res['success'] ) ) {
 		return false;
@@ -1601,7 +1797,7 @@ run_test( "Plugin Integrity: Safe deletion creates ZIP backup and undo_last_dele
 	}
 
 	// Now undo deletion
-	$undo_res = WPSG_Plugin_Integrity::undo_last_deletion();
+	$undo_res = GENISICH_Plugin_Integrity::undo_last_deletion();
 	if ( empty( $undo_res['success'] ) ) {
 		return false;
 	}
@@ -1618,7 +1814,7 @@ run_test( "Plugin Integrity: Safe deletion creates ZIP backup and undo_last_dele
 
 // TEST 47: REST API: delete_plugin endpoint verifies nonce and invokes safe deletion
 run_test( "REST API: /tasks/delete-plugin rejects invalid nonce and invokes safe deletion with valid nonce", function () {
-	$controller = WPSG_Rest_Controller::get_instance();
+	$controller = GENISICH_Rest_Controller::get_instance();
 	$GLOBALS['_mock_current_user_can'] = 'manage_options';
 
 	// 1. Invalid nonce should return WP_Error
@@ -1636,16 +1832,16 @@ run_test( "REST API: /tasks/delete-plugin rejects invalid nonce and invokes safe
 	wp_mkdir_p( $plugin_dir );
 	file_put_contents( $plugin_dir . '/rest-dummy-plugin.php', '<?php // REST Dummy' );
 
-	$valid_nonce = wp_create_nonce( 'wpsg_delete_plugin' );
-	$auth_grant  = WPSG_Session_Manager::verify_password_and_grant_reauth( 'valid_admin_password' );
+	$valid_nonce = wp_create_nonce( 'genisich_delete_plugin' );
+	$auth_grant  = GENISICH_Session_Manager::verify_password_and_grant_reauth( 'valid_admin_password' );
 	$reauth_tok  = isset( $auth_grant['reauth_token'] ) ? $auth_grant['reauth_token'] : '';
 	$valid_request = new class( $valid_nonce, $reauth_tok ) extends WP_REST_Request {
 		private $nonce;
 		private $reauth;
 		public function __construct( $n, $r ) { $this->nonce = $n; $this->reauth = $r; }
 		public function get_header( $name ) {
-			if ( 'X-WPSG-Nonce' === $name ) return $this->nonce;
-			if ( 'X-WPSG-Reauth' === $name ) return $this->reauth;
+			if ( 'X-GENISICH-Nonce' === $name ) return $this->nonce;
+			if ( 'X-GENISICH-Reauth' === $name ) return $this->reauth;
 			return null;
 		}
 		public function get_param( $name ) {
@@ -1665,7 +1861,7 @@ run_test( "REST API: /tasks/delete-plugin rejects invalid nonce and invokes safe
 	$success = ! empty( $data['success'] );
 
 	// Cleanup undo
-	WPSG_Plugin_Integrity::undo_last_deletion();
+	GENISICH_Plugin_Integrity::undo_last_deletion();
 	@unlink( $plugin_dir . '/rest-dummy-plugin.php' );
 	@rmdir( $plugin_dir );
 
@@ -1679,28 +1875,28 @@ run_test( 'REST API Auditor: Correctly classifies public, protected, and high-ri
 	require_once ABSPATH . 'includes/class-rest-auditor.php';
 
 	// 1. Analyze permission callback states
-	$pub1 = WPSG_Rest_Auditor::analyze_permission_callback( '__return_true' );
+	$pub1 = GENISICH_Rest_Auditor::analyze_permission_callback( '__return_true' );
 	if ( 'public' !== $pub1['type'] ) return false;
 
-	$pub2 = WPSG_Rest_Auditor::analyze_permission_callback( null );
+	$pub2 = GENISICH_Rest_Auditor::analyze_permission_callback( null );
 	if ( 'public' !== $pub2['type'] ) return false;
 
-	$prot1 = WPSG_Rest_Auditor::analyze_permission_callback( 'is_user_logged_in' );
+	$prot1 = GENISICH_Rest_Auditor::analyze_permission_callback( 'is_user_logged_in' );
 	if ( 'protected' !== $prot1['type'] ) return false;
 
-	$prot2 = WPSG_Rest_Auditor::analyze_permission_callback( function () {
+	$prot2 = GENISICH_Rest_Auditor::analyze_permission_callback( function () {
 		return current_user_can( 'manage_options' );
 	} );
 	if ( 'protected' !== $prot2['type'] ) return false;
 
 	// 2. Risk scoring calculation
-	$risk_post_public = WPSG_Rest_Auditor::calculate_risk_level( array( 'POST' ), 'public', '/test/submit' );
+	$risk_post_public = GENISICH_Rest_Auditor::calculate_risk_level( array( 'POST' ), 'public', '/test/submit' );
 	if ( 'critical' !== $risk_post_public ) return false;
 
-	$risk_get_public_posts = WPSG_Rest_Auditor::calculate_risk_level( array( 'GET' ), 'public', '/wp/v2/posts' );
+	$risk_get_public_posts = GENISICH_Rest_Auditor::calculate_risk_level( array( 'GET' ), 'public', '/wp/v2/posts' );
 	if ( 'low' !== $risk_get_public_posts ) return false;
 
-	$risk_get_public_users = WPSG_Rest_Auditor::calculate_risk_level( array( 'GET' ), 'public', '/wp/v2/users' );
+	$risk_get_public_users = GENISICH_Rest_Auditor::calculate_risk_level( array( 'GET' ), 'public', '/wp/v2/users' );
 	if ( 'high' !== $risk_get_public_users ) return false;
 
 	return true;
@@ -1713,30 +1909,30 @@ run_test( 'Environment Badge: Domain heuristics accurately detect dev/staging/pr
 	require_once ABSPATH . 'includes/class-environment-badge.php';
 
 	// 1. Clean option state
-	delete_option( WPSG_Environment_Badge::OPTION_KEY );
-	if ( WPSG_Environment_Badge::is_confirmed() ) return false;
+	delete_option( GENISICH_Environment_Badge::OPTION_KEY );
+	if ( GENISICH_Environment_Badge::is_confirmed() ) return false;
 
 	// 2. Test development heuristic with localhost / .local
 	$_SERVER['HTTP_HOST'] = 'myclient.local';
-	$suggested_dev = WPSG_Environment_Badge::suggest_environment();
+	$suggested_dev = GENISICH_Environment_Badge::suggest_environment();
 	if ( 'development' !== $suggested_dev ) return false;
 
 	// 3. Test staging heuristic
 	$_SERVER['HTTP_HOST'] = 'staging.clientwebsite.com';
-	$suggested_staging = WPSG_Environment_Badge::suggest_environment();
+	$suggested_staging = GENISICH_Environment_Badge::suggest_environment();
 	if ( 'staging' !== $suggested_staging ) return false;
 
 	// 4. Test production heuristic
 	$_SERVER['HTTP_HOST'] = 'clientwebsite.com';
-	$suggested_prod = WPSG_Environment_Badge::suggest_environment();
+	$suggested_prod = GENISICH_Environment_Badge::suggest_environment();
 	if ( 'production' !== $suggested_prod ) return false;
 
 	// 5. Test confirmation persistence
-	update_option( WPSG_Environment_Badge::OPTION_KEY, 'production' );
-	if ( ! WPSG_Environment_Badge::is_confirmed() ) return false;
-	if ( 'production' !== WPSG_Environment_Badge::get_environment() ) return false;
+	update_option( GENISICH_Environment_Badge::OPTION_KEY, 'production' );
+	if ( ! GENISICH_Environment_Badge::is_confirmed() ) return false;
+	if ( 'production' !== GENISICH_Environment_Badge::get_environment() ) return false;
 
-	delete_option( WPSG_Environment_Badge::OPTION_KEY );
+	delete_option( GENISICH_Environment_Badge::OPTION_KEY );
 	return true;
 } );
 
@@ -1746,7 +1942,7 @@ run_test( 'Environment Badge: Domain heuristics accurately detect dev/staging/pr
 run_test( 'Diagnostic Snapshot: Compiles sanitized system state and markdown export with strict secret exclusion', function () {
 	require_once ABSPATH . 'includes/class-diagnostic-snapshot.php';
 
-	$snapshot = WPSG_Diagnostic_Snapshot::compile();
+	$snapshot = GENISICH_Diagnostic_Snapshot::compile();
 
 	// 1. Structure assertions
 	if ( empty( $snapshot['server']['php_version'] ) ) return false;
@@ -1815,7 +2011,7 @@ run_test( 'Cron Job Auditor: Detects overdue stalled cron events and duplicate h
 		$GLOBALS['_mock_cron_array'] = $mock_cron;
 	}
 
-	$audit = WPSG_Cron_Auditor::audit_cron_jobs();
+	$audit = GENISICH_Cron_Auditor::audit_cron_jobs();
 
 	// Check summary
 	if ( $audit['summary']['total_jobs'] < 4 ) return false;
@@ -1823,11 +2019,11 @@ run_test( 'Cron Job Auditor: Detects overdue stalled cron events and duplicate h
 	if ( $audit['summary']['duplicate_count'] < 2 ) return false;
 
 	// Check source detection
-	$core_source = WPSG_Cron_Auditor::resolve_hook_source( 'wp_version_check' );
+	$core_source = GENISICH_Cron_Auditor::resolve_hook_source( 'wp_version_check' );
 	if ( 'WordPress Core' !== $core_source['name'] ) return false;
 
-	$wpsg_source = WPSG_Cron_Auditor::resolve_hook_source( 'wpsg_weekly_integrity' );
-	if ( 'GeniousSonu Site Checkup' !== $wpsg_source['name'] ) return false;
+	$genisich_source = GENISICH_Cron_Auditor::resolve_hook_source( 'genisich_weekly_integrity' );
+	if ( 'GeniousSonu Site Checkup' !== $genisich_source['name'] ) return false;
 
 	return true;
 } );
@@ -1839,21 +2035,21 @@ run_test( 'Database Health Scanner: Detects overhead bloat and enforces reauth &
 	require_once ABSPATH . 'includes/class-db-health-scanner.php';
 
 	// 1. Scan assertions
-	$scan = WPSG_Db_Health_Scanner::scan( 5 );
+	$scan = GENISICH_Db_Health_Scanner::scan( 5 );
 	if ( ! isset( $scan['summary']['total_bloat_items'] ) ) return false;
 	if ( ! isset( $scan['details']['orphaned_postmeta'] ) ) return false;
 	if ( ! isset( $scan['details']['expired_transients'] ) ) return false;
 
 	// 2. Cleanup without re-auth token must fail
-	$failed_cleanup = WPSG_Db_Health_Scanner::cleanup( 'all', 'invalid_token_123' );
+	$failed_cleanup = GENISICH_Db_Health_Scanner::cleanup( 'all', 'invalid_token_123' );
 	if ( empty( $failed_cleanup['needs_reauth'] ) ) return false;
 
 	// 3. Cleanup with valid re-auth and confirmed backup must succeed
-	WPSG_Backup_Guard::confirm_manual_backup();
-	$auth_grant = WPSG_Session_Manager::verify_password_and_grant_reauth( 'valid_admin_password' );
+	GENISICH_Backup_Guard::confirm_manual_backup();
+	$auth_grant = GENISICH_Session_Manager::verify_password_and_grant_reauth( 'valid_admin_password' );
 	$valid_reauth = isset( $auth_grant['reauth_token'] ) ? $auth_grant['reauth_token'] : '';
 
-	$success_cleanup = WPSG_Db_Health_Scanner::cleanup( 'all', $valid_reauth );
+	$success_cleanup = GENISICH_Db_Health_Scanner::cleanup( 'all', $valid_reauth );
 	if ( empty( $success_cleanup['success'] ) ) return false;
 	if ( ! isset( $success_cleanup['total_deleted'] ) ) return false;
 
@@ -1868,16 +2064,16 @@ run_test( 'Migration Readiness: Detects serialized absolute URLs and generates W
 
 	// 1. Serialization detection logic
 	$serialized_str = 's:23:"https://oldsite.local";';
-	if ( ! WPSG_Migration_Readiness::is_serialized_string( $serialized_str ) ) return false;
+	if ( ! GENISICH_Migration_Readiness::is_serialized_string( $serialized_str ) ) return false;
 
 	$serialized_arr = serialize( array( 'url' => 'https://oldsite.local' ) );
-	if ( ! WPSG_Migration_Readiness::is_serialized_string( $serialized_arr ) ) return false;
+	if ( ! GENISICH_Migration_Readiness::is_serialized_string( $serialized_arr ) ) return false;
 
 	$plain_url = 'https://oldsite.local/page';
-	if ( WPSG_Migration_Readiness::is_serialized_string( $plain_url ) ) return false;
+	if ( GENISICH_Migration_Readiness::is_serialized_string( $plain_url ) ) return false;
 
 	// 2. Scan output & guidance verification
-	$scan = WPSG_Migration_Readiness::scan();
+	$scan = GENISICH_Migration_Readiness::scan();
 	if ( ! isset( $scan['summary']['total_findings'] ) ) return false;
 	if ( ! isset( $scan['guidance']['cli_command'] ) ) return false;
 	if ( false === strpos( $scan['guidance']['cli_command'], 'wp search-replace' ) ) return false;
@@ -1903,7 +2099,7 @@ run_test( 'Changelog Digest: Aggregates update transient data and dispatches sch
 	);
 	set_site_transient( 'update_plugins', $mock_update_transient );
 
-	$digest = WPSG_Changelog_Digest::compile_digest();
+	$digest = GENISICH_Changelog_Digest::compile_digest();
 
 	if ( empty( $digest['summary']['total_updates'] ) || 1 !== $digest['summary']['total_updates'] ) {
 		delete_site_transient( 'update_plugins' );
@@ -1930,48 +2126,48 @@ run_test( 'Changelog Digest: Aggregates update transient data and dispatches sch
 run_test( 'Vulnerability Intelligence: Compound and boundary version-range parsing (is_version_affected)', function () {
 	// 1. Compound range: >= 1.0.0, < 2.0.0
 	$range_comp = '>= 1.0.0, < 2.0.0';
-	if ( WPSG_Vulnerability_Checker::is_version_affected( '0.9.9', $range_comp ) !== false ) return false;
-	if ( WPSG_Vulnerability_Checker::is_version_affected( '1.0.0', $range_comp ) !== true ) return false;
-	if ( WPSG_Vulnerability_Checker::is_version_affected( '1.5.2', $range_comp ) !== true ) return false;
-	if ( WPSG_Vulnerability_Checker::is_version_affected( '2.0.0', $range_comp ) !== false ) return false;
-	if ( WPSG_Vulnerability_Checker::is_version_affected( '2.0.1', $range_comp ) !== false ) return false;
+	if ( GENISICH_Vulnerability_Checker::is_version_affected( '0.9.9', $range_comp ) !== false ) return false;
+	if ( GENISICH_Vulnerability_Checker::is_version_affected( '1.0.0', $range_comp ) !== true ) return false;
+	if ( GENISICH_Vulnerability_Checker::is_version_affected( '1.5.2', $range_comp ) !== true ) return false;
+	if ( GENISICH_Vulnerability_Checker::is_version_affected( '2.0.0', $range_comp ) !== false ) return false;
+	if ( GENISICH_Vulnerability_Checker::is_version_affected( '2.0.1', $range_comp ) !== false ) return false;
 
 	// 2. Hyphen range: 1.2.0 - 2.5.0
 	$range_hyphen = '1.2.0 - 2.5.0';
-	if ( WPSG_Vulnerability_Checker::is_version_affected( '1.1.9', $range_hyphen ) !== false ) return false;
-	if ( WPSG_Vulnerability_Checker::is_version_affected( '1.2.0', $range_hyphen ) !== true ) return false;
-	if ( WPSG_Vulnerability_Checker::is_version_affected( '2.0.0', $range_hyphen ) !== true ) return false;
-	if ( WPSG_Vulnerability_Checker::is_version_affected( '2.5.0', $range_hyphen ) !== true ) return false;
-	if ( WPSG_Vulnerability_Checker::is_version_affected( '2.5.1', $range_hyphen ) !== false ) return false;
+	if ( GENISICH_Vulnerability_Checker::is_version_affected( '1.1.9', $range_hyphen ) !== false ) return false;
+	if ( GENISICH_Vulnerability_Checker::is_version_affected( '1.2.0', $range_hyphen ) !== true ) return false;
+	if ( GENISICH_Vulnerability_Checker::is_version_affected( '2.0.0', $range_hyphen ) !== true ) return false;
+	if ( GENISICH_Vulnerability_Checker::is_version_affected( '2.5.0', $range_hyphen ) !== true ) return false;
+	if ( GENISICH_Vulnerability_Checker::is_version_affected( '2.5.1', $range_hyphen ) !== false ) return false;
 
 	// 3. Disjunction: >= 1.0, < 1.2 || >= 2.0, < 2.2
 	$range_disj = '>= 1.0, < 1.2 || >= 2.0, < 2.2';
-	if ( WPSG_Vulnerability_Checker::is_version_affected( '1.1.0', $range_disj ) !== true ) return false;
-	if ( WPSG_Vulnerability_Checker::is_version_affected( '1.5.0', $range_disj ) !== false ) return false;
-	if ( WPSG_Vulnerability_Checker::is_version_affected( '2.1.0', $range_disj ) !== true ) return false;
-	if ( WPSG_Vulnerability_Checker::is_version_affected( '2.3.0', $range_disj ) !== false ) return false;
+	if ( GENISICH_Vulnerability_Checker::is_version_affected( '1.1.0', $range_disj ) !== true ) return false;
+	if ( GENISICH_Vulnerability_Checker::is_version_affected( '1.5.0', $range_disj ) !== false ) return false;
+	if ( GENISICH_Vulnerability_Checker::is_version_affected( '2.1.0', $range_disj ) !== true ) return false;
+	if ( GENISICH_Vulnerability_Checker::is_version_affected( '2.3.0', $range_disj ) !== false ) return false;
 
 	// 4. Boundary equality and inequality checks
-	if ( WPSG_Vulnerability_Checker::is_version_affected( '3.0.0', '<= 3.0.0' ) !== true ) return false;
-	if ( WPSG_Vulnerability_Checker::is_version_affected( '3.0.1', '<= 3.0.0' ) !== false ) return false;
-	if ( WPSG_Vulnerability_Checker::is_version_affected( '3.0.0', '< 3.0.0' ) !== false ) return false;
-	if ( WPSG_Vulnerability_Checker::is_version_affected( '2.9.9', '< 3.0.0' ) !== true ) return false;
-	if ( WPSG_Vulnerability_Checker::is_version_affected( '4.1.0', '= 4.1.0' ) !== true ) return false;
-	if ( WPSG_Vulnerability_Checker::is_version_affected( '4.1.1', '= 4.1.0' ) !== false ) return false;
+	if ( GENISICH_Vulnerability_Checker::is_version_affected( '3.0.0', '<= 3.0.0' ) !== true ) return false;
+	if ( GENISICH_Vulnerability_Checker::is_version_affected( '3.0.1', '<= 3.0.0' ) !== false ) return false;
+	if ( GENISICH_Vulnerability_Checker::is_version_affected( '3.0.0', '< 3.0.0' ) !== false ) return false;
+	if ( GENISICH_Vulnerability_Checker::is_version_affected( '2.9.9', '< 3.0.0' ) !== true ) return false;
+	if ( GENISICH_Vulnerability_Checker::is_version_affected( '4.1.0', '= 4.1.0' ) !== true ) return false;
+	if ( GENISICH_Vulnerability_Checker::is_version_affected( '4.1.1', '= 4.1.0' ) !== false ) return false;
 
 	// 5. Fixed version ceiling parameter
 	// Even if affected_range matches, installed_ver >= fixed_ver must return false
-	if ( WPSG_Vulnerability_Checker::is_version_affected( '2.4.9', '< 3.0.0', '2.5.0' ) !== true ) return false;
-	if ( WPSG_Vulnerability_Checker::is_version_affected( '2.5.0', '< 3.0.0', '2.5.0' ) !== false ) return false;
-	if ( WPSG_Vulnerability_Checker::is_version_affected( '2.6.0', '< 3.0.0', '2.5.0' ) !== false ) return false;
+	if ( GENISICH_Vulnerability_Checker::is_version_affected( '2.4.9', '< 3.0.0', '2.5.0' ) !== true ) return false;
+	if ( GENISICH_Vulnerability_Checker::is_version_affected( '2.5.0', '< 3.0.0', '2.5.0' ) !== false ) return false;
+	if ( GENISICH_Vulnerability_Checker::is_version_affected( '2.6.0', '< 3.0.0', '2.5.0' ) !== false ) return false;
 
 	// 6. Fixed version provided without range expression
-	if ( WPSG_Vulnerability_Checker::is_version_affected( '1.0.0', '', '1.5.0' ) !== true ) return false;
-	if ( WPSG_Vulnerability_Checker::is_version_affected( '1.5.0', '', '1.5.0' ) !== false ) return false;
+	if ( GENISICH_Vulnerability_Checker::is_version_affected( '1.0.0', '', '1.5.0' ) !== true ) return false;
+	if ( GENISICH_Vulnerability_Checker::is_version_affected( '1.5.0', '', '1.5.0' ) !== false ) return false;
 
 	// 7. Edge cases
-	if ( WPSG_Vulnerability_Checker::is_version_affected( '', '< 2.0.0' ) !== false ) return false;
-	if ( WPSG_Vulnerability_Checker::is_version_affected( '1.0.0', '' ) !== false ) return false;
+	if ( GENISICH_Vulnerability_Checker::is_version_affected( '', '< 2.0.0' ) !== false ) return false;
+	if ( GENISICH_Vulnerability_Checker::is_version_affected( '1.0.0', '' ) !== false ) return false;
 
 	return true;
 } );
@@ -1981,19 +2177,19 @@ run_test( 'Vulnerability Intelligence: Compound and boundary version-range parsi
 // ------------------------------------------------------------------
 run_test( 'Vulnerability Intelligence: Actionable remediation guidance formatting', function () {
 	// Exact fixed version provided
-	$guide_fixed = WPSG_Vulnerability_Checker::format_remediation_guidance( '2.4.5', '< 2.4.5' );
+	$guide_fixed = GENISICH_Vulnerability_Checker::format_remediation_guidance( '2.4.5', '< 2.4.5' );
 	if ( false === strpos( $guide_fixed, '2.4.5 or later' ) ) return false;
 
 	// Fixed version with prefix 'v'
-	$guide_prefix = WPSG_Vulnerability_Checker::format_remediation_guidance( 'v3.1.0', '< 3.1.0' );
+	$guide_prefix = GENISICH_Vulnerability_Checker::format_remediation_guidance( 'v3.1.0', '< 3.1.0' );
 	if ( false === strpos( $guide_prefix, '3.1.0 or later' ) ) return false;
 
 	// No fixed version, but affected range provides upper bound
-	$guide_range = WPSG_Vulnerability_Checker::format_remediation_guidance( '', '< 1.8.0' );
+	$guide_range = GENISICH_Vulnerability_Checker::format_remediation_guidance( '', '< 1.8.0' );
 	if ( false === strpos( $guide_range, '1.8.0 or later' ) ) return false;
 
 	// Zero fixed version and zero upper bound
-	$guide_none = WPSG_Vulnerability_Checker::format_remediation_guidance( '', '' );
+	$guide_none = GENISICH_Vulnerability_Checker::format_remediation_guidance( '', '' );
 	if ( false === strpos( $guide_none, 'No patched version released yet' ) ) return false;
 
 	return true;
@@ -2003,12 +2199,12 @@ run_test( 'Vulnerability Intelligence: Actionable remediation guidance formattin
 // Test 57: Vulnerability Fix Verification Three-State Transitions
 // ------------------------------------------------------------------
 run_test( 'Vulnerability Fix Verification: Three-state transitions (done, applied_unverified, not_applied)', function () {
-	$test_slug = 'wpsg-test-target-plugin';
+	$test_slug = 'genisich-test-target-plugin';
 	$plugin_file = $test_slug . '/' . $test_slug . '.php';
 	$plugin_dir = WP_PLUGIN_DIR . '/' . $test_slug;
 
 	// Cleanup prior state if any
-	delete_transient( WPSG_Vulnerability_Checker::CACHE_KEY );
+	delete_transient( GENISICH_Vulnerability_Checker::CACHE_KEY );
 	unset( $GLOBALS['_mock_plugins'][ $plugin_file ] );
 	unset( $GLOBALS['_mock_remote_handler'] );
 	if ( is_dir( $plugin_dir ) ) {
@@ -2019,7 +2215,7 @@ run_test( 'Vulnerability Fix Verification: Three-state transitions (done, applie
 	// -------------------------------------------------------------
 	// State 1A: Component completely removed / not installed -> done
 	// -------------------------------------------------------------
-	$res_removed = WPSG_Vulnerability_Checker::verify_fix( $test_slug, 'plugin' );
+	$res_removed = GENISICH_Vulnerability_Checker::verify_fix( $test_slug, 'plugin' );
 	if ( empty( $res_removed['success'] ) || 'done' !== $res_removed['verification_status'] || 'Applied & Verified' !== $res_removed['state_label'] ) {
 		return false;
 	}
@@ -2038,7 +2234,7 @@ run_test( 'Vulnerability Fix Verification: Three-state transitions (done, applie
 	);
 
 	// Seed previous finding in cache
-	set_transient( WPSG_Vulnerability_Checker::CACHE_KEY, array(
+	set_transient( GENISICH_Vulnerability_Checker::CACHE_KEY, array(
 		'vulnerable' => array(
 			array(
 				'component'         => $test_slug,
@@ -2048,7 +2244,7 @@ run_test( 'Vulnerability Fix Verification: Three-state transitions (done, applie
 		),
 	) );
 
-	$res_not_applied = WPSG_Vulnerability_Checker::verify_fix( $test_slug, 'plugin' );
+	$res_not_applied = GENISICH_Vulnerability_Checker::verify_fix( $test_slug, 'plugin' );
 	if ( ! empty( $res_not_applied['success'] ) || 'not_applied' !== $res_not_applied['verification_status'] || 'Not Applied' !== $res_not_applied['state_label'] ) {
 		@unlink( $plugin_dir . '/readme.txt' );
 		@rmdir( $plugin_dir );
@@ -2060,7 +2256,7 @@ run_test( 'Vulnerability Fix Verification: Three-state transitions (done, applie
 	// -------------------------------------------------------------
 	$GLOBALS['_mock_plugins'][ $plugin_file ]['Version'] = '2.0.0';
 
-	$res_fixed = WPSG_Vulnerability_Checker::verify_fix( $test_slug, 'plugin' );
+	$res_fixed = GENISICH_Vulnerability_Checker::verify_fix( $test_slug, 'plugin' );
 	if ( empty( $res_fixed['success'] ) || 'done' !== $res_fixed['verification_status'] || 'Applied & Verified' !== $res_fixed['state_label'] ) {
 		@unlink( $plugin_dir . '/readme.txt' );
 		@rmdir( $plugin_dir );
@@ -2074,7 +2270,7 @@ run_test( 'Vulnerability Fix Verification: Three-state transitions (done, applie
 	@unlink( $plugin_dir . '/readme.txt' );
 
 	// Seed previous finding in cache at 2.0.0
-	set_transient( WPSG_Vulnerability_Checker::CACHE_KEY, array(
+	set_transient( GENISICH_Vulnerability_Checker::CACHE_KEY, array(
 		'vulnerable' => array(
 			array(
 				'component'         => $test_slug,
@@ -2087,7 +2283,7 @@ run_test( 'Vulnerability Fix Verification: Three-state transitions (done, applie
 	$GLOBALS['_mock_plugins'][ $plugin_file ]['Version'] = '2.1.0';
 
 	// Enable optin and set API key to force outbound query
-	update_option( 'wpsg_settings', array(
+	update_option( 'genisich_settings', array(
 		'patchstack_optin'   => 1,
 		'patchstack_api_key' => 'mock_api_key_for_testing',
 	) );
@@ -2097,13 +2293,13 @@ run_test( 'Vulnerability Fix Verification: Three-state transitions (done, applie
 		return new WP_Error( 'http_request_failed', 'cURL error 28: Operation timed out' );
 	};
 
-	$res_unverified = WPSG_Vulnerability_Checker::verify_fix( $test_slug, 'plugin' );
+	$res_unverified = GENISICH_Vulnerability_Checker::verify_fix( $test_slug, 'plugin' );
 
 	// Clean up environment
 	unset( $GLOBALS['_mock_plugins'][ $plugin_file ] );
 	unset( $GLOBALS['_mock_remote_handler'] );
-	delete_transient( WPSG_Vulnerability_Checker::CACHE_KEY );
-	delete_option( 'wpsg_settings' );
+	delete_transient( GENISICH_Vulnerability_Checker::CACHE_KEY );
+	delete_option( 'genisich_settings' );
 	@rmdir( $plugin_dir );
 
 	if ( empty( $res_unverified['success'] ) || 'applied_unverified' !== $res_unverified['verification_status'] || 'Applied, Not Verified' !== $res_unverified['state_label'] ) {
@@ -2117,7 +2313,7 @@ run_test( 'Vulnerability Fix Verification: Three-state transitions (done, applie
 // Test 58: REST API /vulnerabilities/verify-fix Capability & Parameter Validation
 // ------------------------------------------------------------------
 run_test( 'REST API: /vulnerabilities/verify-fix role capability gating and fix verification dispatch', function () {
-	$controller = WPSG_Rest_Controller::get_instance();
+	$controller = GENISICH_Rest_Controller::get_instance();
 
 	// 1. Unauthenticated or non-admin permission rejection
 	$GLOBALS['_mock_current_user_can'] = 'read';
@@ -2136,7 +2332,7 @@ run_test( 'REST API: /vulnerabilities/verify-fix role capability gating and fix 
 	// 3. Validation: missing required component slug parameter -> 400 error
 	$empty_req = new WP_REST_Request( array() );
 	$res_empty = $controller->verify_vulnerability_fix( $empty_req );
-	if ( ! is_wp_error( $res_empty ) || 'wpsg_missing_param' !== $res_empty->get_error_code() ) {
+	if ( ! is_wp_error( $res_empty ) || 'genisich_missing_param' !== $res_empty->get_error_code() ) {
 		return false;
 	}
 
@@ -2159,11 +2355,11 @@ run_test( 'REST API: /vulnerabilities/verify-fix role capability gating and fix 
 
 // Test 59: External Fingerprint & Information Disclosure Scanner
 run_test( 'External Fingerprint: Probes sensitive paths, detects exposed files, and enforces read-only loopback isolation', function() {
-	if ( ! class_exists( 'WPSG_External_Fingerprint' ) ) {
+	if ( ! class_exists( 'GENISICH_External_Fingerprint' ) ) {
 		require_once dirname( __DIR__ ) . '/includes/class-external-fingerprint.php';
 	}
 
-	WPSG_External_Fingerprint::clear_cache();
+	GENISICH_External_Fingerprint::clear_cache();
 
 	// 1. Clean run: all probe paths return 404
 	$GLOBALS['_mock_remote_handler'] = function( $url, $args ) {
@@ -2174,7 +2370,7 @@ run_test( 'External Fingerprint: Probes sensitive paths, detects exposed files, 
 		);
 	};
 
-	$clean_res = WPSG_External_Fingerprint::scan( true );
+	$clean_res = GENISICH_External_Fingerprint::scan( true );
 	if ( empty( $clean_res['success'] ) || 'clean' !== $clean_res['status'] || 0 !== $clean_res['exposed_count'] ) {
 		unset( $GLOBALS['_mock_remote_handler'] );
 		return false;
@@ -2196,7 +2392,7 @@ run_test( 'External Fingerprint: Probes sensitive paths, detects exposed files, 
 		);
 	};
 
-	$vuln_res = WPSG_External_Fingerprint::scan( true );
+	$vuln_res = GENISICH_External_Fingerprint::scan( true );
 	if ( empty( $vuln_res['success'] ) || 'attention' !== $vuln_res['status'] || 1 !== $vuln_res['exposed_count'] ) {
 		unset( $GLOBALS['_mock_remote_handler'] );
 		return false;
@@ -2209,13 +2405,13 @@ run_test( 'External Fingerprint: Probes sensitive paths, detects exposed files, 
 	}
 
 	// 3. Transient caching: subsequent call without force_refresh returns cached results
-	$cached_res = WPSG_External_Fingerprint::scan( false );
+	$cached_res = GENISICH_External_Fingerprint::scan( false );
 	if ( $cached_res !== $vuln_res ) {
 		unset( $GLOBALS['_mock_remote_handler'] );
 		return false;
 	}
 
-	WPSG_External_Fingerprint::clear_cache();
+	GENISICH_External_Fingerprint::clear_cache();
 	unset( $GLOBALS['_mock_remote_handler'] );
 	return true;
 } );

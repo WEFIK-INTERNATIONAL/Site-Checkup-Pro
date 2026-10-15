@@ -18,44 +18,44 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /**
- * Class WPSG_Encryption
+ * Class GENISICH_Encryption
  */
-class WPSG_Encryption {
+class GENISICH_Encryption {
 
 	/**
 	 * HKDF Info context string for hosting panel credential encryption.
 	 */
-	const HKDF_INFO_HOSTING_PANEL = 'wpsg_hosting_panel_encryption_v1';
+	const HKDF_INFO_HOSTING_PANEL = 'genisich_hosting_panel_encryption_v1';
 
 	/**
 	 * HKDF Info context string for WPScan API token encryption.
 	 */
-	const HKDF_INFO_WPSCAN = 'wpsg_wpscan_encryption_v1';
+	const HKDF_INFO_WPSCAN = 'genisich_wpscan_encryption_v1';
 
 	/**
 	 * HKDF Info context string for NVD API key encryption.
 	 */
-	const HKDF_INFO_NVD = 'wpsg_nvd_encryption_v1';
+	const HKDF_INFO_NVD = 'genisich_nvd_encryption_v1';
 
 	/**
 	 * HKDF Info context string for Patchstack API key encryption.
 	 */
-	const HKDF_INFO_PATCHSTACK = 'wpsg_patchstack_encryption_v1';
+	const HKDF_INFO_PATCHSTACK = 'genisich_patchstack_encryption_v1';
 
 	/**
 	 * HKDF Info context string for GitHub Advisories token encryption.
 	 */
-	const HKDF_INFO_GHSA = 'wpsg_ghsa_encryption_v1';
+	const HKDF_INFO_GHSA = 'genisich_ghsa_encryption_v1';
 
 	/**
 	 * HKDF Info context string for OSV API key encryption.
 	 */
-	const HKDF_INFO_OSV = 'wpsg_osv_encryption_v1';
+	const HKDF_INFO_OSV = 'genisich_osv_encryption_v1';
 
 	/**
 	 * HKDF Info context string for CISA KEV API key encryption.
 	 */
-	const HKDF_INFO_CISA_KEV = 'wpsg_cisa_kev_encryption_v1';
+	const HKDF_INFO_CISA_KEV = 'genisich_cisa_kev_encryption_v1';
 
 	/**
 	 * Derive a dedicated 256-bit encryption key using HKDF from a WordPress salt.
@@ -66,10 +66,10 @@ class WPSG_Encryption {
 	 * @return string 32-byte binary key.
 	 */
 	public static function derive_key( $info = self::HKDF_INFO_HOSTING_PANEL ) {
-		$raw_salt = defined( 'AUTH_SALT' ) && AUTH_SALT ? AUTH_SALT : ( defined( 'AUTH_KEY' ) ? AUTH_KEY : 'wpsg_default_salt_key' );
+		$raw_salt = function_exists( 'wp_salt' ) ? wp_salt( 'auth' ) : 'genisich_default_salt_key';
 
 		if ( function_exists( 'hash_hkdf' ) ) {
-			return hash_hkdf( 'sha256', $raw_salt, 32, $info, 'wpsg_salt_context' );
+			return hash_hkdf( 'sha256', $raw_salt, 32, $info, 'genisich_salt_context' );
 		}
 
 		// Fallback for environments lacking hash_hkdf

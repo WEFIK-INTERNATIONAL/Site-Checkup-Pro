@@ -18,9 +18,9 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /**
- * Class WPSG_Diagnostic_Snapshot
+ * Class GENISICH_Diagnostic_Snapshot
  */
-class WPSG_Diagnostic_Snapshot {
+class GENISICH_Diagnostic_Snapshot {
 
 	/**
 	 * Compile full diagnostic snapshot array.
@@ -119,7 +119,7 @@ class WPSG_Diagnostic_Snapshot {
 			}
 		}
 
-		// Apply secret redaction filter rule from WPSG_Audit_Log
+		// Apply secret redaction filter rule from GENISICH_Audit_Log
 		$sensitive_pattern = '/(pass|pwd|secret|key|salt|token|auth|cookie|hash)/i';
 		foreach ( $constants_status as $k => $v ) {
 			if ( preg_match( $sensitive_pattern, $k ) ) {

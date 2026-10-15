@@ -4,7 +4,7 @@
  *
  * Verifies that the version string is identical across:
  * 1. Plugin Header in genioussonu-site-checkup.php ('Version: X.Y.Z')
- * 2. PHP Constant in genioussonu-site-checkup.php ('define( "WPSG_VERSION", "X.Y.Z" )')
+ * 2. PHP Constant in genioussonu-site-checkup.php ('define( "GENISICH_VERSION", "X.Y.Z" )')
  * 3. WordPress.org readme.txt ('Stable tag: X.Y.Z')
  * 4. Git Tag (if running in CI or passed via --tag=vX.Y.Z)
  *
@@ -38,9 +38,9 @@ if ( preg_match( '/^[ \t\/*#]*Version:\s*([0-9]+\.[0-9]+(?:\.[0-9]+)?(?:-[a-zA-Z
 	$header_version = trim( $matches[1] );
 }
 
-// 2. Extract WPSG_VERSION Constant
+// 2. Extract GENISICH_VERSION Constant
 $constant_version = null;
-if ( preg_match( "/define\(\s*['\"]WPSG_VERSION['\"]\s*,\s*['\"]([^'\"]+)['\"]\s*\);/", $main_content, $matches ) ) {
+if ( preg_match( "/define\(\s*['\"]GENISICH_VERSION['\"]\s*,\s*['\"]([^'\"]+)['\"]\s*\);/", $main_content, $matches ) ) {
 	$constant_version = trim( $matches[1] );
 }
 

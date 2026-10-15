@@ -17,9 +17,9 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /**
- * Class WPSG_Report_Generator
+ * Class GENISICH_Report_Generator
  */
-class WPSG_Report_Generator {
+class GENISICH_Report_Generator {
 
 	/**
 	 * Get all data needed to build the client report.
@@ -29,10 +29,10 @@ class WPSG_Report_Generator {
 	public static function get_report_data() {
 		global $wpdb;
 
-		$registry = WPSG_Task_Registry::get_instance();
+		$registry = GENISICH_Task_Registry::get_instance();
 		$tasks    = $registry->get_all();
 
-		$status_table = wpsg_get_table_name( 'task_status' );
+		$status_table = genisich_get_table_name( 'task_status' );
 		if ( false !== $status_table ) {
 			$status_table = esc_sql( $status_table );
 		}
@@ -95,8 +95,8 @@ class WPSG_Report_Generator {
 		}
 
 		$coverage_pct = ( $total_count > 0 ) ? round( ( $done_count / $total_count ) * 100 ) : 0;
-		$recent_logs  = WPSG_Audit_Log::get_logs( 25 );
-		$settings     = get_option( 'wpsg_settings', array() );
+		$recent_logs  = GENISICH_Audit_Log::get_logs( 25 );
+		$settings     = get_option( 'genisich_settings', array() );
 
 		$incident_contact = array(
 			'name'  => ! empty( $settings['incident_contact_name'] ) ? $settings['incident_contact_name'] : '',

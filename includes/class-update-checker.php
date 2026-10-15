@@ -20,9 +20,9 @@ if ( ! defined( 'ABSPATH' ) ) {
 use YahnisElsts\PluginUpdateChecker\v5\PucFactory;
 
 /**
- * Class WPSG_Update_Checker
+ * Class GENISICH_Update_Checker
  */
-class WPSG_Update_Checker {
+class GENISICH_Update_Checker {
 
 	/**
 	 * Default metadata JSON endpoint on GitHub.
@@ -50,7 +50,7 @@ class WPSG_Update_Checker {
 	 *
 	 * @var string
 	 */
-	private $plugin_slug = 'genioussonu-security-hardening-audit';
+	private $plugin_slug = 'genioussonu-site-checkup';
 
 	/**
 	 * Current plugin version.
@@ -98,9 +98,9 @@ class WPSG_Update_Checker {
 		}
 
 		// Allow metadata URL override via constant or filter for local testing & staging.
-		$metadata_url = defined( 'WPSG_UPDATE_METADATA_URL' ) ? WPSG_UPDATE_METADATA_URL : self::METADATA_URL;
+		$metadata_url = defined( 'GENISICH_UPDATE_METADATA_URL' ) ? GENISICH_UPDATE_METADATA_URL : self::METADATA_URL;
 		if ( function_exists( 'apply_filters' ) ) {
-			$metadata_url = apply_filters( 'wpsg_update_metadata_url', $metadata_url );
+			$metadata_url = apply_filters( 'genisich_update_metadata_url', $metadata_url );
 		}
 
 		$this->puc = PucFactory::buildUpdateChecker(
@@ -195,14 +195,14 @@ class WPSG_Update_Checker {
 			$transient->no_update = array();
 		}
 
-		$basename = defined( 'WPSG_BASENAME' ) ? WPSG_BASENAME : 'genioussonu-site-checkup/genioussonu-site-checkup.php';
+		$basename = defined( 'GENISICH_BASENAME' ) ? GENISICH_BASENAME : 'genioussonu-site-checkup/genioussonu-site-checkup.php';
 
 		if ( ! isset( $transient->response[ $basename ] ) && ! isset( $transient->no_update[ $basename ] ) ) {
 			$transient->no_update[ $basename ] = (object) array(
-				'id'            => 'wpsg-genioussonu-site-checkup',
-				'slug'          => 'genioussonu-security-hardening-audit',
+				'id'            => 'genisich-genioussonu-site-checkup',
+				'slug'          => 'genioussonu-site-checkup',
 				'plugin'        => $basename,
-				'new_version'   => defined( 'WPSG_VERSION' ) ? WPSG_VERSION : '1.0.0',
+				'new_version'   => defined( 'GENISICH_VERSION' ) ? GENISICH_VERSION : '1.0.0',
 				'url'           => 'https://www.genioussonu.me/plugin/genioussonu-site-checkup/',
 				'package'       => '',
 				'icons'         => array(),

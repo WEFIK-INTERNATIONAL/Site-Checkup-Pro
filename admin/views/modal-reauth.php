@@ -18,47 +18,47 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 ?>
-<div class="wpsg-modal-overlay" id="wpsg-modal-reauth" style="display: none;" role="dialog" aria-modal="true" aria-labelledby="wpsg-reauth-modal-title">
-	<div class="wpsg-modal wpsg-modal-sm">
-		<div class="wpsg-modal-header">
-			<h3 class="wpsg-modal-title" id="wpsg-reauth-modal-title">
-				<span class="dashicons dashicons-lock" aria-hidden="true" style="color: var(--wpsg-accent-blue);"></span>
-				<?php esc_html_e( 'Confirm Administrator Password', 'genioussonu-security-hardening-audit' ); ?>
+<div class="genisich-modal-overlay" id="genisich-modal-reauth" style="display: none;" role="dialog" aria-modal="true" aria-labelledby="genisich-reauth-modal-title">
+	<div class="genisich-modal genisich-modal-sm">
+		<div class="genisich-modal-header">
+			<h3 class="genisich-modal-title" id="genisich-reauth-modal-title">
+				<span class="dashicons dashicons-lock" aria-hidden="true" style="color: var(--genisich-accent-blue);"></span>
+				<?php esc_html_e( 'Confirm Administrator Password', 'genioussonu-site-checkup' ); ?>
 			</h3>
-			<button type="button" class="wpsg-modal-close" data-close-modal aria-label="<?php esc_attr_e( 'Close', 'genioussonu-security-hardening-audit' ); ?>">&times;</button>
+			<button type="button" class="genisich-modal-close" data-close-modal aria-label="<?php esc_attr_e( 'Close', 'genioussonu-site-checkup' ); ?>">&times;</button>
 		</div>
 
-		<div class="wpsg-modal-body">
-			<p style="margin-top: 0; color: var(--wpsg-text-secondary); font-size: 13px;">
-				<?php esc_html_e( 'This operation modifies core server configurations or active credentials. Please confirm your administrator password to proceed.', 'genioussonu-security-hardening-audit' ); ?>
+		<div class="genisich-modal-body">
+			<p style="margin-top: 0; color: var(--genisich-text-secondary); font-size: 13px;">
+				<?php esc_html_e( 'This operation modifies core server configurations or active credentials. Please confirm your administrator password to proceed.', 'genioussonu-site-checkup' ); ?>
 			</p>
 
-			<div class="wpsg-notice wpsg-notice-critical" id="wpsg-reauth-error-box" style="display: none; margin-bottom: 14px;">
+			<div class="genisich-notice genisich-notice-critical" id="genisich-reauth-error-box" style="display: none; margin-bottom: 14px;">
 				<span class="dashicons dashicons-warning" aria-hidden="true"></span>
-				<div id="wpsg-reauth-error-message"></div>
+				<div id="genisich-reauth-error-message"></div>
 			</div>
 
-			<div class="wpsg-form-row">
-				<label for="wpsg-reauth-password" class="wpsg-form-label">
-					<?php esc_html_e( 'Current Password', 'genioussonu-security-hardening-audit' ); ?>
+			<div class="genisich-form-row">
+				<label for="genisich-reauth-password" class="genisich-form-label">
+					<?php esc_html_e( 'Current Password', 'genioussonu-site-checkup' ); ?>
 				</label>
 				<input
 					type="password"
-					id="wpsg-reauth-password"
-					class="wpsg-input"
+					id="genisich-reauth-password"
+					class="genisich-input"
 					autocomplete="current-password"
-					placeholder="<?php esc_attr_e( 'Enter your password...', 'genioussonu-security-hardening-audit' ); ?>"
+					placeholder="<?php esc_attr_e( 'Enter your password...', 'genioussonu-site-checkup' ); ?>"
 				/>
 			</div>
 		</div>
 
-		<div class="wpsg-modal-footer">
-			<button type="button" class="wpsg-btn wpsg-btn-secondary" data-close-modal>
-				<?php esc_html_e( 'Cancel', 'genioussonu-security-hardening-audit' ); ?>
+		<div class="genisich-modal-footer">
+			<button type="button" class="genisich-btn genisich-btn-secondary" data-close-modal>
+				<?php esc_html_e( 'Cancel', 'genioussonu-site-checkup' ); ?>
 			</button>
-			<button type="button" class="wpsg-btn wpsg-btn-primary" id="wpsg-btn-reauth-submit">
+			<button type="button" class="genisich-btn genisich-btn-primary" id="genisich-btn-reauth-submit">
 				<span class="dashicons dashicons-unlock" aria-hidden="true"></span>
-				<?php esc_html_e( 'Verify & Proceed', 'genioussonu-security-hardening-audit' ); ?>
+				<?php esc_html_e( 'Verify & Proceed', 'genioussonu-site-checkup' ); ?>
 			</button>
 		</div>
 	</div>

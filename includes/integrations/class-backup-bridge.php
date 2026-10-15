@@ -17,9 +17,9 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /**
- * Class WPSG_Backup_Bridge
+ * Class GENISICH_Backup_Bridge
  */
-class WPSG_Backup_Bridge {
+class GENISICH_Backup_Bridge {
 
 	/**
 	 * Get detailed backup integration info.
@@ -27,7 +27,7 @@ class WPSG_Backup_Bridge {
 	 * @return array
 	 */
 	public static function get_info() {
-		return WPSG_Backup_Guard::get_backup_status();
+		return GENISICH_Backup_Guard::get_backup_status();
 	}
 
 	/**
@@ -36,7 +36,7 @@ class WPSG_Backup_Bridge {
 	 * @return array
 	 */
 	public static function trigger_backup() {
-		$status = WPSG_Backup_Guard::get_backup_status();
+		$status = GENISICH_Backup_Guard::get_backup_status();
 
 		if ( ! empty( $status['trigger_url'] ) ) {
 			return array(
@@ -44,15 +44,15 @@ class WPSG_Backup_Bridge {
 				'redirect_url'=> $status['trigger_url'],
 				'message'     => sprintf(
 					/* translators: %s: plugin name */
-					__( 'Please trigger a full backup via %s before continuing.', 'genioussonu-security-hardening-audit' ),
-					$status['plugin_name'] ? $status['plugin_name'] : __( 'your backup plugin', 'genioussonu-security-hardening-audit' )
+					__( 'Please trigger a full backup via %s before continuing.', 'genioussonu-site-checkup' ),
+					$status['plugin_name'] ? $status['plugin_name'] : __( 'your backup plugin', 'genioussonu-site-checkup' )
 				),
 			);
 		}
 
 		return array(
 			'success' => false,
-			'message' => __( 'No supported backup plugin detected to trigger automatic backup.', 'genioussonu-security-hardening-audit' ),
+			'message' => __( 'No supported backup plugin detected to trigger automatic backup.', 'genioussonu-site-checkup' ),
 		);
 	}
 }

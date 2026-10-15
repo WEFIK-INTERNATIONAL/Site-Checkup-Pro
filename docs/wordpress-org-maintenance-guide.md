@@ -87,7 +87,7 @@ To maintain high directory ranking and community trust, follow these standing op
 - GeniousSonu Site Checkup includes a built-in review banner triggered **only after 3 successful security checks**.
 - **Rules Enforced**:
   - Displayed exclusively inside the GeniousSonu Site Checkup admin screen (never across the broader WordPress dashboard).
-  - Single, permanent dismiss button (`wpsg_review_prompt_dismissed`).
+  - Single, permanent dismiss button (`genisich_review_prompt_dismissed`).
   - No recurring nags, time-delayed re-prompts, or obstructive modals.
   - Transparent direct link to `https://wordpress.org/support/plugin/genioussonu-site-checkup/reviews/#new-post`.
 

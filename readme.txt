@@ -7,7 +7,7 @@ Tags: security, hardening, security audit, login security, firewall
 Requires at least: 5.8
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.3.2
+Stable tag: 1.3.3
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -32,8 +32,8 @@ Rather than competing with or replacing mature firewalls and backup tools, Genio
 * **Scoped REST API:** Options updates are restricted to a hardcoded whitelist with strict per-field sanitizers, preventing mass-assignment vulnerabilities.
 * **Pre-Execution Diff Previews:** Inspect the exact marker-delimited configuration blocks before writing to `.htaccess` or `wp-config.php`.
 * **Staging-Safe Health Checks:** Automatic loopback tests detect staging HTTP Basic Auth walls and only roll back upon true 5xx server errors.
-* **Safe Plugin Deletion:** Unwanted migration tools are zipped to `wp-content/uploads/wpsg-backups/plugins/` before deletion, making Undo 100% genuine.
-* **Fail-Safe Emergency Lockout Recovery:** Custom login renamer contains zero query-string backdoors. Recovery is exclusively controlled via the `WPSG_DISABLE_LOGIN_RENAME` constant in `wp-config.php`.
+* **Safe Plugin Deletion:** Unwanted migration tools are zipped to `wp-content/uploads/genioussonu-site-checkup/plugins/` before deletion, making Undo 100% genuine.
+* **Fail-Safe Emergency Lockout Recovery:** Custom login renamer contains zero query-string backdoors. Recovery is exclusively controlled via the `GENISICH_DISABLE_LOGIN_RENAME` constant in `wp-config.php`.
 
 == Third Party Services ==
 
@@ -112,7 +112,7 @@ GeniousSonu Site Checkup detects Nginx server software (`$_SERVER['SERVER_SOFTWA
 
 = What if I get locked out using the custom login URL? =
 Emergency recovery strictly requires filesystem access. Open `wp-config.php` via FTP, SSH, or your hosting control panel and add:
-`define( 'WPSG_DISABLE_LOGIN_RENAME', true );`
+`define( 'GENISICH_DISABLE_LOGIN_RENAME', true );`
 This immediately deactivates the login renamer and restores access to the default `/wp-login.php`.
 
 = Does GeniousSonu Site Checkup store my database password or salts in the audit log? =
@@ -129,6 +129,14 @@ Version 1.0 is optimized for single-site agency workflows. On Multisite installa
 4. Client-facing executive SOP coverage report ready for PDF export with emergency incident response contacts.
 
 == Changelog ==
+
+= 1.3.3 =
+* Fix: Synchronize slug and text domain to genioussonu-site-checkup and prefix to genisich/GENISICH_ across entire codebase.
+* Security: In-memory atomic wp-config.php updates with zero disk backup persistence and local cryptographic salt generation.
+* Privacy: Independent per-source opt-in consent controls defaulting to off for all external API lookups.
+* Compliance: Scope admin notice management to plugin screens and protect core and security notices from suppression.
+* Compliance: Convert child theme scaffolding to Level-B guided documentation flow without executable PHP generation.
+* Compliance: Standardize file paths using wp_upload_dir(), site_url(), and rest_url() with index.php folder protection.
 
 = 1.3.2 =
 * Fix: Synchronized plugin text domain with WordPress.org review slug to eliminate TextDomainMismatch errors.
@@ -165,7 +173,7 @@ Version 1.0 is optimized for single-site agency workflows. On Multisite installa
 
 = 1.0.1 =
 * Fix: Prevent syntax corruption in wp-config.php during security salt rotation by removing unescaped quotes/backreferences and using safe callback replacement.
-* Fix: Ensure full excision of empty marker blocks and directive-aware verification in WPSG_Htaccess_Manager.
+* Fix: Ensure full excision of empty marker blocks and directive-aware verification in GENISICH_Htaccess_Manager.
 * Fix: Ensure dbDelta schema updates run automatically on plugin version upgrades, not only on initial activation.
 * Fix: Replace native browser confirm dialogs with accessible, branded custom modal dialogs.
 * Fix: Enforce design tokens across entire admin stylesheet, eliminating hardcoded hex values.

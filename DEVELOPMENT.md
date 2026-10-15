@@ -62,7 +62,7 @@ Before tagging any release, ensure strict Four-Point Version Synchronization pas
 php bin/check-version-consistency.php --tag=vX.Y.Z
 ```
 
-This verifies that the version matches across `genioussonu-site-checkup.php` (Header & `WPSG_VERSION`), `readme.txt` (`Stable tag`), `update-info.json` (`version`), and the Git release tag.
+This verifies that the version matches across `genioussonu-site-checkup.php` (Header & `GENISICH_VERSION`), `readme.txt` (`Stable tag`), `update-info.json` (`version`), and the Git release tag.
 
 ---
 
@@ -86,7 +86,7 @@ It is critical to distinguish between the two distinct development workflows:
 - **Mechanism**: Uses `YahnisElsts/plugin-update-checker` reading from the remote metadata JSON file (`update-info.json`).
 - **Step-by-Step Procedure**:
   1. **Install an Older Version**:
-     In your test WordPress site, ensure the installed version of `genioussonu-site-checkup` is older than the version declared in `update-info.json` (e.g., set `Version: 1.0.0` in `wp-content/plugins/genioussonu-site-checkup/genioussonu-site-checkup.php` and define `'WPSG_VERSION', '1.0.0'`).
+     In your test WordPress site, ensure the installed version of `genioussonu-site-checkup` is older than the version declared in `update-info.json` (e.g., set `Version: 1.0.0` in `wp-content/plugins/genioussonu-site-checkup/genioussonu-site-checkup.php` and define `'GENISICH_VERSION', '1.0.0'`).
   2. **Force WordPress Update Check**:
      In WordPress admin, go to **Dashboard &rarr; Updates** (`wp-admin/update-core.php`) and click **"Check Again"**, or run via WP-CLI:
      ```bash

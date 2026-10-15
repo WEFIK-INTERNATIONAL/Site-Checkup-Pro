@@ -77,19 +77,19 @@ async function main() {
             expression: `
                 const userField = document.querySelector('#user_login');
                 const passField = document.querySelector('#user_pass');
-                const submitBtn = document.querySelector('#wp-submit');
-                if (userField && passField && submitBtn) {
+                const form = document.querySelector('#loginform');
+                if (userField && passField && form) {
                     userField.value = 'test';
                     passField.value = 'admin123';
-                    submitBtn.click();
+                    form.submit();
                 }
             `
         });
-        await new Promise(r => setTimeout(r, 1500));
+        await new Promise(r => setTimeout(r, 3000));
 
         // Navigate to GeniousSonu Site Checkup page
         await send('Page.navigate', { url: `http://test111.local/wp-admin/admin.php?page=${targetPage}` });
-        await new Promise(r => setTimeout(r, 2000));
+        await new Promise(r => setTimeout(r, 3500));
 
         // If tabToClick specified, click it
         if (tabToClick) {

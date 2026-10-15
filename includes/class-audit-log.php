@@ -15,9 +15,9 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /**
- * Class WPSG_Audit_Log
+ * Class GENISICH_Audit_Log
  */
-class WPSG_Audit_Log {
+class GENISICH_Audit_Log {
 
 	/**
 	 * Record an entry into the audit log table.
@@ -37,7 +37,7 @@ class WPSG_Audit_Log {
 			return false;
 		}
 
-		$table_name = wpsg_get_table_name( 'audit_log' );
+		$table_name = genisich_get_table_name( 'audit_log' );
 		if ( false === $table_name ) {
 			return false;
 		}
@@ -161,8 +161,8 @@ class WPSG_Audit_Log {
 			return array();
 		}
 
-		$table_name = wpsg_get_table_name( 'audit_log' );
-		$users_table = wpsg_get_table_name( 'users' );
+		$table_name = genisich_get_table_name( 'audit_log' );
+		$users_table = genisich_get_table_name( 'users' );
 		if ( false === $table_name || false === $users_table ) {
 			return array();
 		}
@@ -211,7 +211,7 @@ class WPSG_Audit_Log {
 			return 0;
 		}
 
-		$table_name = wpsg_get_table_name( 'audit_log' );
+		$table_name = genisich_get_table_name( 'audit_log' );
 		if ( false === $table_name ) {
 			return 0;
 		}

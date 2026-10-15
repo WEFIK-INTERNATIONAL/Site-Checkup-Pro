@@ -19,9 +19,9 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /**
- * Class WPSG_Task_Runner
+ * Class GENISICH_Task_Runner
  */
-class WPSG_Task_Runner {
+class GENISICH_Task_Runner {
 
 	/**
 	 * Run a task safely following Validate -> Authorize -> Perform -> Verify -> Log -> Recover.
@@ -36,43 +36,43 @@ class WPSG_Task_Runner {
 		if ( ! current_user_can( 'manage_options' ) ) {
 			return array(
 				'success' => false,
-				'message' => __( 'Permission denied. Administrator capabilities required.', 'genioussonu-security-hardening-audit' ),
+				'message' => __( 'Permission denied. Administrator capabilities required.', 'genioussonu-site-checkup' ),
 			);
 		}
 
-		$task = WPSG_Task_Registry::get_instance()->get( $task_id );
+		$task = GENISICH_Task_Registry::get_instance()->get( $task_id );
 		if ( ! $task ) {
 			return array(
 				'success' => false,
-				'message' => __( 'Task not found in registry.', 'genioussonu-security-hardening-audit' ),
+				'message' => __( 'Task not found in registry.', 'genioussonu-site-checkup' ),
 			);
 		}
 
 		// Cache-busting for scanners: when explicitly running/re-scanning, purge transient caches.
 		if ( $force_refresh || 'instant' === $task->sub_type ) {
 			$cache_transients = array(
-				'file_permissions_audit'       => 'wpsg_file_perms_cache',
-				'php_server_restrictions'      => 'wpsg_php_restrictions_cache',
-				'db_prefix_check'              => 'wpsg_db_prefix_cache',
-				'tls_cert_depth_check'         => 'wpsg_tls_depth_cache',
-				'email_domain_auth_check'      => 'wpsg_email_auth_cache',
-				'wp_debug_display_check'       => 'wpsg_debug_display_cache',
-				'core_checksum_integrity'      => 'wpsg_core_checksums',
-				'plugin_integrity_check'       => 'wpsg_plugin_integrity_cache',
-				'vulnerability_database_check' => 'wpsg_vulnerability_cache',
+				'file_permissions_audit'       => 'genisich_file_perms_cache',
+				'php_server_restrictions'      => 'genisich_php_restrictions_cache',
+				'db_prefix_check'              => 'genisich_db_prefix_cache',
+				'tls_cert_depth_check'         => 'genisich_tls_depth_cache',
+				'email_domain_auth_check'      => 'genisich_email_auth_cache',
+				'wp_debug_display_check'       => 'genisich_debug_display_cache',
+				'core_checksum_integrity'      => 'genisich_core_checksums',
+				'plugin_integrity_check'       => 'genisich_plugin_integrity_cache',
+				'vulnerability_database_check' => 'genisich_vulnerability_cache',
 			);
 			if ( isset( $cache_transients[ $task_id ] ) ) {
 				delete_transient( $cache_transients[ $task_id ] );
 			}
-			wp_cache_delete( 'wpsg_task_status_' . $task_id, 'genioussonu-security-hardening-audit' );
+			wp_cache_delete( 'genisich_task_status_' . $task_id, 'genioussonu-site-checkup' );
 		}
 
 		// 2. Concurrency Mutex Lock: Prevent concurrent executions of the same task.
-		$lock_key = 'wpsg_task_lock_' . sanitize_key( $task_id );
+		$lock_key = 'genisich_task_lock_' . sanitize_key( $task_id );
 		if ( get_transient( $lock_key ) ) {
 			return array(
 				'success' => false,
-				'message' => __( 'This task is currently being executed by another process. Please wait.', 'genioussonu-security-hardening-audit' ),
+				'message' => __( 'This task is currently being executed by another process. Please wait.', 'genioussonu-site-checkup' ),
 			);
 		}
 		set_transient( $lock_key, true, 30 ); // 30-second TTL
@@ -80,13 +80,13 @@ class WPSG_Task_Runner {
 		try {
 			// 3. Re-Authentication requirement for destructive tasks.
 			if ( ! empty( $task->requires_reauth ) ) {
-				if ( class_exists( 'WPSG_Session_Manager' ) ) {
-					$valid_reauth = WPSG_Session_Manager::validate_and_consume_reauth_token( $reauth_token );
+				if ( class_exists( 'GENISICH_Session_Manager' ) ) {
+					$valid_reauth = GENISICH_Session_Manager::validate_and_consume_reauth_token( $reauth_token );
 					if ( ! $valid_reauth ) {
 						return array(
 							'success'         => false,
 							'reauth_required' => true,
-							'message'         => __( 'Administrator password confirmation is required before executing this destructive action.', 'genioussonu-security-hardening-audit' ),
+							'message'         => __( 'Administrator password confirmation is required before executing this destructive action.', 'genioussonu-site-checkup' ),
 						);
 					}
 				}
@@ -94,20 +94,20 @@ class WPSG_Task_Runner {
 
 			// 4. Atomic Backup guard enforcement for file-modifying tasks.
 			if ( $task->requires_backup ) {
-				if ( ! WPSG_Backup_Guard::has_recent_backup() ) {
-					$backup_info = WPSG_Backup_Guard::get_backup_status();
+				if ( ! GENISICH_Backup_Guard::has_recent_backup() ) {
+					$backup_info = GENISICH_Backup_Guard::get_backup_status();
 					return array(
 						'success'         => false,
 						'backup_required' => true,
 						'backup_info'     => $backup_info,
-						'message'         => __( 'A verified backup taken within the last 48 hours is required before running this file-modifying task.', 'genioussonu-security-hardening-audit' ),
+						'message'         => __( 'A verified backup taken within the last 48 hours is required before running this file-modifying task.', 'genioussonu-site-checkup' ),
 					);
 				}
 			}
 
 			// 5. Capture before snapshot and compute HMAC integrity hash.
 			$before_status = $task->get_live_status( false );
-			$auth_salt     = defined( 'AUTH_SALT' ) ? AUTH_SALT : 'wpsg_salt';
+			$auth_salt     = function_exists( 'wp_salt' ) ? wp_salt( 'auth' ) : 'genisich_salt';
 			$snapshot_hash = hash_hmac( 'sha256', wp_json_encode( $before_status ), $auth_salt );
 
 			// 6. Execute task callback (Perform).
@@ -132,8 +132,8 @@ class WPSG_Task_Runner {
 			$verified_live = false;
 
 			// If the task has an independent HTTP-level verifier available, execute it:
-			$http_verification = class_exists( 'WPSG_HTTP_Verifier' )
-				? WPSG_HTTP_Verifier::verify_task( $task_id, true )
+			$http_verification = class_exists( 'GENISICH_HTTP_Verifier' )
+				? GENISICH_HTTP_Verifier::verify_task( $task_id, true )
 				: array( 'verified' => false, 'status' => 'pending', 'message' => '' );
 
 			if ( ! empty( $http_verification['message'] ) && 'No HTTP verification procedure defined for this task.' !== $http_verification['message'] ) {
@@ -191,7 +191,7 @@ class WPSG_Task_Runner {
 			}
 
 			// 8. Record to redacted audit log (Log).
-			WPSG_Audit_Log::log(
+			GENISICH_Audit_Log::log(
 				$task_id,
 				'run',
 				$before_status,
@@ -209,8 +209,8 @@ class WPSG_Task_Runner {
 			self::update_db_status( $task_id, $new_status, $task->automation_level, null, null, $metadata );
 
 			if ( 'done' === $new_status ) {
-				$completed_count = (int) get_option( 'wpsg_completed_tasks_count', 0 ) + 1;
-				update_option( 'wpsg_completed_tasks_count', $completed_count );
+				$completed_count = (int) get_option( 'genisich_completed_tasks_count', 0 ) + 1;
+				update_option( 'genisich_completed_tasks_count', $completed_count );
 			}
 
 			$now = current_time( 'mysql' );
@@ -226,7 +226,7 @@ class WPSG_Task_Runner {
 			);
 
 		} catch ( Exception $e ) {
-			WPSG_Audit_Log::log(
+			GENISICH_Audit_Log::log(
 				$task_id,
 				'run',
 				isset( $before_status ) ? $before_status : null,
@@ -259,23 +259,23 @@ class WPSG_Task_Runner {
 		if ( ! current_user_can( 'manage_options' ) ) {
 			return array(
 				'success' => false,
-				'message' => __( 'Permission denied. Administrator capabilities required.', 'genioussonu-security-hardening-audit' ),
+				'message' => __( 'Permission denied. Administrator capabilities required.', 'genioussonu-site-checkup' ),
 			);
 		}
 
-		$task = WPSG_Task_Registry::get_instance()->get( $task_id );
+		$task = GENISICH_Task_Registry::get_instance()->get( $task_id );
 		if ( ! $task || ! $task->has_undo ) {
 			return array(
 				'success' => false,
-				'message' => __( 'This task does not support undo operations.', 'genioussonu-security-hardening-audit' ),
+				'message' => __( 'This task does not support undo operations.', 'genioussonu-site-checkup' ),
 			);
 		}
 
-		$lock_key = 'wpsg_task_lock_' . sanitize_key( $task_id );
+		$lock_key = 'genisich_task_lock_' . sanitize_key( $task_id );
 		if ( get_transient( $lock_key ) ) {
 			return array(
 				'success' => false,
-				'message' => __( 'This task is currently being modified. Please wait.', 'genioussonu-security-hardening-audit' ),
+				'message' => __( 'This task is currently being modified. Please wait.', 'genioussonu-site-checkup' ),
 			);
 		}
 		set_transient( $lock_key, true, 30 );
@@ -283,13 +283,13 @@ class WPSG_Task_Runner {
 		try {
 			// Re-Auth check for destructive undos.
 			if ( ! empty( $task->requires_reauth ) ) {
-				if ( class_exists( 'WPSG_Session_Manager' ) ) {
-					$valid_reauth = WPSG_Session_Manager::validate_and_consume_reauth_token( $reauth_token );
+				if ( class_exists( 'GENISICH_Session_Manager' ) ) {
+					$valid_reauth = GENISICH_Session_Manager::validate_and_consume_reauth_token( $reauth_token );
 					if ( ! $valid_reauth ) {
 						return array(
 							'success'         => false,
 							'reauth_required' => true,
-							'message'         => __( 'Administrator password confirmation is required before undoing destructive actions.', 'genioussonu-security-hardening-audit' ),
+							'message'         => __( 'Administrator password confirmation is required before undoing destructive actions.', 'genioussonu-site-checkup' ),
 						);
 					}
 				}
@@ -300,12 +300,12 @@ class WPSG_Task_Runner {
 			$metadata  = ( $db_record && ! empty( $db_record->metadata ) ) ? json_decode( $db_record->metadata, true ) : null;
 
 			if ( ! empty( $metadata['snapshot_hash'] ) && ! empty( $metadata['before_status'] ) ) {
-				$auth_salt     = defined( 'AUTH_SALT' ) ? (string) AUTH_SALT : 'wpsg_salt';
+				$auth_salt     = function_exists( 'wp_salt' ) ? (string) wp_salt( 'auth' ) : 'genisich_salt';
 				$expected_hash = hash_hmac( 'sha256', (string) wp_json_encode( $metadata['before_status'] ), $auth_salt );
 				if ( ! hash_equals( (string) $expected_hash, (string) $metadata['snapshot_hash'] ) ) {
 					return array(
 						'success' => false,
-						'message' => __( 'Security error: Snapshot integrity check failed (tampered snapshot detected). Undo aborted.', 'genioussonu-security-hardening-audit' ),
+						'message' => __( 'Security error: Snapshot integrity check failed (tampered snapshot detected). Undo aborted.', 'genioussonu-site-checkup' ),
 					);
 				}
 			}
@@ -318,7 +318,7 @@ class WPSG_Task_Runner {
 
 			$after_status = $task->get_live_status();
 
-			WPSG_Audit_Log::log(
+			GENISICH_Audit_Log::log(
 				$task_id,
 				'undo',
 				$before_status,
@@ -357,7 +357,7 @@ class WPSG_Task_Runner {
 	 */
 	public static function get_db_record( $task_id ) {
 		global $wpdb;
-		$table_name = wpsg_get_table_name( 'task_status' );
+		$table_name = genisich_get_table_name( 'task_status' );
 		if ( false === $table_name ) {
 			return null;
 		}
@@ -373,7 +373,7 @@ class WPSG_Task_Runner {
 	}
 
 	/**
-	 * Update status record in wpsg_task_status table.
+	 * Update status record in genisich_task_status table.
 	 *
 	 * @param string      $task_id          Task ID.
 	 * @param string      $status           Status string.
@@ -386,7 +386,7 @@ class WPSG_Task_Runner {
 	public static function update_db_status( $task_id, $status, $automation_level = 'A', $note = null, $next_reminder_at = null, $metadata = null ) {
 		global $wpdb;
 
-		$table_name = wpsg_get_table_name( 'task_status' );
+		$table_name = genisich_get_table_name( 'task_status' );
 		if ( false === $table_name ) {
 			return false;
 		}
@@ -414,7 +414,7 @@ class WPSG_Task_Runner {
 			$data['metadata'] = wp_json_encode( $metadata );
 		}
 
-		wp_cache_delete( 'wpsg_task_status_' . $task_id, 'genioussonu-security-hardening-audit' );
+		wp_cache_delete( 'genisich_task_status_' . $task_id, 'genioussonu-site-checkup' );
 
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, PluginCheck.Security.DirectDB.UnescapedDBParameter -- Table identifier is allowlisted and escaped; task ID is prepared.
 		$exists = $wpdb->get_var(

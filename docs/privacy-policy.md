@@ -33,11 +33,11 @@ To provide security integrity checks, vulnerability notifications, and administr
 ## 3. Local Data Storage
 
 The plugin creates three custom database tables on your server:
-- `wp_wpsg_task_status`: Stores task completion status, timestamps, and manual notes.
-- `wp_wpsg_audit_log`: Stores an immutable log of security hardening actions with automated secret redaction.
-- `wp_wpsg_rate_limits`: Stores atomic rate-limiting counters and lockout timestamps for login protection.
+- `wp_genisich_task_status`: Stores task completion status, timestamps, and manual notes.
+- `wp_genisich_audit_log`: Stores an immutable log of security hardening actions with automated secret redaction.
+- `wp_genisich_rate_limits`: Stores atomic rate-limiting counters and lockout timestamps for login protection.
 
-Upon plugin uninstallation (deletion), all custom database tables, stored options (`wpsg_*`), and transients are completely purged from your database.
+Upon plugin uninstallation (deletion), all custom database tables, stored options (`genisich_*`), and transients are completely purged from your database.
 
 ## 4. Contact Information
 

@@ -34,12 +34,12 @@ This checklist is a **hard gate** that must be executed and 100% passed before e
 
 ## 2. Defensive Compatibility & Neutrality Audit
 
-- [x] **Prefixed Namespace**: Every function, class, and hook starts with `WPSG_` or `wpsg_`. Zero bare global namespace pollution.
-- [x] **Screen-Scoped Assets**: Admin CSS and JS are enqueued strictly on `genioussonu-site-checkup` screens via `get_current_screen()` checks in `WPSG_Admin_Menu`.
+- [x] **Prefixed Namespace**: Every function, class, and hook starts with `GENISICH_` or `genisich_`. Zero bare global namespace pollution.
+- [x] **Screen-Scoped Assets**: Admin CSS and JS are enqueued strictly on `genioussonu-site-checkup` screens via `get_current_screen()` checks in `GENISICH_Admin_Menu`.
 - [x] **Template Neutrality**: Zero hooks into front-end rendering (`the_content`, `template_include`, block templates, or builder-specific pipelines).
 - [x] **Builder Compatibility**: Verified zero interference with Gutenberg, Elementor, Divi, Beaver Builder, or Bricks.
 - [x] **Caching Compatibility**: Safe compatibility with WP Rocket, W3 Total Cache, and LiteSpeed Cache (no aggressive constant mutations that break cache drop-ins).
-- [x] **Managed Host Fallback**: `WPSG_Compatibility_Guard::check_writable_or_fallback()` provides copyable manual server directives when `.htaccess` or `wp-config.php` are read-only.
+- [x] **Managed Host Fallback**: `GENISICH_Compatibility_Guard::check_writable_or_fallback()` provides copyable manual server directives when `.htaccess` or `wp-config.php` are read-only.
 - [x] **Multisite Single-Site Safety**: Verifies single-site focus; displays administrative notice on multisite networks.
 
 ---
@@ -57,7 +57,7 @@ This checklist is a **hard gate** that must be executed and 100% passed before e
 ## 4. Dual Distribution Parity
 
 - [x] **Artifact Consistency**: The self-hosted download link (`https://github.com/GeniousSonu/Site-Checkup-Pro/releases/latest/download/genioussonu-site-checkup.zip`) and the WordPress.org SVN release package are generated from the identical git tag commit.
-- [x] **Update Notifications**: Self-hosted installations receive in-dashboard update alerts via `WPSG_Update_Checker` pointed to `update-info.json` on `genioussonu.me`.
+- [x] **Update Notifications**: Self-hosted installations receive in-dashboard update alerts via `GENISICH_Update_Checker` pointed to `update-info.json` on `genioussonu.me`.
 - [x] **Clean Exclusion**: `.distignore` verified to omit all internal dev files, tests, documentation, and tooling.
 
 **Sign-off Status**: 🟢 **GO FOR LAUNCH & SUBMISSION**

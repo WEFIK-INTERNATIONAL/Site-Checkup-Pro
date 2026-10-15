@@ -17,9 +17,9 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /**
- * Class WPSG_Alert_Dispatcher
+ * Class GENISICH_Alert_Dispatcher
  */
-class WPSG_Alert_Dispatcher {
+class GENISICH_Alert_Dispatcher {
 
 	/**
 	 * Dispatch a security alert.
@@ -31,18 +31,18 @@ class WPSG_Alert_Dispatcher {
 	 */
 	public static function dispatch( $event_type, $message, array $context = array() ) {
 		// Exclude internal self-verification probes from triggering alert notifications.
-		if ( class_exists( 'WPSG_HTTP_Verifier' ) && WPSG_HTTP_Verifier::is_self_verification_request() ) {
+		if ( class_exists( 'GENISICH_HTTP_Verifier' ) && GENISICH_HTTP_Verifier::is_self_verification_request() ) {
 			return false;
 		}
 
 		// Throttle identical alerts to at most 1 every 15 minutes to prevent alert storms.
-		$throttle_key = 'wpsg_alert_throt_' . sanitize_key( $event_type );
+		$throttle_key = 'genisich_alert_throt_' . sanitize_key( $event_type );
 		if ( get_transient( $throttle_key ) ) {
 			return false;
 		}
 		set_transient( $throttle_key, true, 900 );
 
-		$settings = get_option( 'wpsg_alert_settings', array() );
+		$settings = get_option( 'genisich_alert_settings', array() );
 		$site_name = get_bloginfo( 'name' );
 		$site_url  = home_url();
 
@@ -71,11 +71,11 @@ class WPSG_Alert_Dispatcher {
 		}
 
 		// 2. Webhook notification (SSRF-protected & WP.org Guideline 7 consent-gated)
-		$plugin_settings = get_option( 'wpsg_settings', array() );
+		$plugin_settings = get_option( 'genisich_settings', array() );
 		$webhook_optin   = ! empty( $plugin_settings['webhook_optin'] ) || ! empty( $settings['webhook_optin'] );
 		$raw_webhook_url = ! empty( $plugin_settings['webhook_url'] ) ? $plugin_settings['webhook_url'] : ( ! empty( $settings['webhook_url'] ) ? $settings['webhook_url'] : '' );
 
-		if ( $webhook_optin && ! empty( $raw_webhook_url ) && class_exists( 'WPSG_SSRF_Guard' ) ) {
+		if ( $webhook_optin && ! empty( $raw_webhook_url ) && class_exists( 'GENISICH_SSRF_Guard' ) ) {
 			$webhook_url = esc_url_raw( $raw_webhook_url );
 			$payload     = array(
 				'event'      => sanitize_key( $event_type ),
@@ -86,7 +86,7 @@ class WPSG_Alert_Dispatcher {
 				'context'    => $context,
 			);
 
-			WPSG_SSRF_Guard::safe_remote_post(
+			GENISICH_SSRF_Guard::safe_remote_post(
 				$webhook_url,
 				array(
 					'headers' => array( 'Content-Type' => 'application/json' ),

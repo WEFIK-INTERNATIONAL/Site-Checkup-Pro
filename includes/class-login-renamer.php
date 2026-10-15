@@ -3,7 +3,7 @@
 * Login URL Renamer & WPS Hide Login Bridge
  *
  * Provides safe detection of existing login-protection plugins (WPS Hide Login, iThemes, etc.).
- * Emergency recovery strictly requires filesystem access via the WPSG_DISABLE_LOGIN_RENAME constant in wp-config.php.
+ * Emergency recovery strictly requires filesystem access via the GENISICH_DISABLE_LOGIN_RENAME constant in wp-config.php.
  * Zero query-string backdoor bypasses.
  *
  *
@@ -19,26 +19,26 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /**
- * Class WPSG_Login_Renamer
+ * Class GENISICH_Login_Renamer
  */
-class WPSG_Login_Renamer {
+class GENISICH_Login_Renamer {
 
 	/**
 	 * Singleton instance.
 	 *
-	 * @var WPSG_Login_Renamer|null
+	 * @var GENISICH_Login_Renamer|null
 	 */
 	private static $instance = null;
 
 	/**
 	 * Option name for custom slug.
 	 */
-	const SLUG_OPTION = 'wpsg_login_slug';
+	const SLUG_OPTION = 'genisich_login_slug';
 
 	/**
 	 * Get singleton instance.
 	 *
-	 * @return WPSG_Login_Renamer
+	 * @return GENISICH_Login_Renamer
 	 */
 	public static function get_instance() {
 		if ( null === self::$instance ) {
@@ -51,8 +51,8 @@ class WPSG_Login_Renamer {
 	 * Constructor.
 	 */
 	private function __construct() {
-		// Emergency lockout recovery: if WPSG_DISABLE_LOGIN_RENAME is defined in wp-config.php, disable immediately!
-		if ( defined( 'WPSG_DISABLE_LOGIN_RENAME' ) && WPSG_DISABLE_LOGIN_RENAME ) {
+		// Emergency lockout recovery: if GENISICH_DISABLE_LOGIN_RENAME is defined in wp-config.php, disable immediately!
+		if ( defined( 'GENISICH_DISABLE_LOGIN_RENAME' ) && GENISICH_DISABLE_LOGIN_RENAME ) {
 			return;
 		}
 
@@ -174,7 +174,7 @@ class WPSG_Login_Renamer {
 	 */
 	public static function get_login_slug() {
 		// Recovery check.
-		if ( defined( 'WPSG_DISABLE_LOGIN_RENAME' ) && WPSG_DISABLE_LOGIN_RENAME ) {
+		if ( defined( 'GENISICH_DISABLE_LOGIN_RENAME' ) && GENISICH_DISABLE_LOGIN_RENAME ) {
 			return '';
 		}
 		return sanitize_title( get_option( self::SLUG_OPTION, '' ) );
@@ -226,7 +226,7 @@ class WPSG_Login_Renamer {
 		if ( 'CHANGE' !== trim( $confirm ) ) {
 			return array(
 				'success' => false,
-				'message' => __( 'Confirmation token mismatch. You must type "CHANGE" to confirm altering the login URL.', 'genioussonu-security-hardening-audit' ),
+				'message' => __( 'Confirmation token mismatch. You must type "CHANGE" to confirm altering the login URL.', 'genioussonu-site-checkup' ),
 			);
 		}
 
@@ -236,7 +236,7 @@ class WPSG_Login_Renamer {
 				'success' => false,
 				'message' => sprintf(
 					/* translators: %s: plugin name */
-					__( 'Cannot activate built-in login renamer: conflicting security plugin detected (%s). Please use that plugin to manage login URLs.', 'genioussonu-security-hardening-audit' ),
+					__( 'Cannot activate built-in login renamer: conflicting security plugin detected (%s). Please use that plugin to manage login URLs.', 'genioussonu-site-checkup' ),
 					$conflict
 				),
 			);
@@ -246,7 +246,7 @@ class WPSG_Login_Renamer {
 		if ( empty( $clean_slug ) || in_array( $clean_slug, array( 'admin', 'wp-admin', 'login', 'wp-login', 'dashboard' ), true ) ) {
 			return array(
 				'success' => false,
-				'message' => __( 'Please specify a valid, unique custom slug (cannot use default WordPress reserved paths).', 'genioussonu-security-hardening-audit' ),
+				'message' => __( 'Please specify a valid, unique custom slug (cannot use default WordPress reserved paths).', 'genioussonu-site-checkup' ),
 			);
 		}
 
@@ -258,7 +258,7 @@ class WPSG_Login_Renamer {
 			'login_url' => home_url( '/' . $clean_slug . '/' ),
 			'message'   => sprintf(
 				/* translators: %s: new login URL */
-				__( 'Login URL successfully changed to: %s. In case of emergency, define("WPSG_DISABLE_LOGIN_RENAME", true); in wp-config.php to restore default login.', 'genioussonu-security-hardening-audit' ),
+				__( 'Login URL successfully changed to: %s. In case of emergency, define("GENISICH_DISABLE_LOGIN_RENAME", true); in wp-config.php to restore default login.', 'genioussonu-site-checkup' ),
 				home_url( '/' . $clean_slug . '/' )
 			),
 		);
@@ -274,7 +274,7 @@ class WPSG_Login_Renamer {
 
 		return array(
 			'success' => true,
-			'message' => __( 'Custom login URL disabled. Default wp-login.php restored.', 'genioussonu-security-hardening-audit' ),
+			'message' => __( 'Custom login URL disabled. Default wp-login.php restored.', 'genioussonu-site-checkup' ),
 		);
 	}
 
@@ -328,7 +328,7 @@ class WPSG_Login_Renamer {
 			if ( $template && file_exists( $template ) ) {
 				include $template;
 			} else {
-				wp_die( esc_html__( 'Page not found.', 'genioussonu-security-hardening-audit' ), '', array( 'response' => 404 ) );
+				wp_die( esc_html__( 'Page not found.', 'genioussonu-site-checkup' ), '', array( 'response' => 404 ) );
 			}
 			exit;
 		}
