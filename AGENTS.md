@@ -25,6 +25,7 @@ Before every tagged release, strictly adhere to the following rules:
 
 5. **Pre-Tag CI Verification**:
    - Always confirm the version-consistency check passes before pushing the tag:
+
      ```bash
      php bin/check-version-consistency.php --tag=vX.Y.Z
      ```

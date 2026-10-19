@@ -3,7 +3,7 @@
 This document records all review findings from WordPress.org plugin review team, their root causes, fixes applied, and the automated gates preventing regression.
 
 | Round | Reviewer Finding / Text | Root Cause | Resolution / Fix | Prevention Gate (`bin/precheck`) |
-|---|---|---|---|---|
+| --- | --- | --- | --- | --- |
 | **Round 1** | Dev markdown included in release package (`AGENTS.md`, `DEVELOPMENT.md`). | Release build script and `.distignore` did not explicitly exclude internal development markdown files. | Excluded internal `.md` files in `.distignore` and added explicit removal commands in `bin/build-release.sh`. | **Package Gate**: Scans built zip archive for `AGENTS.md`, `DEVELOPMENT.md`, `CONTRIBUTING.md`, `README.md`. |
 | **Round 1** | `auto_update_plugin` filter flagged as unauthorized external updater. | Filter hook `auto_update_plugin` was being modified directly, which WP.org considers an unapproved updater mechanism. | Removed `auto_update_plugin` filter manipulation; rely strictly on WordPress core updates. | **Forbidden-Pattern Gate**: Regex check for `auto_update_plugin` and unauthorized updater functions. |
 | **Round 1** | Unescaped dynamic table names in SQL queries in `class-migration-readiness.php`. | Dynamic table names concatenated directly into SQL query strings without identifier escaping. | Wrapped table identifiers with `esc_sql()` and validated against `$wpdb->tables` allowlist. | **Forbidden-Pattern / PHPCS Gate**: `WordPress.DB.PreparedSQL.InterpolatedNotPrepared` check. |
