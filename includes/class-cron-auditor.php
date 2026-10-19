@@ -185,11 +185,13 @@ class GENISICH_Cron_Auditor {
 									$ref  = new ReflectionFunction( $fn );
 									$file = $ref->getFileName();
 								}
-								if ( $file && defined( 'WP_PLUGIN_DIR' ) && false !== strpos( $file, WP_PLUGIN_DIR ) ) {
-									$rel = trim( str_replace( WP_PLUGIN_DIR, '', $file ), '/\\' );
-									$parts = explode( DIRECTORY_SEPARATOR, $rel );
-									$folder = ! empty( $parts[0] ) ? $parts[0] : '';
-									return array( 'name' => ucwords( str_replace( array( '-', '_' ), ' ', $folder ) ), 'type' => 'plugin' );
+								if ( $file ) {
+									$rel = plugin_basename( $file );
+									if ( $rel !== $file ) {
+										$parts  = explode( '/', str_replace( '\\', '/', $rel ) );
+										$folder = ! empty( $parts[0] ) ? $parts[0] : '';
+										return array( 'name' => ucwords( str_replace( array( '-', '_' ), ' ', $folder ) ), 'type' => 'plugin' );
+									}
 								}
 							} catch ( Exception $e ) {
 								// Fallback below

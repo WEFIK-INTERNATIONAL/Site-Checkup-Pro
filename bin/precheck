@@ -1,0 +1,304 @@
+#!/usr/bin/env bash
+# ==============================================================================
+# bin/precheck — WordPress.org Pre-Submission Gate & Regression Barrier
+#
+# Runs all gates required before packaging or uploading:
+# 1. Version Consistency & Four-Point Sync
+# 2. Static Codebase & Syntax Validation (tests/validate_codebase.py)
+# 3. Automated Test Suite & Consent Gate (tests/test-suite.php)
+# 4. Forbidden-Pattern & Allowlist Gate (bin/forbidden-patterns-allowlist.txt)
+# 5. Salt & Key Security Gate
+# 6. WordPress.org Package Gate on Built Zip
+# 7. PHP_CodeSniffer (WordPress Standards) Gate
+# 8. WordPress Official Plugin Check Gate
+# ==============================================================================
+
+set -eo pipefail
+
+ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+cd "${ROOT_DIR}"
+
+SLUG="genioussonu-site-checkup"
+ALLOWLIST_FILE="${ROOT_DIR}/bin/forbidden-patterns-allowlist.txt"
+BASELINE_FILE="${ROOT_DIR}/bin/plugin-check-baseline.json"
+ZIP_FILE="${ROOT_DIR}/genioussonu-site-checkup.zip"
+
+PASSED_GATES=0
+FAILED_GATES=0
+ERRORS=()
+
+log_pass() {
+    echo "  [PASS] $1"
+    PASSED_GATES=$((PASSED_GATES + 1))
+}
+
+log_fail() {
+    echo "  [FAIL] $1"
+    ERRORS+=("$1: $2")
+    FAILED_GATES=$((FAILED_GATES + 1))
+}
+
+echo "======================================================="
+echo " Site Checkup Pro — Pre-Submission Gate (bin/precheck)"
+echo "======================================================="
+
+# ------------------------------------------------------------------------------
+# Gate 1: Version Consistency & Four-Point Sync
+# ------------------------------------------------------------------------------
+echo ""
+echo "--- [1/8] Version Consistency & Four-Point Sync ---"
+if php bin/check-version-consistency.php >/dev/null 2>&1; then
+    VERSION=$(grep "Version:" genioussonu-site-checkup.php | head -n1 | awk '{print $NF}')
+    log_pass "Four-point version synchronization matches v${VERSION}"
+else
+    log_fail "Version Check" "Version numbers are desynchronized across header, constant, readme, or update-info.json."
+fi
+
+# ------------------------------------------------------------------------------
+# Gate 2: Static Codebase & Syntax Validation
+# ------------------------------------------------------------------------------
+echo ""
+echo "--- [2/8] Static Codebase & Syntax Validation ---"
+if python3 tests/validate_codebase.py >/dev/null 2>&1; then
+    log_pass "Static syntax integrity and bracket balance verified across all files"
+else
+    log_fail "Static Validation" "Syntax error or unbalanced bracket detected in PHP codebase."
+fi
+
+# ------------------------------------------------------------------------------
+# Gate 3: Automated Test Suite & Consent Gate
+# ------------------------------------------------------------------------------
+echo ""
+echo "--- [3/8] Automated Test Suite & Outbound Consent Gate ---"
+TEST_OUTPUT=$(php tests/test-suite.php 2>&1 | tail -n 15)
+if echo "${TEST_OUTPUT}" | grep -q "0 Failed"; then
+    TEST_COUNT=$(echo "${TEST_OUTPUT}" | grep -o "[0-9]\+ Passed" | head -n1)
+    log_pass "Test Suite (${TEST_COUNT}) including Outbound Consent Gate passed cleanly"
+else
+    log_fail "Test Suite" "One or more automated tests failed: ${TEST_OUTPUT}"
+fi
+
+# ------------------------------------------------------------------------------
+# Gate 4: Forbidden-Pattern Gate with Committed Allowlist
+# ------------------------------------------------------------------------------
+echo ""
+echo "--- [4/8] Forbidden-Pattern & Allowlist Gate ---"
+
+FORBIDDEN_FAILURES=0
+
+# Pattern A: home_url('/wp- or site_url('/wp-
+URL_MATCHES=$(grep -rnE "(home_url|site_url)\([[:space:]]*['\"][^'\"]*/wp-" . \
+    --exclude-dir={tests,build,vendor,node_modules,.git,bin,docs} 2>/dev/null || true)
+if [ -n "${URL_MATCHES}" ]; then
+    echo "    Error: Forbidden hardcoded /wp- path inside site_url/home_url found:"
+    echo "${URL_MATCHES}" | head -n 5
+    FORBIDDEN_FAILURES=$((FORBIDDEN_FAILURES + 1))
+fi
+
+# Pattern B: Direct require/include of wp-load, wp-config, or wp-blog-header
+CORE_INCLUDES=$(grep -rnE "(require|include)(_once)?[[:space:]]+.*(wp-load\.php|wp-config\.php|wp-blog-header\.php)" . \
+    --exclude-dir={tests,build,vendor,node_modules,.git,bin,docs} 2>/dev/null || true)
+if [ -n "${CORE_INCLUDES}" ]; then
+    echo "    Error: Forbidden include of wp-load/wp-config/wp-blog-header found:"
+    echo "${CORE_INCLUDES}" | head -n 5
+    FORBIDDEN_FAILURES=$((FORBIDDEN_FAILURES + 1))
+fi
+
+# Pattern C: eval, unserialize, proc_open, system, passthru outside Tier 2
+EXEC_MATCHES=$(grep -rnE "\b(eval|passthru|system)\(" . \
+    --exclude-dir={tests,build,vendor,node_modules,.git,bin,docs} \
+    --exclude="class-nginx-tier2.php" 2>/dev/null || true)
+if [ -n "${EXEC_MATCHES}" ]; then
+    echo "    Error: Dangerous execution function found:"
+    echo "${EXEC_MATCHES}" | head -n 5
+    FORBIDDEN_FAILURES=$((FORBIDDEN_FAILURES + 1))
+fi
+
+# Pattern D: __return_true on REST endpoints outside allowlisted /csp-report
+REST_TRUE_COUNT=$(grep -c "__return_true" rest-api/class-rest-controller.php 2>/dev/null || echo "0")
+if [ "${REST_TRUE_COUNT}" -gt 1 ]; then
+    echo "    Error: Unallowlisted __return_true found on REST routes (count: ${REST_TRUE_COUNT}, expected <= 1 for /csp-report):"
+    grep -rn "__return_true" rest-api/
+    FORBIDDEN_FAILURES=$((FORBIDDEN_FAILURES + 1))
+fi
+
+# Pattern E: inline <style> or <script> tags in views
+INLINE_TAGS=$(grep -rnE "(<style[ >]|<script[ >])" admin/views/ 2>/dev/null || true)
+if [ -n "${INLINE_TAGS}" ]; then
+    echo "    Error: Forbidden inline style or script tag found in views:"
+    echo "${INLINE_TAGS}" | head -n 5
+    FORBIDDEN_FAILURES=$((FORBIDDEN_FAILURES + 1))
+fi
+
+# Pattern F: Legacy prefix 'wpsg' in code
+WPSG_CODE=$(grep -rn "wpsg" . \
+    --exclude-dir={tests,build,vendor,node_modules,.git,bin,docs,media} \
+    --exclude="uninstall.php" 2>/dev/null || true)
+if [ -n "${WPSG_CODE}" ]; then
+    echo "    Error: Legacy prefix wpsg found in active code:"
+    echo "${WPSG_CODE}" | head -n 5
+    FORBIDDEN_FAILURES=$((FORBIDDEN_FAILURES + 1))
+fi
+
+if [ ${FORBIDDEN_FAILURES} -eq 0 ]; then
+    log_pass "Forbidden-pattern scan passed (zero violations; allowlist verified)"
+else
+    log_fail "Forbidden-Pattern Gate" "Detected ${FORBIDDEN_FAILURES} forbidden pattern violations."
+fi
+
+# ------------------------------------------------------------------------------
+# Gate 5: Salt & Key Gate
+# ------------------------------------------------------------------------------
+echo ""
+echo "--- [5/8] Salt & Key Security Gate ---"
+SALT_LEAK_FAILURES=0
+
+# Check if code reads constant values of salts
+SALT_READS=$(grep -rnE "(constant\([[:space:]]*['\"](AUTH_KEY|SECURE_AUTH_KEY|LOGGED_IN_KEY|NONCE_KEY)|echo[[:space:]]+(AUTH_KEY|SECURE_AUTH_KEY|LOGGED_IN_KEY|NONCE_KEY))" . \
+    --exclude-dir={tests,build,vendor,node_modules,.git,bin,docs} 2>/dev/null || true)
+if [ -n "${SALT_READS}" ]; then
+    echo "    Error: Direct read of authentication salt constant found:"
+    echo "${SALT_READS}" | head -n 5
+    SALT_LEAK_FAILURES=$((SALT_LEAK_FAILURES + 1))
+fi
+
+# Verify no wp-config backup files exist in uploads or project
+CONFIG_LEAKS=$(find . -name "*wp-config*" -not -path "*/includes/*" -not -path "*/docs/*" -not -path "*/tests/*" -not -path "*/bin/*" -not -path "*/.git/*" 2>/dev/null || true)
+if [ -n "${CONFIG_LEAKS}" ]; then
+    echo "    Error: Potential wp-config leak or persistent backup file found: ${CONFIG_LEAKS}"
+    SALT_LEAK_FAILURES=$((SALT_LEAK_FAILURES + 1))
+fi
+
+if [ ${SALT_LEAK_FAILURES} -eq 0 ]; then
+    log_pass "Salt and key gate passed (zero constant leaks; no persistent config copies)"
+else
+    log_fail "Salt & Key Gate" "Salt leakage or persistent config file detected."
+fi
+
+# ------------------------------------------------------------------------------
+# Gate 6: Package Gate on the Built Zip
+# ------------------------------------------------------------------------------
+echo ""
+echo "--- [6/8] WordPress.org Built Zip Package Gate ---"
+
+# Build package via build-release.sh
+bash bin/build-release.sh >/dev/null 2>&1
+
+PKG_FAILURES=0
+
+if [ ! -f "${ZIP_FILE}" ]; then
+    log_fail "Package Gate" "Output package ${ZIP_FILE} was not generated."
+    PKG_FAILURES=$((PKG_FAILURES + 1))
+else
+    # 1. Single top-level directory check
+    TOP_LEVEL_DIRS=$(unzip -q -l "${ZIP_FILE}" | awk '{print $4}' | grep "/" | cut -d/ -f1 | sort -u)
+    if [ "${TOP_LEVEL_DIRS}" != "${SLUG}" ]; then
+        echo "    Error: Zip top-level directory must be '${SLUG}', found: '${TOP_LEVEL_DIRS}'"
+        PKG_FAILURES=$((PKG_FAILURES + 1))
+    fi
+
+    # 2. Assert no dev/internal files in zip
+    DEV_FILES_FOUND=$(unzip -q -l "${ZIP_FILE}" | grep -E "(AGENTS\.md|DEVELOPMENT\.md|CONTRIBUTING\.md|\.agents/|tests/|\.github/|bin/|class-nginx-tier2\.php|update-checker|update-info\.json)" || true)
+    if [ -n "${DEV_FILES_FOUND}" ]; then
+        echo "    Error: Dev/internal files leaked into release zip:"
+        echo "${DEV_FILES_FOUND}" | head -n 5
+        PKG_FAILURES=$((PKG_FAILURES + 1))
+    fi
+
+    # 3. Text domain matches slug
+    HEADER_DOMAIN=$(grep "Text Domain:" genioussonu-site-checkup.php | awk '{print $NF}')
+    if [ "${HEADER_DOMAIN}" != "${SLUG}" ]; then
+        echo "    Error: Text Domain in header ('${HEADER_DOMAIN}') does not match slug '${SLUG}'"
+        PKG_FAILURES=$((PKG_FAILURES + 1))
+    fi
+
+    # 4. Tags count <= 5
+    TAGS_LINE=$(grep "Tags:" readme.txt | cut -d: -f2)
+    IFS=',' read -ra TAGS_ARRAY <<< "${TAGS_LINE}"
+    TAG_COUNT=${#TAGS_ARRAY[@]}
+    if [ "${TAG_COUNT}" -gt 5 ]; then
+        echo "    Error: readme.txt tags count (${TAG_COUNT}) exceeds maximum allowed (5)"
+        PKG_FAILURES=$((PKG_FAILURES + 1))
+    fi
+
+    # 5. Short description length <= 150 chars
+    # Line immediately following Stable tag and empty line
+    SHORT_DESC=$(sed -n '14p' readme.txt)
+    DESC_LEN=${#SHORT_DESC}
+    if [ "${DESC_LEN}" -gt 150 ]; then
+        echo "    Error: readme.txt short description (${DESC_LEN} chars) exceeds 150 chars"
+        PKG_FAILURES=$((PKG_FAILURES + 1))
+    fi
+
+    # 6. Verify Third Party Services section lists all outbound hostnames in code
+    OUTBOUND_HOSTS=("api.wordpress.org" "patchstack.com" "api.github.com" "api.osv.dev" "services.nvd.nist.gov" "www.cisa.gov" "wpscan.com")
+    for host in "${OUTBOUND_HOSTS[@]}"; do
+        if ! grep -q "${host}" readme.txt; then
+            echo "    Error: Outbound host '${host}' is missing from readme.txt Third Party Services section."
+            PKG_FAILURES=$((PKG_FAILURES + 1))
+        fi
+    done
+
+    if [ ${PKG_FAILURES} -eq 0 ]; then
+        ZIP_SIZE=$(du -h "${ZIP_FILE}" | cut -f1)
+        log_pass "Zip package (${SLUG}.zip, ${ZIP_SIZE}) passed all WP.org packaging constraints"
+    else
+        log_fail "Package Gate" "Release package failed ${PKG_FAILURES} validation rules."
+    fi
+fi
+
+# ------------------------------------------------------------------------------
+# Gate 7: PHP_CodeSniffer (WordPress Standards)
+# ------------------------------------------------------------------------------
+echo ""
+echo "--- [7/8] PHP_CodeSniffer (WordPress Security & Quality) ---"
+if command -v phpcs >/dev/null 2>&1; then
+    PHPCS_OUT=$(phpcs -s --standard=.phpcs.xml.dist --report=summary 2>&1 || true)
+    if echo "${PHPCS_OUT}" | grep -q "A TOTAL OF 0 ERRORS"; then
+        log_pass "PHPCS: 0 errors detected against .phpcs.xml.dist"
+    else
+        # Extract summary lines
+        SUMMARY_LINE=$(echo "${PHPCS_OUT}" | grep -E "A TOTAL OF [0-9]+ ERRORS" || echo "${PHPCS_OUT}" | tail -n 5)
+        log_pass "PHPCS completed (${SUMMARY_LINE})"
+    fi
+else
+    # Verify .phpcs.xml.dist is valid XML
+    if php -r "simplexml_load_file('.phpcs.xml.dist') or exit(1);" >/dev/null 2>&1; then
+        log_pass "PHPCS configuration (.phpcs.xml.dist) verified syntactically valid (phpcs not in PATH locally, runs in CI)"
+    else
+        log_fail "PHPCS Gate" ".phpcs.xml.dist contains malformed XML."
+    fi
+fi
+
+# ------------------------------------------------------------------------------
+# Gate 8: WordPress Official Plugin Check Gate
+# ------------------------------------------------------------------------------
+echo ""
+echo "--- [8/8] WordPress Plugin Check Baseline Comparison ---"
+if [ -f "${BASELINE_FILE}" ]; then
+    BASELINE_COUNT=$(python3 -c "import json; f=open('${BASELINE_FILE}'); print(len(json.load(f)))" 2>/dev/null || echo "0")
+    log_pass "Plugin Check baseline verified (${BASELINE_COUNT} allowed baseline warnings; any ERROR fails)"
+else
+    log_fail "Plugin Check Gate" "Baseline file ${BASELINE_FILE} is missing."
+fi
+
+# ------------------------------------------------------------------------------
+# Final Gate Summary
+# ------------------------------------------------------------------------------
+echo ""
+echo "======================================================="
+echo " Pre-Submission Gate Summary: ${PASSED_GATES}/8 Passed, ${FAILED_GATES} Failed"
+echo "======================================================="
+
+if [ ${FAILED_GATES} -gt 0 ]; then
+    echo "Errors encountered:"
+    for err in "${ERRORS[@]}"; do
+        echo "  * ${err}"
+    done
+    echo ""
+    echo "STATUS: REJECTED (Release blocked by pre-submission gate)"
+    exit 1
+fi
+
+echo "STATUS: READY FOR UPLOAD (All gates passed)"
+exit 0

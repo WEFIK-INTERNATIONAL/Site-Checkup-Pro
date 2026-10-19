@@ -296,19 +296,19 @@ class GENISICH_Rest_Auditor {
 
 				if ( $file ) {
 					// Check plugins directory
-					if ( defined( 'WP_PLUGIN_DIR' ) && false !== strpos( $file, WP_PLUGIN_DIR ) ) {
-						$rel = trim( str_replace( WP_PLUGIN_DIR, '', $file ), '/\\' );
-						$parts = explode( DIRECTORY_SEPARATOR, $rel );
+					$rel = plugin_basename( $file );
+					if ( $rel !== $file ) {
+						$parts  = explode( '/', str_replace( '\\', '/', $rel ) );
 						$folder = ! empty( $parts[0] ) ? $parts[0] : '';
 						return array( 'source' => ucwords( str_replace( array( '-', '_' ), ' ', $folder ) ), 'type' => 'plugin' );
 					}
 					// Check themes directory
-					if ( false !== strpos( $file, '/themes/' ) ) {
-						$parts = explode( '/themes/', $file );
-						if ( isset( $parts[1] ) ) {
-							$theme_slug = explode( '/', $parts[1] )[0];
-							return array( 'source' => ucwords( str_replace( array( '-', '_' ), ' ', $theme_slug ) ) . ' (Theme)', 'type' => 'theme' );
-						}
+					$theme_root = function_exists( 'get_theme_root' ) ? get_theme_root() : '';
+					if ( $theme_root && false !== strpos( $file, $theme_root ) ) {
+						$rel_theme  = trim( str_replace( $theme_root, '', $file ), '/\\' );
+						$parts      = explode( DIRECTORY_SEPARATOR, $rel_theme );
+						$theme_slug = ! empty( $parts[0] ) ? $parts[0] : '';
+						return array( 'source' => ucwords( str_replace( array( '-', '_' ), ' ', $theme_slug ) ) . ' (Theme)', 'type' => 'theme' );
 					}
 				}
 			} catch ( Exception $e ) {

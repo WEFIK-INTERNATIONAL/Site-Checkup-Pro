@@ -32,6 +32,12 @@ class GENISICH_Htaccess_Manager {
 	 * @return array
 	 */
 	public static function get_rule_registry() {
+		$upload_dir      = wp_upload_dir();
+		$upload_rel      = trim( (string) wp_parse_url( $upload_dir['baseurl'], PHP_URL_PATH ), '/' );
+		$upload_rel      = ! empty( $upload_rel ) ? $upload_rel : 'wp-content/uploads';
+		$csp_report_path = function_exists( 'rest_url' ) ? (string) wp_parse_url( rest_url( 'genioussonu-site-checkup/v1/csp-report' ), PHP_URL_PATH ) : '/wp-json/genioussonu-site-checkup/v1/csp-report';
+		$csp_report_path = ! empty( $csp_report_path ) ? $csp_report_path : '/wp-json/genioussonu-site-checkup/v1/csp-report';
+
 		return array(
 			// 1. Hide PHP Version Header
 			'HidePHPVersion' => array(
@@ -138,15 +144,15 @@ class GENISICH_Htaccess_Manager {
 
 			// 8. Block PHP Execution in Uploads Directory
 			'deny_uploads_php' => array(
-				'title'       => __( 'Block PHP Execution in /wp-content/uploads/', 'genioussonu-site-checkup' ),
+				'title'       => __( 'Block PHP Execution in Uploads Directory', 'genioussonu-site-checkup' ),
 				'marker'      => 'DenyUploadsPHP',
 				'rules'       => array(
 					'<IfModule mod_rewrite.c>',
 					'  RewriteEngine On',
-					'  RewriteRule ^wp-content/uploads/.*\.php$ - [F,L]',
+					'  RewriteRule ^' . preg_quote( $upload_rel, '#' ) . '/.*\.php$ - [F,L]',
 					'</IfModule>',
 				),
-				'nginx'       => 'location ~* ^/wp-content/uploads/.*\.php$ { deny all; }',
+				'nginx'       => 'location ~* ^/' . $upload_rel . '/.*\.php$ { deny all; }',
 				'opt_in'      => true,
 				'requires_preflight' => true,
 			),
@@ -232,10 +238,10 @@ class GENISICH_Htaccess_Manager {
 				'marker'      => 'CSPReportOnly',
 				'rules'       => array(
 					'<IfModule mod_headers.c>',
-					'  Header always set Content-Security-Policy-Report-Only "default-src \'self\'; script-src \'self\' \'unsafe-inline\' \'unsafe-eval\'; style-src \'self\' \'unsafe-inline\'; img-src \'self\' data: https:; font-src \'self\' data:; connect-src \'self\'; report-uri /wp-json/genioussonu-site-checkup/v1/csp-report"',
+					'  Header always set Content-Security-Policy-Report-Only "default-src \'self\'; script-src \'self\' \'unsafe-inline\' \'unsafe-eval\'; style-src \'self\' \'unsafe-inline\'; img-src \'self\' data: https:; font-src \'self\' data:; connect-src \'self\'; report-uri ' . $csp_report_path . '"',
 					'</IfModule>',
 				),
-				'nginx'       => 'add_header Content-Security-Policy-Report-Only "default-src \'self\'; script-src \'self\' \'unsafe-inline\' \'unsafe-eval\'; style-src \'self\' \'unsafe-inline\'; img-src \'self\' data: https:; font-src \'self\' data:; connect-src \'self\'; report-uri /wp-json/genioussonu-site-checkup/v1/csp-report" always;',
+				'nginx'       => 'add_header Content-Security-Policy-Report-Only "default-src \'self\'; script-src \'self\' \'unsafe-inline\' \'unsafe-eval\'; style-src \'self\' \'unsafe-inline\'; img-src \'self\' data: https:; font-src \'self\' data:; connect-src \'self\'; report-uri ' . $csp_report_path . '" always;',
 				'opt_in'      => true,
 			),
 
@@ -288,7 +294,7 @@ class GENISICH_Htaccess_Manager {
 			return 'iis';
 		}
 
-		// Fallback: check if .htaccess exists and is writable in ABSPATH.
+		// Fallback: check if .htaccess exists and is writable in the site root.
 		$htaccess_file = self::get_htaccess_path();
 		if ( file_exists( $htaccess_file ) && wp_is_writable( $htaccess_file ) ) {
 			return 'apache';
@@ -448,8 +454,13 @@ class GENISICH_Htaccess_Manager {
 	 * @return string
 	 */
 	public static function get_htaccess_path() {
-		// WordPress provides no core helper function to locate .htaccess; get_home_path() is the standard core convention.
-		return get_home_path() . '.htaccess';
+		if ( ! function_exists( 'get_home_path' ) ) {
+			if ( file_exists( ABSPATH . 'wp-admin/includes/file.php' ) ) {
+				require_once ABSPATH . 'wp-admin/includes/file.php'; // get_home_path() is defined here.
+			}
+		}
+		$home = function_exists( 'get_home_path' ) ? get_home_path() : ABSPATH;
+		return $home . '.htaccess';
 	}
 
 	/**
@@ -695,12 +706,7 @@ class GENISICH_Htaccess_Manager {
 
 		$htaccess_file = self::get_htaccess_path();
 		if ( ! function_exists( 'insert_with_markers' ) ) {
-			if ( file_exists( ABSPATH . 'wp-admin/includes/file.php' ) ) {
-				require_once ABSPATH . 'wp-admin/includes/file.php';
-			}
-			if ( file_exists( ABSPATH . 'wp-admin/includes/misc.php' ) ) {
-				require_once ABSPATH . 'wp-admin/includes/misc.php';
-			}
+			require_once ABSPATH . 'wp-admin/includes/misc.php';
 		}
 
 		// 2. Backup existing .htaccess.
@@ -781,12 +787,7 @@ class GENISICH_Htaccess_Manager {
 
 		$htaccess_file = self::get_htaccess_path();
 		if ( ! function_exists( 'insert_with_markers' ) ) {
-			if ( file_exists( ABSPATH . 'wp-admin/includes/file.php' ) ) {
-				require_once ABSPATH . 'wp-admin/includes/file.php';
-			}
-			if ( file_exists( ABSPATH . 'wp-admin/includes/misc.php' ) ) {
-				require_once ABSPATH . 'wp-admin/includes/misc.php';
-			}
+			require_once ABSPATH . 'wp-admin/includes/misc.php';
 		}
 
 		$backup_path = self::backup_htaccess();

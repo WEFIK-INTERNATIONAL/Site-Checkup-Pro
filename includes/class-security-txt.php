@@ -33,11 +33,19 @@ class GENISICH_Security_Txt {
 			$candidates[] = realpath( sanitize_text_field( wp_unslash( $_SERVER['DOCUMENT_ROOT'] ) ) );
 		}
 
-		// WordPress has no core API function for webroot file creation; get_home_path() and ABSPATH locate the site root.
+		if ( ! function_exists( 'get_home_path' ) ) {
+			if ( file_exists( ABSPATH . 'wp-admin/includes/file.php' ) ) {
+				require_once ABSPATH . 'wp-admin/includes/file.php';
+			}
+		}
 		if ( function_exists( 'get_home_path' ) ) {
-			$candidates[] = realpath( get_home_path() );
+			$home_path = get_home_path();
+			if ( ! empty( $home_path ) ) {
+				$candidates[] = realpath( $home_path );
+			}
 		}
 
+		// No WordPress function returns the core installation webroot; needed as fallback for security.txt webroot placement.
 		$candidates[] = realpath( ABSPATH );
 
 		foreach ( $candidates as $path ) {

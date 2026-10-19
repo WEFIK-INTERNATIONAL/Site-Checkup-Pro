@@ -62,7 +62,7 @@ class GENISICH_Child_Theme {
 			'child_slug'   => $child_slug,
 			'message'      => sprintf(
 				/* translators: 1: theme name, 2: child folder name, 3: docs URL */
-				__( 'Active theme "%1$s" is not a child theme. To preserve modifications during updates: 1) Create folder wp-content/themes/%2$s/, 2) Add style.css with "Template: %1$s", 3) Enqueue styles in functions.php, 4) Activate in Appearance &rarr; Themes. See the <a href="%3$s" target="_blank" rel="noopener noreferrer">WordPress Child Themes Handbook</a>.', 'genioussonu-site-checkup' ),
+				__( 'Active theme "%1$s" is not a child theme. To preserve modifications during updates: 1) Create folder %2$s in your themes directory, 2) Add style.css with "Template: %1$s", 3) Enqueue styles in functions.php, 4) Activate in Appearance &rarr; Themes. See the <a href="%3$s" target="_blank" rel="noopener noreferrer">WordPress Child Themes Handbook</a>.', 'genioussonu-site-checkup' ),
 				esc_html( $theme->get( 'Name' ) ),
 				esc_html( $child_slug ),
 				esc_url( self::DOCS_URL )
@@ -70,7 +70,7 @@ class GENISICH_Child_Theme {
 			'steps'        => array(
 				sprintf(
 					/* translators: %s: child theme directory name */
-					__( '1. Create a directory named "wp-content/themes/%s/".', 'genioussonu-site-checkup' ),
+					__( '1. Create a directory named "%s" inside your themes directory.', 'genioussonu-site-checkup' ),
 					$child_slug
 				),
 				sprintf(

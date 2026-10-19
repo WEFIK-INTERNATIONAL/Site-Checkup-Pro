@@ -63,7 +63,7 @@ class GENISICH_External_Fingerprint {
 
 		foreach ( $probes as $id => $probe ) {
 			$scanned++;
-			$target_url = rtrim( $base_url, '/' ) . '/' . ltrim( $probe['path'], '/' );
+			$target_url = ! empty( $probe['url'] ) ? $probe['url'] : rtrim( $base_url, '/' ) . '/' . ltrim( $probe['path'], '/' );
 
 			// SSRF protection: strictly confine to home_url() host
 			$home_p   = wp_parse_url( $base_url );
@@ -165,7 +165,8 @@ class GENISICH_External_Fingerprint {
 				'remediation' => __( 'Delete editor backup files (e.g. wp-config.php~, wp-config.old, wp-config.php.bak) from the server.', 'genioussonu-site-checkup' ),
 			),
 			'debug_log' => array(
-				'path'        => 'wp-content/debug.log',
+				'url'         => function_exists( 'content_url' ) ? content_url( 'debug.log' ) : '',
+				'path'        => 'debug.log',
 				'title'       => __( 'Publicly Accessible WordPress Debug Log', 'genioussonu-site-checkup' ),
 				'severity'    => 'high',
 				'pattern'     => '/(?:PHP Notice|PHP Fatal|Stack trace|\[\d{2}-[A-Za-z]{3}-\d{4})/i',

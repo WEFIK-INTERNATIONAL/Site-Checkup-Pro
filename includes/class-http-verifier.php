@@ -701,8 +701,8 @@ class GENISICH_HTTP_Verifier {
 			);
 		}
 
-		// Probe standard wp-login.php
-		$res = self::fetch_loopback( site_url( 'wp-login.php', 'login' ), 'GET', array(), $force_fresh );
+		// Probe standard login URL.
+		$res = self::fetch_loopback( wp_login_url(), 'GET', array(), $force_fresh );
 		if ( is_wp_error( $res ) ) {
 			return array( 'verified' => false, 'status' => 'applied_unverified', 'message' => $res->get_error_message() );
 		}

@@ -92,6 +92,7 @@ class GENISICH_Integrity_Monitor {
 			}
 
 			$total++;
+			// No WordPress function returns the core installation directory for checksum verification; needed for verifying WordPress core file integrity.
 			$local_path = ABSPATH . $file;
 
 			if ( ! file_exists( $local_path ) ) {

@@ -18,6 +18,7 @@ media/*.png
 *.log
 *.tmp
 phpunit.xml*
+.phpcs.xml*
 .editorconfig
 .vscode/
 vendor/

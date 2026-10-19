@@ -1,0 +1,24 @@
+# Forbidden-Pattern Allowlist File
+# Format: file | pattern | justification
+
+includes/class-security-txt.php | ABSPATH | Webroot fallback path for .well-known/security.txt placement when get_home_path is empty
+includes/class-security-txt.php | file_put_contents | Writing .well-known/security.txt file
+includes/class-integrity-monitor.php | ABSPATH | Direct resolution of core file path for WordPress.org core checksum verification
+includes/class-plugin-integrity.php | WP_PLUGIN_DIR | Direct plugins directory fallback when WP_Filesystem is uninitialized
+includes/class-plugin-integrity.php | file_put_contents | Protective index.php and .htaccess in private plugin backup directory
+includes/class-scanner.php | WPMU_PLUGIN_DIR | Reading mu-plugins directory for file scan
+includes/class-scanner.php | ABSPATH | Webroot fallback path when get_home_path is empty
+includes/class-scanner.php | WP_CONTENT_DIR | Checking permissions of wp-content directory
+includes/class-scanner.php | WP_PLUGIN_DIR | Checking permissions of plugins directory
+includes/class-scanner.php | WPINC | Checking permissions of wp-includes directory
+includes/class-scanner.php | dangerous_functions | Array of dangerous function names checked against php.ini disable_functions
+includes/class-wp-config-manager.php | ABSPATH | Locating wp-config.php in site root or one level above
+includes/class-wp-config-manager.php | file_put_contents | Atomic writing and rollback of wp-config.php during hardening
+includes/class-htaccess-manager.php | file_put_contents | Writing .htaccess rules and protective index.php in backup directory
+includes/class-htaccess-manager.php | fopen | File locking stream resource for flock during atomic write
+includes/class-http-verifier.php | file_put_contents | Protective index.php in temporary verification directory
+includes/class-vulnerability-checker.php | WP_PLUGIN_DIR | Fallback directory resolution when WP_Filesystem is uninitialized
+includes/class-task-registry.php | dangerous_functions | Description text mentioning dangerous functions for php.ini audit task
+includes/class-migration-readiness.php | unserialize( | Instructional guidance text explaining serialized data corruption
+rest-api/class-rest-controller.php | __return_true | Public report-only CSP report ingestion endpoint (/csp-report)
+uninstall.php | wpsg | Cleanup of legacy options, tables, and cron hooks from earlier alpha releases

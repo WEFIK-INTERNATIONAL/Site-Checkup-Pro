@@ -248,8 +248,8 @@ class GENISICH_Scanner {
 	 * @return array
 	 */
 	public static function get_mu_plugins_list() {
-		// WordPress core provides no dedicated function to locate the mu-plugins directory; WPMU_PLUGIN_DIR is the standard core constant.
-		$mu_dir = defined( 'WPMU_PLUGIN_DIR' ) ? WPMU_PLUGIN_DIR : WP_CONTENT_DIR . '/mu-plugins';
+		// No WordPress function returns the mu-plugins directory path; needed for scanning must-use plugins.
+		$mu_dir = WPMU_PLUGIN_DIR;
 		if ( ! is_dir( $mu_dir ) ) {
 			return array();
 		}
@@ -325,7 +325,16 @@ class GENISICH_Scanner {
 	 * @return array
 	 */
 	public static function scan_exposed_files() {
-		$webroot = ABSPATH;
+		if ( ! function_exists( 'get_home_path' ) ) {
+			if ( file_exists( ABSPATH . 'wp-admin/includes/file.php' ) ) {
+				require_once ABSPATH . 'wp-admin/includes/file.php';
+			}
+		}
+		$webroot = get_home_path();
+		if ( empty( $webroot ) ) {
+			// No WordPress function returns the webroot directory when get_home_path() returns empty; needed for scanning exposed root files.
+			$webroot = ABSPATH;
+		}
 		$targets = array(
 			'.env',
 			'.git',
@@ -495,7 +504,16 @@ class GENISICH_Scanner {
 			}
 		}
 
-		$webroot = ABSPATH;
+		if ( ! function_exists( 'get_home_path' ) ) {
+			if ( file_exists( ABSPATH . 'wp-admin/includes/file.php' ) ) {
+				require_once ABSPATH . 'wp-admin/includes/file.php';
+			}
+		}
+		$webroot = get_home_path();
+		if ( empty( $webroot ) ) {
+			// No WordPress function returns the webroot directory when get_home_path() returns empty; needed for auditing file permissions.
+			$webroot = ABSPATH;
+		}
 		$issues  = array();
 
 		// 1. Audit wp-config.php (Strict baseline: 0640 or 0600)
@@ -560,6 +578,7 @@ class GENISICH_Scanner {
 
 		// 3. Audit Key Directories (Baseline: <= 0755; flag 0777 or world-writable)
 		$uploads   = wp_upload_dir();
+		// No WordPress function returns the physical directory paths for wp-content, wp-plugins, wp-admin, or wp-includes; needed for file permissions audit.
 		$dirs_to_check = array(
 			'wp-content'         => WP_CONTENT_DIR,
 			'wp-content/plugins' => WP_PLUGIN_DIR,

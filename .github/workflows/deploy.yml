@@ -41,6 +41,9 @@ jobs:
       - name: "Hard-Gate: Run Automated Security Test Suite"
         run: php tests/test-suite.php
 
+      - name: "Hard-Gate: Pre-Submission Verification Gate (bin/precheck)"
+        run: bash bin/precheck
+
   # 2. Package & Publish Dual Distribution
   release:
     name: Package & Publish Dual Distribution

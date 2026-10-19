@@ -137,6 +137,8 @@ if ( ! function_exists( 'get_theme_root' ) ) { function get_theme_root() { retur
 if ( ! function_exists( 'get_locale' ) ) { function get_locale() { return 'en_US'; } }
 if ( ! function_exists( 'home_url' ) ) { function home_url( $p = '' ) { return 'https://example.com' . $p; } }
 if ( ! function_exists( 'admin_url' ) ) { function admin_url( $p = '' ) { return 'https://example.com/wp-admin/' . $p; } }
+if ( ! function_exists( 'rest_url' ) ) { function rest_url( $p = '' ) { return 'https://example.com/wp-json/' . ltrim( $p, '/' ); } }
+if ( ! function_exists( 'content_url' ) ) { function content_url( $p = '' ) { return 'https://example.com/wp-content/' . ltrim( $p, '/' ); } }
 if ( ! function_exists( 'get_home_path' ) ) { function get_home_path() { return sys_get_temp_dir() . '/'; } }
 if ( ! function_exists( 'wp_upload_dir' ) ) {
 	function wp_upload_dir() {
@@ -818,6 +820,10 @@ run_test( "Security: Zip Slip path traversal attempts are detected and rejected"
 
 // TEST 13: Unguessable Backup Token Generation & wp-config Zero-Persistence
 run_test( "Security: Backup files contain unguessable 32-character random tokens and wp-config is never persisted", function () {
+	$target = GENISICH_Htaccess_Manager::get_htaccess_path();
+	if ( ! file_exists( $target ) ) {
+		@file_put_contents( $target, "# Test htaccess\n" );
+	}
 	$htaccess_backup = GENISICH_Htaccess_Manager::backup_htaccess();
 	if ( ! $htaccess_backup ) {
 		return false;
@@ -2414,6 +2420,107 @@ run_test( 'External Fingerprint: Probes sensitive paths, detects exposed files, 
 	GENISICH_External_Fingerprint::clear_cache();
 	unset( $GLOBALS['_mock_remote_handler'] );
 	return true;
+} );
+
+// ------------------------------------------------------------------
+// Consent Gate Tests: Strict Opt-in Verification & Flag Isolation
+// ------------------------------------------------------------------
+
+// TEST 64: Patchstack Zero-Outbound when Opt-in is Disabled
+run_test( 'Consent Gate: Patchstack makes zero HTTP requests when patchstack_optin is disabled', function () {
+	$http_requests = array();
+	$GLOBALS['_mock_remote_handler'] = function( $url, $args ) use ( &$http_requests ) {
+		$http_requests[] = $url;
+		return array( 'response' => array( 'code' => 200 ), 'body' => '[]' );
+	};
+
+	update_option( 'genisich_settings', array(
+		'patchstack_optin' => 0,
+		'patchstack_api_key' => 'some_key',
+	) );
+	delete_transient( GENISICH_Vulnerability_Checker::CACHE_KEY );
+
+	$res = GENISICH_Vulnerability_Checker::get_vulnerability_status( true );
+	unset( $GLOBALS['_mock_remote_handler'] );
+
+	return ( 0 === count( $http_requests ) && ( 'pending' === $res['status'] || empty( $res['vulnerable'] ) ) );
+} );
+
+// TEST 65: WordPress.org Closed Plugins Zero-Outbound when Opt-in is Disabled
+run_test( 'Consent Gate: Plugin Information API makes zero HTTP requests when wporg_api_optin is disabled', function () {
+	$http_requests = array();
+	$GLOBALS['_mock_remote_handler'] = function( $url, $args ) use ( &$http_requests ) {
+		$http_requests[] = $url;
+		return array( 'response' => array( 'code' => 200 ), 'body' => '[]' );
+	};
+
+	update_option( 'genisich_settings', array(
+		'wporg_api_optin' => 0,
+	) );
+	delete_transient( GENISICH_Plugin_Integrity::CACHE_KEY );
+
+	$res = GENISICH_Plugin_Integrity::check_plugin_integrity( true );
+	unset( $GLOBALS['_mock_remote_handler'] );
+
+	return ( 0 === count( $http_requests ) && ( 'pending' === $res['status'] || empty( $res['closed_plugins'] ) ) );
+} );
+
+// TEST 66: WordPress.org Core Checksums Zero-Outbound when Opt-in is Disabled
+run_test( 'Consent Gate: Core Checksums API makes zero HTTP requests when wporg_checksums_optin is disabled', function () {
+	$http_requests = array();
+	$GLOBALS['_mock_remote_handler'] = function( $url, $args ) use ( &$http_requests ) {
+		$http_requests[] = $url;
+		return array( 'response' => array( 'code' => 200 ), 'body' => '[]' );
+	};
+
+	update_option( 'genisich_settings', array(
+		'wporg_checksums_optin' => 0,
+	) );
+	delete_transient( 'genisich_core_integrity_result' );
+
+	$res = GENISICH_Integrity_Monitor::check_core_checksums( true );
+	unset( $GLOBALS['_mock_remote_handler'] );
+
+	return ( 0 === count( $http_requests ) && 'pending' === $res['status'] );
+} );
+
+// TEST 67: Flag Isolation - Enabling one optin flag never triggers another
+run_test( 'Consent Gate: Enabling patchstack_optin never triggers WordPress.org endpoints and vice-versa', function () {
+	$requested_hosts = array();
+	$GLOBALS['_mock_remote_handler'] = function( $url, $args ) use ( &$requested_hosts ) {
+		$host = wp_parse_url( $url, PHP_URL_HOST );
+		$requested_hosts[] = $host;
+		return array( 'response' => array( 'code' => 200 ), 'body' => '{"checksums":{}}' );
+	};
+
+	// 1. Enable ONLY patchstack
+	update_option( 'genisich_settings', array(
+		'patchstack_optin'      => 1,
+		'patchstack_api_key'    => 'mock_key',
+		'wporg_api_optin'       => 0,
+		'wporg_checksums_optin' => 0,
+	) );
+
+	GENISICH_Plugin_Integrity::check_plugin_integrity( true );
+	GENISICH_Integrity_Monitor::check_core_checksums( true );
+
+	$wporg_triggered_while_disabled = in_array( 'api.wordpress.org', $requested_hosts, true );
+
+	// 2. Enable ONLY wporg_checksums
+	$requested_hosts = array();
+	update_option( 'genisich_settings', array(
+		'patchstack_optin'      => 0,
+		'patchstack_api_key'    => '',
+		'wporg_api_optin'       => 0,
+		'wporg_checksums_optin' => 1,
+	) );
+
+	GENISICH_Vulnerability_Checker::get_vulnerability_status( true );
+	$patchstack_triggered_while_disabled = in_array( 'patchstack.com', $requested_hosts, true );
+
+	unset( $GLOBALS['_mock_remote_handler'] );
+
+	return ( false === $wporg_triggered_while_disabled && false === $patchstack_triggered_while_disabled );
 } );
 
 echo "\n=======================================================\n";

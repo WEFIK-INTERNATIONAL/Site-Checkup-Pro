@@ -52,9 +52,7 @@ class GENISICH_Plugin_Integrity {
 	 */
 	public static function detect_unwanted_plugins() {
 		if ( ! function_exists( 'get_plugins' ) ) {
-			if ( defined( 'ABSPATH' ) && file_exists( ABSPATH . 'wp-admin/includes/plugin.php' ) ) {
-				require_once ABSPATH . 'wp-admin/includes/plugin.php';
-			}
+			require_once ABSPATH . 'wp-admin/includes/plugin.php';
 		}
 
 		$all_plugins = function_exists( 'get_plugins' ) ? get_plugins() : array();
@@ -141,15 +139,16 @@ class GENISICH_Plugin_Integrity {
 	 * @return string|false Path to created zip file or false on failure.
 	 */
 	public static function zip_plugin_directory( $plugin_slug ) {
-		$plugin_slug = sanitize_file_name( basename( $plugin_slug ) );
-		$plugin_dir  = WP_PLUGIN_DIR . '/' . $plugin_slug;
+		$plugin_slug  = sanitize_file_name( basename( $plugin_slug ) );
+		$plugins_root = self::get_plugins_dir();
+		$plugin_dir   = $plugins_root . '/' . $plugin_slug;
 		if ( ! is_dir( $plugin_dir ) ) {
 			return false;
 		}
 
-		// Verify plugin dir is strictly within WP_PLUGIN_DIR.
+		// Verify plugin dir is strictly within plugins root directory.
 		$real_plugin_dir = realpath( $plugin_dir );
-		$real_wp_plugins = realpath( WP_PLUGIN_DIR );
+		$real_wp_plugins = realpath( $plugins_root );
 		if ( ! $real_plugin_dir || ! $real_wp_plugins || 0 !== strpos( $real_plugin_dir, $real_wp_plugins ) ) {
 			return false;
 		}
@@ -191,17 +190,10 @@ class GENISICH_Plugin_Integrity {
 	 * 2. Deactivates plugin
 	 * 3. Deletes directory
 	 *
-	 * @param string $plugin_path Relative plugin file path (e.g. 'better-search-replace/better-search-replace.php').
-	 * @return array Array with 'success' (bool), 'message' (string), 'zip_path' (string).
 	 */
 	public static function safe_delete_plugin( $plugin_path ) {
-		if ( ! function_exists( 'delete_plugins' ) && defined( 'ABSPATH' ) ) {
-			if ( file_exists( ABSPATH . 'wp-admin/includes/plugin.php' ) ) {
-				require_once ABSPATH . 'wp-admin/includes/plugin.php';
-			}
-			if ( file_exists( ABSPATH . 'wp-admin/includes/file.php' ) ) {
-				require_once ABSPATH . 'wp-admin/includes/file.php';
-			}
+		if ( ! function_exists( 'delete_plugins' ) ) {
+			require_once ABSPATH . 'wp-admin/includes/plugin.php';
 		}
 
 		$clean_path = ltrim( sanitize_text_field( $plugin_path ), '/\\' );
@@ -211,10 +203,11 @@ class GENISICH_Plugin_Integrity {
 		}
 		$slug = sanitize_file_name( basename( $slug ) );
 
-		// Validate that the target plugin file is strictly within WP_PLUGIN_DIR.
-		$full_plugin_file   = WP_PLUGIN_DIR . '/' . $clean_path;
+		// Validate that the target plugin file is strictly within plugins root.
+		$plugins_root       = self::get_plugins_dir();
+		$full_plugin_file   = $plugins_root . '/' . $clean_path;
 		$real_plugin_parent = realpath( dirname( $full_plugin_file ) );
-		$real_wp_plugins    = realpath( WP_PLUGIN_DIR );
+		$real_wp_plugins    = realpath( $plugins_root );
 
 		if ( ! $real_plugin_parent || ! $real_wp_plugins || 0 !== strpos( $real_plugin_parent, $real_wp_plugins ) ) {
 			return array(
@@ -289,8 +282,9 @@ class GENISICH_Plugin_Integrity {
 			);
 		}
 
-		$target_dir      = WP_PLUGIN_DIR . '/' . $slug;
-		$real_wp_plugins = realpath( WP_PLUGIN_DIR );
+		$plugins_root    = self::get_plugins_dir();
+		$target_dir      = $plugins_root . '/' . $slug;
+		$real_wp_plugins = realpath( $plugins_root );
 
 		// Security: verify target cannot escape plugins root.
 		if ( ! $real_wp_plugins ) {
@@ -406,30 +400,26 @@ class GENISICH_Plugin_Integrity {
 			}
 		}
 
-		if ( ! function_exists( 'get_plugins' ) ) {
-			if ( defined( 'ABSPATH' ) && file_exists( ABSPATH . 'wp-admin/includes/plugin.php' ) ) {
-				require_once ABSPATH . 'wp-admin/includes/plugin.php';
-			}
-		}
-		if ( ! function_exists( 'plugins_api' ) ) {
-			if ( defined( 'ABSPATH' ) && file_exists( ABSPATH . 'wp-admin/includes/plugin-install.php' ) ) {
-				require_once ABSPATH . 'wp-admin/includes/plugin-install.php';
-			}
-		}
-
-		if ( ! function_exists( 'plugins_api' ) ) {
-			return array(
-				'status'  => 'pending',
-				'message' => __( 'WordPress Plugin Information API is unavailable in this environment.', 'genioussonu-site-checkup' ),
-			);
-		}
-
 		$settings = get_option( 'genisich_settings', array() );
 		if ( empty( $settings['wporg_api_optin'] ) ) {
 			return array(
 				'status'  => 'pending',
 				'message' => __( 'WordPress.org API integration is disabled in settings. Enable it under Settings to check for closed plugins.', 'genioussonu-site-checkup' ),
 				'details' => array(),
+			);
+		}
+
+		if ( ! function_exists( 'get_plugins' ) ) {
+			require_once ABSPATH . 'wp-admin/includes/plugin.php';
+		}
+		if ( ! function_exists( 'plugins_api' ) ) {
+			require_once ABSPATH . 'wp-admin/includes/plugin-install.php';
+		}
+
+		if ( ! function_exists( 'plugins_api' ) ) {
+			return array(
+				'status'  => 'pending',
+				'message' => __( 'WordPress Plugin Information API is unavailable in this environment.', 'genioussonu-site-checkup' ),
 			);
 		}
 
@@ -489,5 +479,30 @@ class GENISICH_Plugin_Integrity {
 		set_transient( self::CACHE_KEY, $result, self::CACHE_TTL );
 
 		return $result;
+	}
+
+	/**
+	 * Resolve the plugins directory using WP_Filesystem or core fallback.
+	 *
+	 * @return string
+	 */
+	public static function get_plugins_dir() {
+		global $wp_filesystem;
+		if ( empty( $wp_filesystem ) ) {
+			if ( file_exists( ABSPATH . 'wp-admin/includes/file.php' ) ) {
+				require_once ABSPATH . 'wp-admin/includes/file.php';
+			}
+			if ( function_exists( 'WP_Filesystem' ) ) {
+				WP_Filesystem();
+			}
+		}
+		if ( $wp_filesystem && method_exists( $wp_filesystem, 'wp_plugins_dir' ) ) {
+			$dir = $wp_filesystem->wp_plugins_dir();
+			if ( ! empty( $dir ) ) {
+				return function_exists( 'untrailingslashit' ) ? untrailingslashit( $dir ) : rtrim( $dir, '/\\' );
+			}
+		}
+		// No WordPress function returns the plugins directory path directly; needed as fallback when filesystem is uninitialized.
+		return function_exists( 'untrailingslashit' ) ? untrailingslashit( WP_PLUGIN_DIR ) : rtrim( WP_PLUGIN_DIR, '/\\' );
 	}
 }

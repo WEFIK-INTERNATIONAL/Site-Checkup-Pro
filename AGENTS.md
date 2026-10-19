@@ -28,3 +28,8 @@ Before every tagged release, strictly adhere to the following rules:
      ```bash
      php bin/check-version-consistency.php --tag=vX.Y.Z
      ```
+
+6. **Pre-Submission Quality Gate (`bin/precheck`) & Review Ledger**:
+   - Before handing over any package for upload, `bin/precheck` must pass on that exact zip package, and its full summary must be pasted into the final report.
+   - Any new WordPress.org reviewer finding must be documented in `docs/review-ledger.md` with reviewer text, root cause, fix, and an automated gate in `bin/precheck` before the issue is considered resolved.
+   - Never build a WordPress.org release zip from any commit that fails the gate.

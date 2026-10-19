@@ -17,12 +17,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 if ( ! class_exists( 'WP_REST_Controller' ) ) {
-	$genisich_rest_controller_file = defined( 'ABSPATH' )
-		? ABSPATH . ( defined( 'WPINC' ) ? WPINC : 'wp-includes' ) . '/rest-api/endpoints/class-wp-rest-controller.php'
-		: '';
-	if ( $genisich_rest_controller_file && file_exists( $genisich_rest_controller_file ) ) {
-		require_once $genisich_rest_controller_file;
-	}
+	return; // WP_REST_Controller not available; REST API is not initialized.
 }
 
 /**
@@ -905,9 +900,7 @@ class GENISICH_Rest_Controller extends WP_REST_Controller {
 
 		if ( empty( $plugin_path ) ) {
 			if ( ! function_exists( 'get_plugins' ) ) {
-				if ( defined( 'ABSPATH' ) && file_exists( ABSPATH . 'wp-admin/includes/plugin.php' ) ) {
-					require_once ABSPATH . 'wp-admin/includes/plugin.php';
-				}
+				require_once ABSPATH . 'wp-admin/includes/plugin.php';
 			}
 			$all_plugins = function_exists( 'get_plugins' ) ? get_plugins() : array();
 			foreach ( array_keys( $all_plugins ) as $path ) {

@@ -154,10 +154,8 @@ class GENISICH_Admin_Menu {
 
 		$initial_catalog = null;
 		if ( ! class_exists( 'WP_REST_Controller' ) ) {
-			$rest_path = defined( 'ABSPATH' ) ? ABSPATH . ( defined( 'WPINC' ) ? WPINC : 'wp-includes' ) . '/rest-api/endpoints/class-wp-rest-controller.php' : '';
-			if ( $rest_path && file_exists( $rest_path ) ) {
-				require_once $rest_path;
-			}
+			// REST API not initialized; skip server-side catalog preload.
+			$initial_catalog = null;
 		}
 		if ( class_exists( 'GENISICH_Rest_Controller' ) ) {
 			try {

@@ -33,7 +33,7 @@ class GENISICH_Wp_Config_Manager {
 	 * @return string|false
 	 */
 	public static function get_config_path() {
-		// WordPress core provides no API function to locate wp-config.php; ABSPATH and dirname(ABSPATH) are the canonical locations.
+		// No WordPress function returns the wp-config.php file path; needed for locating and securing wp-config.php.
 		if ( file_exists( ABSPATH . 'wp-config.php' ) ) {
 			return ABSPATH . 'wp-config.php';
 		}
