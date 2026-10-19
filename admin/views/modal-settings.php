@@ -271,6 +271,24 @@ if ( ! defined( 'ABSPATH' ) ) {
 				</div>
 			</div>
 
+			<!-- Destructive Action Safeguards -->
+			<div class="genisich-form-section" style="margin-bottom: 20px; padding-top: 16px; border-top: 1px solid var(--genisich-border);">
+				<h4 style="margin: 0 0 8px 0; font-size: 14px; font-weight: 600; color: var(--genisich-text-primary);">
+					<?php esc_html_e( 'Destructive Action Safeguards', 'genioussonu-site-checkup' ); ?>
+				</h4>
+				<div style="padding: 12px; background: var(--genisich-bg); border: 1px solid var(--genisich-border); border-radius: 6px;">
+					<label style="display: flex; align-items: flex-start; gap: 8px; font-size: 12px; font-weight: 500; cursor: pointer;">
+						<input type="checkbox" id="genisich-setting-require-password-confirmation" style="margin-top: 2px;" />
+						<span>
+							<strong><?php esc_html_e( 'Require password confirmation for destructive actions', 'genioussonu-site-checkup' ); ?></strong><br />
+							<span style="font-weight: 400; color: var(--genisich-text-secondary); font-size: 11px;">
+								<?php esc_html_e( 'When enabled, prompts for your administrative password and single-use re-authentication token before applying or rolling back high-impact tasks (e.g. database cleanup, credential revocation, URL renames). Default is OFF.', 'genioussonu-site-checkup' ); ?>
+							</span>
+						</span>
+					</label>
+				</div>
+			</div>
+
 			<!-- Agency Customization -->
 			<div class="genisich-form-section" style="padding-top: 16px; border-top: 1px solid var(--genisich-border);">
 				<div style="margin-bottom: 8px;">

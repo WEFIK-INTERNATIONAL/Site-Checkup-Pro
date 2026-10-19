@@ -818,10 +818,27 @@ class GENISICH_Scanner {
 		}
 
 		$host = wp_parse_url( home_url(), PHP_URL_HOST );
-		if ( ! $host || ! is_ssl() ) {
+		$is_local = false;
+		if ( $host ) {
+			$host_lower = strtolower( (string) $host );
+			if (
+				'localhost' === $host_lower ||
+				'127.0.0.1' === $host_lower ||
+				'::1' === $host_lower ||
+				substr( $host_lower, -6 ) === '.local' ||
+				substr( $host_lower, -5 ) === '.test' ||
+				false !== strpos( $host_lower, '.ddev.site' ) ||
+				false !== strpos( $host_lower, '.lndo.site' )
+			) {
+				$is_local = true;
+			}
+		}
+
+		if ( ! $host || ! is_ssl() || $is_local ) {
 			$result = array(
-				'status'       => 'attention',
-				'message'      => __( 'Site is not running over HTTPS. SSL/TLS depth inspection requires an active SSL connection.', 'genioussonu-site-checkup' ),
+				'status'       => 'not_applicable',
+				'is_na'        => true,
+				'message'      => __( 'Not applicable in local or non-HTTPS environment (.local, localhost, or HTTP). TLS inspection applies only to live HTTPS domains. What the plugin can do: Automatically monitors TLS depth once deployed to a public HTTPS domain.', 'genioussonu-site-checkup' ),
 				'last_checked' => current_time( 'mysql' ),
 			);
 			set_transient( $cache_key, $result, 12 * HOUR_IN_SECONDS );
@@ -950,6 +967,33 @@ class GENISICH_Scanner {
 			$admin_email = get_option( 'admin_email' );
 			$parts       = explode( '@', (string) $admin_email );
 			$host        = isset( $parts[1] ) ? $parts[1] : '';
+		}
+
+		$is_local = false;
+		if ( $host ) {
+			$host_lower = strtolower( (string) $host );
+			if (
+				'localhost' === $host_lower ||
+				'127.0.0.1' === $host_lower ||
+				'::1' === $host_lower ||
+				substr( $host_lower, -6 ) === '.local' ||
+				substr( $host_lower, -5 ) === '.test' ||
+				false !== strpos( $host_lower, '.ddev.site' ) ||
+				false !== strpos( $host_lower, '.lndo.site' )
+			) {
+				$is_local = true;
+			}
+		}
+
+		if ( ! $host || ! is_ssl() || $is_local ) {
+			$result = array(
+				'status'       => 'not_applicable',
+				'is_na'        => true,
+				'message'      => __( 'Not applicable in local or non-HTTPS environment (.local, localhost, or HTTP). SPF/DMARC email authentication applies only to live production domains. What the plugin can do: Automatically verifies SPF and DMARC TXT records once connected to a registered domain.', 'genioussonu-site-checkup' ),
+				'last_checked' => current_time( 'mysql' ),
+			);
+			set_transient( $cache_key, $result, 24 * HOUR_IN_SECONDS );
+			return $result;
 		}
 
 		// Strip www. prefix for root domain DNS inspection

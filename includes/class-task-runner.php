@@ -78,8 +78,9 @@ class GENISICH_Task_Runner {
 		set_transient( $lock_key, true, 30 ); // 30-second TTL
 
 		try {
-			// 3. Re-Authentication requirement for destructive tasks.
-			if ( ! empty( $task->requires_reauth ) ) {
+			// 3. Re-Authentication requirement for destructive tasks (when enabled in settings).
+			$settings = get_option( 'genisich_settings', array() );
+			if ( ! empty( $settings['require_password_confirmation'] ) && ! empty( $task->requires_reauth ) ) {
 				if ( class_exists( 'GENISICH_Session_Manager' ) ) {
 					$valid_reauth = GENISICH_Session_Manager::validate_and_consume_reauth_token( $reauth_token );
 					if ( ! $valid_reauth ) {
@@ -281,8 +282,9 @@ class GENISICH_Task_Runner {
 		set_transient( $lock_key, true, 30 );
 
 		try {
-			// Re-Auth check for destructive undos.
-			if ( ! empty( $task->requires_reauth ) ) {
+			// Re-Auth check for destructive undos (when enabled in settings).
+			$settings = get_option( 'genisich_settings', array() );
+			if ( ! empty( $settings['require_password_confirmation'] ) && ! empty( $task->requires_reauth ) ) {
 				if ( class_exists( 'GENISICH_Session_Manager' ) ) {
 					$valid_reauth = GENISICH_Session_Manager::validate_and_consume_reauth_token( $reauth_token );
 					if ( ! $valid_reauth ) {

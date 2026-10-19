@@ -2246,6 +2246,8 @@ run_test( 'Vulnerability Fix Verification: Three-state transitions (done, applie
 				'component'         => $test_slug,
 				'installed_version' => '1.5.0',
 				'cve'               => 'CVE-2024-8888',
+				'affected_range'    => '< 2.0.0',
+				'fixed_version'     => '2.0.0',
 			),
 		),
 	) );
@@ -2521,6 +2523,246 @@ run_test( 'Consent Gate: Enabling patchstack_optin never triggers WordPress.org 
 	unset( $GLOBALS['_mock_remote_handler'] );
 
 	return ( false === $wporg_triggered_while_disabled && false === $patchstack_triggered_while_disabled );
+} );
+
+// Test 68: Changelog Intelligence: Premium Addons 4.11.113 produces zero false findings
+run_test( 'Changelog Intelligence: Premium Addons 4.11.113 produces zero false findings from real changelog fixture', function () {
+	$fixture_pa = "== Changelog ==\n\n= 4.11.113 - 15/10/2026 =\n\n- Tweak: Improved Premium Templates library loading speed in the editor.\n- Tweak: Improved editor performance by loading Lottie library only when it is used on the page.\n- Fixed: Disabled widgets getting enabled again after saving settings from Premium Addons dashboard.\n\n= 4.11.112 - 13/10/2026 =\n\n- Tweak: Added Floating Effects support for Containers.\n- Tweak: Security enhancements in Media Wheel, Media Grid, Search Form, Blog, Woo Products and Pinterest Feed widgets.\n- Fixed: Floating Effects animation stopping in the editor after changing settings.\n\n= 4.11.111 - 9/10/2026 =\n\n- Tweak: Security enhancements in Google Maps widget.\n- Fixed: Slides To Scroll option ignoring responsive values in TikTok Feed widget.\n";
+
+	$findings = GENISICH_Vulnerability_Checker::parse_changelog_for_security_fixes( $fixture_pa, '4.11.113' );
+	return ( is_array( $findings ) && 0 === count( $findings ) );
+} );
+
+// Test 69: Changelog Intelligence: Royal Elementor Addons 1.7.1069 produces zero false findings
+run_test( 'Changelog Intelligence: Royal Elementor Addons 1.7.1069 produces zero false findings from real changelog fixture', function () {
+	$fixture_rea = "== Changelog ===\n= Royal Elementor Addons v1.7.1069 - 2026-10-15 =\n* FIXED: Minor Bugs\n* ADDED: Furniture Shop V3 - Elementor Template Kit.\n\n= Royal Elementor Addons v1.7.1068 - 2026-09-18 =\n* ADDED: Electronic Store V4 - Elementor Template Kit\n* FIXED: Bugs and Minor issues.\n\n= Royal Elementor Addons v1.3.985 - 2024-08-26 =\n* FIXED: Minor Bugs.\n* TWEAK: Cybersecurity and security hardening for templates.\n";
+
+	$findings = GENISICH_Vulnerability_Checker::parse_changelog_for_security_fixes( $fixture_rea, '1.7.1069' );
+	return ( is_array( $findings ) && 0 === count( $findings ) );
+} );
+
+// Test 70: Changelog Intelligence: Ultimate Addons for Elementor 2.9.5 produces zero false findings
+run_test( 'Changelog Intelligence: UAE 2.9.5 produces zero false findings from real changelog fixture', function () {
+	$fixture_uae = "== Changelog ==\n= 2.9.5 - 2024-05-10 =\n- Fix: Display issue with table widget on mobile screens.\n- Tweak: Compatibility update with WordPress 6.5.\n\n= 2.9.4 - 2024-03-12 =\n- Fix: Security hardening in form widget input validation.\n- Fix: PHP 8.2 deprecation notices.\n\n= 2.9.0 - 2024-01-15 =\n- New: Added WooCommerce product grid styles.\n";
+
+	$findings = GENISICH_Vulnerability_Checker::parse_changelog_for_security_fixes( $fixture_uae, '2.9.5' );
+	return ( is_array( $findings ) && 0 === count( $findings ) );
+} );
+
+// Test 71: Changelog Intelligence: Newer version with security wording produces Informational finding
+run_test( 'Changelog Intelligence: Newer version with security wording produces Informational finding with short line and low confidence', function () {
+	$fixture_newer = "== Changelog ==\n= 4.11.114 - 2026-10-20 =\n- Fix: Critical security patch for SQL injection vulnerability reported in Search widget (CVE-2026-9999).\n- Tweak: Improved button layout.\n\n= 4.11.113 - 2026-10-15 =\n- Fix: Minor bug fix.\n";
+
+	$findings = GENISICH_Vulnerability_Checker::parse_changelog_for_security_fixes( $fixture_newer, '4.11.113' );
+	if ( ! is_array( $findings ) || 1 !== count( $findings ) ) {
+		return false;
+	}
+
+	$f = $findings[0];
+	$has_informational = ! empty( $f['is_informational'] ) && 'informational' === $f['verification_status'] && 'Informational' === $f['state_label'];
+	$has_low_conf      = 'low' === $f['match_confidence'];
+	$has_fixed_ver     = '4.11.114' === $f['fixed_version'];
+	$has_title         = 'Update available; changelog mentions a security fix' === $f['title'];
+	$has_source_line   = false !== strpos( $f['source_line'], 'Critical security patch for SQL injection' );
+
+	return ( $has_informational && $has_low_conf && $has_fixed_ver && $has_title && $has_source_line );
+} );
+
+// Test 72: Re-Auth Settings: Destructive task bypasses password confirmation when setting is OFF (default)
+run_test( 'Re-Auth Settings: Destructive task bypasses password confirmation when require_password_confirmation is disabled (default OFF)', function () {
+	// Set mock backup so backup guard passes
+	update_option( 'genisich_backup_latest', array(
+		'file'      => 'backup_test.zip',
+		'timestamp' => time() - 3600,
+	) );
+
+	// State 1: require_password_confirmation is OFF
+	update_option( 'genisich_settings', array(
+		'require_password_confirmation' => 0,
+	) );
+
+	$res = GENISICH_Task_Runner::run( 'clickjacking_protection', null );
+	// Should NOT require reauth when setting is OFF
+	return ( empty( $res['reauth_required'] ) );
+} );
+
+// Test 73: Re-Auth Settings: Destructive task strictly enforces password confirmation when setting is ON
+run_test( 'Re-Auth Settings: Destructive task strictly enforces password confirmation when require_password_confirmation is enabled', function () {
+	// Set mock backup so backup guard passes
+	update_option( 'genisich_backup_latest', array(
+		'file'      => 'backup_test.zip',
+		'timestamp' => time() - 3600,
+	) );
+
+	// State 2: require_password_confirmation is ON
+	update_option( 'genisich_settings', array(
+		'require_password_confirmation' => 1,
+	) );
+
+	// 1. Without reauth token -> MUST fail with reauth_required
+	$res_without_token = GENISICH_Task_Runner::run( 'clickjacking_protection', null );
+	if ( empty( $res_without_token['reauth_required'] ) ) {
+		return false;
+	}
+
+	// 2. With valid reauth token -> MUST succeed
+	$grant = GENISICH_Session_Manager::verify_password_and_grant_reauth( 'valid_admin_password' );
+	$valid_token = isset( $grant['reauth_token'] ) ? $grant['reauth_token'] : '';
+	$res_with_token = GENISICH_Task_Runner::run( 'clickjacking_protection', $valid_token );
+
+	// Reset setting to 0 (default)
+	update_option( 'genisich_settings', array(
+		'require_password_confirmation' => 0,
+	) );
+
+	return ( empty( $res_with_token['reauth_required'] ) );
+} );
+
+// ------------------------------------------------------------------
+// Test 74: Honest Statuses & Capability Guidance
+// ------------------------------------------------------------------
+run_test( 'Honest Statuses: Evaluates tasks across the 7 honest states and appends plugin capability guidance', function () {
+	require_once ABSPATH . 'includes/class-task.php';
+
+	// 1. Level A with run_callback -> needs_action (auto-fix available)
+	$task_auto = new GENISICH_Task( array(
+		'id'               => 'test_auto_task',
+		'title'            => 'Automated Test Task',
+		'automation_level' => 'A',
+		'sub_type'         => 'instant',
+		'run_callback'     => function () { return array( 'success' => true ); },
+		'status_callback'  => function () { return array( 'status' => 'pending', 'message' => 'Pending check' ); },
+	) );
+	$auto_data = $task_auto->to_array();
+	if ( 'needs_action' !== $auto_data['status'] ) return false;
+	if ( 'Needs Action (auto-fix available)' !== $auto_data['status_label'] ) return false;
+	if ( false === strpos( $auto_data['live_message'], 'What the plugin can do' ) ) return false;
+
+	// 2. Level B guided task -> needs_host_or_manual
+	$task_guided = new GENISICH_Task( array(
+		'id'               => 'test_guided_task',
+		'title'            => 'Guided Test Task',
+		'automation_level' => 'B',
+		'sub_type'         => 'guided',
+		'guide_data'       => array( 'link' => 'https://example.com' ),
+		'status_callback'  => function () { return array( 'status' => 'attention', 'message' => 'Manual review required' ); },
+	) );
+	$guided_data = $task_guided->to_array();
+	if ( 'needs_host_or_manual' !== $guided_data['status'] ) return false;
+	if ( 'Needs Host or Manual' !== $guided_data['status_label'] ) return false;
+	if ( false === strpos( $guided_data['live_message'], 'What the plugin can do' ) ) return false;
+
+	// 3. Informational Level D task -> informational
+	$task_info = new GENISICH_Task( array(
+		'id'               => 'test_info_task',
+		'title'            => 'Informational Test Task',
+		'automation_level' => 'D',
+		'sub_type'         => 'report',
+		'status_callback'  => function () { return array( 'status' => 'attention', 'message' => 'Report generated' ); },
+	) );
+	$info_data = $task_info->to_array();
+	if ( 'informational' !== $info_data['status'] ) return false;
+	if ( 'Informational' !== $info_data['status_label'] ) return false;
+
+	// 4. Not applicable task
+	$task_na = new GENISICH_Task( array(
+		'id'               => 'test_na_task',
+		'title'            => 'NA Test Task',
+		'automation_level' => 'A',
+		'sub_type'         => 'instant',
+		'status_callback'  => function () { return array( 'status' => 'not_applicable', 'is_na' => true, 'message' => 'Not applicable on this OS' ); },
+	) );
+	$na_data = $task_na->to_array();
+	if ( 'not_applicable' !== $na_data['status'] ) return false;
+	if ( 'Not Applicable in this environment' !== $na_data['status_label'] ) return false;
+
+	// 5. Done & Verified
+	$task_done = new GENISICH_Task( array(
+		'id'               => 'test_done_task',
+		'title'            => 'Done Test Task',
+		'automation_level' => 'A',
+		'sub_type'         => 'instant',
+		'status_callback'  => function () { return array( 'status' => 'done', 'message' => 'Directive verified' ); },
+	) );
+	$done_data = $task_done->to_array();
+	if ( 'done' !== $done_data['status'] ) return false;
+	if ( 'Done & Verified' !== $done_data['status_label'] ) return false;
+
+	// 6. Applied, Not Verified
+	$task_unverified = new GENISICH_Task( array(
+		'id'               => 'test_unverified_task',
+		'title'            => 'Unverified Test Task',
+		'automation_level' => 'A',
+		'sub_type'         => 'writes_files',
+		'status_callback'  => function () { return array( 'status' => 'applied_unverified', 'message' => 'Rule written' ); },
+	) );
+	$unverified_data = $task_unverified->to_array();
+	if ( 'applied_unverified' !== $unverified_data['status'] ) return false;
+	if ( 'Applied, Not Verified' !== $unverified_data['status_label'] ) return false;
+
+	// 7. Failed task
+	$task_failed = new GENISICH_Task( array(
+		'id'               => 'test_failed_task',
+		'title'            => 'Failed Test Task',
+		'automation_level' => 'A',
+		'sub_type'         => 'instant',
+		'status_callback'  => function () { return array( 'status' => 'failed', 'message' => 'Disk full error' ); },
+	) );
+	$failed_data = $task_failed->to_array();
+	if ( 'failed' !== $failed_data['status'] ) return false;
+	if ( 'Failed' !== $failed_data['status_label'] ) return false;
+
+	return true;
+} );
+
+// ------------------------------------------------------------------
+// Test 75: Environment Sensitivity (TLS and SPF/DMARC)
+// ------------------------------------------------------------------
+run_test( 'Environment Sensitivity: Treats .local, localhost, and non-HTTPS sites as Not applicable for TLS and SPF/DMARC checks', function () {
+	require_once ABSPATH . 'includes/class-scanner.php';
+
+	// The mock environment in test-suite has home_url() returning 'http://example.org' (HTTP, no SSL)
+	$tls_check = GENISICH_Scanner::check_tls_and_cert_depth( true );
+	if ( 'not_applicable' !== $tls_check['status'] || empty( $tls_check['is_na'] ) ) {
+		return false;
+	}
+	if ( false === strpos( $tls_check['message'], 'Not applicable in local or non-HTTPS environment' ) ) {
+		return false;
+	}
+
+	$email_check = GENISICH_Scanner::check_domain_email_auth( true );
+	if ( 'not_applicable' !== $email_check['status'] || empty( $email_check['is_na'] ) ) {
+		return false;
+	}
+	if ( false === strpos( $email_check['message'], 'Not applicable in local or non-HTTPS environment' ) ) {
+		return false;
+	}
+
+	return true;
+} );
+
+// ------------------------------------------------------------------
+// Test 76: Level B Verification for Child Theme and 2FA
+// ------------------------------------------------------------------
+run_test( 'Task Levels: Verifies Child Theme Setup and 2FA tasks are strictly Level B (Guided) with automated execution disabled', function () {
+	require_once ABSPATH . 'includes/class-task-registry.php';
+	$registry = GENISICH_Task_Registry::get_instance();
+
+	$child_theme_task = $registry->get( 'scaffold_child_theme' );
+	if ( ! $child_theme_task ) return false;
+	if ( 'B' !== $child_theme_task->automation_level ) return false;
+	if ( 'guided' !== $child_theme_task->sub_type ) return false;
+	$child_arr = $child_theme_task->to_array();
+	if ( ! empty( $child_arr['can_apply_automated'] ) ) return false;
+
+	$two_factor_task = $registry->get( 'two_factor_auth' );
+	if ( ! $two_factor_task ) return false;
+	if ( 'B' !== $two_factor_task->automation_level ) return false;
+	if ( 'guided' !== $two_factor_task->sub_type ) return false;
+	$two_factor_arr = $two_factor_task->to_array();
+	if ( ! empty( $two_factor_arr['can_apply_automated'] ) ) return false;
+
+	return true;
 } );
 
 echo "\n=======================================================\n";

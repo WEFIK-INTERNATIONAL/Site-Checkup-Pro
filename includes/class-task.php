@@ -258,10 +258,11 @@ class GENISICH_Task {
 		$has_nginx_tier1   = class_exists( 'GENISICH_Htaccess_Manager' ) ? GENISICH_Htaccess_Manager::has_nginx_tier1() : false;
 		$has_nginx_tier2   = class_exists( 'GENISICH_Htaccess_Manager' ) ? GENISICH_Htaccess_Manager::has_nginx_tier2() : false;
 
-		$can_apply_automated = true;
+		$is_level_a = ( 'A' === $this->automation_level && is_callable( $this->run_callback ) );
+		$can_apply_automated = $is_level_a;
 		if ( ! $supports_htaccess && ! empty( $this->nginx_snippet ) ) {
 			if ( $has_nginx_tier1 || $has_nginx_tier2 ) {
-				$can_apply_automated = true;
+				$can_apply_automated = $is_level_a;
 				$is_na               = false;
 			} else {
 				$can_apply_automated = false;
@@ -270,7 +271,7 @@ class GENISICH_Task {
 					$live_message = __( 'Cannot be applied automatically on this hosting setup — manual step required.', 'genioussonu-site-checkup' );
 				}
 				if ( 'not_applicable' === $status || 'pending' === $status ) {
-					$status = ( $db_obj && in_array( $db_obj->status, array( 'done', 'applied_unverified' ), true ) ) ? $db_obj->status : 'pending';
+					$status = ( $db_obj && in_array( $db_obj->status, array( 'done', 'applied_unverified' ), true ) ) ? $db_obj->status : 'needs_host_or_manual';
 				}
 			}
 		}
@@ -282,9 +283,58 @@ class GENISICH_Task {
 
 		// Overdue reminder check (e.g. 15-day credential rotation or 6-month GSC review)
 		if ( $next_reminder_at && strtotime( $next_reminder_at ) <= time() ) {
-			$status = 'attention';
+			$status = 'needs_action';
 			/* translators: %s: due date/time string */
 			$live_message = sprintf( __( 'Overdue reminder: scheduled review was due on %s.', 'genioussonu-site-checkup' ), $next_reminder_at );
+		}
+
+		// Resolve into the 7 Honest Task Result States
+		$honest_status     = $status;
+		$status_label      = '';
+		$plugin_capability = '';
+
+		if ( $is_na || 'not_applicable' === $status ) {
+			$honest_status     = 'not_applicable';
+			$status_label      = __( 'Not Applicable in this environment', 'genioussonu-site-checkup' );
+			$plugin_capability = __( 'What the plugin can do: Not applicable in this environment (.local, localhost, or non-HTTPS).', 'genioussonu-site-checkup' );
+		} elseif ( 'failed' === $status || ( $db_obj && 'failed' === $db_obj->status && 'done' !== $status ) ) {
+			$honest_status     = 'failed';
+			$status_label      = __( 'Failed', 'genioussonu-site-checkup' );
+			$plugin_capability = __( 'What the plugin can do: Review the error details, resolve system permissions or host restrictions, and retry.', 'genioussonu-site-checkup' );
+		} elseif ( 'done' === $status ) {
+			$honest_status     = 'done';
+			$status_label      = __( 'Done & Verified', 'genioussonu-site-checkup' );
+			$plugin_capability = __( 'What the plugin can do: Active and verified; plugin continuously verifies live status.', 'genioussonu-site-checkup' );
+		} elseif ( 'applied_unverified' === $status ) {
+			$honest_status     = 'applied_unverified';
+			$status_label      = __( 'Applied, Not Verified', 'genioussonu-site-checkup' );
+			$plugin_capability = __( 'What the plugin can do: Directive applied; click Check Now to verify live HTTP response.', 'genioussonu-site-checkup' );
+		} elseif ( 'informational' === $status || 'D' === $this->automation_level || 'report' === $this->sub_type || ! empty( $live['is_info_only'] ) ) {
+			$honest_status     = 'informational';
+			$status_label      = __( 'Informational', 'genioussonu-site-checkup' );
+			$plugin_capability = __( 'What the plugin can do: Informational audit report providing visibility without modifying site files.', 'genioussonu-site-checkup' );
+		} elseif ( $can_apply_automated ) {
+			$honest_status     = 'needs_action';
+			$status_label      = __( 'Needs Action (auto-fix available)', 'genioussonu-site-checkup' );
+			$plugin_capability = __( 'What the plugin can do: Automated fix available — click Run to apply and verify safely.', 'genioussonu-site-checkup' );
+		} else {
+			$honest_status     = 'needs_host_or_manual';
+			$status_label      = __( 'Needs Host or Manual', 'genioussonu-site-checkup' );
+			if ( ! $supports_htaccess && ! empty( $this->nginx_snippet ) && ! $has_nginx_tier1 && ! $has_nginx_tier2 ) {
+				$plugin_capability = __( 'What the plugin can do: Provides copy-ready Nginx server block snippet and live HTTP verification.', 'genioussonu-site-checkup' );
+			} elseif ( 'B' === $this->automation_level ) {
+				$plugin_capability = __( 'What the plugin can do: Provides guided step-by-step procedure and deep-links; plugin validates configuration status.', 'genioussonu-site-checkup' );
+			} else {
+				$plugin_capability = __( 'What the plugin can do: Manual SOP checklist tracking with audit notes and reminder alerts.', 'genioussonu-site-checkup' );
+			}
+		}
+
+		if ( ! empty( $live_message ) ) {
+			if ( false === stripos( $live_message, 'what the plugin can do' ) ) {
+				$live_message = rtrim( $live_message, '.' ) . '. ' . $plugin_capability;
+			}
+		} else {
+			$live_message = $plugin_capability;
 		}
 
 		$can_verify = ( 'writes_files' === $this->sub_type || ! empty( $this->nginx_snippet ) || in_array( $this->id, array( 'block_user_enumeration', 'hide_wordpress_fingerprint', 'security_headers_csp', 'security_txt_check', 'login_url_rename', 'disable_file_edit', 'wp_debug_display_check', 'vulnerability_database_check' ), true ) );
@@ -304,10 +354,11 @@ class GENISICH_Task {
 			'has_diff'            => $this->has_diff,
 			'guide_data'          => $this->guide_data,
 			'nginx_snippet'       => $this->nginx_snippet,
-			'status'              => $is_na ? 'not_applicable' : $status,
+			'status'              => $honest_status,
+			'status_label'        => $status_label,
 			'live_message'        => $live_message,
 			'live_data'           => $live_data,
-			'is_na'               => $is_na,
+			'is_na'               => ( 'not_applicable' === $honest_status ),
 			'last_run_at'         => $last_run_at,
 			'note'                => $note,
 			'next_reminder_at'    => $next_reminder_at,

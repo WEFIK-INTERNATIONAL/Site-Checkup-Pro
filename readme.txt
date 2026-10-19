@@ -131,12 +131,16 @@ Version 1.0 is optimized for single-site agency workflows. On Multisite installa
 == Changelog ==
 
 = 1.3.3 =
+* Fix: Remote WordPress.org changelog scanning for security updates with strict semantic version parsing and zero false findings on local fixtures.
+* Feature: Destructive action password confirmation setting toggle (default OFF) with full capability and nonce preservation.
+* Feature: Seven honest task result states (Done & Verified, Applied Not Verified, Needs Action, Needs Host or Manual, Informational, Not Applicable, Failed) with actionable plugin capability guidance on every task.
+* Fix: Environment sensitivity for TLS probe and SPF/DMARC checks to mark local (.local, localhost) and non-HTTPS sites as Not Applicable.
+* Fix: Guarded is_plugin_active calling context and established strict Level B guided status for 2FA and Child Theme Scaffolder.
 * Fix: Synchronize slug and text domain to genioussonu-site-checkup and prefix to genisich/GENISICH_ across entire codebase.
 * Security: In-memory atomic wp-config.php updates with zero disk backup persistence and local cryptographic salt generation.
 * Privacy: Independent per-source opt-in consent controls defaulting to off for all external API lookups.
-* Compliance: Scope admin notice management to plugin screens and protect core and security notices from suppression.
 * Compliance: Convert child theme scaffolding to Level-B guided documentation flow without executable PHP generation.
-* Compliance: Standardize file paths using wp_upload_dir(), site_url(), and rest_url() with index.php folder protection.
+
 
 = 1.3.2 =
 * Fix: Synchronized plugin text domain with WordPress.org review slug to eliminate TextDomainMismatch errors.

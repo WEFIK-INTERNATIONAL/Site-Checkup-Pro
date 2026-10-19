@@ -495,6 +495,7 @@
 		dom.settingIncidentEmail = document.getElementById('genisich-setting-incident-email');
 		dom.settingIncidentPhone = document.getElementById('genisich-setting-incident-phone');
 		dom.settingIncidentNotes = document.getElementById('genisich-setting-incident-notes');
+		dom.settingRequirePasswordConfirmation = document.getElementById('genisich-setting-require-password-confirmation');
 		dom.settingAgencyName = document.getElementById('genisich-setting-agency-name');
 		dom.settingsSaveStatus = document.getElementById('genisich-settings-save-status');
 
@@ -1649,7 +1650,7 @@
 
 		// 5. Sort
 		if (state.filterSort === 'status') {
-			const statusWeight = { failed: 1, attention: 2, applied_unverified: 3, pending: 4, done: 5, not_applicable: 6 };
+			const statusWeight = { failed: 1, needs_action: 2, attention: 2, needs_host_or_manual: 3, applied_unverified: 4, pending: 5, informational: 6, done: 7, not_applicable: 8 };
 			filtered = filtered.slice().sort((a, b) => (statusWeight[a.status] || 99) - (statusWeight[b.status] || 99));
 		} else if (state.filterSort === 'level') {
 			filtered = filtered.slice().sort((a, b) => (a.automation_level || '').localeCompare(b.automation_level || ''));
@@ -1794,20 +1795,29 @@
 		const rowClass = `genisich-task-row ${task.status === 'done' ? 'genisich-row-completed' : ''} ${isJustUpdated ? 'genisich-row-highlight' : ''}`;
 		const isManualNginx = !state.supportsHtaccess && task.nginx_snippet && !task.has_nginx_tier1 && !task.has_nginx_tier2 && task.status !== 'done';
 
-		let evidenceClass = '';
+		let evidenceClass = 'genisich-evidence-notice';
 		let evidenceIcon = 'dashicons-info';
-		if (task.status === 'attention') {
+		if (task.status === 'needs_action' || task.status === 'attention') {
 			evidenceClass = 'genisich-evidence-attention';
 			evidenceIcon = 'dashicons-warning';
+		} else if (task.status === 'needs_host_or_manual') {
+			evidenceClass = 'genisich-evidence-notice';
+			evidenceIcon = 'dashicons-admin-tools';
 		} else if (task.status === 'failed') {
 			evidenceClass = 'genisich-evidence-critical';
 			evidenceIcon = 'dashicons-dismiss';
 		} else if (task.status === 'applied_unverified') {
 			evidenceClass = 'genisich-evidence-unverified';
-			evidenceIcon = 'dashicons-info';
+			evidenceIcon = 'dashicons-warning';
 		} else if (task.status === 'done') {
 			evidenceClass = 'genisich-evidence-success';
 			evidenceIcon = 'dashicons-yes-alt';
+		} else if (task.status === 'informational') {
+			evidenceClass = 'genisich-evidence-notice';
+			evidenceIcon = 'dashicons-info';
+		} else if (task.status === 'not_applicable') {
+			evidenceClass = 'genisich-evidence-na';
+			evidenceIcon = 'dashicons-minus';
 		}
 
 		return `
@@ -1838,15 +1848,20 @@
 	function getStatusBadgeHtml(status) {
 		switch (status) {
 			case 'done':
-				return '<span class="genisich-status-chip genisich-status-done"><span class="dashicons dashicons-yes-alt" aria-hidden="true"></span> <span>Completed</span></span>';
+				return '<span class="genisich-status-chip genisich-status-done"><span class="dashicons dashicons-yes-alt" aria-hidden="true"></span> <span>Done &amp; Verified</span></span>';
 			case 'applied_unverified':
-				return '<span class="genisich-status-chip genisich-status-unverified" title="Directive applied to server/config, but independent HTTP check has not verified live response"><span class="dashicons dashicons-warning" aria-hidden="true"></span> <span>Unverified</span></span>';
+				return '<span class="genisich-status-chip genisich-status-unverified" title="Directive applied to server/config, but independent HTTP check has not verified live response"><span class="dashicons dashicons-warning" aria-hidden="true"></span> <span>Applied, Not Verified</span></span>';
+			case 'needs_action':
 			case 'attention':
-				return '<span class="genisich-status-chip genisich-status-attention"><span class="dashicons dashicons-flag" aria-hidden="true"></span> <span>Action Needed</span></span>';
+				return '<span class="genisich-status-chip genisich-status-attention"><span class="dashicons dashicons-controls-play" aria-hidden="true"></span> <span>Needs Action (auto-fix available)</span></span>';
+			case 'needs_host_or_manual':
+				return '<span class="genisich-status-chip genisich-status-host-manual"><span class="dashicons dashicons-admin-tools" aria-hidden="true"></span> <span>Needs Host or Manual</span></span>';
+			case 'informational':
+				return '<span class="genisich-status-chip genisich-status-info"><span class="dashicons dashicons-info" aria-hidden="true"></span> <span>Informational</span></span>';
 			case 'failed':
 				return '<span class="genisich-status-chip genisich-status-critical"><span class="dashicons dashicons-dismiss" aria-hidden="true"></span> <span>Failed</span></span>';
 			case 'not_applicable':
-				return '<span class="genisich-status-chip genisich-status-na"><span class="dashicons dashicons-minus" aria-hidden="true"></span> <span>Not Applicable</span></span>';
+				return '<span class="genisich-status-chip genisich-status-na"><span class="dashicons dashicons-minus" aria-hidden="true"></span> <span>Not Applicable in this environment</span></span>';
 			case 'pending':
 			default:
 				return '<span class="genisich-status-chip genisich-status-pending"><span class="dashicons dashicons-clock" aria-hidden="true"></span> <span>Pending</span></span>';
@@ -2830,6 +2845,14 @@
 	 * Re-authentication Modal Prompt
 	 */
 	function requireReauth(callback) {
+		// If password confirmation is disabled in settings (default OFF), proceed immediately without password modal
+		if (!state.settings || !state.settings.require_password_confirmation) {
+			if (typeof callback === 'function') {
+				callback('');
+			}
+			return;
+		}
+
 		const activeToken = getActiveReauthToken();
 		if (activeToken) {
 			if (typeof callback === 'function') {
@@ -3783,6 +3806,9 @@
 				if (dom.settingAgencyName) dom.settingAgencyName.value = s.agency_name || '';
 				if (dom.pageSettingAgencyName) dom.pageSettingAgencyName.value = s.agency_name || '';
 
+				if (dom.settingRequirePasswordConfirmation) dom.settingRequirePasswordConfirmation.checked = !!s.require_password_confirmation;
+				state.settings = s;
+
 				if (statusEl) statusEl.textContent = '';
 			}
 		} catch (e) {
@@ -3892,6 +3918,7 @@
 			if (dom.settingIncidentPhone) payload.incident_contact_phone = dom.settingIncidentPhone.value.trim();
 			if (dom.settingIncidentNotes) payload.incident_contact_notes = dom.settingIncidentNotes.value.trim();
 			if (dom.settingAgencyName) payload.agency_name = dom.settingAgencyName.value.trim();
+			if (dom.settingRequirePasswordConfirmation) payload.require_password_confirmation = dom.settingRequirePasswordConfirmation.checked ? 1 : 0;
 		}
 
 		try {

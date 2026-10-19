@@ -2726,6 +2726,18 @@ body.rtl .genisich-search-clear {
 	border-color: var(--genisich-border);
 }
 
+.genisich-status-chip.genisich-status-host-manual {
+	background: var(--genisich-surface-hover);
+	color: var(--genisich-text-primary);
+	border-color: var(--genisich-border-focus);
+}
+
+.genisich-status-chip.genisich-status-info {
+	background: var(--genisich-neutral-bg);
+	color: var(--genisich-primary);
+	border-color: var(--genisich-primary-light);
+}
+
 /* ==========================================================================
    Row Design & Action Cell with Overflow Menu
    ========================================================================== */

@@ -837,17 +837,20 @@ class GENISICH_Rest_Controller extends WP_REST_Controller {
 			return $nonce_check;
 		}
 
-		// Re-authentication check for state-changing login URL rename
-		$reauth_token = $request->get_header( 'X-GENISICH-Reauth' );
-		if ( ! $reauth_token ) {
-			$reauth_token = $request->get_param( 'reauth_token' );
-		}
-		if ( class_exists( 'GENISICH_Session_Manager' ) && ! GENISICH_Session_Manager::validate_reauth_token( $reauth_token ) ) {
-			return rest_ensure_response( array(
-				'success'         => false,
-				'reauth_required' => true,
-				'message'         => __( 'Administrator password confirmation is required before changing the login URL.', 'genioussonu-site-checkup' ),
-			) );
+		// Re-authentication check for state-changing login URL rename (when enabled in settings)
+		$settings = get_option( 'genisich_settings', array() );
+		if ( ! empty( $settings['require_password_confirmation'] ) ) {
+			$reauth_token = $request->get_header( 'X-GENISICH-Reauth' );
+			if ( ! $reauth_token ) {
+				$reauth_token = $request->get_param( 'reauth_token' );
+			}
+			if ( class_exists( 'GENISICH_Session_Manager' ) && ! GENISICH_Session_Manager::validate_reauth_token( $reauth_token ) ) {
+				return rest_ensure_response( array(
+					'success'         => false,
+					'reauth_required' => true,
+					'message'         => __( 'Administrator password confirmation is required before changing the login URL.', 'genioussonu-site-checkup' ),
+				) );
+			}
 		}
 
 		$slug    = $request->get_param( 'slug' );
@@ -882,17 +885,20 @@ class GENISICH_Rest_Controller extends WP_REST_Controller {
 			return $nonce_check;
 		}
 
-		// Re-authentication check for destructive plugin removal
-		$reauth_token = $request->get_header( 'X-GENISICH-Reauth' );
-		if ( ! $reauth_token ) {
-			$reauth_token = $request->get_param( 'reauth_token' );
-		}
-		if ( class_exists( 'GENISICH_Session_Manager' ) && ! GENISICH_Session_Manager::validate_reauth_token( $reauth_token ) ) {
-			return rest_ensure_response( array(
-				'success'         => false,
-				'reauth_required' => true,
-				'message'         => __( 'Administrator password confirmation is required before deleting plugins.', 'genioussonu-site-checkup' ),
-			) );
+		// Re-authentication check for destructive plugin removal (when enabled in settings)
+		$settings = get_option( 'genisich_settings', array() );
+		if ( ! empty( $settings['require_password_confirmation'] ) ) {
+			$reauth_token = $request->get_header( 'X-GENISICH-Reauth' );
+			if ( ! $reauth_token ) {
+				$reauth_token = $request->get_param( 'reauth_token' );
+			}
+			if ( class_exists( 'GENISICH_Session_Manager' ) && ! GENISICH_Session_Manager::validate_reauth_token( $reauth_token ) ) {
+				return rest_ensure_response( array(
+					'success'         => false,
+					'reauth_required' => true,
+					'message'         => __( 'Administrator password confirmation is required before deleting plugins.', 'genioussonu-site-checkup' ),
+				) );
+			}
 		}
 
 		$slug        = $request->get_param( 'slug' );
@@ -1311,6 +1317,7 @@ class GENISICH_Rest_Controller extends WP_REST_Controller {
 				'hosting_panel_has_token'   => ! empty( $settings['hosting_panel_key_enc'] ),
 				'hosting_panel_key_masked'  => ! empty( $settings['hosting_panel_key_enc'] ) ? '••••••••' : '',
 				'hosting_panel_optin'       => ! empty( $settings['hosting_panel_optin'] ),
+				'require_password_confirmation' => ! empty( $settings['require_password_confirmation'] ),
 				'supports_htaccess'         => class_exists( 'GENISICH_Htaccess_Manager' ) ? GENISICH_Htaccess_Manager::supports_htaccess() : false,
 				'has_nginx_tier1'           => class_exists( 'GENISICH_Htaccess_Manager' ) ? GENISICH_Htaccess_Manager::has_nginx_tier1() : false,
 				'has_nginx_tier2'           => class_exists( 'GENISICH_Htaccess_Manager' ) ? GENISICH_Htaccess_Manager::has_nginx_tier2() : false,
@@ -1348,6 +1355,7 @@ class GENISICH_Rest_Controller extends WP_REST_Controller {
 			'hosting_panel_type'     => function( $v ) { return sanitize_key( trim( (string) $v ) ); },
 			'hosting_panel_url'      => function( $v ) { return esc_url_raw( trim( (string) $v ) ); },
 			'hosting_panel_optin'    => function( $v ) { return ! empty( $v ) ? 1 : 0; },
+			'require_password_confirmation' => function( $v ) { return ! empty( $v ) ? 1 : 0; },
 		);
 
 		$params = $request->get_json_params();
