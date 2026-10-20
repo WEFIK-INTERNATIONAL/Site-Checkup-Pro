@@ -3,10 +3,13 @@
 [![License: GPL v2](https://img.shields.io/badge/License-GPL%20v2-blue.svg)](https://www.gnu.org/licenses/gpl-2.0.html)
 [![WordPress](https://img.shields.io/badge/WordPress-5.8%2B-blue)](https://wordpress.org)
 [![PHP](https://img.shields.io/badge/PHP-7.4%2B-purple)](https://php.net)
+[![WordPress.org](https://img.shields.io/wordpress/plugin/v/genioussonu-site-checkup?label=WordPress.org&logo=wordpress&color=21759b)](https://wordpress.org/plugins/genioussonu-site-checkup/)
 
 **GeniousSonu Site Checkup** is an SOP-driven security checklist and hardening orchestrator for WordPress, designed for agencies, maintenance providers, and developers. It translates complex security procedures into an actionable, audited dashboard with automated safe fixes, guided plugin bridges, recurring maintenance tracking, and executive client reports.
 
 Developed and maintained by **[SK Sahinur Islam](https://www.genioussonu.me/)**.
+
+**WordPress.org Plugin Directory:** [https://wordpress.org/plugins/genioussonu-site-checkup/](https://wordpress.org/plugins/genioussonu-site-checkup/)
 
 Official Plugin Homepage: [https://www.genioussonu.me/plugin/genioussonu-site-checkup/](https://www.genioussonu.me/plugin/genioussonu-site-checkup/)
 

@@ -4,14 +4,16 @@ on:
   push:
     tags:
       - 'v*'
-  workflow_dispatch:
+  # workflow_dispatch removed: deploys are tag-triggered only per Guideline 14.
 
 concurrency:
   group: deploy-${{ github.ref }}
   cancel-in-progress: false
 
 jobs:
-  # 1. Pre-Deployment Verification
+  # ============================================================================
+  # 1. Pre-Deployment Verification (bin/precheck hard gate)
+  # ============================================================================
   verify:
     name: Verify Release Quality & Version Alignment
     runs-on: ubuntu-latest
@@ -41,17 +43,19 @@ jobs:
       - name: "Hard-Gate: Run Automated Security Test Suite"
         run: php tests/test-suite.php
 
+      # bin/precheck runs all 8 gates including the Package Gate (builds the zip
+      # internally and validates top-level dir, dev-file exclusion, text domain,
+      # tag count, short description, and outbound-host coverage).
       - name: "Hard-Gate: Pre-Submission Verification Gate (bin/precheck)"
         run: bash bin/precheck
 
+  # ============================================================================
   # 2. Package & Publish Dual Distribution
+  # ============================================================================
   release:
     name: Package & Publish Dual Distribution
     needs: [ verify ]
     runs-on: ubuntu-latest
-    env:
-      SVN_USERNAME: ${{ secrets.SVN_USERNAME }}
-      SVN_PASSWORD: ${{ secrets.SVN_PASSWORD }}
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
@@ -63,8 +67,7 @@ jobs:
           tools: wp-cli
 
       - name: Compile Translation Template (POT)
-        run: |
-          php bin/make-pot.php
+        run: php bin/make-pot.php
 
       - name: Extract Clean Version String
         id: get_version
@@ -74,7 +77,6 @@ jobs:
           echo "Target version: ${VERSION}"
 
       - name: Extract Changelog from readme.txt
-        id: extract_changelog
         run: |
           php -r '
             $readme = file_get_contents("readme.txt");
@@ -88,7 +90,9 @@ jobs:
             file_put_contents("/tmp/release_notes.txt", $changelog);
           '
 
-      # Build Dual Distribution Targets (WP.org Guideline 8 Compliance)
+      # Build Dual Distribution Targets (Guideline 8 Compliance)
+      # - genioussonu-site-checkup.zip (= wporg build, canonical)
+      # - genioussonu-site-checkup-selfhosted.zip (includes update checker)
       - name: Build Dual Release Packages
         run: |
           chmod +x bin/build-release.sh
@@ -108,19 +112,30 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
-      # 3. WordPress.org SVN Deploy (WP.org Guidelines 8, 14 & 15 Compliance)
-      # - Guideline 8: Deploys the stripped WP.org target (zero self-hosted update checkers).
-      # - Guideline 14: Triggered strictly on git tags (v*), never on routine main commits or readme tweaks.
-      # - Guideline 15: 10up action commits atomically to both /tags/{version}/ and /trunk/ in one operation,
-      #   guaranteeing trunk/readme.txt reflects the current version simultaneously.
-      - name: Deploy to WordPress.org SVN Repository (Stripped Guideline 8 Build)
-        if: env.SVN_PASSWORD != ''
+      # ========================================================================
+      # 3. WordPress.org SVN Deploy (Guidelines 8, 14 & 15)
+      #
+      # - Guideline 8:  Deploys build/wporg/ (stripped: no update-checker,
+      #                 no class-nginx-tier2.php, no dev/agent files).
+      # - Guideline 14: This step fires ONLY on tag pushes (v*) — never on
+      #                 routine main commits or readme-only tweaks.
+      # - Guideline 15: 10up/action-wordpress-plugin-deploy commits atomically
+      #                 to both /trunk/ and /tags/{version}/ in one SVN operation.
+      #
+      # Secrets required (set in GitHub → Settings → Secrets → Actions):
+      #   SVN_USERNAME  — your WordPress.org username (genioussonu)
+      #   SVN_PASSWORD  — your WordPress.org account password
+      #
+      # dry-run: true  — safe for first test run; set to false when ready to publish.
+      # ========================================================================
+      - name: Deploy to WordPress.org SVN Repository (Guideline 8 Stripped Build)
         uses: 10up/action-wordpress-plugin-deploy@stable
         with:
           generate-zip: false
+          dry-run: true
         env:
           SVN_USERNAME: ${{ secrets.SVN_USERNAME }}
           SVN_PASSWORD: ${{ secrets.SVN_PASSWORD }}
           SLUG: genioussonu-site-checkup
-          BUILD_DIR: 'build/wporg/genioussonu-site-checkup'
-          ASSETS_DIR: 'media'
+          BUILD_DIR: build/wporg/genioussonu-site-checkup
+          ASSETS_DIR: media

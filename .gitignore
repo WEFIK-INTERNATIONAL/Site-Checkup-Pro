@@ -1,4 +1,5 @@
 # Build and distribution artifacts
+svn-staging/
 build/
 genioussonu-site-checkup-*.zip
 genioussonu-site-checkup-*.zip
