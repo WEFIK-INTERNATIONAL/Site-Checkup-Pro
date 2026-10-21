@@ -29,3 +29,4 @@ README.md
 RELEASING.md
 .wordpress-org/
 .agents/
+.markdownlint*

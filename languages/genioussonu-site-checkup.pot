@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: GeniousSonu Site Checkup 1.0.0\n"
 "Report-Msgid-Bugs-To: https://github.com/GeniousSonu/Site-Checkup-Pro/issues\n"
-"POT-Creation-Date: 2026-10-15 11:35+0000\n"
+"POT-Creation-Date: 2026-10-21 07:55+0000\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
@@ -14,16 +14,16 @@ msgstr ""
 "X-Generator: GeniousSonu Site Checkup POT Generator\n"
 "X-Domain: genioussonu-site-checkup\n"
 
-#: admin/views/dashboard.php:732
+#: admin/views/dashboard.php:794
 msgid " to your wp-config.php to immediately restore the standard /wp-login.php."
 msgstr ""
 
-#: includes/class-vulnerability-checker.php:218
-msgid "%1$d extension(s) evaluated locally via changelog intelligence. Outbound CVE lookups (Patchstack & GitHub Security Advisories) require explicit user opt-in consent per WordPress.org Guideline 7. Enable \"Allow Outbound Vulnerability Intelligence\" in Settings. (%2$d unverified/custom items)"
+#: includes/class-vulnerability-checker.php:224
+msgid "%1$d extension(s) evaluated. Outbound CVE lookups (Patchstack & GitHub Security Advisories) require explicit user opt-in consent per WordPress.org Guideline 7. Enable \"Allow Outbound Vulnerability Intelligence\" in Settings. (%2$d unverified/custom items)"
 msgstr ""
 
-#: includes/class-vulnerability-checker.php:225
-msgid "%1$d extension(s) scanned via GitHub Advisories & changelog intelligence. Supply an optional Patchstack API key in Settings for dual-database cross-referencing. (%2$d unverified/custom items)"
+#: includes/class-vulnerability-checker.php:231
+msgid "%1$d extension(s) scanned via opted-in vulnerability feeds. Supply an optional Patchstack API key in Settings for dual-database cross-referencing. (%2$d unverified/custom items)"
 msgstr ""
 
 #: includes/class-task-registry.php:402
@@ -54,7 +54,7 @@ msgstr ""
 msgid "%d mu-plugin(s) active and verified against baseline."
 msgstr ""
 
-#: includes/class-scanner.php:602
+#: includes/class-scanner.php:621
 msgid "%d permission anomaly(s) detected across monitored files and directories."
 msgstr ""
 
@@ -66,16 +66,16 @@ msgstr ""
 msgid "%d serialized database row(s) contain hardcoded domain URLs. Standard SQL export/import will corrupt these strings."
 msgstr ""
 
-#: admin/views/dashboard.php:315
+#: admin/views/dashboard.php:328
 msgid ".htaccess rules supported"
 msgstr ""
 
-#: admin/views/dashboard.php:292
+#: admin/views/dashboard.php:304
 msgid "0 of 0 tasks active"
 msgstr ""
 
 #: includes/class-child-theme.php:73
-msgid "1. Create a directory named \"wp-content/themes/%s/\"."
+msgid "1. Create a directory named \"%s\" inside your themes directory."
 msgstr ""
 
 #: admin/views/modal-diff.php:33
@@ -86,7 +86,7 @@ msgstr ""
 msgid "100% reversible via One-Click Undo or .bak restore"
 msgstr ""
 
-#: admin/views/dashboard.php:394
+#: admin/views/dashboard.php:409
 msgid "15-day reviews & lockouts active"
 msgstr ""
 
@@ -122,7 +122,7 @@ msgstr ""
 msgid "?ver= parameters removed from scripts and styles."
 msgstr ""
 
-#: includes/class-security-txt.php:89
+#: includes/class-security-txt.php:97
 msgid "A /.well-known/security.txt file exists but does not contain a valid Contact: directive."
 msgstr ""
 
@@ -130,7 +130,7 @@ msgstr ""
 msgid "A text editor backup of wp-config.php is publicly served without PHP interpretation."
 msgstr ""
 
-#: includes/class-task-runner.php:103
+#: includes/class-task-runner.php:104
 msgid "A verified backup taken within the last 48 hours is required before running this file-modifying task."
 msgstr ""
 
@@ -138,7 +138,7 @@ msgstr ""
 msgid "API Token / Secret Key"
 msgstr ""
 
-#: admin/views/dashboard.php:1264
+#: admin/views/dashboard.php:1326
 msgid "API Token / Secret Key (Stored Encrypted)"
 msgstr ""
 
@@ -150,7 +150,7 @@ msgstr ""
 msgid "Absolute URL inside serialized postmeta"
 msgstr ""
 
-#: rest-api/class-rest-controller.php:686
+#: rest-api/class-rest-controller.php:681
 msgid "Access denied."
 msgstr ""
 
@@ -158,18 +158,18 @@ msgstr ""
 msgid "Account temporarily protected due to suspicious activity. Please wait %d minute(s)."
 msgstr ""
 
-#: admin/views/dashboard.php:883
+#: admin/views/dashboard.php:945
 msgid "Across all routes"
 msgstr ""
 
-#: admin/views/dashboard.php:658
-#: admin/views/dashboard.php:840
+#: admin/views/dashboard.php:695
+#: admin/views/dashboard.php:902
 #: admin/views/modal-sessions.php:48
 #: admin/views/modal-app-passwords.php:47
 msgid "Action"
 msgstr ""
 
-#: admin/views/dashboard.php:642
+#: admin/views/dashboard.php:671
 msgid "Action Needed"
 msgstr ""
 
@@ -177,8 +177,8 @@ msgstr ""
 msgid "Activate Custom Login URL"
 msgstr ""
 
-#: admin/views/dashboard.php:704
-#: includes/class-scanner.php:416
+#: admin/views/dashboard.php:766
+#: includes/class-scanner.php:425
 msgid "Active"
 msgstr ""
 
@@ -186,11 +186,11 @@ msgstr ""
 msgid "Active & Verified"
 msgstr ""
 
-#: admin/views/dashboard.php:566
+#: admin/views/dashboard.php:582
 msgid "Active (/%s/)"
 msgstr ""
 
-#: admin/views/dashboard.php:685
+#: admin/views/dashboard.php:747
 msgid "Active Modules"
 msgstr ""
 
@@ -206,7 +206,7 @@ msgstr ""
 msgid "Active User Sessions"
 msgstr ""
 
-#: admin/views/dashboard.php:743
+#: admin/views/dashboard.php:805
 msgid "Active User Sessions Management"
 msgstr ""
 
@@ -227,14 +227,14 @@ msgid "Active security plugin(s) (%s) may already manage XML-RPC restrictions. D
 msgstr ""
 
 #: includes/class-child-theme.php:65
-msgid "Active theme \"%1$s\" is not a child theme. To preserve modifications during updates: 1) Create folder wp-content/themes/%2$s/, 2) Add style.css with \"Template: %1$s\", 3) Enqueue styles in functions.php, 4) Activate in Appearance &rarr; Themes. See the <a href=\"%3$s\" target=\"_blank\" rel=\"noopener noreferrer\">WordPress Child Themes Handbook</a>."
+msgid "Active theme \"%1$s\" is not a child theme. To preserve modifications during updates: 1) Create folder %2$s in your themes directory, 2) Add style.css with \"Template: %1$s\", 3) Enqueue styles in functions.php, 4) Activate in Appearance &rarr; Themes. See the <a href=\"%3$s\" target=\"_blank\" rel=\"noopener noreferrer\">WordPress Child Themes Handbook</a>."
 msgstr ""
 
 #: includes/class-enumeration-guard.php:88
 msgid "Active theme contains an author.php template (designed for public author profiles)."
 msgstr ""
 
-#: admin/views/dashboard.php:976
+#: admin/views/dashboard.php:1038
 msgid "Active top admin bar safety badge indicating server environment."
 msgstr ""
 
@@ -258,11 +258,11 @@ msgstr ""
 msgid "Administrator"
 msgstr ""
 
-#: admin/views/dashboard.php:801
+#: admin/views/dashboard.php:863
 msgid "Administrator & Database Baseline"
 msgstr ""
 
-#: rest-api/class-rest-controller.php:854
+#: rest-api/class-rest-controller.php:851
 msgid "Administrator password confirmation is required before changing the login URL."
 msgstr ""
 
@@ -270,24 +270,25 @@ msgstr ""
 msgid "Administrator password confirmation is required before deleting plugins."
 msgstr ""
 
-#: includes/class-task-runner.php:89
+#: includes/class-task-runner.php:90
 msgid "Administrator password confirmation is required before executing this destructive action."
 msgstr ""
 
-#: includes/class-task-runner.php:292
+#: includes/class-task-runner.php:294
 msgid "Administrator password confirmation is required before undoing destructive actions."
 msgstr ""
 
-#: admin/views/dashboard.php:149
+#: admin/views/dashboard.php:160
 msgid "Advanced"
 msgstr ""
 
-#: admin/views/dashboard.php:486
+#: admin/views/dashboard.php:502
+#: admin/views/dashboard.php:653
 msgid "Advanced Protection"
 msgstr ""
 
-#: admin/views/dashboard.php:1336
-#: admin/views/modal-settings.php:278
+#: admin/views/dashboard.php:1398
+#: admin/views/modal-settings.php:296
 msgid "Agency / Preparer Name (Client Reports)"
 msgstr ""
 
@@ -299,7 +300,7 @@ msgstr ""
 msgid "Aggregates changelogs and release notes for available plugin/theme updates and delivers a weekly intelligence digest via alerts and dashboard."
 msgstr ""
 
-#: admin/views/dashboard.php:1085
+#: admin/views/dashboard.php:1147
 msgid "Aggregating update transients..."
 msgstr ""
 
@@ -307,15 +308,15 @@ msgstr ""
 msgid "Alert: %1$d external exposure(s) detected out of %2$d paths probed."
 msgstr ""
 
-#: includes/class-vulnerability-checker.php:232
+#: includes/class-vulnerability-checker.php:238
 msgid "Alert: %d confirmed vulnerability advisory/range match detected across installed extensions!"
 msgstr ""
 
-#: admin/views/dashboard.php:920
+#: admin/views/dashboard.php:982
 msgid "All"
 msgstr ""
 
-#: includes/class-integrity-monitor.php:120
+#: includes/class-integrity-monitor.php:121
 msgid "All %d WordPress core files verified and matched official WordPress.org checksums."
 msgstr ""
 
@@ -323,7 +324,7 @@ msgstr ""
 msgid "All %d administrator accounts match the verified baseline."
 msgstr ""
 
-#: includes/class-plugin-integrity.php:478
+#: includes/class-plugin-integrity.php:468
 msgid "All %d installed public plugins are active and verified on WordPress.org."
 msgstr ""
 
@@ -335,23 +336,27 @@ msgstr ""
 msgid "All %d scheduled WP-Cron jobs running normally. No overdue or duplicate tasks found."
 msgstr ""
 
-#: includes/class-wp-config-manager.php:245
+#: includes/class-wp-config-manager.php:246
 msgid "All 8 WordPress security salts rotated successfully."
 msgstr ""
 
-#: admin/views/dashboard.php:167
+#: admin/views/dashboard.php:178
 msgid "All Checks"
 msgstr ""
 
-#: admin/views/dashboard.php:630
+#: admin/views/dashboard.php:659
 msgid "All Levels"
 msgstr ""
 
-#: admin/views/dashboard.php:638
+#: admin/views/dashboard.php:649
+msgid "All Sections"
+msgstr ""
+
+#: admin/views/dashboard.php:667
 msgid "All Statuses"
 msgstr ""
 
-#: admin/views/dashboard.php:1011
+#: admin/views/dashboard.php:1073
 msgid "All database passwords, salts, and secret credentials are strictly redacted."
 msgstr ""
 
@@ -367,7 +372,7 @@ msgstr ""
 msgid "All plugins and themes are up to date. Weekly changelog digest scheduled."
 msgstr ""
 
-#: admin/views/dashboard.php:1300
+#: admin/views/dashboard.php:1362
 #: admin/views/modal-settings.php:226
 msgid "Allow outbound alert dispatch to this webhook (Explicit Consent)"
 msgstr ""
@@ -388,7 +393,7 @@ msgstr ""
 msgid "Application Passwords Governance"
 msgstr ""
 
-#: admin/views/dashboard.php:767
+#: admin/views/dashboard.php:829
 msgid "Application Passwords Lockdown"
 msgstr ""
 
@@ -408,20 +413,21 @@ msgstr ""
 msgid "Application passwords allow external systems, scripts, and mobile apps to authenticate via the WordPress REST API without exposing your master account password. Stale or unused credentials should be revoked immediately."
 msgstr ""
 
-#: includes/class-vulnerability-checker.php:1506
-#: includes/class-vulnerability-checker.php:1722
+#: includes/class-vulnerability-checker.php:1634
+#: includes/class-vulnerability-checker.php:1869
 msgid "Applied & Verified"
 msgstr ""
 
-#: admin/views/dashboard.php:641
+#: admin/views/dashboard.php:670
 msgid "Applied (Unverified)"
 msgstr ""
 
-#: includes/class-vulnerability-checker.php:1682
+#: includes/class-task.php:310
+#: includes/class-vulnerability-checker.php:1829
 msgid "Applied, Not Verified"
 msgstr ""
 
-#: includes/class-vulnerability-checker.php:1654
+#: includes/class-vulnerability-checker.php:1801
 msgid "Applied, Not Verified: \"%1$s\" was updated to version %2$s, but live external vulnerability database re-verification was unreachable."
 msgstr ""
 
@@ -449,7 +455,7 @@ msgstr ""
 msgid "Audit & Govern Application Passwords"
 msgstr ""
 
-#: admin/views/dashboard.php:1030
+#: admin/views/dashboard.php:1092
 msgid "Audit Cron Jobs"
 msgstr ""
 
@@ -469,7 +475,7 @@ msgstr ""
 msgid "Audit Process"
 msgstr ""
 
-#: admin/views/dashboard.php:182
+#: admin/views/dashboard.php:193
 msgid "Audit Trail"
 msgstr ""
 
@@ -477,7 +483,7 @@ msgstr ""
 msgid "Audit all active application passwords across users, surface unused credentials, and revoke with re-authentication."
 msgstr ""
 
-#: admin/views/dashboard.php:579
+#: admin/views/dashboard.php:595
 msgid "Audit and destroy compromised user sessions across devices."
 msgstr ""
 
@@ -513,16 +519,16 @@ msgstr ""
 msgid "Audits php.ini to detect if dangerous execution functions (exec, shell_exec, system, passthru) are disabled and whether open_basedir is active."
 msgstr ""
 
-#: admin/views/dashboard.php:1272
+#: admin/views/dashboard.php:1334
 #: admin/views/modal-settings.php:199
 msgid "Authorize API Directive Application (Explicit Consent)"
 msgstr ""
 
-#: admin/views/dashboard.php:1274
+#: admin/views/dashboard.php:1336
 msgid "Authorizes GeniousSonu Site Checkup to transmit authenticated Nginx directive configurations to the specified control panel API endpoint. Token is never logged or exported."
 msgstr ""
 
-#: rest-api/class-rest-controller.php:755
+#: rest-api/class-rest-controller.php:750
 msgid "Automated Level A and guided Level B tasks cannot be manually marked done. They must be executed or verified through their respective procedures."
 msgstr ""
 
@@ -530,7 +536,7 @@ msgstr ""
 msgid "Automated ZIP Protection Active:"
 msgstr ""
 
-#: includes/class-vulnerability-checker.php:1408
+#: includes/class-vulnerability-checker.php:1536
 msgid "Automated external search finding. Requires manual verification before applying remediations."
 msgstr ""
 
@@ -562,7 +568,7 @@ msgstr ""
 msgid "BackWPup is active. Please verify a recent backup has run."
 msgstr ""
 
-#: admin/views/dashboard.php:357
+#: admin/views/dashboard.php:371
 msgid "Backup > 48h required"
 msgstr ""
 
@@ -578,7 +584,7 @@ msgstr ""
 msgid "Backup Requirement"
 msgstr ""
 
-#: admin/views/dashboard.php:337
+#: admin/views/dashboard.php:351
 msgid "Backup Safety Gate"
 msgstr ""
 
@@ -586,7 +592,7 @@ msgstr ""
 msgid "Baseline initialized with %d recognized administrator(s)."
 msgstr ""
 
-#: rest-api/class-rest-controller.php:829
+#: rest-api/class-rest-controller.php:824
 msgid "Baseline updated successfully."
 msgstr ""
 
@@ -594,16 +600,19 @@ msgstr ""
 msgid "Before deletion, the entire plugin directory will be archived into a compressed ZIP file under wp-content/uploads/genisich-backups/plugins/. You can undo and restore the plugin anytime."
 msgstr ""
 
-#: includes/class-htaccess-manager.php:141
 #: includes/class-task-registry.php:1639
 msgid "Block PHP Execution in /wp-content/uploads/"
+msgstr ""
+
+#: includes/class-htaccess-manager.php:147
+msgid "Block PHP Execution in Uploads Directory"
 msgstr ""
 
 #: includes/class-task-registry.php:1501
 msgid "Block User & Author Enumeration"
 msgstr ""
 
-#: includes/class-htaccess-manager.php:127
+#: includes/class-htaccess-manager.php:133
 msgid "Block XML-RPC Access via Web Server"
 msgstr ""
 
@@ -647,7 +656,11 @@ msgstr ""
 msgid "Buffers and sanitizes promotional plugin notices while never suppressing WordPress core updates or security warnings."
 msgstr ""
 
-#: admin/views/dashboard.php:1191
+#: admin/views/dashboard.php:1461
+msgid "Bulk actions and progress"
+msgstr ""
+
+#: admin/views/dashboard.php:1253
 msgid "CISA Access / Proxy Token (Optional)"
 msgstr ""
 
@@ -659,7 +672,7 @@ msgstr ""
 msgid "CISA KEV Catalog (Actively Exploited in the Wild)"
 msgstr ""
 
-#: admin/views/dashboard.php:1184
+#: admin/views/dashboard.php:1246
 msgid "CISA KEV Catalog (Actively Exploited)"
 msgstr ""
 
@@ -671,15 +684,15 @@ msgstr ""
 msgid "CSP enabled in settings, but live HTTP header could not be verified on front-end."
 msgstr ""
 
-#: rest-api/class-rest-controller.php:1153
+#: rest-api/class-rest-controller.php:1152
 msgid "CSP report payload exceeds 10KB size limit."
 msgstr ""
 
-#: admin/views/dashboard.php:370
+#: admin/views/dashboard.php:385
 msgid "Cadence & Defense"
 msgstr ""
 
-#: admin/views/dashboard.php:249
+#: admin/views/dashboard.php:260
 msgid "Calculating verified standard operating procedures across all 6 hardening domains..."
 msgstr ""
 
@@ -689,7 +702,7 @@ msgstr ""
 #: admin/views/modal-backup.php:68
 #: admin/views/modal-reauth.php:57
 #: admin/views/modal-confirm.php:42
-#: admin/views/modal-settings.php:289
+#: admin/views/modal-settings.php:307
 #: admin/views/modal-note.php:69
 msgid "Cancel"
 msgstr ""
@@ -698,9 +711,9 @@ msgstr ""
 msgid "Cannot activate built-in login renamer: conflicting security plugin detected (%s). Please use that plugin to manage login URLs."
 msgstr ""
 
-#: includes/class-htaccess-manager.php:406
-#: includes/class-htaccess-manager.php:549
-#: includes/class-task.php:270
+#: includes/class-htaccess-manager.php:412
+#: includes/class-htaccess-manager.php:560
+#: includes/class-task.php:271
 #: includes/class-task-registry.php:881
 #: includes/class-task-registry.php:922
 #: includes/class-task-registry.php:963
@@ -714,11 +727,11 @@ msgstr ""
 msgid "Cannot be applied automatically on this hosting setup — manual step required."
 msgstr ""
 
-#: includes/class-plugin-integrity.php:299
+#: includes/class-plugin-integrity.php:293
 msgid "Cannot resolve plugins directory."
 msgstr ""
 
-#: admin/views/dashboard.php:892
+#: admin/views/dashboard.php:954
 msgid "Capability gated"
 msgstr ""
 
@@ -730,11 +743,11 @@ msgstr ""
 msgid "Change WordPress Login URL"
 msgstr ""
 
-#: admin/views/dashboard.php:1394
+#: admin/views/dashboard.php:1512
 msgid "Changelog"
 msgstr ""
 
-#: rest-api/class-rest-controller.php:1692
+#: rest-api/class-rest-controller.php:1693
 msgid "Changelog Digest component missing."
 msgstr ""
 
@@ -743,7 +756,11 @@ msgstr ""
 msgid "Changelog Digest component not loaded."
 msgstr ""
 
-#: admin/views/dashboard.php:656
+#: includes/class-vulnerability-checker.php:1646
+msgid "Changelog mentions an available security update (Informational)."
+msgstr ""
+
+#: admin/views/dashboard.php:693
 msgid "Check / Procedure"
 msgstr ""
 
@@ -767,11 +784,11 @@ msgstr ""
 msgid "Checks whether database tables use the default \"wp_\" prefix or a custom prefix to resist automated SQL injection scripts."
 msgstr ""
 
-#: admin/views/dashboard.php:403
+#: admin/views/dashboard.php:419
 msgid "Checkup Categories"
 msgstr ""
 
-#: admin/views/dashboard.php:127
+#: admin/views/dashboard.php:138
 msgid "Checkup Tasks"
 msgstr ""
 
@@ -791,12 +808,16 @@ msgstr ""
 msgid "Child theme is active: \"%1$s\" (Parent: %2$s)."
 msgstr ""
 
-#: admin/views/dashboard.php:829
+#: admin/views/dashboard.php:891
 msgid "Chronological record of automated hardening procedures, configuration changes, and check executions."
 msgstr ""
 
-#: admin/views/dashboard.php:1049
+#: admin/views/dashboard.php:1111
 msgid "Clean Up Bloat (Level B)"
+msgstr ""
+
+#: admin/views/dashboard.php:642
+msgid "Clear search query"
 msgstr ""
 
 #: admin/views/modal-note.php:42
@@ -807,11 +828,11 @@ msgstr ""
 msgid "Clickjacking Protection (X-Frame-Options)"
 msgstr ""
 
-#: includes/class-htaccess-manager.php:52
+#: includes/class-htaccess-manager.php:58
 msgid "Clickjacking Protection (X-Frame-Options: SAMEORIGIN)"
 msgstr ""
 
-#: admin/views/dashboard.php:197
+#: admin/views/dashboard.php:208
 #: admin/class-admin-menu.php:102
 msgid "Client Report"
 msgstr ""
@@ -820,7 +841,7 @@ msgstr ""
 msgid "Client SOP Coverage Report"
 msgstr ""
 
-#: admin/views/dashboard.php:587
+#: admin/views/dashboard.php:603
 msgid "Client Security Report"
 msgstr ""
 
@@ -840,6 +861,10 @@ msgstr ""
 msgid "Close"
 msgstr ""
 
+#: admin/views/dashboard.php:1448
+msgid "Close details drawer"
+msgstr ""
+
 #: admin/views/modal-backup.php:26
 #: admin/views/modal-confirm.php:27
 #: admin/views/modal-nginx.php:26
@@ -851,11 +876,11 @@ msgstr ""
 msgid "Close settings dialog"
 msgstr ""
 
-#: includes/class-vulnerability-checker.php:1298
+#: includes/class-vulnerability-checker.php:1426
 msgid "Closed by WordPress.org security or guideline enforcement."
 msgstr ""
 
-#: includes/class-vulnerability-checker.php:1296
+#: includes/class-vulnerability-checker.php:1424
 msgid "Closed on WordPress.org on %s."
 msgstr ""
 
@@ -867,7 +892,7 @@ msgstr ""
 msgid "Closure with capability/auth verification check"
 msgstr ""
 
-#: admin/views/dashboard.php:1253
+#: admin/views/dashboard.php:1315
 #: admin/views/modal-settings.php:176
 msgid "CloudPanel (v2 API)"
 msgstr ""
@@ -880,23 +905,23 @@ msgstr ""
 msgid "Compares local WordPress core files against official WordPress.org release checksums (strictly excluding wp-content)."
 msgstr ""
 
-#: includes/class-htaccess-manager.php:667
+#: includes/class-htaccess-manager.php:678
 msgid "Compatibility Warning: %1$d existing PHP file(s) found in /uploads/ (%2$s). Blocking execution may break plugins relying on these scripts."
 msgstr ""
 
-#: admin/views/dashboard.php:866
+#: admin/views/dashboard.php:928
 msgid "Complete discovery and authorization inspection of all registered REST endpoints across core, active plugins, and themes."
 msgstr ""
 
-#: admin/views/dashboard.php:640
+#: admin/views/dashboard.php:669
 msgid "Completed"
 msgstr ""
 
-#: includes/class-vulnerability-checker.php:399
+#: includes/class-vulnerability-checker.php:405
 msgid "Component closed on WordPress.org: %s"
 msgstr ""
 
-#: rest-api/class-rest-controller.php:1514
+#: rest-api/class-rest-controller.php:1515
 msgid "Component slug is required."
 msgstr ""
 
@@ -904,7 +929,7 @@ msgstr ""
 msgid "Conducts safe, non-destructive loopback HTTP probes against the site origin to detect exposed sensitive files, version disclosures, backup artifacts, and debug logs."
 msgstr ""
 
-#: admin/views/dashboard.php:572
+#: admin/views/dashboard.php:588
 msgid "Configure"
 msgstr ""
 
@@ -912,7 +937,7 @@ msgstr ""
 msgid "Configure 2FA"
 msgstr ""
 
-#: admin/views/dashboard.php:49
+#: admin/views/dashboard.php:63
 msgid "Configure API keys and incident response contacts"
 msgstr ""
 
@@ -924,7 +949,7 @@ msgstr ""
 msgid "Configure opt-in external intelligence sources to cross-reference installed plugins and themes against active CVE advisories. All API keys and tokens are encrypted at rest using HKDF-derived keys and never logged. Outbound queries require explicit opt-in per WordPress.org Guideline 7."
 msgstr ""
 
-#: admin/views/dashboard.php:1106
+#: admin/views/dashboard.php:1168
 msgid "Configure security incident notifications, third-party intelligence API keys, and audit retention."
 msgstr ""
 
@@ -944,7 +969,7 @@ msgstr ""
 msgid "Confirm Administrator Password"
 msgstr ""
 
-#: admin/views/dashboard.php:44
+#: admin/views/dashboard.php:58
 msgid "Confirm Backup"
 msgstr ""
 
@@ -956,7 +981,7 @@ msgstr ""
 msgid "Confirm Safe Plugin Removal"
 msgstr ""
 
-#: admin/views/dashboard.php:43
+#: admin/views/dashboard.php:57
 msgid "Confirm that a host/cPanel backup was verified within 48h"
 msgstr ""
 
@@ -984,11 +1009,11 @@ msgstr ""
 msgid "Contact Person / Role"
 msgstr ""
 
-#: admin/views/dashboard.php:785
+#: admin/views/dashboard.php:847
 msgid "Content Security Policy (CSP) Violations"
 msgstr ""
 
-#: includes/class-htaccess-manager.php:231
+#: includes/class-htaccess-manager.php:237
 #: includes/class-task-registry.php:1800
 msgid "Content-Security-Policy (Report-Only Mode)"
 msgstr ""
@@ -1009,11 +1034,11 @@ msgstr ""
 msgid "Content-Security-Policy is disabled."
 msgstr ""
 
-#: admin/views/dashboard.php:1121
+#: admin/views/dashboard.php:1183
 msgid "Continuous cross-referencing against public security advisories with multi-source evidence chains."
 msgstr ""
 
-#: admin/views/dashboard.php:1248
+#: admin/views/dashboard.php:1310
 #: admin/views/modal-settings.php:170
 msgid "Control Panel Type"
 msgstr ""
@@ -1026,7 +1051,7 @@ msgstr ""
 msgid "Copy Directive"
 msgstr ""
 
-#: admin/views/dashboard.php:1007
+#: admin/views/dashboard.php:1069
 #: admin/views/modal-diagnostic.php:43
 msgid "Copy Markdown to Clipboard"
 msgstr ""
@@ -1035,7 +1060,7 @@ msgstr ""
 msgid "Core URLs match baseline. Note: %1$d oversized autoloaded options found (>100KB): %2$s"
 msgstr ""
 
-#: admin/views/dashboard.php:421
+#: admin/views/dashboard.php:437
 msgid "Core security patches, automatic update policies, and foundational protection."
 msgstr ""
 
@@ -1047,11 +1072,11 @@ msgstr ""
 msgid "Could not connect to WordPress.org checksums API."
 msgstr ""
 
-#: includes/class-plugin-integrity.php:231
+#: includes/class-plugin-integrity.php:224
 msgid "Could not create a safety zip backup of the plugin directory. Deletion aborted."
 msgstr ""
 
-#: includes/class-htaccess-manager.php:711
+#: includes/class-htaccess-manager.php:717
 msgid "Could not create safety backup of .htaccess before writing."
 msgstr ""
 
@@ -1059,15 +1084,15 @@ msgstr ""
 msgid "Could not decrypt hosting panel credentials. Please re-enter them in Settings."
 msgstr ""
 
-#: includes/class-security-txt.php:112
+#: includes/class-security-txt.php:120
 msgid "Could not determine the web server document root."
 msgstr ""
 
-#: includes/class-wp-config-manager.php:141
+#: includes/class-wp-config-manager.php:142
 msgid "Could not read wp-config.php content into memory."
 msgstr ""
 
-#: includes/class-wp-config-manager.php:202
+#: includes/class-wp-config-manager.php:203
 msgid "Could not read wp-config.php into memory."
 msgstr ""
 
@@ -1083,6 +1108,10 @@ msgstr ""
 msgid "Could not write directive to Nginx staging path. Verify directory permissions."
 msgstr ""
 
+#: admin/views/dashboard.php:49
+msgid "Coverage"
+msgstr ""
+
 #: admin/views/modal-app-passwords.php:45
 msgid "Created"
 msgstr ""
@@ -1095,27 +1124,27 @@ msgstr ""
 msgid "Credential Generator:"
 msgstr ""
 
-#: admin/views/dashboard.php:643
+#: admin/views/dashboard.php:672
 msgid "Critical / Failed"
 msgstr ""
 
-#: includes/class-integrity-monitor.php:198
+#: includes/class-integrity-monitor.php:199
 msgid "Critical Alert: %1$d unauthorized executable PHP script(s) found in /wp-content/uploads/: %2$s"
 msgstr ""
 
-#: includes/class-scanner.php:371
+#: includes/class-scanner.php:380
 msgid "Critical: %1$d exposed backup/sensitive file(s) found in webroot: %2$s"
 msgstr ""
 
-#: includes/class-scanner.php:546
+#: includes/class-scanner.php:564
 msgid "Critical: %1$s is world-writable (%2$s). Target baseline is 0644."
 msgstr ""
 
-#: includes/class-scanner.php:513
+#: includes/class-scanner.php:531
 msgid "Critical: wp-config.php is world-writable (%s). Permissions must be 0640 or 0600."
 msgstr ""
 
-#: rest-api/class-rest-controller.php:1603
+#: rest-api/class-rest-controller.php:1604
 msgid "Cron Auditor component missing."
 msgstr ""
 
@@ -1140,12 +1169,12 @@ msgstr ""
 msgid "Cross-reference detected CVEs against the CISA Known Exploited Vulnerabilities catalog (cisa.gov) to highlight critical weaponized threats."
 msgstr ""
 
-#: admin/views/dashboard.php:1222
+#: admin/views/dashboard.php:1284
 #: admin/views/modal-settings.php:144
 msgid "Cross-reference plugins and themes against Patchstack database (patchstack.com/database/api/v2)."
 msgstr ""
 
-#: admin/views/dashboard.php:1186
+#: admin/views/dashboard.php:1248
 msgid "Cross-references detected CVEs against the CISA Known Exploited Vulnerabilities catalog (cisa.gov)."
 msgstr ""
 
@@ -1153,7 +1182,7 @@ msgstr ""
 msgid "Cross-references installed plugins and themes against the Patchstack vulnerability database with match-confidence scoring. Cached 24h."
 msgstr ""
 
-#: admin/views/dashboard.php:802
+#: admin/views/dashboard.php:864
 msgid "Cryptographic anchor storing authorized administrator user IDs and database configuration to alert on rogue account creation."
 msgstr ""
 
@@ -1161,23 +1190,31 @@ msgstr ""
 msgid "Current Password"
 msgstr ""
 
+#: admin/views/dashboard.php:46
+msgid "Current SOP Security Hardening Coverage"
+msgstr ""
+
+#: admin/views/dashboard.php:42
+msgid "Current Server Environment Tag"
+msgstr ""
+
 #: includes/class-task-registry.php:301
 msgid "Custom Child Theme Setup"
 msgstr ""
 
-#: admin/views/dashboard.php:383
+#: admin/views/dashboard.php:398
 msgid "Custom Login (/%s/)"
 msgstr ""
 
-#: admin/views/dashboard.php:563
+#: admin/views/dashboard.php:579
 msgid "Custom Login URL"
 msgstr ""
 
-#: admin/views/dashboard.php:699
+#: admin/views/dashboard.php:761
 msgid "Custom Login URL (Hide /wp-admin & /wp-login.php)"
 msgstr ""
 
-#: rest-api/class-rest-controller.php:871
+#: rest-api/class-rest-controller.php:869
 msgid "Custom login URL activated: /%s/"
 msgstr ""
 
@@ -1189,30 +1226,30 @@ msgstr ""
 msgid "Custom login URL set (/%s/), but live probe could not verify redirection yet."
 msgstr ""
 
-#: admin/views/dashboard.php:1255
+#: admin/views/dashboard.php:1317
 #: admin/views/modal-settings.php:178
 msgid "CyberPanel (REST API)"
 msgstr ""
 
-#: includes/class-scanner.php:979
+#: includes/class-scanner.php:1042
 msgid "DMARC policy active."
 msgstr ""
 
-#: includes/class-scanner.php:652
+#: includes/class-scanner.php:671
 msgid "Dangerous shell execution functions are active in php.ini: %s."
 msgstr ""
 
-#: admin/views/dashboard.php:118
+#: admin/views/dashboard.php:129
 #: admin/class-admin-menu.php:84
 msgid "Dashboard"
 msgstr ""
 
-#: admin/views/dashboard.php:1041
+#: admin/views/dashboard.php:1103
 msgid "Database Bloat & Cleanup"
 msgstr ""
 
-#: rest-api/class-rest-controller.php:1621
-#: rest-api/class-rest-controller.php:1639
+#: rest-api/class-rest-controller.php:1622
+#: rest-api/class-rest-controller.php:1640
 msgid "Database Health Scanner component missing."
 msgstr ""
 
@@ -1253,11 +1290,11 @@ msgstr ""
 msgid "Database passwords, salts, and secret credentials are automatically redacted. This snapshot is safe for GitHub issues and support tickets."
 msgstr ""
 
-#: includes/class-scanner.php:704
+#: includes/class-scanner.php:723
 msgid "Database prefix is customized (\"%s\"), offering resistance to automated generic table targeting."
 msgstr ""
 
-#: includes/class-scanner.php:702
+#: includes/class-scanner.php:721
 msgid "Database tables use the default prefix \"%s\". A customized prefix reduces automated SQLi payload targeting."
 msgstr ""
 
@@ -1265,15 +1302,15 @@ msgstr ""
 msgid "Date/Time"
 msgstr ""
 
-#: includes/class-vulnerability-checker.php:403
+#: includes/class-vulnerability-checker.php:409
 msgid "Deactivate and replace closed component immediately."
 msgstr ""
 
-#: admin/views/dashboard.php:706
+#: admin/views/dashboard.php:768
 msgid "Default"
 msgstr ""
 
-#: admin/views/dashboard.php:568
+#: admin/views/dashboard.php:584
 msgid "Default /wp-login.php"
 msgstr ""
 
@@ -1281,15 +1318,15 @@ msgstr ""
 msgid "Default /wp-login.php and /wp-admin requests will be intercepted and redirected away."
 msgstr ""
 
-#: admin/views/dashboard.php:388
+#: admin/views/dashboard.php:403
 msgid "Default Login Active"
 msgstr ""
 
-#: includes/class-external-fingerprint.php:180
+#: includes/class-external-fingerprint.php:181
 msgid "Default WordPress readme.html file reveals the exact core version installed."
 msgstr ""
 
-#: includes/class-external-fingerprint.php:188
+#: includes/class-external-fingerprint.php:189
 msgid "Default license.txt file helps automated bots fingerprint WordPress installation."
 msgstr ""
 
@@ -1297,7 +1334,7 @@ msgstr ""
 msgid "Delete editor backup files (e.g. wp-config.php~, wp-config.old, wp-config.php.bak) from the server."
 msgstr ""
 
-#: includes/class-external-fingerprint.php:181
+#: includes/class-external-fingerprint.php:182
 msgid "Delete readme.html from the WordPress root directory."
 msgstr ""
 
@@ -1305,7 +1342,7 @@ msgstr ""
 msgid "Deploys CSP in safe Report-Only mode to log potential violations without breaking page builders or analytics."
 msgstr ""
 
-#: admin/views/dashboard.php:1316
+#: admin/views/dashboard.php:1378
 msgid "Designate emergency contacts for after-hours breaches and configure agency white-labeling."
 msgstr ""
 
@@ -1317,6 +1354,10 @@ msgstr ""
 msgid "Destination resolved to forbidden private, loopback, or metadata IP: %s"
 msgstr ""
 
+#: admin/views/modal-settings.php:277
+msgid "Destructive Action Safeguards"
+msgstr ""
+
 #: includes/class-task-registry.php:273
 msgid "Detect & Quarantine Risky Plugins"
 msgstr ""
@@ -1325,7 +1366,7 @@ msgstr ""
 msgid "Detect Rogue / Unrecognized Admins"
 msgstr ""
 
-#: admin/views/dashboard.php:1061
+#: admin/views/dashboard.php:1123
 msgid "Detects absolute URLs inside serialized PHP objects."
 msgstr ""
 
@@ -1337,11 +1378,11 @@ msgstr ""
 msgid "Detects orphaned postmeta, orphaned usermeta, expired transients, and excess post revisions with storage impact metrics and protected Level-B cleanup."
 msgstr ""
 
-#: admin/views/dashboard.php:1023
+#: admin/views/dashboard.php:1085
 msgid "Detects overdue background tasks and duplicate hooks."
 msgstr ""
 
-#: admin/views/dashboard.php:1382
+#: admin/views/dashboard.php:1500
 msgid "Developed by"
 msgstr ""
 
@@ -1349,11 +1390,11 @@ msgstr ""
 msgid "Developer Diagnostic Snapshot"
 msgstr ""
 
-#: admin/views/dashboard.php:192
+#: admin/views/dashboard.php:203
 msgid "Developer Toolkit"
 msgstr ""
 
-#: admin/views/dashboard.php:958
+#: admin/views/dashboard.php:1020
 msgid "Developer Toolkit & Diagnostics"
 msgstr ""
 
@@ -1365,7 +1406,7 @@ msgstr ""
 msgid "Development"
 msgstr ""
 
-#: admin/views/dashboard.php:984
+#: admin/views/dashboard.php:1046
 msgid "Development (Gray)"
 msgstr ""
 
@@ -1373,11 +1414,11 @@ msgstr ""
 msgid "Device / IP"
 msgstr ""
 
-#: admin/views/dashboard.php:999
+#: admin/views/dashboard.php:1061
 msgid "Diagnostic Snapshot Export"
 msgstr ""
 
-#: rest-api/class-rest-controller.php:1585
+#: rest-api/class-rest-controller.php:1586
 msgid "Diagnostic Snapshot component missing."
 msgstr ""
 
@@ -1431,7 +1472,7 @@ msgstr ""
 msgid "Directive updated via hosting panel API."
 msgstr ""
 
-#: includes/class-scanner.php:583
+#: includes/class-scanner.php:602
 msgid "Directory %1$s has relaxed/world-writable permissions (%2$s). Baseline must be 0755 or stricter."
 msgstr ""
 
@@ -1451,7 +1492,7 @@ msgstr ""
 msgid "Disable Directory Browsing (Indexes)"
 msgstr ""
 
-#: includes/class-htaccess-manager.php:102
+#: includes/class-htaccess-manager.php:108
 msgid "Disable Directory Browsing (Options -Indexes)"
 msgstr ""
 
@@ -1463,7 +1504,7 @@ msgstr ""
 msgid "Disable Theme & Plugin Editor (wp-config.php)"
 msgstr ""
 
-#: includes/class-external-fingerprint.php:173
+#: includes/class-external-fingerprint.php:174
 msgid "Disable WP_DEBUG_LOG or block direct web requests to *.log files."
 msgstr ""
 
@@ -1475,7 +1516,7 @@ msgstr ""
 msgid "Disables XML-RPC pingbacks and brute-force vectors via WordPress core filters and removes discovery link headers."
 msgstr ""
 
-#: admin/views/dashboard.php:104
+#: admin/views/dashboard.php:115
 msgid "Dismiss permanently"
 msgstr ""
 
@@ -1487,11 +1528,11 @@ msgstr ""
 msgid "Do not use predictable names such as admin, wp-admin, login, or dashboard."
 msgstr ""
 
-#: admin/views/dashboard.php:1388
+#: admin/views/dashboard.php:1506
 msgid "Docs"
 msgstr ""
 
-#: admin/class-admin-menu.php:291
+#: admin/class-admin-menu.php:289
 msgid "Docs & FAQs"
 msgstr ""
 
@@ -1499,7 +1540,7 @@ msgstr ""
 msgid "Document URI"
 msgstr ""
 
-#: includes/class-security-txt.php:133
+#: includes/class-security-txt.php:141
 msgid "Document root %s is not writable to create /.well-known/."
 msgstr ""
 
@@ -1507,12 +1548,16 @@ msgstr ""
 msgid "Domain Email Authentication (SPF & DMARC)"
 msgstr ""
 
-#: includes/class-scanner.php:986
+#: includes/class-scanner.php:1049
 msgid "Domain email health for %1$s: %2$s (Note: Custom DKIM selectors cannot be discovered via domain scanning. If mail is handled via third-party relays like SendGrid or Google Workspace, confirm their DNS records are configured.)"
 msgstr ""
 
 #: includes/class-task-registry.php:1466
 msgid "Domain, SSL & Hosting Expiry Audit (90d)"
+msgstr ""
+
+#: includes/class-task.php:306
+msgid "Done & Verified"
 msgstr ""
 
 #: includes/class-task-registry.php:1112
@@ -1539,11 +1584,11 @@ msgstr ""
 msgid "Email address was changed"
 msgstr ""
 
-#: admin/views/dashboard.php:1322
+#: admin/views/dashboard.php:1384
 msgid "Emergency Contact Person / Role"
 msgstr ""
 
-#: admin/views/dashboard.php:1326
+#: admin/views/dashboard.php:1388
 #: admin/views/modal-settings.php:253
 msgid "Emergency Email"
 msgstr ""
@@ -1560,7 +1605,7 @@ msgstr ""
 msgid "Emergency Lockout Recovery Safeguard:"
 msgstr ""
 
-#: admin/views/dashboard.php:1332
+#: admin/views/dashboard.php:1394
 #: admin/views/modal-settings.php:261
 msgid "Emergency Phone / Pager"
 msgstr ""
@@ -1573,7 +1618,7 @@ msgstr ""
 msgid "Empty or non-string URL specified."
 msgstr ""
 
-#: admin/views/dashboard.php:864
+#: admin/views/dashboard.php:926
 msgid "Endpoint Inspector"
 msgstr ""
 
@@ -1625,7 +1670,7 @@ msgstr ""
 msgid "Environment Audit (PHP, WP, SSL)"
 msgstr ""
 
-#: admin/views/dashboard.php:975
+#: admin/views/dashboard.php:1037
 msgid "Environment Badge Tagging"
 msgstr ""
 
@@ -1638,7 +1683,7 @@ msgstr ""
 msgid "Environment Tagging & Admin Bar Badge"
 msgstr ""
 
-#: admin/views/dashboard.php:444
+#: admin/views/dashboard.php:460
 msgid "Environment audit, rogue admin detection, database integrity, and file scans."
 msgstr ""
 
@@ -1656,6 +1701,10 @@ msgstr ""
 
 #: includes/class-db-health-scanner.php:148
 msgid "Excess Post Revisions"
+msgstr ""
+
+#: admin/views/dashboard.php:1469
+msgid "Execute non-destructive verification procedures in sequence."
 msgstr ""
 
 #: includes/class-db-health-scanner.php:142
@@ -1678,7 +1727,7 @@ msgstr ""
 msgid "Exposed Git Repository Metadata"
 msgstr ""
 
-#: includes/class-external-fingerprint.php:185
+#: includes/class-external-fingerprint.php:186
 msgid "Exposed license.txt File"
 msgstr ""
 
@@ -1699,35 +1748,39 @@ msgstr ""
 msgid "External fingerprint probe clean: %d sensitive paths checked with zero exposures."
 msgstr ""
 
-#: admin/views/dashboard.php:298
+#: admin/views/dashboard.php:310
 msgid "Factual SOP verification"
+msgstr ""
+
+#: includes/class-task.php:302
+msgid "Failed"
 msgstr ""
 
 #: includes/class-login-guard.php:306
 msgid "Failed login recorded for user \"%1$s\" from %2$s."
 msgstr ""
 
-#: includes/class-plugin-integrity.php:338
+#: includes/class-plugin-integrity.php:332
 msgid "Failed to extract plugin zip archive."
 msgstr ""
 
-#: includes/class-htaccess-manager.php:824
+#: includes/class-htaccess-manager.php:825
 msgid "Failed to remove rule from .htaccess."
 msgstr ""
 
-#: includes/class-security-txt.php:183
+#: includes/class-security-txt.php:191
 msgid "Failed to write security.txt to /.well-known/ directory."
 msgstr ""
 
-#: includes/class-htaccess-manager.php:741
+#: includes/class-htaccess-manager.php:747
 msgid "Failed to write to .htaccess. Please verify file permissions."
 msgstr ""
 
-#: includes/class-wp-config-manager.php:173
+#: includes/class-wp-config-manager.php:174
 msgid "Failed to write updated constants to wp-config.php. Restored from memory."
 msgstr ""
 
-#: includes/class-wp-config-manager.php:236
+#: includes/class-wp-config-manager.php:237
 msgid "Failed to write updated salts. Restored from memory."
 msgstr ""
 
@@ -1739,15 +1792,23 @@ msgstr ""
 msgid "File editing is currently enabled in wp-admin."
 msgstr ""
 
-#: includes/class-scanner.php:599
+#: includes/class-scanner.php:618
 msgid "File permissions verified against strict baselines (wp-config <= 0640, files 0644, directories 0755)."
 msgstr ""
 
-#: admin/views/dashboard.php:629
+#: admin/views/dashboard.php:638
+msgid "Filter and search checklist procedures"
+msgstr ""
+
+#: admin/views/dashboard.php:658
 msgid "Filter by automation level"
 msgstr ""
 
-#: admin/views/dashboard.php:637
+#: admin/views/dashboard.php:648
+msgid "Filter by category section"
+msgstr ""
+
+#: admin/views/dashboard.php:666
 msgid "Filter by status"
 msgstr ""
 
@@ -1767,11 +1828,11 @@ msgstr ""
 msgid "For sites hosted on Nginx, connect your control panel API to apply security directives automatically. Credentials are encrypted at rest with HKDF + AES-256-GCM / libsodium."
 msgstr ""
 
-#: admin/views/dashboard.php:1241
+#: admin/views/dashboard.php:1303
 msgid "For sites running on Nginx, route directive applications through your hosting panel official API."
 msgstr ""
 
-#: admin/views/dashboard.php:1288
+#: admin/views/dashboard.php:1350
 msgid "Forward real-time security alerts (rogue admin creation, login spikes, PHP uploads execution) to Slack or Discord."
 msgstr ""
 
@@ -1779,11 +1840,11 @@ msgstr ""
 msgid "Forward real-time security alerts (rogue admin creation, login spikes, PHP uploads execution) to an external webhook endpoint (e.g. Slack, Discord, OpsGenie)."
 msgstr ""
 
-#: includes/class-plugin-integrity.php:88
+#: includes/class-plugin-integrity.php:86
 msgid "Found %1$d unwanted migration/management plugin(s) installed: %2$s. It is recommended to remove these after use."
 msgstr ""
 
-#: includes/class-scanner.php:768
+#: includes/class-scanner.php:787
 msgid "Front-end debug display is disabled (WP_DEBUG_DISPLAY off), preventing sensitive database leakage."
 msgstr ""
 
@@ -1807,7 +1868,7 @@ msgstr ""
 msgid "Generate a secure 24-character password to update in cPanel and store in your vault:"
 msgstr ""
 
-#: admin/views/dashboard.php:588
+#: admin/views/dashboard.php:604
 msgid "Generate white-labeled executive PDF reports for clients."
 msgstr ""
 
@@ -1831,7 +1892,7 @@ msgstr ""
 msgid "Generator tag suppression enabled, but live HTML probe still detected WordPress version string."
 msgstr ""
 
-#: admin/views/dashboard.php:35
+#: admin/views/dashboard.php:36
 #: admin/class-admin-menu.php:72
 msgid "GeniousSonu Site Checkup"
 msgstr ""
@@ -1844,7 +1905,7 @@ msgstr ""
 msgid "GeniousSonu Site Checkup Alert"
 msgstr ""
 
-#: admin/views/dashboard.php:115
+#: admin/views/dashboard.php:126
 msgid "GeniousSonu Site Checkup Navigation"
 msgstr ""
 
@@ -1852,12 +1913,12 @@ msgstr ""
 msgid "GeniousSonu Site Checkup Settings"
 msgstr ""
 
-#: admin/class-admin-menu.php:243
+#: admin/class-admin-menu.php:241
 msgid "GeniousSonu Site Checkup encountered an unexpected error generating the report: %s"
 msgstr ""
 
-#: admin/class-admin-menu.php:213
-#: admin/class-admin-menu.php:228
+#: admin/class-admin-menu.php:211
+#: admin/class-admin-menu.php:226
 msgid "GeniousSonu Site Checkup encountered an unexpected error: %s"
 msgstr ""
 
@@ -1865,7 +1926,7 @@ msgstr ""
 msgid "GeniousSonu Site Checkup requires PHP 7.4 or higher. Please upgrade your PHP version."
 msgstr ""
 
-#: admin/views/dashboard.php:1137
+#: admin/views/dashboard.php:1199
 msgid "GitHub Personal Access Token (Optional)"
 msgstr ""
 
@@ -1873,7 +1934,7 @@ msgstr ""
 msgid "GitHub Personal Access Token (Optional, for higher rate limits)"
 msgstr ""
 
-#: admin/views/dashboard.php:1130
+#: admin/views/dashboard.php:1192
 #: admin/views/modal-settings.php:42
 msgid "GitHub Security Advisories (GHSA)"
 msgstr ""
@@ -1886,11 +1947,11 @@ msgstr ""
 msgid "Google Search Console temporary URL removals expire after 6 months. Track submitted removals and schedule rechecks."
 msgstr ""
 
-#: includes/class-htaccess-manager.php:89
+#: includes/class-htaccess-manager.php:95
 msgid "HSTS Header Enforcement (Production: 1-Year Preload)"
 msgstr ""
 
-#: includes/class-htaccess-manager.php:78
+#: includes/class-htaccess-manager.php:84
 msgid "HSTS Header Enforcement (Staged Pre-Flight: 300s)"
 msgstr ""
 
@@ -1918,16 +1979,17 @@ msgstr ""
 msgid "Hardcoded rule set blocking SQL injection, XSS, and traversal signatures in URL query strings (Opt-in; does not replace a network WAF)."
 msgstr ""
 
-#: admin/views/dashboard.php:143
-#: admin/views/dashboard.php:463
+#: admin/views/dashboard.php:154
+#: admin/views/dashboard.php:479
+#: admin/views/dashboard.php:652
 msgid "Hardening"
 msgstr ""
 
-#: admin/views/dashboard.php:1386
+#: admin/views/dashboard.php:1504
 msgid "Help and documentation links"
 msgstr ""
 
-#: includes/class-htaccess-manager.php:38
+#: includes/class-htaccess-manager.php:44
 #: includes/class-task-registry.php:862
 msgid "Hide PHP Version (X-Powered-By)"
 msgstr ""
@@ -1940,15 +2002,15 @@ msgstr ""
 msgid "Hides wp-login.php behind a custom slug. Bridges to WPS Hide Login if present. Recovery is exclusively via GENISICH_DISABLE_LOGIN_RENAME in wp-config.php."
 msgstr ""
 
-#: admin/views/dashboard.php:924
+#: admin/views/dashboard.php:986
 msgid "High Risk"
 msgstr ""
 
-#: admin/views/dashboard.php:909
+#: admin/views/dashboard.php:971
 msgid "High Risk Write Endpoints"
 msgstr ""
 
-#: includes/class-integrity-monitor.php:189
+#: includes/class-integrity-monitor.php:190
 msgid "High-Severity Alert: %d executable PHP script(s) discovered inside /wp-content/uploads/!"
 msgstr ""
 
@@ -1956,7 +2018,7 @@ msgstr ""
 msgid "Host Snapshot"
 msgstr ""
 
-#: admin/views/dashboard.php:1240
+#: admin/views/dashboard.php:1302
 msgid "Hosting Control Panel Bridge (Nginx Tier 1 Directives)"
 msgstr ""
 
@@ -1985,7 +2047,7 @@ msgstr ""
 msgid "Hosting panel returned HTTP %d"
 msgstr ""
 
-#: admin/views/dashboard.php:102
+#: admin/views/dashboard.php:113
 msgid "I Already Did"
 msgstr ""
 
@@ -1997,7 +2059,7 @@ msgstr ""
 msgid "If this rule triggers a 5xx server error, the plugin will immediately roll back to the safety backup."
 msgstr ""
 
-#: admin/views/dashboard.php:730
+#: admin/views/dashboard.php:792
 msgid "If you ever forget your custom slug, add "
 msgstr ""
 
@@ -2005,19 +2067,19 @@ msgstr ""
 msgid "If you have taken a host/cPanel backup in the last 48h, confirm it."
 msgstr ""
 
-#: admin/views/dashboard.php:827
+#: admin/views/dashboard.php:889
 msgid "Immutable Log"
 msgstr ""
 
-#: includes/class-scanner.php:424
+#: includes/class-scanner.php:433
 msgid "Inactive"
 msgstr ""
 
-#: admin/views/dashboard.php:1315
+#: admin/views/dashboard.php:1377
 msgid "Incident Escalation & Agency Information"
 msgstr ""
 
-#: admin/views/dashboard.php:1341
+#: admin/views/dashboard.php:1403
 #: admin/views/modal-settings.php:268
 msgid "Incident Protocol & Vault Reference"
 msgstr ""
@@ -2038,7 +2100,7 @@ msgstr ""
 msgid "Incident contact configured: %s"
 msgstr ""
 
-#: includes/class-scanner.php:882
+#: includes/class-scanner.php:918
 msgid "Incomplete certificate chain detected (missing intermediate CA certificate). May cause trust errors on mobile/older clients."
 msgstr ""
 
@@ -2046,20 +2108,31 @@ msgstr ""
 msgid "Incorrect administrator password."
 msgstr ""
 
+#: includes/class-task.php:314
+#: includes/class-vulnerability-checker.php:507
+#: includes/class-vulnerability-checker.php:867
+#: includes/class-vulnerability-checker.php:1645
+msgid "Informational"
+msgstr ""
+
 #: includes/class-task-registry.php:374
 msgid "Informational DNS query verifying SPF and DMARC records for the sending domain to prevent email spoofing and spam folder placement."
 msgstr ""
 
-#: includes/class-scanner.php:876
+#: includes/class-scanner.php:912
 msgid "Insecure legacy protocols (%s) are still accepted by the server. Disable TLS 1.0 and 1.1 at the server/CDN level."
 msgstr ""
 
-#: admin/views/dashboard.php:753
+#: admin/views/dashboard.php:815
 msgid "Inspect Active Sessions"
 msgstr ""
 
-#: admin/views/dashboard.php:256
+#: admin/views/dashboard.php:267
 msgid "Inspect All Checks"
+msgstr ""
+
+#: admin/views/dashboard.php:349
+msgid "Inspect Backup Safety Gate status"
 msgstr ""
 
 #: includes/class-task-registry.php:250
@@ -2078,19 +2151,19 @@ msgstr ""
 msgid "Insufficient permissions to perform database cleanup."
 msgstr ""
 
-#: admin/views/dashboard.php:553
+#: admin/views/dashboard.php:569
 msgid "Integrated Security Tools"
 msgstr ""
 
-#: includes/class-integrity-monitor.php:122
+#: includes/class-integrity-monitor.php:123
 msgid "Integrity Alert: %1$d modified core file(s) and %2$d missing file(s) detected!"
 msgstr ""
 
-#: admin/views/dashboard.php:1080
+#: admin/views/dashboard.php:1142
 msgid "Intelligence summaries for available updates."
 msgstr ""
 
-#: rest-api/class-rest-controller.php:1162
+#: rest-api/class-rest-controller.php:1161
 msgid "Invalid JSON payload."
 msgstr ""
 
@@ -2102,7 +2175,7 @@ msgstr ""
 msgid "Invalid loopback URL specified."
 msgstr ""
 
-#: rest-api/class-rest-controller.php:458
+#: rest-api/class-rest-controller.php:453
 msgid "Invalid or expired security token for this action."
 msgstr ""
 
@@ -2114,11 +2187,11 @@ msgstr ""
 msgid "Item"
 msgstr ""
 
-#: admin/views/dashboard.php:554
+#: admin/views/dashboard.php:570
 msgid "Key defensive mechanisms built directly into GeniousSonu Site Checkup."
 msgstr ""
 
-#: includes/class-vulnerability-checker.php:472
+#: includes/class-vulnerability-checker.php:478
 msgid "Known Vulnerability Advisory"
 msgstr ""
 
@@ -2126,47 +2199,47 @@ msgstr ""
 msgid "Last Used"
 msgstr ""
 
-#: admin/views/dashboard.php:657
+#: admin/views/dashboard.php:694
 msgid "Last Verified"
 msgstr ""
 
-#: admin/views/dashboard.php:99
+#: admin/views/dashboard.php:110
 msgid "Leave a 5-Star Review"
 msgstr ""
 
-#: admin/views/dashboard.php:655
+#: admin/views/dashboard.php:692
 msgid "Level"
 msgstr ""
 
-#: admin/views/dashboard.php:632
+#: admin/views/dashboard.php:661
 msgid "Level A: Config / File Writers"
 msgstr ""
 
-#: admin/views/dashboard.php:631
+#: admin/views/dashboard.php:660
 msgid "Level A: Safe / Instant"
 msgstr ""
 
-#: admin/views/dashboard.php:633
+#: admin/views/dashboard.php:662
 msgid "Level B: Guided Actions"
 msgstr ""
 
-#: admin/views/dashboard.php:634
+#: admin/views/dashboard.php:663
 msgid "Level C: Manual / Reminders"
 msgstr ""
 
-#: includes/class-htaccess-manager.php:186
+#: includes/class-htaccess-manager.php:192
 msgid "Lightweight Firewall: Block Path Traversal (../)"
 msgstr ""
 
-#: includes/class-htaccess-manager.php:201
+#: includes/class-htaccess-manager.php:207
 msgid "Lightweight Firewall: Block RCE Signatures"
 msgstr ""
 
-#: includes/class-htaccess-manager.php:156
+#: includes/class-htaccess-manager.php:162
 msgid "Lightweight Firewall: Block SQL Injection Signatures"
 msgstr ""
 
-#: includes/class-htaccess-manager.php:171
+#: includes/class-htaccess-manager.php:177
 msgid "Lightweight Firewall: Block Script Injection Signatures"
 msgstr ""
 
@@ -2190,11 +2263,7 @@ msgstr ""
 msgid "Loading application passwords..."
 msgstr ""
 
-#: admin/views/dashboard.php:665
-msgid "Loading checklist tasks and live status..."
-msgstr ""
-
-#: admin/views/dashboard.php:1047
+#: admin/views/dashboard.php:1109
 msgid "Loading database health metrics..."
 msgstr ""
 
@@ -2202,15 +2271,15 @@ msgstr ""
 msgid "Loading diagnostic snapshot..."
 msgstr ""
 
-#: admin/views/dashboard.php:1028
+#: admin/views/dashboard.php:1090
 msgid "Loading scheduled cron events..."
 msgstr ""
 
-#: admin/views/dashboard.php:729
+#: admin/views/dashboard.php:791
 msgid "Lockout Recovery Guard:"
 msgstr ""
 
-#: admin/views/dashboard.php:756
+#: admin/views/dashboard.php:818
 #: admin/views/modal-sessions.php:36
 msgid "Log Out All Other Sessions"
 msgstr ""
@@ -2223,7 +2292,7 @@ msgstr ""
 msgid "Login Time"
 msgstr ""
 
-#: admin/views/dashboard.php:712
+#: admin/views/dashboard.php:774
 msgid "Login URL Path:"
 msgstr ""
 
@@ -2251,7 +2320,7 @@ msgstr ""
 msgid "Login throttling is disabled."
 msgstr ""
 
-#: admin/views/dashboard.php:490
+#: admin/views/dashboard.php:506
 msgid "Login throttling, user enumeration defense, session security, and runtime hardening."
 msgstr ""
 
@@ -2259,7 +2328,7 @@ msgstr ""
 msgid "Loopback verification is strictly confined to home_url() host."
 msgstr ""
 
-#: admin/views/dashboard.php:82
+#: admin/views/dashboard.php:93
 msgid "Loving GeniousSonu Site Checkup? Help us grow with a 5-star review!"
 msgstr ""
 
@@ -2267,12 +2336,13 @@ msgstr ""
 msgid "MIME Sniffing (X-Content-Type-Options)"
 msgstr ""
 
-#: includes/class-htaccess-manager.php:65
+#: includes/class-htaccess-manager.php:71
 msgid "MIME-Type Sniffing Protection (nosniff)"
 msgstr ""
 
-#: admin/views/dashboard.php:155
-#: admin/views/dashboard.php:509
+#: admin/views/dashboard.php:166
+#: admin/views/dashboard.php:525
+#: admin/views/dashboard.php:654
 msgid "Maintenance"
 msgstr ""
 
@@ -2280,15 +2350,15 @@ msgstr ""
 msgid "Malformed URL or missing host/scheme."
 msgstr ""
 
-#: admin/views/dashboard.php:581
+#: admin/views/dashboard.php:597
 msgid "Manage"
 msgstr ""
 
-#: admin/views/dashboard.php:774
+#: admin/views/dashboard.php:836
 msgid "Manage Application Passwords"
 msgstr ""
 
-#: admin/views/dashboard.php:687
+#: admin/views/dashboard.php:749
 msgid "Manage advanced built-in security features, custom endpoints, sessions, and protections."
 msgstr ""
 
@@ -2316,7 +2386,7 @@ msgstr ""
 msgid "Manual Host/cPanel Backup"
 msgstr ""
 
-#: rest-api/class-rest-controller.php:774
+#: rest-api/class-rest-controller.php:769
 msgid "Manual SOP checklist item updated."
 msgstr ""
 
@@ -2324,7 +2394,7 @@ msgstr ""
 msgid "Manual audit required: verify Directory Privacy in cPanel."
 msgstr ""
 
-#: rest-api/class-rest-controller.php:800
+#: rest-api/class-rest-controller.php:795
 msgid "Manual backup confirmation recorded."
 msgstr ""
 
@@ -2332,8 +2402,8 @@ msgstr ""
 msgid "Manual host/cPanel backup confirmed for the next 48 hours."
 msgstr ""
 
-#: includes/class-htaccess-manager.php:427
-#: includes/class-htaccess-manager.php:578
+#: includes/class-htaccess-manager.php:433
+#: includes/class-htaccess-manager.php:589
 msgid "Manual removal required on this hosting setup."
 msgstr ""
 
@@ -2341,7 +2411,7 @@ msgstr ""
 msgid "Mark Done & Save"
 msgstr ""
 
-#: admin/views/dashboard.php:105
+#: admin/views/dashboard.php:116
 msgid "Maybe Later"
 msgstr ""
 
@@ -2353,11 +2423,11 @@ msgstr ""
 msgid "Meta keys referencing posts that no longer exist."
 msgstr ""
 
-#: admin/views/dashboard.php:936
+#: admin/views/dashboard.php:998
 msgid "Method(s)"
 msgstr ""
 
-#: rest-api/class-rest-controller.php:1674
+#: rest-api/class-rest-controller.php:1675
 msgid "Migration Readiness component missing."
 msgstr ""
 
@@ -2366,7 +2436,7 @@ msgstr ""
 msgid "Migration Readiness component not loaded."
 msgstr ""
 
-#: admin/views/dashboard.php:1060
+#: admin/views/dashboard.php:1122
 msgid "Migration Serialization Readiness"
 msgstr ""
 
@@ -2374,11 +2444,11 @@ msgstr ""
 msgid "Migration URL & Serialization Risk Check"
 msgstr ""
 
-#: includes/class-security-txt.php:79
+#: includes/class-security-txt.php:87
 msgid "Missing /.well-known/security.txt. Generating one provides a standardized contact channel for responsible vulnerability disclosure."
 msgstr ""
 
-#: admin/views/dashboard.php:1120
+#: admin/views/dashboard.php:1182
 msgid "Multi-Source Vulnerability Intelligence"
 msgstr ""
 
@@ -2394,12 +2464,12 @@ msgstr ""
 msgid "N/A (Nginx)"
 msgstr ""
 
-#: admin/views/dashboard.php:1166
+#: admin/views/dashboard.php:1228
 #: admin/views/modal-settings.php:82
 msgid "NVD (National Vulnerability Database - NIST)"
 msgstr ""
 
-#: admin/views/dashboard.php:1173
+#: admin/views/dashboard.php:1235
 msgid "NVD 2.0 API Key (Optional)"
 msgstr ""
 
@@ -2407,7 +2477,15 @@ msgstr ""
 msgid "NVD API Key (Recommended for higher rate limits)"
 msgstr ""
 
-#: admin/views/dashboard.php:923
+#: includes/class-task.php:318
+msgid "Needs Action (auto-fix available)"
+msgstr ""
+
+#: includes/class-task.php:322
+msgid "Needs Host or Manual"
+msgstr ""
+
+#: admin/views/dashboard.php:985
 #: includes/class-rest-auditor.php:224
 #: includes/class-rest-auditor.php:254
 #: includes/class-rest-auditor.php:261
@@ -2426,7 +2504,7 @@ msgstr ""
 msgid "Nginx Directive Equivalent"
 msgstr ""
 
-#: admin/views/dashboard.php:319
+#: admin/views/dashboard.php:332
 msgid "Nginx Directives Mode"
 msgstr ""
 
@@ -2454,7 +2532,7 @@ msgstr ""
 msgid "Nginx reload failed: %s. Rule was rolled back."
 msgstr ""
 
-#: includes/class-scanner.php:981
+#: includes/class-scanner.php:1044
 msgid "No DMARC policy found."
 msgstr ""
 
@@ -2462,16 +2540,16 @@ msgstr ""
 msgid "No HTTP verification procedure defined for this task."
 msgstr ""
 
-#: includes/class-htaccess-manager.php:671
+#: includes/class-htaccess-manager.php:682
 msgid "No PHP files detected in /wp-content/uploads/. Safe to apply rule."
 msgstr ""
 
-#: includes/class-scanner.php:975
+#: includes/class-scanner.php:1038
 msgid "No SPF record detected on root domain."
 msgstr ""
 
-#: includes/integrations/class-2fa-bridge.php:90
-msgid "No active Two-Factor Authentication plugin detected. Enforcing 2FA for administrators is strongly recommended in the SOP."
+#: includes/integrations/class-2fa-bridge.php:98
+msgid "No active Two-Factor Authentication plugin detected. What the plugin can do: Follow the guided procedure to install Two-Factor or Wordfence Login Security and configure for administrators. The plugin monitors active 2FA status."
 msgstr ""
 
 #: includes/class-backup-guard.php:150
@@ -2490,11 +2568,11 @@ msgstr ""
 msgid "No emergency incident contact details recorded. Update in Settings."
 msgstr ""
 
-#: includes/class-scanner.php:381
+#: includes/class-scanner.php:390
 msgid "No exposed backup files, database dumps, or .env files found in webroot."
 msgstr ""
 
-#: includes/class-plugin-integrity.php:98
+#: includes/class-plugin-integrity.php:96
 msgid "No leftover or risky development plugins detected from the denylist."
 msgstr ""
 
@@ -2502,7 +2580,7 @@ msgstr ""
 msgid "No mu-plugins installed in wp-content/mu-plugins."
 msgstr ""
 
-#: includes/class-vulnerability-checker.php:644
+#: includes/class-vulnerability-checker.php:652
 msgid "No patched version released yet. Deactivate, isolate, or replace component."
 msgstr ""
 
@@ -2514,7 +2592,7 @@ msgstr ""
 msgid "No recent backup found within the last 48 hours."
 msgstr ""
 
-#: includes/class-plugin-integrity.php:381
+#: includes/class-plugin-integrity.php:375
 msgid "No recent plugin deletion archive found to restore."
 msgstr ""
 
@@ -2534,11 +2612,11 @@ msgstr ""
 msgid "No undo callback registered for this task."
 msgstr ""
 
-#: includes/class-wp-config-manager.php:132
+#: includes/class-wp-config-manager.php:133
 msgid "No valid security constants specified."
 msgstr ""
 
-#: includes/class-plugin-integrity.php:281
+#: includes/class-plugin-integrity.php:274
 msgid "No valid zip backup found to restore this plugin."
 msgstr ""
 
@@ -2546,7 +2624,7 @@ msgstr ""
 msgid "No verified backup found within the 48-hour recency window."
 msgstr ""
 
-#: includes/class-htaccess-manager.php:216
+#: includes/class-htaccess-manager.php:222
 msgid "Noise Reduction: Block Known Automated Scanners User-Agents"
 msgstr ""
 
@@ -2558,28 +2636,41 @@ msgstr ""
 msgid "None / Manual"
 msgstr ""
 
-#: admin/views/dashboard.php:1250
+#: admin/views/dashboard.php:1312
 #: admin/views/modal-settings.php:173
 msgid "None / Not Applicable"
 msgstr ""
 
-#: admin/views/dashboard.php:644
+#: admin/views/dashboard.php:673
 msgid "Not Applicable"
 msgstr ""
 
-#: includes/class-vulnerability-checker.php:1638
+#: includes/class-task.php:298
+msgid "Not Applicable in this environment"
+msgstr ""
+
+#: includes/class-vulnerability-checker.php:507
+#: includes/class-vulnerability-checker.php:1785
 msgid "Not Applied"
 msgstr ""
 
-#: includes/class-htaccess-manager.php:690
+#: includes/class-scanner.php:992
+msgid "Not applicable in local or non-HTTPS environment (.local, localhost, or HTTP). SPF/DMARC email authentication applies only to live production domains. What the plugin can do: Automatically verifies SPF and DMARC TXT records once connected to a registered domain."
+msgstr ""
+
+#: includes/class-scanner.php:841
+msgid "Not applicable in local or non-HTTPS environment (.local, localhost, or HTTP). TLS inspection applies only to live HTTPS domains. What the plugin can do: Automatically monitors TLS depth once deployed to a public HTTPS domain."
+msgstr ""
+
+#: includes/class-htaccess-manager.php:701
 msgid "Not applicable on this server (%s). Your web server does not process .htaccess rules."
 msgstr ""
 
-#: includes/class-htaccess-manager.php:778
+#: includes/class-htaccess-manager.php:784
 msgid "Not applicable on this server."
 msgstr ""
 
-#: includes/class-vulnerability-checker.php:1303
+#: includes/class-vulnerability-checker.php:1431
 msgid "Not found or removed from WordPress.org repository."
 msgstr ""
 
@@ -2595,7 +2686,7 @@ msgstr ""
 msgid "Notice Focus Mode and dashboard declutter active."
 msgstr ""
 
-#: admin/views/dashboard.php:1155
+#: admin/views/dashboard.php:1217
 msgid "OSV API Key / Token (Optional)"
 msgstr ""
 
@@ -2603,11 +2694,11 @@ msgstr ""
 msgid "OSV API Key / Token (Optional, stored encrypted)"
 msgstr ""
 
-#: includes/class-vulnerability-checker.php:1071
+#: includes/class-vulnerability-checker.php:1199
 msgid "OSV Security Advisory"
 msgstr ""
 
-#: admin/views/dashboard.php:1148
+#: admin/views/dashboard.php:1210
 #: admin/views/modal-settings.php:62
 msgid "OSV.dev (Open Source Vulnerabilities)"
 msgstr ""
@@ -2624,7 +2715,7 @@ msgstr ""
 msgid "Open Backup Plugin"
 msgstr ""
 
-#: admin/views/dashboard.php:901
+#: admin/views/dashboard.php:963
 msgid "Open to unauthenticated visitors"
 msgstr ""
 
@@ -2636,7 +2727,7 @@ msgstr ""
 msgid "Optimize WAF to Extended Protection (user.ini/php.ini setup)."
 msgstr ""
 
-#: admin/views/dashboard.php:937
+#: admin/views/dashboard.php:999
 msgid "Origin / Namespace"
 msgstr ""
 
@@ -2648,15 +2739,15 @@ msgstr ""
 msgid "Orphaned User Metadata"
 msgstr ""
 
-#: admin/views/dashboard.php:1042
+#: admin/views/dashboard.php:1104
 msgid "Orphaned meta, expired transients, and excess revisions."
 msgstr ""
 
-#: includes/class-task.php:287
+#: includes/class-task.php:288
 msgid "Overdue reminder: scheduled review was due on %s."
 msgstr ""
 
-#: admin/views/dashboard.php:121
+#: admin/views/dashboard.php:132
 msgid "Overview"
 msgstr ""
 
@@ -2664,15 +2755,15 @@ msgstr ""
 msgid "Owner User"
 msgstr ""
 
-#: admin/views/dashboard.php:328
+#: admin/views/dashboard.php:341
 msgid "PHP %s engine"
 msgstr ""
 
-#: includes/class-scanner.php:403
+#: includes/class-scanner.php:412
 msgid "PHP %s has reached end-of-life. Upgrade to PHP 8.1+ recommended."
 msgstr ""
 
-#: includes/class-scanner.php:400
+#: includes/class-scanner.php:409
 msgid "PHP %s is critically outdated and unsupported."
 msgstr ""
 
@@ -2692,12 +2783,12 @@ msgstr ""
 msgid "Page not found."
 msgstr ""
 
-#: admin/views/dashboard.php:1259
+#: admin/views/dashboard.php:1321
 #: admin/views/modal-settings.php:183
 msgid "Panel URL / Port"
 msgstr ""
 
-#: rest-api/class-rest-controller.php:1002
+#: rest-api/class-rest-controller.php:1001
 msgid "Password is required."
 msgstr ""
 
@@ -2709,7 +2800,7 @@ msgstr ""
 msgid "Paste API key or leave blank for default check"
 msgstr ""
 
-#: admin/views/dashboard.php:1228
+#: admin/views/dashboard.php:1290
 msgid "Paste API key or leave blank for default local advisories"
 msgstr ""
 
@@ -2721,7 +2812,7 @@ msgstr ""
 msgid "Paste NIST NVD 2.0 API key (stored encrypted with HKDF)"
 msgstr ""
 
-#: admin/views/dashboard.php:1174
+#: admin/views/dashboard.php:1236
 msgid "Paste NIST NVD API key (stored encrypted with HKDF)"
 msgstr ""
 
@@ -2729,7 +2820,7 @@ msgstr ""
 msgid "Paste OSV API key or leave blank for public queries"
 msgstr ""
 
-#: admin/views/dashboard.php:1210
+#: admin/views/dashboard.php:1272
 msgid "Paste WPScan token (stored encrypted with HKDF)"
 msgstr ""
 
@@ -2737,11 +2828,11 @@ msgstr ""
 msgid "Paste WPScan user API token (stored encrypted with HKDF)"
 msgstr ""
 
-#: admin/views/dashboard.php:1156
+#: admin/views/dashboard.php:1218
 msgid "Paste key or leave blank for default query"
 msgstr ""
 
-#: admin/views/dashboard.php:1265
+#: admin/views/dashboard.php:1327
 msgid "Paste panel API token (stored encrypted with HKDF + AES-256-GCM)"
 msgstr ""
 
@@ -2749,26 +2840,26 @@ msgstr ""
 msgid "Paste panel API token (stored encrypted)"
 msgstr ""
 
-#: admin/views/dashboard.php:1138
+#: admin/views/dashboard.php:1200
 msgid "Paste token (stored encrypted with HKDF)"
 msgstr ""
 
-#: admin/views/dashboard.php:1192
+#: admin/views/dashboard.php:1254
 #: admin/views/modal-settings.php:112
 msgid "Paste token or leave blank for default feed"
 msgstr ""
 
-#: admin/views/dashboard.php:1227
+#: admin/views/dashboard.php:1289
 #: admin/views/modal-settings.php:150
 msgid "Patchstack API Token"
 msgstr ""
 
-#: admin/views/dashboard.php:1220
+#: admin/views/dashboard.php:1282
 #: admin/views/modal-settings.php:142
 msgid "Patchstack Vulnerability Intelligence API"
 msgstr ""
 
-#: admin/views/dashboard.php:639
+#: admin/views/dashboard.php:668
 #: admin/views/report.php:210
 msgid "Pending"
 msgstr ""
@@ -2785,11 +2876,11 @@ msgstr ""
 msgid "Per WordPress.org Guideline 7, outbound notifications require explicit consent. When enabled, alerts send event summaries, timestamp, and site URL to the specified endpoint. Outbound requests are strictly filtered through SSRF guards to block internal/loopback addresses."
 msgstr ""
 
-#: admin/views/dashboard.php:1132
+#: admin/views/dashboard.php:1194
 msgid "Per WordPress.org Guideline 7, outbound queries require explicit consent. Checks api.github.com for WordPress advisory records."
 msgstr ""
 
-#: admin/views/dashboard.php:938
+#: admin/views/dashboard.php:1000
 msgid "Permission Callback"
 msgstr ""
 
@@ -2798,7 +2889,7 @@ msgid "Permission denied."
 msgstr ""
 
 #: includes/class-task-runner.php:39
-#: includes/class-task-runner.php:262
+#: includes/class-task-runner.php:263
 #: includes/class-app-password-manager.php:75
 msgid "Permission denied. Administrator capabilities required."
 msgstr ""
@@ -2807,7 +2898,7 @@ msgstr ""
 msgid "Permission denied. You cannot modify sessions for other users."
 msgstr ""
 
-#: includes/class-htaccess-manager.php:257
+#: includes/class-htaccess-manager.php:263
 msgid "Permissions-Policy Header"
 msgstr ""
 
@@ -2823,20 +2914,20 @@ msgstr ""
 msgid "Please trigger a full backup via %s before continuing."
 msgstr ""
 
-#: admin/views/dashboard.php:1252
+#: admin/views/dashboard.php:1314
 #: admin/views/modal-settings.php:175
 msgid "Plesk (REST API)"
 msgstr ""
 
-#: includes/class-plugin-integrity.php:330
+#: includes/class-plugin-integrity.php:324
 msgid "Plugin %s has been restored from zip backup."
 msgstr ""
 
-#: includes/class-plugin-integrity.php:262
+#: includes/class-plugin-integrity.php:255
 msgid "Plugin %s was backed up to zip and safely deleted."
 msgstr ""
 
-#: admin/views/dashboard.php:1104
+#: admin/views/dashboard.php:1166
 msgid "Plugin Settings & Alert Channels"
 msgstr ""
 
@@ -2844,7 +2935,7 @@ msgstr ""
 msgid "Plugin directory removed from wp-content/plugins/."
 msgstr ""
 
-#: rest-api/class-rest-controller.php:1469
+#: rest-api/class-rest-controller.php:1470
 msgid "Plugin settings updated successfully."
 msgstr ""
 
@@ -2892,7 +2983,7 @@ msgstr ""
 msgid "Prevents visitors from viewing directory file listings in folders without an index file (e.g., /wp-content/uploads/)."
 msgstr ""
 
-#: includes/class-security-txt.php:219
+#: includes/class-security-txt.php:227
 msgid "Previous security.txt restored from backup."
 msgstr ""
 
@@ -2904,15 +2995,19 @@ msgstr ""
 msgid "Print / Save as PDF"
 msgstr ""
 
-#: admin/views/dashboard.php:268
+#: admin/views/dashboard.php:279
 msgid "Priority Action Required"
 msgstr ""
 
-#: admin/views/dashboard.php:1397
+#: admin/views/dashboard.php:1515
 msgid "Privacy Policy"
 msgstr ""
 
-#: admin/views/dashboard.php:62
+#: admin/views/dashboard.php:1446
+msgid "Procedure Details"
+msgstr ""
+
+#: admin/views/dashboard.php:73
 msgid "Processing safe verification tasks..."
 msgstr ""
 
@@ -2920,11 +3015,11 @@ msgstr ""
 msgid "Production"
 msgstr ""
 
-#: admin/views/dashboard.php:982
+#: admin/views/dashboard.php:1044
 msgid "Production (Red)"
 msgstr ""
 
-#: admin/views/dashboard.php:961
+#: admin/views/dashboard.php:1023
 msgid "Professional tools for WordPress engineers: environment tagging, sanitized system diagnostic snapshots, WP-Cron inspection, database bloat cleanup, and migration verification."
 msgstr ""
 
@@ -2936,7 +3031,7 @@ msgstr ""
 msgid "Proposed Configuration Block:"
 msgstr ""
 
-#: includes/class-htaccess-manager.php:113
+#: includes/class-htaccess-manager.php:119
 msgid "Protect Sensitive & System Files"
 msgstr ""
 
@@ -2944,7 +3039,7 @@ msgstr ""
 msgid "Protect Sensitive System Files"
 msgstr ""
 
-#: admin/views/dashboard.php:922
+#: admin/views/dashboard.php:984
 #: includes/class-rest-auditor.php:158
 #: includes/class-rest-auditor.php:166
 #: includes/class-rest-auditor.php:193
@@ -2954,7 +3049,7 @@ msgstr ""
 msgid "Protected"
 msgstr ""
 
-#: admin/views/dashboard.php:891
+#: admin/views/dashboard.php:953
 msgid "Protected Endpoints"
 msgstr ""
 
@@ -2966,23 +3061,23 @@ msgstr ""
 msgid "Protection could not be confirmed: %s."
 msgstr ""
 
-#: admin/views/dashboard.php:700
+#: admin/views/dashboard.php:762
 msgid "Protects against brute force attacks by hiding the default login endpoint and blocking /wp-admin probes with an unguessable 404."
 msgstr ""
 
-#: admin/views/dashboard.php:363
+#: admin/views/dashboard.php:377
 msgid "Protects all file-writing tasks"
 msgstr ""
 
-#: admin/views/dashboard.php:921
+#: admin/views/dashboard.php:983
 msgid "Public"
 msgstr ""
 
-#: admin/views/dashboard.php:910
+#: admin/views/dashboard.php:972
 msgid "Public POST/PUT/DELETE"
 msgstr ""
 
-#: admin/views/dashboard.php:900
+#: admin/views/dashboard.php:962
 #: includes/class-rest-auditor.php:142
 #: includes/class-rest-auditor.php:150
 #: includes/class-rest-auditor.php:186
@@ -2990,7 +3085,7 @@ msgstr ""
 msgid "Publicly Accessible"
 msgstr ""
 
-#: includes/class-external-fingerprint.php:169
+#: includes/class-external-fingerprint.php:170
 msgid "Publicly Accessible WordPress Debug Log"
 msgstr ""
 
@@ -3002,15 +3097,15 @@ msgstr ""
 msgid "Quarterly review of domain registration, auto-renewal status, SSL certificate validity, and hosting plan limits."
 msgstr ""
 
-#: admin/views/dashboard.php:1204
+#: admin/views/dashboard.php:1266
 msgid "Queries Automattic WPScan database (wpscan.com/api/v3). Note: Per WPScan terms, vulnerability data from this source is strictly non-cached and never permanently stored."
 msgstr ""
 
-#: admin/views/dashboard.php:1150
+#: admin/views/dashboard.php:1212
 msgid "Queries Google OSV database (api.osv.dev) for precise semantic version range correlation."
 msgstr ""
 
-#: admin/views/dashboard.php:1168
+#: admin/views/dashboard.php:1230
 msgid "Queries NIST NVD 2.0 API (services.nvd.nist.gov) for authoritative CVE records."
 msgstr ""
 
@@ -3034,11 +3129,11 @@ msgstr ""
 msgid "Query string firewall is disabled."
 msgstr ""
 
-#: admin/views/dashboard.php:187
+#: admin/views/dashboard.php:198
 msgid "REST API"
 msgstr ""
 
-#: rest-api/class-rest-controller.php:1567
+#: rest-api/class-rest-controller.php:1568
 msgid "REST API Auditor component missing."
 msgstr ""
 
@@ -3051,7 +3146,7 @@ msgstr ""
 msgid "REST API Security Audit"
 msgstr ""
 
-#: admin/views/dashboard.php:863
+#: admin/views/dashboard.php:925
 msgid "REST API Security Auditor"
 msgstr ""
 
@@ -3071,11 +3166,11 @@ msgstr ""
 msgid "REST user route restriction deactivated."
 msgstr ""
 
-#: includes/class-security-txt.php:97
+#: includes/class-security-txt.php:105
 msgid "RFC 9116 security disclosure file is present at /.well-known/security.txt and correctly formatted."
 msgstr ""
 
-#: includes/class-security-txt.php:193
+#: includes/class-security-txt.php:201
 msgid "RFC 9116 security.txt successfully generated at /.well-known/security.txt."
 msgstr ""
 
@@ -3083,19 +3178,19 @@ msgstr ""
 msgid "Re-authentication required: please confirm your password to revoke credentials."
 msgstr ""
 
-#: admin/views/dashboard.php:1068
+#: admin/views/dashboard.php:1130
 msgid "Re-scan Migration Risk"
 msgstr ""
 
-#: admin/views/dashboard.php:872
+#: admin/views/dashboard.php:934
 msgid "Re-scan REST Routes"
 msgstr ""
 
-#: admin/views/dashboard.php:241
+#: admin/views/dashboard.php:252
 msgid "Real-Time Protection Active"
 msgstr ""
 
-#: admin/views/dashboard.php:786
+#: admin/views/dashboard.php:848
 msgid "Real-time telemetry listening endpoint for browser CSP violation reports to detect XSS and injected scripts."
 msgstr ""
 
@@ -3123,15 +3218,15 @@ msgstr ""
 msgid "Record emergency contact details and escalation protocols in the event of a security incident. Surfaced on client reports."
 msgstr ""
 
-#: admin/views/dashboard.php:513
+#: admin/views/dashboard.php:529
 msgid "Recurring 15-day credential rotations, vault tracking, and staging site protection."
 msgstr ""
 
-#: includes/class-htaccess-manager.php:244
+#: includes/class-htaccess-manager.php:250
 msgid "Referrer-Policy: strict-origin-when-cross-origin"
 msgstr ""
 
-#: admin/views/dashboard.php:1087
+#: admin/views/dashboard.php:1149
 msgid "Refresh Digest"
 msgstr ""
 
@@ -3151,11 +3246,11 @@ msgstr ""
 msgid "Remove ?ver= from Enqueued Scripts & Styles"
 msgstr ""
 
-#: includes/class-external-fingerprint.php:189
+#: includes/class-external-fingerprint.php:190
 msgid "Remove or restrict access to license.txt."
 msgstr ""
 
-#: includes/class-plugin-integrity.php:461
+#: includes/class-plugin-integrity.php:451
 msgid "Removed or closed on WordPress.org"
 msgstr ""
 
@@ -3167,6 +3262,10 @@ msgstr ""
 msgid "Rename wp-admin Login URL"
 msgstr ""
 
+#: admin/views/modal-settings.php:283
+msgid "Require password confirmation for destructive actions"
+msgstr ""
+
 #: includes/class-rest-auditor.php:167
 msgid "Requires logged-in WordPress user."
 msgstr ""
@@ -3175,7 +3274,7 @@ msgstr ""
 msgid "Restrict REST API User Enumeration"
 msgstr ""
 
-#: admin/views/dashboard.php:768
+#: admin/views/dashboard.php:830
 msgid "Restrict REST API application passwords to administrators only, preventing lower-privileged accounts from creating bypass keys."
 msgstr ""
 
@@ -3183,7 +3282,7 @@ msgstr ""
 msgid "Restricts unauthenticated access to /wp/v2/users and intercepts ?author= numeric queries to prevent attacker username discovery."
 msgstr ""
 
-#: admin/views/dashboard.php:842
+#: admin/views/dashboard.php:904
 #: admin/views/report.php:234
 msgid "Result"
 msgstr ""
@@ -3193,15 +3292,15 @@ msgstr ""
 msgid "Reversibility"
 msgstr ""
 
-#: admin/views/dashboard.php:720
+#: admin/views/dashboard.php:782
 msgid "Revert to Default"
 msgstr ""
 
-#: admin/views/dashboard.php:749
+#: admin/views/dashboard.php:811
 msgid "Review active sessions across multiple devices and instantly terminate unauthorized sessions if suspicious activity is detected."
 msgstr ""
 
-#: includes/class-vulnerability-checker.php:1179
+#: includes/class-vulnerability-checker.php:1307
 msgid "Review advisory and update to the latest available vendor release."
 msgstr ""
 
@@ -3209,11 +3308,11 @@ msgstr ""
 msgid "Review concurrent logged-in sessions across devices, terminate stale logins, and enforce automatic session invalidation on password updates."
 msgstr ""
 
-#: rest-api/class-rest-controller.php:1555
+#: rest-api/class-rest-controller.php:1556
 msgid "Review prompt dismissed."
 msgstr ""
 
-#: admin/views/dashboard.php:939
+#: admin/views/dashboard.php:1001
 msgid "Risk Level"
 msgstr ""
 
@@ -3237,41 +3336,47 @@ msgstr ""
 msgid "Rotate main administrator credentials every 15 days, notify client if necessary, and store in secure team vault."
 msgstr ""
 
-#: admin/views/dashboard.php:935
+#: admin/views/dashboard.php:997
 msgid "Route Pattern"
 msgstr ""
 
-#: includes/class-htaccess-manager.php:764
+#: includes/class-htaccess-manager.php:770
 msgid "Rule applied and verified successfully."
 msgstr ""
 
-#: includes/class-htaccess-manager.php:840
+#: includes/class-htaccess-manager.php:841
 msgid "Rule removed successfully."
 msgstr ""
 
-#: admin/views/dashboard.php:53
+#: admin/views/dashboard.php:1468
+#: admin/views/dashboard.php:1484
 msgid "Run All Safe Tasks"
 msgstr ""
 
-#: admin/views/dashboard.php:616
+#: admin/views/dashboard.php:632
 msgid "Run Safe Checks in Section"
 msgstr ""
 
-#: admin/views/dashboard.php:253
+#: admin/views/dashboard.php:264
 msgid "Run Safe Verification Tasks"
 msgstr ""
 
-#: admin/views/dashboard.php:1254
+#: admin/views/dashboard.php:1316
 #: admin/views/modal-settings.php:177
 msgid "RunCloud (API)"
 msgstr ""
 
-#: admin/views/dashboard.php:161
-#: admin/views/dashboard.php:532
+#: admin/views/dashboard.php:1474
+msgid "Running checks..."
+msgstr ""
+
+#: admin/views/dashboard.php:172
+#: admin/views/dashboard.php:548
+#: admin/views/dashboard.php:655
 msgid "SEO SOP"
 msgstr ""
 
-#: admin/views/dashboard.php:285
+#: admin/views/dashboard.php:297
 msgid "SOP Checklist Coverage"
 msgstr ""
 
@@ -3283,7 +3388,7 @@ msgstr ""
 msgid "SOP Coverage Report"
 msgstr ""
 
-#: admin/views/dashboard.php:38
+#: admin/views/dashboard.php:52
 msgid "SOP Security Hardening & Audit Orchestrator"
 msgstr ""
 
@@ -3291,15 +3396,15 @@ msgstr ""
 msgid "SOP Verified"
 msgstr ""
 
-#: includes/class-scanner.php:973
+#: includes/class-scanner.php:1036
 msgid "SPF record found."
 msgstr ""
 
-#: includes/class-scanner.php:412
+#: includes/class-scanner.php:421
 msgid "SSL certificate expires in %d day(s)!"
 msgstr ""
 
-#: includes/class-scanner.php:887
+#: includes/class-scanner.php:923
 msgid "SSL certificate expires in %d day(s)."
 msgstr ""
 
@@ -3315,19 +3420,19 @@ msgstr ""
 msgid "Salts rotated successfully (%s day(s) ago)."
 msgstr ""
 
-#: admin/views/dashboard.php:1000
+#: admin/views/dashboard.php:1062
 msgid "Sanitized Markdown report ready for GitHub issues and tickets."
 msgstr ""
 
-#: admin/views/dashboard.php:1351
+#: admin/views/dashboard.php:1413
 msgid "Save All Settings"
 msgstr ""
 
-#: admin/views/modal-settings.php:292
+#: admin/views/modal-settings.php:310
 msgid "Save Settings"
 msgstr ""
 
-#: admin/views/dashboard.php:718
+#: admin/views/dashboard.php:780
 msgid "Save URL"
 msgstr ""
 
@@ -3367,7 +3472,7 @@ msgstr ""
 msgid "Scanner user-agent filter disabled."
 msgstr ""
 
-#: admin/views/dashboard.php:1066
+#: admin/views/dashboard.php:1128
 msgid "Scanning for serialized URL hazards..."
 msgstr ""
 
@@ -3383,11 +3488,11 @@ msgstr ""
 msgid "Schedule Next Review / Rotation:"
 msgstr ""
 
-#: admin/views/dashboard.php:625
-msgid "Search checks in this section..."
+#: admin/views/dashboard.php:641
+msgid "Search checks (title, ID, description)..."
 msgstr ""
 
-#: admin/views/dashboard.php:536
+#: admin/views/dashboard.php:552
 msgid "Search console indexing integrity, robots.txt audit, and URL removal tracking."
 msgstr ""
 
@@ -3399,16 +3504,20 @@ msgstr ""
 msgid "Search engine visibility is disabled in Settings &rarr; Reading (Disallow: /)."
 msgstr ""
 
-#: admin/views/dashboard.php:927
+#: admin/views/dashboard.php:641
+msgid "Search procedures"
+msgstr ""
+
+#: admin/views/dashboard.php:989
 msgid "Search routes or plugins..."
 msgstr ""
 
-#: includes/class-vulnerability-checker.php:868
-#: includes/class-vulnerability-checker.php:956
+#: includes/class-vulnerability-checker.php:996
+#: includes/class-vulnerability-checker.php:1084
 msgid "Security Advisory"
 msgstr ""
 
-#: admin/views/dashboard.php:1287
+#: admin/views/dashboard.php:1349
 msgid "Security Alert Webhooks"
 msgstr ""
 
@@ -3420,7 +3529,7 @@ msgstr ""
 msgid "Security Audit Log"
 msgstr ""
 
-#: admin/views/dashboard.php:826
+#: admin/views/dashboard.php:888
 msgid "Security Audit Trail"
 msgstr ""
 
@@ -3428,7 +3537,7 @@ msgstr ""
 msgid "Security Check-up & SOP Hardening Report"
 msgstr ""
 
-#: admin/views/dashboard.php:608
+#: admin/views/dashboard.php:624
 msgid "Security Checks"
 msgstr ""
 
@@ -3436,11 +3545,11 @@ msgstr ""
 msgid "Security Disclosure Policy (security.txt)"
 msgstr ""
 
-#: admin/views/dashboard.php:177
+#: admin/views/dashboard.php:188
 msgid "Security Features"
 msgstr ""
 
-#: admin/views/dashboard.php:684
+#: admin/views/dashboard.php:746
 msgid "Security Features & Controls"
 msgstr ""
 
@@ -3448,56 +3557,57 @@ msgstr ""
 msgid "Security Item"
 msgstr ""
 
+#: admin/views/dashboard.php:687
+msgid "Security Procedures Table"
+msgstr ""
+
 #: admin/views/modal-diagnostic.php:30
 msgid "Security Sanitized:"
 msgstr ""
 
-#: admin/views/dashboard.php:131
-#: admin/views/dashboard.php:417
+#: admin/views/dashboard.php:142
+#: admin/views/dashboard.php:433
+#: admin/views/dashboard.php:650
 msgid "Security Update"
 msgstr ""
 
-#: rest-api/class-rest-controller.php:824
+#: rest-api/class-rest-controller.php:819
 msgid "Security baseline snapshot updated with current administrators and options."
 msgstr ""
 
-#: includes/class-wp-config-manager.php:179
+#: includes/class-wp-config-manager.php:180
 msgid "Security constants updated successfully in wp-config.php."
 msgstr ""
 
-#: includes/class-security-txt.php:144
+#: includes/class-security-txt.php:152
 msgid "Security error: Destination directory resolves outside of the approved document root."
 msgstr ""
 
-#: includes/class-plugin-integrity.php:222
+#: includes/class-plugin-integrity.php:215
 msgid "Security error: Invalid plugin file path."
 msgstr ""
 
-#: includes/class-plugin-integrity.php:312
+#: includes/class-plugin-integrity.php:306
 msgid "Security error: Malicious path traversal entries detected in zip archive."
 msgstr ""
 
-#: includes/class-task-runner.php:308
+#: includes/class-task-runner.php:310
 msgid "Security error: Snapshot integrity check failed (tampered snapshot detected). Undo aborted."
 msgstr ""
 
-#: includes/class-vulnerability-checker.php:746
-msgid "Security fix announced in changelog version %s (installed version lacks this fix)"
-msgstr ""
-
-#: includes/class-vulnerability-checker.php:399
+#: includes/class-vulnerability-checker.php:405
 msgid "Security or guideline closure"
 msgstr ""
 
-#: rest-api/class-rest-controller.php:1541
+#: rest-api/class-rest-controller.php:1542
 msgid "Security.txt module unavailable."
 msgstr ""
 
-#: includes/class-htaccess-manager.php:834
+#: includes/class-htaccess-manager.php:835
 msgid "Self-test failed after rule removal. Rolled back."
 msgstr ""
 
-#: includes/class-htaccess-manager.php:756
+#: includes/class-htaccess-manager.php:762
 msgid "Self-test failed: %s. Rule was automatically rolled back to prevent site downtime."
 msgstr ""
 
@@ -3505,15 +3615,15 @@ msgstr ""
 msgid "Server Block Directive:"
 msgstr ""
 
-#: includes/class-scanner.php:663
+#: includes/class-scanner.php:682
 msgid "Server php.ini restrictions verified: critical execution functions disabled and open_basedir active."
 msgstr ""
 
-#: admin/views/dashboard.php:467
+#: admin/views/dashboard.php:483
 msgid "Server security headers, .htaccess protection, wp-config restrictions, and login security."
 msgstr ""
 
-#: rest-api/class-rest-controller.php:1006
+#: rest-api/class-rest-controller.php:1005
 msgid "Session manager is not available."
 msgstr ""
 
@@ -3521,14 +3631,14 @@ msgstr ""
 msgid "Session terminated successfully."
 msgstr ""
 
-#: rest-api/class-rest-controller.php:1058
+#: rest-api/class-rest-controller.php:1057
 msgid "Session verifier required."
 msgstr ""
 
-#: admin/views/dashboard.php:50
-#: admin/views/dashboard.php:203
-#: admin/class-admin-menu.php:258
-#: admin/class-admin-menu.php:286
+#: admin/views/dashboard.php:64
+#: admin/views/dashboard.php:214
+#: admin/class-admin-menu.php:256
+#: admin/class-admin-menu.php:284
 msgid "Settings"
 msgstr ""
 
@@ -3536,8 +3646,9 @@ msgstr ""
 msgid "Single-author / business site detected. Safe to block author enumeration."
 msgstr ""
 
-#: admin/views/dashboard.php:137
-#: admin/views/dashboard.php:440
+#: admin/views/dashboard.php:148
+#: admin/views/dashboard.php:456
+#: admin/views/dashboard.php:651
 msgid "Site Audit"
 msgstr ""
 
@@ -3549,26 +3660,46 @@ msgstr ""
 msgid "Site Environment: %s"
 msgstr ""
 
-#: admin/views/dashboard.php:247
+#: admin/views/dashboard.php:258
 msgid "Site Security Hardening & Posture"
 msgstr ""
 
-#: includes/class-scanner.php:805
-msgid "Site is not running over HTTPS. SSL/TLS depth inspection requires an active SSL connection."
-msgstr ""
-
-#: includes/class-scanner.php:409
+#: includes/class-scanner.php:418
 msgid "Site is not running over HTTPS/SSL."
 msgstr ""
 
-#: admin/views/dashboard.php:988
+#: admin/views/dashboard.php:1050
 msgid "Smart heuristics inspect your hostname and constants to protect production sites."
 msgstr ""
 
-#: admin/class-admin-menu.php:207
-#: admin/class-admin-menu.php:222
-#: admin/class-admin-menu.php:237
+#: admin/class-admin-menu.php:205
+#: admin/class-admin-menu.php:220
+#: admin/class-admin-menu.php:235
 msgid "Sorry, you are not allowed to access this page."
+msgstr ""
+
+#: admin/views/dashboard.php:676
+msgid "Sort procedures"
+msgstr ""
+
+#: admin/views/dashboard.php:679
+msgid "Sort: Automation Level"
+msgstr ""
+
+#: admin/views/dashboard.php:681
+msgid "Sort: Last Verified"
+msgstr ""
+
+#: admin/views/dashboard.php:677
+msgid "Sort: Recommended"
+msgstr ""
+
+#: admin/views/dashboard.php:678
+msgid "Sort: Status Priority"
+msgstr ""
+
+#: admin/views/dashboard.php:680
+msgid "Sort: Title (A-Z)"
 msgstr ""
 
 #: includes/class-session-manager.php:141
@@ -3579,7 +3710,7 @@ msgstr ""
 msgid "Staging"
 msgstr ""
 
-#: admin/views/dashboard.php:983
+#: admin/views/dashboard.php:1045
 msgid "Staging (Amber)"
 msgstr ""
 
@@ -3595,7 +3726,7 @@ msgstr ""
 msgid "Standard / Unmanaged Server"
 msgstr ""
 
-#: admin/views/dashboard.php:404
+#: admin/views/dashboard.php:420
 msgid "Standard Operating Procedures structured by domain for complete site hardening."
 msgstr ""
 
@@ -3611,18 +3742,19 @@ msgstr ""
 msgid "Standard admin notices restored."
 msgstr ""
 
-#: admin/views/dashboard.php:611
+#: admin/views/dashboard.php:627
 msgid "Standard operating procedures for site hardening."
 msgstr ""
 
-#: admin/views/dashboard.php:654
+#: admin/views/dashboard.php:691
 #: admin/views/modal-sessions.php:47
 #: admin/views/report.php:164
 #: admin/views/report.php:196
 msgid "Status"
 msgstr ""
 
-#: admin/views/dashboard.php:68
+#: admin/views/dashboard.php:79
+#: admin/views/dashboard.php:1488
 msgid "Stop"
 msgstr ""
 
@@ -3642,7 +3774,7 @@ msgstr ""
 msgid "Suggested Environment: %s (Unconfirmed)"
 msgstr ""
 
-#: admin/views/dashboard.php:1391
+#: admin/views/dashboard.php:1509
 msgid "Support"
 msgstr ""
 
@@ -3650,7 +3782,7 @@ msgstr ""
 msgid "System Diagnostic Snapshot"
 msgstr ""
 
-#: admin/views/dashboard.php:280
+#: admin/views/dashboard.php:292
 msgid "System Status Overview"
 msgstr ""
 
@@ -3658,7 +3790,7 @@ msgstr ""
 msgid "TLS Protocol & Certificate Chain Depth Probe"
 msgstr ""
 
-#: includes/class-scanner.php:894
+#: includes/class-scanner.php:930
 msgid "TLS configuration verified: Strong protocols active (%2$s), complete certificate chain (%1$d certs)."
 msgstr ""
 
@@ -3682,7 +3814,7 @@ msgstr ""
 msgid "Task Action"
 msgstr ""
 
-#: admin/views/dashboard.php:839
+#: admin/views/dashboard.php:901
 msgid "Task ID"
 msgstr ""
 
@@ -3690,17 +3822,17 @@ msgstr ""
 msgid "Task not found in registry."
 msgstr ""
 
-#: rest-api/class-rest-controller.php:640
-#: rest-api/class-rest-controller.php:718
-#: rest-api/class-rest-controller.php:748
+#: rest-api/class-rest-controller.php:635
+#: rest-api/class-rest-controller.php:713
+#: rest-api/class-rest-controller.php:743
 msgid "Task not found."
 msgstr ""
 
-#: admin/views/dashboard.php:843
+#: admin/views/dashboard.php:905
 msgid "Technical Log Message (Redacted)"
 msgstr ""
 
-#: admin/views/dashboard.php:722
+#: admin/views/dashboard.php:784
 msgid "Test Login URL"
 msgstr ""
 
@@ -3708,15 +3840,15 @@ msgstr ""
 msgid "The .git repository directory is publicly accessible, allowing complete source code and history extraction."
 msgstr ""
 
-#: includes/class-external-fingerprint.php:172
+#: includes/class-external-fingerprint.php:173
 msgid "The WordPress debug.log file is publicly readable, exposing internal paths, queries, or error states."
 msgstr ""
 
-#: includes/class-security-txt.php:125
+#: includes/class-security-txt.php:133
 msgid "The directory %s is not writable by the web server."
 msgstr ""
 
-#: includes/class-wp-config-manager.php:266
+#: includes/class-wp-config-manager.php:267
 msgid "The following configuration block will be inserted into wp-config.php."
 msgstr ""
 
@@ -3728,7 +3860,7 @@ msgstr ""
 msgid "The task you selected modifies critical files (.htaccess or wp-config.php). To protect against unexpected server errors, a verified backup within the last 48 hours is required."
 msgstr ""
 
-#: admin/views/dashboard.php:269
+#: admin/views/dashboard.php:280
 msgid "These items have failed verification or require immediate administrator attention."
 msgstr ""
 
@@ -3740,7 +3872,7 @@ msgstr ""
 msgid "This operation modifies core server configurations or active credentials. Please confirm your administrator password to proceed."
 msgstr ""
 
-#: includes/class-task-runner.php:270
+#: includes/class-task-runner.php:271
 msgid "This task does not support undo operations."
 msgstr ""
 
@@ -3748,7 +3880,7 @@ msgstr ""
 msgid "This task is currently being executed by another process. Please wait."
 msgstr ""
 
-#: includes/class-task-runner.php:278
+#: includes/class-task-runner.php:279
 msgid "This task is currently being modified. Please wait."
 msgstr ""
 
@@ -3756,7 +3888,7 @@ msgstr ""
 msgid "Time"
 msgstr ""
 
-#: admin/views/dashboard.php:838
+#: admin/views/dashboard.php:900
 msgid "Timestamp"
 msgstr ""
 
@@ -3768,36 +3900,36 @@ msgstr ""
 msgid "Too many failed login attempts. Please wait %d minute(s) before trying again."
 msgstr ""
 
-#: rest-api/class-rest-controller.php:1141
+#: rest-api/class-rest-controller.php:1140
 msgid "Too many reports from this IP."
 msgstr ""
 
-#: rest-api/class-rest-controller.php:583
+#: rest-api/class-rest-controller.php:578
 msgid "Too many task execution requests. Please pause a moment."
 msgstr ""
 
-#: admin/views/dashboard.php:173
+#: admin/views/dashboard.php:184
 msgid "Tools & Records"
 msgstr ""
 
-#: admin/views/dashboard.php:882
+#: admin/views/dashboard.php:944
 msgid "Total Endpoints"
 msgstr ""
 
-#: admin/views/dashboard.php:744
+#: admin/views/dashboard.php:806
 msgid "Track all currently logged-in administrator and user sessions with client IP and browser device fingerprint."
 msgstr ""
 
-#: admin/views/dashboard.php:1302
+#: admin/views/dashboard.php:1364
 msgid "Transmits event summaries, timestamp, and site URL to the specified endpoint. Outbound requests are strictly verified through SSRF guards."
 msgstr ""
 
-#: admin/views/dashboard.php:47
+#: admin/views/dashboard.php:61
 msgid "Trust Baseline"
 msgstr ""
 
-#: includes/integrations/class-2fa-bridge.php:79
-msgid "Two-Factor Authentication is active via %s."
+#: includes/integrations/class-2fa-bridge.php:87
+msgid "Two-Factor Authentication is active via %s. What the plugin can do: Continuously monitors and verifies active 2FA status."
 msgstr ""
 
 #: admin/views/modal-login-rename.php:84
@@ -3808,12 +3940,12 @@ msgstr ""
 msgid "Unconfirmed environment. Domain heuristics suggest: %s. Click Run to confirm."
 msgstr ""
 
-#: includes/class-htaccess-manager.php:523
-#: includes/class-htaccess-manager.php:568
+#: includes/class-htaccess-manager.php:534
+#: includes/class-htaccess-manager.php:579
 msgid "Unknown named rule: %s"
 msgstr ""
 
-#: includes/class-htaccess-manager.php:388
+#: includes/class-htaccess-manager.php:394
 msgid "Unknown or unsupported Nginx rule: %s"
 msgstr ""
 
@@ -3821,23 +3953,23 @@ msgstr ""
 msgid "Untested backups are worthless. Conduct a quarterly rehearsal restoring a database and file backup to a staging environment."
 msgstr ""
 
-#: admin/views/dashboard.php:344
+#: admin/views/dashboard.php:358
 msgid "Unverified"
 msgstr ""
 
-#: includes/class-vulnerability-checker.php:201
+#: includes/class-vulnerability-checker.php:199
 msgid "Unverified: Custom or child theme directory. Cannot verify against public CVE database."
 msgstr ""
 
-#: includes/class-vulnerability-checker.php:159
+#: includes/class-vulnerability-checker.php:157
 msgid "Unverified: Custom or renamed plugin directory. Cannot verify against public CVE database."
 msgstr ""
 
-#: admin/views/dashboard.php:807
+#: admin/views/dashboard.php:869
 msgid "Update & Trust Baseline Now"
 msgstr ""
 
-#: admin/views/dashboard.php:986
+#: admin/views/dashboard.php:1048
 msgid "Update Badge"
 msgstr ""
 
@@ -3845,12 +3977,20 @@ msgstr ""
 msgid "Update Changelog Intelligence Digest"
 msgstr ""
 
-#: includes/class-vulnerability-checker.php:631
+#: includes/class-vulnerability-checker.php:859
+msgid "Update available: version %1$s mentions a security fix (\"%2$s\"). Update to %1$s or newer."
+msgstr ""
+
+#: includes/class-vulnerability-checker.php:853
+msgid "Update available; changelog mentions a security fix"
+msgstr ""
+
 #: includes/class-vulnerability-checker.php:639
+#: includes/class-vulnerability-checker.php:647
 msgid "Update to version %s or later."
 msgstr ""
 
-#: admin/views/dashboard.php:46
+#: admin/views/dashboard.php:60
 msgid "Update trusted administrator and database baseline"
 msgstr ""
 
@@ -3862,11 +4002,11 @@ msgstr ""
 msgid "Uploads PHP execution block not confirmed: probe returned HTTP %d (expected 403 Forbidden)."
 msgstr ""
 
-#: includes/class-integrity-monitor.php:151
+#: includes/class-integrity-monitor.php:152
 msgid "Uploads directory does not exist."
 msgstr ""
 
-#: admin/views/dashboard.php:841
+#: admin/views/dashboard.php:903
 msgid "User"
 msgstr ""
 
@@ -3874,7 +4014,7 @@ msgstr ""
 msgid "User & author enumeration blocked."
 msgstr ""
 
-#: admin/views/dashboard.php:578
+#: admin/views/dashboard.php:594
 msgid "User Sessions"
 msgstr ""
 
@@ -3894,7 +4034,7 @@ msgstr ""
 msgid "User enumeration protection is disabled."
 msgstr ""
 
-#: includes/class-plugin.php:238
+#: includes/class-plugin.php:223
 msgid "User enumeration via REST API is disabled for unauthenticated visitors."
 msgstr ""
 
@@ -3902,11 +4042,11 @@ msgstr ""
 msgid "User session not found."
 msgstr ""
 
-#: includes/class-scanner.php:416
+#: includes/class-scanner.php:425
 msgid "Valid (%d days remaining)"
 msgstr ""
 
-#: includes/class-vulnerability-checker.php:1604
+#: includes/class-vulnerability-checker.php:1751
 msgid "Verification Failed: \"%1$s\" is at version %2$s, which falls inside affected range (%3$s). %4$s"
 msgstr ""
 
@@ -3918,12 +4058,12 @@ msgstr ""
 msgid "Verified"
 msgstr ""
 
-#: includes/class-vulnerability-checker.php:238
-#: includes/class-vulnerability-checker.php:1756
+#: includes/class-vulnerability-checker.php:244
+#: includes/class-vulnerability-checker.php:1903
 msgid "Verified %1$d extensions across vulnerability sources with zero affected version matches (%2$d low-confidence/custom extensions excluded)."
 msgstr ""
 
-#: admin/views/dashboard.php:352
+#: admin/views/dashboard.php:366
 msgid "Verified (%s hrs ago)"
 msgstr ""
 
@@ -4003,11 +4143,11 @@ msgstr ""
 msgid "Verified recent backup (%1$s, %2$s hours ago)."
 msgstr ""
 
-#: includes/class-vulnerability-checker.php:1692
+#: includes/class-vulnerability-checker.php:1839
 msgid "Verified: \"%1$s\" successfully updated to version %2$s. No active vulnerabilities detected across consulted sources."
 msgstr ""
 
-#: includes/class-vulnerability-checker.php:1486
+#: includes/class-vulnerability-checker.php:1614
 msgid "Verified: Component \"%s\" has been removed from this WordPress site. Vulnerability resolved."
 msgstr ""
 
@@ -4055,11 +4195,15 @@ msgstr ""
 msgid "Version strings stripped from enqueued assets."
 msgstr ""
 
-#: admin/class-admin-menu.php:296
+#: admin/class-admin-menu.php:294
 msgid "Video Tutorials"
 msgstr ""
 
-#: admin/views/dashboard.php:791
+#: admin/views/dashboard.php:383
+msgid "View Active Defensive Features"
+msgstr ""
+
+#: admin/views/dashboard.php:853
 msgid "View CSP Reports Feed"
 msgstr ""
 
@@ -4067,37 +4211,45 @@ msgstr ""
 msgid "View Check-up Dashboard"
 msgstr ""
 
-#: admin/views/dashboard.php:428
-#: admin/views/dashboard.php:451
-#: admin/views/dashboard.php:474
-#: admin/views/dashboard.php:497
-#: admin/views/dashboard.php:520
-#: admin/views/dashboard.php:543
+#: admin/views/dashboard.php:444
+#: admin/views/dashboard.php:467
+#: admin/views/dashboard.php:490
+#: admin/views/dashboard.php:513
+#: admin/views/dashboard.php:536
+#: admin/views/dashboard.php:559
 msgid "View Checks &rarr;"
 msgstr ""
 
-#: admin/views/dashboard.php:590
+#: admin/views/dashboard.php:606
 msgid "View Report"
 msgstr ""
 
-#: admin/views/dashboard.php:1009
+#: admin/views/dashboard.php:316
+msgid "View Server Hardening checks"
+msgstr ""
+
+#: admin/views/dashboard.php:1071
 msgid "View Snapshot"
+msgstr ""
+
+#: admin/views/dashboard.php:295
+msgid "View all SOP Checklist checks"
 msgstr ""
 
 #: admin/views/modal-settings.php:31
 msgid "Vulnerability Intelligence Sources"
 msgstr ""
 
-#: rest-api/class-rest-controller.php:1522
+#: rest-api/class-rest-controller.php:1523
 msgid "Vulnerability checker module unavailable."
 msgstr ""
 
-#: rest-api/class-rest-controller.php:1482
-#: rest-api/class-rest-controller.php:1496
+#: rest-api/class-rest-controller.php:1483
+#: rest-api/class-rest-controller.php:1497
 msgid "Vulnerability module unavailable."
 msgstr ""
 
-#: admin/views/dashboard.php:1022
+#: admin/views/dashboard.php:1084
 msgid "WP-Cron Health Auditor"
 msgstr ""
 
@@ -4105,21 +4257,21 @@ msgstr ""
 msgid "WP-Cron Scheduled Events Audit"
 msgstr ""
 
-#: admin/views/dashboard.php:1209
+#: admin/views/dashboard.php:1271
 #: admin/views/modal-settings.php:130
 msgid "WPScan API Token"
 msgstr ""
 
-#: includes/class-vulnerability-checker.php:1369
+#: includes/class-vulnerability-checker.php:1497
 msgid "WPScan Vulnerability Advisory"
 msgstr ""
 
-#: admin/views/dashboard.php:1202
+#: admin/views/dashboard.php:1264
 #: admin/views/modal-settings.php:122
 msgid "WPScan Vulnerability Database API"
 msgstr ""
 
-#: includes/class-scanner.php:767
+#: includes/class-scanner.php:786
 msgid "WP_DEBUG_DISPLAY or display_errors is enabled, exposing database errors and stack traces to visitors."
 msgstr ""
 
@@ -4136,7 +4288,7 @@ msgstr ""
 msgid "WPvivid is active, but no completed backups were found."
 msgstr ""
 
-#: includes/class-plugin-integrity.php:483
+#: includes/class-plugin-integrity.php:473
 msgid "Warning: %d plugin(s) appear to be removed or closed on WordPress.org."
 msgstr ""
 
@@ -4144,11 +4296,11 @@ msgstr ""
 msgid "Warning: %d untrusted administrator account(s) detected since last baseline!"
 msgstr ""
 
-#: includes/class-scanner.php:555
+#: includes/class-scanner.php:573
 msgid "Warning: File %1$s has executable/relaxed permissions (%2$s). Target baseline is 0644."
 msgstr ""
 
-#: includes/class-scanner.php:521
+#: includes/class-scanner.php:539
 msgid "Warning: wp-config.php permissions (%s) exceed recommended baseline (0640 or 0600)."
 msgstr ""
 
@@ -4156,7 +4308,7 @@ msgstr ""
 msgid "Web Application Firewall (WAF)"
 msgstr ""
 
-#: admin/views/dashboard.php:305
+#: admin/views/dashboard.php:318
 msgid "Web Server Architecture"
 msgstr ""
 
@@ -4164,12 +4316,12 @@ msgstr ""
 msgid "Web Server: Nginx"
 msgstr ""
 
-#: admin/views/dashboard.php:1293
+#: admin/views/dashboard.php:1355
 #: admin/views/modal-settings.php:218
 msgid "Webhook Endpoint URL"
 msgstr ""
 
-#: admin/views/dashboard.php:1079
+#: admin/views/dashboard.php:1141
 msgid "Weekly Changelog Digest"
 msgstr ""
 
@@ -4182,6 +4334,46 @@ msgstr ""
 msgid "What Will Change"
 msgstr ""
 
+#: includes/class-task.php:307
+msgid "What the plugin can do: Active and verified; plugin continuously verifies live status."
+msgstr ""
+
+#: includes/class-task.php:319
+msgid "What the plugin can do: Automated fix available — click Run to apply and verify safely."
+msgstr ""
+
+#: includes/class-task.php:311
+msgid "What the plugin can do: Directive applied; click Check Now to verify live HTTP response."
+msgstr ""
+
+#: includes/class-task.php:315
+msgid "What the plugin can do: Informational audit report providing visibility without modifying site files."
+msgstr ""
+
+#: includes/class-task.php:328
+msgid "What the plugin can do: Manual SOP checklist tracking with audit notes and reminder alerts."
+msgstr ""
+
+#: includes/class-task.php:299
+msgid "What the plugin can do: Not applicable in this environment (.local, localhost, or non-HTTPS)."
+msgstr ""
+
+#: includes/class-task.php:324
+msgid "What the plugin can do: Provides copy-ready Nginx server block snippet and live HTTP verification."
+msgstr ""
+
+#: includes/class-task.php:326
+msgid "What the plugin can do: Provides guided step-by-step procedure and deep-links; plugin validates configuration status."
+msgstr ""
+
+#: includes/class-task.php:303
+msgid "What the plugin can do: Review the error details, resolve system permissions or host restrictions, and retry."
+msgstr ""
+
+#: admin/views/modal-settings.php:285
+msgid "When enabled, prompts for your administrative password and single-use re-authentication token before applying or rolling back high-impact tasks (e.g. database cleanup, credential revocation, URL renames). Default is OFF."
+msgstr ""
+
 #: admin/views/modal-delete-plugin.php:46
 #: admin/views/modal-login-rename.php:60
 msgid "Why It Matters"
@@ -4191,7 +4383,7 @@ msgstr ""
 msgid "Why Serialized URLs Break Migrations"
 msgstr ""
 
-#: includes/class-scanner.php:421
+#: includes/class-scanner.php:430
 msgid "WordPress %1$s, PHP %2$s. SSL: %3$s."
 msgstr ""
 
@@ -4199,11 +4391,11 @@ msgstr ""
 msgid "WordPress Core Files Checksum Scan"
 msgstr ""
 
-#: includes/class-plugin-integrity.php:423
+#: includes/class-plugin-integrity.php:422
 msgid "WordPress Plugin Information API is unavailable in this environment."
 msgstr ""
 
-#: includes/class-external-fingerprint.php:177
+#: includes/class-external-fingerprint.php:178
 msgid "WordPress Version Leak via readme.html"
 msgstr ""
 
@@ -4223,7 +4415,7 @@ msgstr ""
 msgid "WordPress version meta tag is still visible in page HTML."
 msgstr ""
 
-#: includes/class-plugin-integrity.php:431
+#: includes/class-plugin-integrity.php:407
 msgid "WordPress.org API integration is disabled in settings. Enable it under Settings to check for closed plugins."
 msgstr ""
 
@@ -4271,11 +4463,11 @@ msgstr ""
 msgid "You are about to remove an obsolete development, migration, or unused plugin from this installation."
 msgstr ""
 
-#: rest-api/class-rest-controller.php:1030
+#: rest-api/class-rest-controller.php:1029
 msgid "You cannot inspect sessions for other users."
 msgstr ""
 
-#: rest-api/class-rest-controller.php:435
+#: rest-api/class-rest-controller.php:430
 msgid "You do not have administrative permissions to access GeniousSonu Site Checkup."
 msgstr ""
 
@@ -4283,11 +4475,11 @@ msgstr ""
 msgid "You have %d recurring security task(s) or password rotations due today."
 msgstr ""
 
-#: admin/views/dashboard.php:89
+#: admin/views/dashboard.php:100
 msgid "You have successfully run %d security hardening and audit checks. Leaving a quick review helps us immensely!"
 msgstr ""
 
-#: includes/class-integrity-monitor.php:204
+#: includes/class-integrity-monitor.php:205
 msgid "Zero executable PHP/phar scripts discovered in /wp-content/uploads/."
 msgstr ""
 
@@ -4299,16 +4491,16 @@ msgstr ""
 msgid "Zero serialized URL risks detected. Database is ready for safe migration."
 msgstr ""
 
-#: includes/class-plugin-integrity.php:288
+#: includes/class-plugin-integrity.php:281
 msgid "ZipArchive extension is required for restoration."
 msgstr ""
 
-#: admin/views/dashboard.php:1251
+#: admin/views/dashboard.php:1313
 #: admin/views/modal-settings.php:174
 msgid "cPanel (UAPI)"
 msgstr ""
 
-#: admin/views/dashboard.php:1342
+#: admin/views/dashboard.php:1404
 #: admin/views/modal-settings.php:270
 msgid "e.g. Contact 24/7 hosting desk, access 1Password Emergency Vault for root credentials."
 msgstr ""
@@ -4317,7 +4509,7 @@ msgstr ""
 msgid "home URL changed from %1$s to %2$s"
 msgstr ""
 
-#: includes/class-scanner.php:658
+#: includes/class-scanner.php:677
 msgid "open_basedir is not configured in php.ini, allowing filesystem traversal outside site root if a breach occurs."
 msgstr ""
 
@@ -4325,11 +4517,11 @@ msgstr ""
 msgid "security.txt exists on disk, but live HTTP request did not confirm 200 OK at /.well-known/security.txt."
 msgstr ""
 
-#: includes/class-security-txt.php:208
+#: includes/class-security-txt.php:216
 msgid "security.txt file does not exist."
 msgstr ""
 
-#: includes/class-security-txt.php:226
+#: includes/class-security-txt.php:234
 msgid "security.txt file was removed."
 msgstr ""
 
@@ -4345,15 +4537,15 @@ msgstr ""
 msgid "siteurl changed from %1$s to %2$s"
 msgstr ""
 
-#: admin/views/dashboard.php:959
+#: admin/views/dashboard.php:1021
 msgid "v1.2 Tools"
 msgstr ""
 
-#: includes/class-wp-config-manager.php:116
+#: includes/class-wp-config-manager.php:117
 msgid "wp-config.php is not writable or could not be located."
 msgstr ""
 
-#: includes/class-wp-config-manager.php:193
+#: includes/class-wp-config-manager.php:194
 msgid "wp-config.php is not writable."
 msgstr ""
 
