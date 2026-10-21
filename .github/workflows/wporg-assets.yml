@@ -19,7 +19,8 @@ jobs:
   update-assets:
     name: Deploy Assets to WordPress.org
     runs-on: ubuntu-latest
-    environment: wordpress-org
+    environment:
+      name: wordpress-org
     steps:
       - name: Display Guideline 14 Warning Notice
         run: |

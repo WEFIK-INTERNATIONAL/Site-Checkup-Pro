@@ -42,6 +42,7 @@ bin/release 1.4.0
 ```
 
 `bin/release` executes the following automatic sequence:
+
 1. **Dirty tree check**: Aborts if uncommitted changes exist.
 2. **Version progression guard**: Ensures the new version is strictly greater than the latest git tag.
 3. **Four-point version bump**: Synchronizes `genioussonu-site-checkup.php`, `readme.txt`, and `update-info.json`.
@@ -91,6 +92,7 @@ The GitHub Actions workflow triggers automatically on `v*` tags (or manual dispa
 ## 3. Asset Updates (`wporg-assets.yml`)
 
 To update plugin assets (banners, icons, screenshots) without bumping code versions:
+
 1. Run `bin/make-assets` to generate new PNG files into `.wordpress-org/`.
 2. Commit changes and push to GitHub.
 3. Trigger `.github/workflows/wporg-assets.yml` via GitHub Actions `workflow_dispatch`.
@@ -133,12 +135,14 @@ If a bad version was deployed to WordPress.org, **do not attempt to delete the t
 Instead, execute one of the two rollback methods:
 
 #### Method 1: Immediate Emergency Readme Rollback (`rollback.yml`)
+
 1. Go to **Actions** &rarr; **Rollback WordPress.org Stable Tag**.
 2. Run workflow with input:
    - `previous_version`: The known stable version tag (e.g. `1.3.2`).
 3. This workflow commits a single change to SVN `trunk/readme.txt`, reverting `Stable tag:` back to the older version. WordPress core updater will immediately stop offering the broken version.
 
 #### Method 2: Hotfix Patch Release
+
 1. Fix the bug on a branch.
 2. Run `bin/release patch` to produce `x.y.(z+1)`.
 3. Push the new tag to immediately trigger the automated release pipeline.

@@ -178,7 +178,8 @@ jobs:
     name: Deploy to WordPress.org SVN
     needs: [ verify, build, e2e ]
     runs-on: ubuntu-latest
-    environment: wordpress-org
+    environment:
+      name: wordpress-org
     steps:
       - name: Check out repository
         uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
@@ -219,19 +220,20 @@ jobs:
 
       - name: Extract Changelog Entry
         id: changelog
+        env:
+          TARGET_VERSION: ${{ needs.build.outputs.version }}
         run: |
-          VERSION="${{ needs.build.outputs.version }}"
-          python3 -c "
-import re
-with open('readme.txt', 'r', encoding='utf-8') as f:
-    text = f.read()
-v = re.escape('${VERSION}')
-pattern = r'=\s*' + v + r'\s*=\s*\n(.*?)(?=\n=\s*[0-9]|\n==|$)'
-m = re.search(pattern, text, re.S)
-notes = m.group(1).strip() if m else 'Maintenance release.'
-with open('/tmp/release_notes.txt', 'w', encoding='utf-8') as f:
-    f.write(notes + '\n')
-"
+          python3 - << 'PYEOF'
+          import os, re
+          v_str = os.environ.get('TARGET_VERSION', '')
+          with open('readme.txt', 'r', encoding='utf-8') as f:
+              text = f.read()
+          pattern = r'=\s*' + re.escape(v_str) + r'\s*=\s*\n(.*?)(?=\n=\s*[0-9]|\n==|$)'
+          m = re.search(pattern, text, re.S)
+          notes = m.group(1).strip() if m else 'Maintenance release.'
+          with open('/tmp/release_notes.txt', 'w', encoding='utf-8') as f:
+              f.write(notes + '\n')
+          PYEOF
 
       - name: Publish Release to GitHub
         uses: softprops/action-gh-release@c95fe1489396fe8a9eb872386ac8f9937e470ea3

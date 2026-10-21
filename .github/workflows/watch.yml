@@ -81,20 +81,24 @@ jobs:
           if [ ${#ISSUES[@]} -gt 0 ]; then
             echo "Findings detected (${#ISSUES[@]} issues). Filing or updating issue..."
             ISSUE_TITLE="[Compatibility Watch] Action Required: WordPress Compatibility or URL Audit Finding"
-            BODY="### Weekly Automated Health Check Findings
-
-The scheduled compatibility watch detected the following items requiring review:
-
-$(for item in "${ISSUES[@]}"; do echo "- ${item}"; done)
-
-**Note:** This is an automated notification. This workflow never commits directly to SVN."
+            {
+              echo "### Weekly Automated Health Check Findings"
+              echo ""
+              echo "The scheduled compatibility watch detected the following items requiring review:"
+              echo ""
+              for item in "${ISSUES[@]}"; do
+                echo "- ${item}"
+              done
+              echo ""
+              echo "**Note:** This is an automated notification. This workflow never commits directly to SVN."
+            } > /tmp/issue_body.md
 
             # Check if open issue already exists
             EXISTING_ISSUE=$(gh issue list --search "in:title \"${ISSUE_TITLE}\"" --state open --json number --jq '.[0].number' || echo "")
             if [ -n "$EXISTING_ISSUE" ]; then
-              gh issue comment "$EXISTING_ISSUE" --body "$BODY"
+              gh issue comment "$EXISTING_ISSUE" --body-file /tmp/issue_body.md
             else
-              gh issue create --title "$ISSUE_TITLE" --body "$BODY" --label "maintenance" || true
+              gh issue create --title "$ISSUE_TITLE" --body-file /tmp/issue_body.md --label "maintenance" || true
             fi
           else
             echo "✓ All compatibility, URL, and precheck tests passed cleanly! Zero issues detected."
