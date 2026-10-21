@@ -189,6 +189,7 @@ jobs:
           name: release-packages
 
       - name: Deploy to WordPress.org Plugin Repository
+        if: ${{ github.event.inputs.dry_run != 'true' && github.event.inputs.dry_run != true }}
         uses: 10up/action-wordpress-plugin-deploy@e6a227995083578a04f0d9b15a6e806b7155e344
         env:
           SVN_USERNAME: ${{ secrets.SVN_USERNAME }}
@@ -197,7 +198,22 @@ jobs:
           BUILD_DIR: build/wporg/genioussonu-site-checkup
           ASSETS_DIR: .wordpress-org
           VERSION: ${{ needs.build.outputs.version }}
-          DRY_RUN: ${{ github.event.inputs.dry_run == 'true' || github.event.inputs.dry_run == true }}
+
+      - name: Dry Run SVN Staging Verification
+        if: ${{ github.event.inputs.dry_run == 'true' || github.event.inputs.dry_run == true }}
+        run: |
+          echo "Executing Dry Run: Verifying SVN staging without committing..."
+          which svn || (sudo apt-get update -qq && sudo apt-get install -y -qq subversion)
+          svn checkout --depth immediates "https://plugins.svn.wordpress.org/genioussonu-site-checkup" svn-dry-run
+          cd svn-dry-run
+          svn update --set-depth infinity trunk
+          svn update --set-depth infinity assets
+          rsync -rc "$GITHUB_WORKSPACE/build/wporg/genioussonu-site-checkup/" trunk/ --delete
+          rsync -rc "$GITHUB_WORKSPACE/.wordpress-org/" assets/ --delete
+          svn add . --force > /dev/null
+          echo "=== SVN STATUS (Dry Run Staging Verification) ==="
+          svn status | head -n 40
+          echo "Dry run successful: SVN staging verified, live commit skipped."
 
   # ============================================================================
   # 5. GITHUB-RELEASE: Publish GitHub Release with Changelog & Assets
@@ -206,6 +222,7 @@ jobs:
     name: Publish GitHub Release
     needs: [ build, deploy-wporg ]
     runs-on: ubuntu-latest
+    if: ${{ github.event.inputs.dry_run != 'true' && github.event.inputs.dry_run != true }}
     steps:
       - name: Check out repository
         uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
