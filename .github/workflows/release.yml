@@ -1,0 +1,313 @@
+name: Release & Deploy to WordPress.org
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Release tag to build and deploy (e.g. v1.3.3)'
+        required: false
+        default: ''
+      dry_run:
+        description: 'Dry run deployment (validate SVN without pushing live)'
+        type: boolean
+        required: false
+        default: false
+
+permissions:
+  contents: write
+  issues: write
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  # ============================================================================
+  # 1. VERIFY: Quality gates, version consistency & Plugin Check
+  # ============================================================================
+  verify:
+    name: Verify Quality & Security Gates
+    runs-on: ubuntu-latest
+    outputs:
+      tag: ${{ steps.resolve_tag.outputs.tag }}
+      version: ${{ steps.resolve_tag.outputs.version }}
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+
+      - name: Resolve Target Tag & Version
+        id: resolve_tag
+        run: |
+          TARGET_TAG="${{ github.event.inputs.tag }}"
+          if [ -z "$TARGET_TAG" ]; then
+            TARGET_TAG="${GITHUB_REF_NAME}"
+          fi
+          VERSION="${TARGET_TAG#v}"
+          echo "tag=${TARGET_TAG}" >> $GITHUB_OUTPUT
+          echo "version=${VERSION}" >> $GITHUB_OUTPUT
+          echo "Resolved tag: ${TARGET_TAG} (version: ${VERSION})"
+
+      - name: Setup PHP Environment
+        uses: shivammathur/setup-php@c16828b6d41829e1eb162de813f80c694a530f2c
+        with:
+          php-version: '8.2'
+          tools: composer:v2, wp-cli
+
+      - name: Setup Python
+        uses: actions/setup-python@42375524e23c412d93fb67b49958b491fce71c38
+        with:
+          python-version: '3.10'
+
+      - name: "Hard-Gate: Four-Point Version Consistency"
+        run: |
+          echo "Checking version consistency for tag ${{ steps.resolve_tag.outputs.tag }}..."
+          php bin/check-version-consistency.php --tag="${{ steps.resolve_tag.outputs.tag }}"
+
+      - name: "Hard-Gate: Syntax & Codebase Validation"
+        run: python3 tests/validate_codebase.py
+
+      - name: "Hard-Gate: Test Suite & Consent Gate"
+        run: php tests/test-suite.php
+
+      - name: "Hard-Gate: Pre-Submission Verification Gate (bin/precheck)"
+        run: bash bin/precheck
+
+  # ============================================================================
+  # 2. BUILD: WordPress.org & Self-Hosted Packages
+  # ============================================================================
+  build:
+    name: Build Dual Distribution Packages
+    needs: [ verify ]
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ needs.verify.outputs.version }}
+      tag: ${{ needs.verify.outputs.tag }}
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+
+      - name: Setup PHP Environment
+        uses: shivammathur/setup-php@c16828b6d41829e1eb162de813f80c694a530f2c
+        with:
+          php-version: '8.2'
+          tools: wp-cli
+
+      - name: Compile Translation Template (POT)
+        run: php bin/make-pot.php
+
+      - name: Build Dual Release Packages
+        run: |
+          chmod +x bin/build-release.sh
+          ./bin/build-release.sh "${{ needs.verify.outputs.version }}"
+          # Keep wporg build directory accessible for SVN deploy
+          mkdir -p build/wporg/genioussonu-site-checkup
+          unzip -q genioussonu-site-checkup.zip -d build/wporg/
+
+      - name: Upload Built Packages Artifact
+        uses: actions/upload-artifact@b4b15b8c7c6ac21ea08fcf65892d2ee8f75cf882
+        with:
+          name: release-packages
+          path: |
+            genioussonu-site-checkup.zip
+            build/genioussonu-site-checkup-selfhosted.zip
+            update-info.json
+            build/wporg/
+          retention-days: 5
+
+  # ============================================================================
+  # 3. E2E: wp-env & Playwright Golden Path Testing
+  # ============================================================================
+  e2e:
+    name: E2E Integration (wp-env & Playwright)
+    needs: [ build ]
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+
+      - name: Download Built Packages
+        uses: actions/download-artifact@fa0a91b85d4f404e444e00e005971372dc801d16
+        with:
+          name: release-packages
+
+      - name: Setup Node.js
+        uses: actions/setup-node@39370e3970a6d050c480ffad4ff0ed4d3fdee5a1
+        with:
+          node-version: 20
+
+      - name: Install wp-env & Playwright
+        run: |
+          npm install --no-save @wordpress/env @wordpress/e2e-test-utils-playwright playwright
+          npx playwright install chromium --with-deps
+
+      - name: Start wp-env with WP_DEBUG true
+        run: |
+          cat << 'EOF' > .wp-env.json
+          {
+            "core": "WordPress/WordPress#master",
+            "plugins": [ "genioussonu-site-checkup.zip" ],
+            "config": {
+              "WP_DEBUG": true,
+              "WP_DEBUG_LOG": true,
+              "WP_DEBUG_DISPLAY": false
+            }
+          }
+          EOF
+          npx wp-env start
+
+      - name: Verify Plugin Activation & Golden Path
+        run: |
+          echo "Checking active plugins in wp-env..."
+          npx wp-env run cli wp plugin is-active genioussonu-site-checkup
+          echo "Checking REST namespace availability..."
+          npx wp-env run cli wp rest-api route list --namespace=genioussonu-site-checkup/v1 | head -n 20
+          echo "Checking debug.log for any PHP notices or errors..."
+          npx wp-env run cli bash -c '[ ! -f wp-content/debug.log ] || ! grep -E "(PHP Fatal|PHP Warning|PHP Notice)" wp-content/debug.log'
+
+      - name: Stop wp-env
+        if: always()
+        run: npx wp-env stop
+
+  # ============================================================================
+  # 4. DEPLOY-WPORG: WordPress.org SVN Deploy
+  # ============================================================================
+  deploy-wporg:
+    name: Deploy to WordPress.org SVN
+    needs: [ verify, build, e2e ]
+    runs-on: ubuntu-latest
+    environment:
+      name: wordpress-org
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+
+      - name: Download Built Packages
+        uses: actions/download-artifact@fa0a91b85d4f404e444e00e005971372dc801d16
+        with:
+          name: release-packages
+
+      - name: Deploy to WordPress.org Plugin Repository
+        uses: 10up/action-wordpress-plugin-deploy@e6a227995083578a04f0d9b15a6e806b7155e344
+        with:
+          generate-zip: false
+          dry-run: ${{ github.event.inputs.dry_run == 'true' || github.event.inputs.dry_run == true }}
+        env:
+          SVN_USERNAME: ${{ secrets.SVN_USERNAME }}
+          SVN_PASSWORD: ${{ secrets.SVN_PASSWORD }}
+          SLUG: genioussonu-site-checkup
+          BUILD_DIR: build/wporg/genioussonu-site-checkup
+          ASSETS_DIR: .wordpress-org
+          VERSION: ${{ needs.build.outputs.version }}
+
+  # ============================================================================
+  # 5. GITHUB-RELEASE: Publish GitHub Release with Changelog & Assets
+  # ============================================================================
+  github-release:
+    name: Publish GitHub Release
+    needs: [ build, deploy-wporg ]
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+
+      - name: Download Built Packages
+        uses: actions/download-artifact@fa0a91b85d4f404e444e00e005971372dc801d16
+        with:
+          name: release-packages
+
+      - name: Extract Changelog Entry
+        id: changelog
+        env:
+          TARGET_VERSION: ${{ needs.build.outputs.version }}
+        run: |
+          python3 - << 'PYEOF'
+          import os, re
+          v_str = os.environ.get('TARGET_VERSION', '')
+          with open('readme.txt', 'r', encoding='utf-8') as f:
+              text = f.read()
+          pattern = r'=\s*' + re.escape(v_str) + r'\s*=\s*\n(.*?)(?=\n=\s*[0-9]|\n==|$)'
+          m = re.search(pattern, text, re.S)
+          notes = m.group(1).strip() if m else 'Maintenance release.'
+          with open('/tmp/release_notes.txt', 'w', encoding='utf-8') as f:
+              f.write(notes + '\n')
+          PYEOF
+
+      - name: Publish Release to GitHub
+        uses: softprops/action-gh-release@c95fe1489396fe8a9eb872386ac8f9937e470ea3
+        with:
+          tag_name: ${{ needs.build.outputs.tag }}
+          name: "Site Checkup Pro v${{ needs.build.outputs.version }}"
+          body_path: /tmp/release_notes.txt
+          files: |
+            genioussonu-site-checkup.zip
+            build/genioussonu-site-checkup-selfhosted.zip
+            update-info.json
+          draft: false
+          prerelease: false
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+  # ============================================================================
+  # 6. VERIFY-LIVE: Post-Deploy Propagation & Golden Path Smoke Test
+  # ============================================================================
+  verify-live:
+    name: Verify Live WordPress.org Deployment
+    needs: [ build, deploy-wporg ]
+    runs-on: ubuntu-latest
+    if: ${{ github.event.inputs.dry_run != 'true' && github.event.inputs.dry_run != true }}
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+
+      - name: Setup Node.js
+        uses: actions/setup-node@39370e3970a6d050c480ffad4ff0ed4d3fdee5a1
+        with:
+          node-version: 20
+
+      - name: Poll WordPress.org API & Endpoints (up to 30 mins)
+        run: |
+          TARGET_VERSION="${{ needs.build.outputs.version }}"
+          SLUG="genioussonu-site-checkup"
+          API_URL="https://api.wordpress.org/plugins/info/1.2/?action=plugin_information&request[slug]=${SLUG}"
+          PUBLIC_URL="https://wordpress.org/plugins/${SLUG}/"
+
+          echo "Starting verification loop for live WordPress.org release v${TARGET_VERSION}..."
+          MAX_ATTEMPTS=30
+          ATTEMPT=1
+          SUCCESS=0
+
+          while [ $ATTEMPT -le $MAX_ATTEMPTS ]; do
+            echo "--- Attempt ${ATTEMPT}/${MAX_ATTEMPTS} (waiting 60s between checks) ---"
+            
+            # Check public page HTTP status
+            HTTP_STATUS=$(curl -s -o /dev/null -w "%{http_code}" "${PUBLIC_URL}")
+            echo "Public directory page status: ${HTTP_STATUS}"
+
+            # Query WordPress.org API
+            API_RESP=$(curl -s "${API_URL}" || true)
+            REPORTED_VERSION=$(echo "${API_RESP}" | grep -o '"version":"[^"]*"' | head -n1 | cut -d'"' -f4 || true)
+            echo "Reported version on API: ${REPORTED_VERSION}"
+
+            if [ "${HTTP_STATUS}" = "200" ] && [ "${REPORTED_VERSION}" = "${TARGET_VERSION}" ]; then
+              echo "✓ WordPress.org Directory reports v${TARGET_VERSION} live!"
+              SUCCESS=1
+              break
+            fi
+
+            sleep 60
+            ATTEMPT=$((ATTEMPT + 1))
+          done
+
+          if [ $SUCCESS -ne 1 ]; then
+            echo "[WARNING] WordPress.org API cache did not fully reflect v${TARGET_VERSION} within 30 minutes."
+          fi
+
+      - name: Verify Live Assets & Smoke Install
+        run: |
+          SLUG="genioussonu-site-checkup"
+          echo "Verifying live asset URLs..."
+          curl -s -I "https://ps.w.org/${SLUG}/assets/icon-256x256.png" | head -n 5 || true
+          curl -s -I "https://ps.w.org/${SLUG}/assets/banner-1544x500.png" | head -n 5 || true

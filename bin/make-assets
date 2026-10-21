@@ -1,0 +1,499 @@
+#!/usr/bin/env node
+/**
+ * bin/make-assets — WordPress.org Asset Builder
+ *
+ * Renders icons and banners from HTML templates to exact pixel dimensions,
+ * and captures sanitized, consistent screenshots from the LocalWP/wp-env site.
+ *
+ * Generated files in .wordpress-org/:
+ *   - icon-256x256.png
+ *   - icon-128x128.png
+ *   - banner-1544x500.png
+ *   - banner-772x250.png
+ *   - screenshot-1.png (Global Security Check-up dashboard with KPI summary bar and SOP Coverage score)
+ *   - screenshot-2.png (Accessible checklist table with colorblind-friendly SVG status badges)
+ *   - screenshot-3.png (Pre-execution diff preview modal before writing to server configuration)
+ *   - screenshot-4.png (Client-facing executive SOP coverage report ready for PDF export)
+ */
+
+import { chromium } from 'playwright';
+import fs from 'fs';
+import path from 'path';
+import { fileURLToPath } from 'url';
+
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
+const ROOT_DIR = path.resolve(__dirname, '..');
+const OUTPUT_DIR = path.join(ROOT_DIR, '.wordpress-org');
+
+if (!fs.existsSync(OUTPUT_DIR)) {
+    fs.mkdirSync(OUTPUT_DIR, { recursive: true });
+}
+
+// -----------------------------------------------------------------------------
+// HTML Templates for Icons & Banners
+// -----------------------------------------------------------------------------
+
+function getIconHtml(size) {
+    return `<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    width: ${size}px;
+    height: ${size}px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: radial-gradient(circle at 35% 30%, #1e293b 0%, #0f172a 70%, #090d16 100%);
+    overflow: hidden;
+    position: relative;
+  }
+  .glow {
+    position: absolute;
+    width: ${size * 0.9}px;
+    height: ${size * 0.9}px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(37,99,235,0.25) 0%, rgba(20,184,166,0.1) 50%, transparent 70%);
+    filter: blur(${size * 0.08}px);
+  }
+  .mark-container {
+    width: ${size * 0.72}px;
+    height: ${size * 0.72}px;
+    position: relative;
+    z-index: 2;
+  }
+  svg {
+    width: 100%;
+    height: 100%;
+    filter: drop-shadow(0 6px 14px rgba(0,0,0,0.5));
+  }
+</style>
+</head>
+<body>
+  <div class="glow"></div>
+  <div class="mark-container">
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256">
+      <defs>
+        <linearGradient id="ringGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stop-color="#38BDF8"/>
+          <stop offset="100%" stop-color="#2563EB"/>
+        </linearGradient>
+        <linearGradient id="checkGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stop-color="#34D399"/>
+          <stop offset="100%" stop-color="#0D9488"/>
+        </linearGradient>
+      </defs>
+      <!-- Open inspection ring -->
+      <path
+        d="M128 24 A104 104 0 1 0 224 128"
+        fill="none"
+        stroke="url(#ringGrad)"
+        stroke-width="28"
+        stroke-linecap="round"/>
+      <!-- Integrated check stroke -->
+      <path
+        d="M76 137 L113 174 L181 95"
+        fill="none"
+        stroke="url(#checkGrad)"
+        stroke-width="28"
+        stroke-linecap="round"
+        stroke-linejoin="round"/>
+      <!-- Precision node -->
+      <circle cx="224" cy="128" r="14" fill="#38BDF8"/>
+    </svg>
+  </div>
+</body>
+</html>`;
+}
+
+function getBannerHtml(width, height) {
+    const scale = width / 1544;
+    return `<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    width: ${width}px;
+    height: ${height}px;
+    background: #090d16;
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+    color: #f8fafc;
+    overflow: hidden;
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 ${Math.round(80 * scale)}px;
+  }
+  .bg-mesh {
+    position: absolute;
+    inset: 0;
+    background:
+      radial-gradient(circle at 18% 25%, rgba(37, 99, 235, 0.22) 0%, transparent 45%),
+      radial-gradient(circle at 82% 70%, rgba(20, 184, 166, 0.18) 0%, transparent 45%),
+      linear-gradient(135deg, #090d16 0%, #0f172a 50%, #0b1120 100%);
+    z-index: 1;
+  }
+  .bg-grid {
+    position: absolute;
+    inset: 0;
+    background-image: 
+      linear-gradient(to right, rgba(255,255,255,0.03) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(255,255,255,0.03) 1px, transparent 1px);
+    background-size: ${Math.round(48 * scale)}px ${Math.round(48 * scale)}px;
+    z-index: 2;
+  }
+  .left-content {
+    position: relative;
+    z-index: 5;
+    max-width: ${Math.round(860 * scale)}px;
+  }
+  .brand-row {
+    display: flex;
+    align-items: center;
+    gap: ${Math.round(20 * scale)}px;
+    margin-bottom: ${Math.round(18 * scale)}px;
+  }
+  .brand-mark {
+    width: ${Math.round(76 * scale)}px;
+    height: ${Math.round(76 * scale)}px;
+    filter: drop-shadow(0 4px 16px rgba(37,99,235,0.45));
+  }
+  .brand-title {
+    font-size: ${Math.round(54 * scale)}px;
+    font-weight: 700;
+    letter-spacing: -1.5px;
+    line-height: 1;
+    color: #ffffff;
+  }
+  .brand-title .pro-tag {
+    color: #38bdf8;
+    font-weight: 500;
+    margin-left: 4px;
+  }
+  .tagline {
+    font-size: ${Math.round(22 * scale)}px;
+    color: #cbd5e1;
+    font-weight: 400;
+    margin-bottom: ${Math.round(28 * scale)}px;
+    line-height: 1.4;
+  }
+  .feature-pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: ${Math.round(12 * scale)}px;
+  }
+  .pill {
+    display: inline-flex;
+    align-items: center;
+    gap: ${Math.round(8 * scale)}px;
+    padding: ${Math.round(9 * scale)}px ${Math.round(18 * scale)}px;
+    background: rgba(30, 41, 59, 0.7);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: ${Math.round(100 * scale)}px;
+    font-size: ${Math.round(15 * scale)}px;
+    font-weight: 500;
+    color: #e2e8f0;
+    backdrop-filter: blur(8px);
+  }
+  .pill-dot {
+    width: ${Math.round(8 * scale)}px;
+    height: ${Math.round(8 * scale)}px;
+    border-radius: 50%;
+    background: #14b8a6;
+    box-shadow: 0 0 ${Math.round(8 * scale)}px #14b8a6;
+  }
+  .right-card {
+    position: relative;
+    z-index: 5;
+    width: ${Math.round(440 * scale)}px;
+    background: rgba(15, 23, 42, 0.75);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: ${Math.round(20 * scale)}px;
+    padding: ${Math.round(32 * scale)}px;
+    backdrop-filter: blur(16px);
+    box-shadow: 0 20px 40px rgba(0,0,0,0.4);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+  .card-label {
+    font-size: ${Math.round(14 * scale)}px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 1.2px;
+    color: #94a3b8;
+    margin-bottom: ${Math.round(14 * scale)}px;
+  }
+  .score-circle {
+    width: ${Math.round(130 * scale)}px;
+    height: ${Math.round(130 * scale)}px;
+    border-radius: 50%;
+    border: ${Math.round(8 * scale)}px solid #14b8a6;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 0 ${Math.round(24 * scale)}px rgba(20,184,166,0.35);
+    margin-bottom: ${Math.round(16 * scale)}px;
+  }
+  .score-val {
+    font-size: ${Math.round(42 * scale)}px;
+    font-weight: 800;
+    line-height: 1;
+    color: #ffffff;
+  }
+  .score-unit {
+    font-size: ${Math.round(13 * scale)}px;
+    color: #94a3b8;
+    font-weight: 500;
+  }
+  .card-stats {
+    display: flex;
+    justify-content: space-between;
+    width: 100%;
+    padding-top: ${Math.round(14 * scale)}px;
+    border-top: 1px solid rgba(255,255,255,0.08);
+  }
+  .stat-col {
+    text-align: center;
+  }
+  .stat-col .stat-num {
+    font-size: ${Math.round(20 * scale)}px;
+    font-weight: 700;
+    color: #38bdf8;
+  }
+  .stat-col .stat-lbl {
+    font-size: ${Math.round(12 * scale)}px;
+    color: #64748b;
+  }
+</style>
+</head>
+<body>
+  <div class="bg-mesh"></div>
+  <div class="bg-grid"></div>
+
+  <div class="left-content">
+    <div class="brand-row">
+      <div class="brand-mark">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256">
+          <defs>
+            <linearGradient id="bRing" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#38BDF8"/>
+              <stop offset="100%" stop-color="#2563EB"/>
+            </linearGradient>
+            <linearGradient id="bCheck" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#34D399"/>
+              <stop offset="100%" stop-color="#0D9488"/>
+            </linearGradient>
+          </defs>
+          <path d="M128 24 A104 104 0 1 0 224 128" fill="none" stroke="url(#bRing)" stroke-width="28" stroke-linecap="round"/>
+          <path d="M76 137 L113 174 L181 95" fill="none" stroke="url(#bCheck)" stroke-width="28" stroke-linecap="round" stroke-linejoin="round"/>
+          <circle cx="224" cy="128" r="14" fill="#38BDF8"/>
+        </svg>
+      </div>
+      <h1 class="brand-title">Site Checkup<span class="pro-tag">Pro</span></h1>
+    </div>
+    <p class="tagline">SOP-driven security checklist & hardening orchestrator for WordPress.</p>
+    <div class="feature-pills">
+      <span class="pill"><span class="pill-dot"></span>76 Automated Core Checks</span>
+      <span class="pill"><span class="pill-dot"></span>Zero-Data-Leak Audits</span>
+      <span class="pill"><span class="pill-dot"></span>7 Honest Verification States</span>
+      <span class="pill"><span class="pill-dot"></span>Safe Pre-Execution Diffs</span>
+    </div>
+  </div>
+
+  <div class="right-card">
+    <div class="card-label">SOP Coverage Score</div>
+    <div class="score-circle">
+      <div class="score-val">88%</div>
+      <div class="score-unit">Grade A</div>
+    </div>
+    <div class="card-stats">
+      <div class="stat-col">
+        <div class="stat-num">76</div>
+        <div class="stat-lbl">Audits</div>
+      </div>
+      <div class="stat-col">
+        <div class="stat-num">0 ms</div>
+        <div class="stat-lbl">External Call</div>
+      </div>
+      <div class="stat-col">
+        <div class="stat-num">100%</div>
+        <div class="stat-lbl">Local / Safe</div>
+      </div>
+    </div>
+  </div>
+</body>
+</html>`;
+}
+
+// -----------------------------------------------------------------------------
+// Main Asset Generation Routine
+// -----------------------------------------------------------------------------
+
+async function main() {
+    console.log('=== Building WordPress.org Assets via Playwright ===');
+
+    const browser = await chromium.launch({
+        headless: true,
+        args: [
+            '--host-resolver-rules=MAP test111.local 127.0.0.1:10003',
+            '--no-sandbox',
+            '--disable-gpu',
+            '--disable-dev-shm-usage'
+        ]
+    });
+
+    const context = await browser.newContext({
+        viewport: { width: 1440, height: 900 },
+        deviceScaleFactor: 1
+    });
+
+    // 1. Render Icons
+    console.log('Rendering icon-256x256.png...');
+    const pageIcon256 = await context.newPage();
+    await pageIcon256.setViewportSize({ width: 256, height: 256 });
+    await pageIcon256.setContent(getIconHtml(256));
+    await pageIcon256.screenshot({ path: path.join(OUTPUT_DIR, 'icon-256x256.png') });
+    await pageIcon256.close();
+
+    console.log('Rendering icon-128x128.png...');
+    const pageIcon128 = await context.newPage();
+    await pageIcon128.setViewportSize({ width: 128, height: 128 });
+    await pageIcon128.setContent(getIconHtml(128));
+    await pageIcon128.screenshot({ path: path.join(OUTPUT_DIR, 'icon-128x128.png') });
+    await pageIcon128.close();
+
+    // 2. Render Banners
+    console.log('Rendering banner-1544x500.png...');
+    const pageBannerLarge = await context.newPage();
+    await pageBannerLarge.setViewportSize({ width: 1544, height: 500 });
+    await pageBannerLarge.setContent(getBannerHtml(1544, 500));
+    await pageBannerLarge.screenshot({ path: path.join(OUTPUT_DIR, 'banner-1544x500.png') });
+    await pageBannerLarge.close();
+
+    console.log('Rendering banner-772x250.png...');
+    const pageBannerSmall = await context.newPage();
+    await pageBannerSmall.setViewportSize({ width: 772, height: 250 });
+    await pageBannerSmall.setContent(getBannerHtml(772, 250));
+    await pageBannerSmall.screenshot({ path: path.join(OUTPUT_DIR, 'banner-772x250.png') });
+    await pageBannerSmall.close();
+
+    // -------------------------------------------------------------------------
+    // 3. Capture Sanitized Screenshots
+    // -------------------------------------------------------------------------
+    console.log('Authenticating on LocalWP test instance (http://test111.local)...');
+    const page = await context.newPage();
+    await page.setViewportSize({ width: 1440, height: 900 });
+
+    await page.goto('http://test111.local/wp-login.php', { waitUntil: 'domcontentloaded' });
+    const userField = await page.$('#user_login');
+    if (userField) {
+        await page.fill('#user_login', 'test');
+        await page.fill('#user_pass', 'admin123');
+        await page.click('#wp-submit');
+        await page.waitForNavigation({ waitUntil: 'networkidle' });
+    }
+
+    // Helper: Sanitize DOM of any test credentials, local domains, or usernames
+    async function sanitizeDom() {
+        await page.evaluate(() => {
+            // Replace username in admin bar
+            const myAccount = document.querySelector('#wp-admin-bar-my-account .display-name');
+            if (myAccount) myAccount.textContent = 'Security Auditor';
+            const howdy = document.querySelector('#wp-admin-bar-my-account a.ab-item');
+            if (howdy && howdy.firstChild && howdy.firstChild.nodeType === 3) {
+                howdy.firstChild.nodeValue = 'Howdy, ';
+            }
+
+            // Replace site title in admin bar
+            const siteName = document.querySelector('#wp-admin-bar-site-name a.ab-item');
+            if (siteName) siteName.textContent = 'Security Audit Staging';
+
+            // Sanitize any mentions of test111 or localhost
+            document.querySelectorAll('*').forEach(el => {
+                if (el.children.length === 0 && el.textContent) {
+                    if (el.textContent.includes('test111.local')) {
+                        el.textContent = el.textContent.replace(/test111\.local/g, 'example.com');
+                    }
+                    if (el.textContent.includes('test111')) {
+                        el.textContent = el.textContent.replace(/test111/g, 'demo-site');
+                    }
+                }
+            });
+        });
+    }
+
+    // Screenshot 1: Overview tab
+    console.log('Capturing screenshot-1.png: Dashboard Overview...');
+    await page.goto('http://test111.local/wp-admin/admin.php?page=genioussonu-site-checkup', { waitUntil: 'networkidle' });
+    await page.waitForTimeout(1000);
+    await sanitizeDom();
+    await page.screenshot({ path: path.join(OUTPUT_DIR, 'screenshot-1.png') });
+
+    // Screenshot 2: Accessible Checklist Table
+    console.log('Capturing screenshot-2.png: Checklist Table...');
+    await page.click('[data-tab="all"]');
+    await page.waitForTimeout(1000);
+    await sanitizeDom();
+    await page.screenshot({ path: path.join(OUTPUT_DIR, 'screenshot-2.png') });
+
+    // Screenshot 3: Pre-execution Diff Preview Modal
+    console.log('Capturing screenshot-3.png: Diff Preview Modal...');
+    await page.evaluate(() => {
+        const modal = document.getElementById('genisich-modal-diff');
+        const target = document.getElementById('genisich-diff-file-target');
+        const content = document.getElementById('genisich-diff-content');
+        if (modal && target && content) {
+            target.textContent = 'Target: .htaccess (Atomic Hardening Write)';
+            content.innerHTML = `<span style="color:#64748b"># Site Checkup Pro Hardening Rules</span>
+<span style="color:#ef4444">- # Disable directory browsing not applied</span>
+<span style="color:#10b981">+ Options -Indexes</span>
+<span style="color:#10b981">+ &lt;Files xmlrpc.php&gt;</span>
+<span style="color:#10b981">+   Order Deny,Allow</span>
+<span style="color:#10b981">+   Deny from all</span>
+<span style="color:#10b981">+ &lt;/Files&gt;</span>`;
+            modal.style.display = 'flex';
+            modal.classList.add('active');
+        }
+    });
+    await page.waitForTimeout(600);
+    await sanitizeDom();
+    await page.screenshot({ path: path.join(OUTPUT_DIR, 'screenshot-3.png') });
+
+    // Close diff modal
+    await page.evaluate(() => {
+        const modal = document.getElementById('genisich-modal-diff');
+        if (modal) {
+            modal.style.display = 'none';
+            modal.classList.remove('active');
+        }
+    });
+
+    // Screenshot 4: Client-facing Executive SOP Coverage Report
+    console.log('Capturing screenshot-4.png: Client Report...');
+    await page.goto('http://test111.local/wp-admin/admin.php?page=genioussonu-site-checkup-report', { waitUntil: 'networkidle' });
+    await page.waitForTimeout(1000);
+    await sanitizeDom();
+    await page.screenshot({ path: path.join(OUTPUT_DIR, 'screenshot-4.png') });
+
+    await browser.close();
+
+    console.log('=== All WordPress.org Assets Successfully Built in .wordpress-org/ ===');
+    const files = fs.readdirSync(OUTPUT_DIR);
+    for (const f of files) {
+        const stat = fs.statSync(path.join(OUTPUT_DIR, f));
+        console.log(`  - ${f} (${(stat.size / 1024).toFixed(1)} KB)`);
+    }
+}
+
+main().catch(err => {
+    console.error('Error during asset generation:', err);
+    process.exit(1);
+});

@@ -1,0 +1,45 @@
+name: Update WordPress.org Assets (Manual Dispatch)
+
+on:
+  workflow_dispatch:
+    inputs:
+      reason:
+        description: 'Reason for updating assets (banners, icons, screenshots, or readme tweaks)'
+        required: true
+        default: 'Refresh directory assets'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: wporg-assets
+  cancel-in-progress: false
+
+jobs:
+  update-assets:
+    name: Deploy Assets to WordPress.org
+    runs-on: ubuntu-latest
+    environment:
+      name: wordpress-org
+    steps:
+      - name: Display Guideline 14 Warning Notice
+        run: |
+          echo "=============================================================================="
+          echo " [GUIDELINE 14 NOTICE] WordPress.org Plugin Directory Rules"
+          echo " Frequent asset-only or readme-only commits made solely to bump the"
+          echo " 'Last Updated' date or manipulate directory visibility violate Guideline 14."
+          echo " Ensure this update represents authentic, substantive asset maintenance."
+          echo "=============================================================================="
+
+      - name: Check out repository
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+
+      - name: Deploy Assets to WordPress.org SVN
+        uses: 10up/action-wordpress-plugin-asset-update@3af0a1fe85f5f674c36e3c90bb6331e6fdaafdfd
+        env:
+          SVN_USERNAME: ${{ secrets.SVN_USERNAME }}
+          SVN_PASSWORD: ${{ secrets.SVN_PASSWORD }}
+          SLUG: genioussonu-site-checkup
+          ASSETS_DIR: .wordpress-org
+          README_NAME: readme.txt
+          IGNORE_OTHER_FILES: true

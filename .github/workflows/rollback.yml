@@ -1,0 +1,79 @@
+name: Rollback WordPress.org Stable Tag
+
+on:
+  workflow_dispatch:
+    inputs:
+      previous_version:
+        description: 'Previous stable version tag to point trunk to (e.g. 1.3.2)'
+        required: true
+      reason:
+        description: 'Reason for emergency rollback'
+        required: true
+        default: 'Emergency rollback of unstable release'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: wporg-rollback
+  cancel-in-progress: false
+
+jobs:
+  rollback:
+    name: Rollback Stable Tag in SVN Trunk
+    runs-on: ubuntu-latest
+    environment:
+      name: wordpress-org
+    steps:
+      - name: Validate Inputs
+        run: |
+          PREV_VER="${{ github.event.inputs.previous_version }}"
+          if [[ ! "$PREV_VER" =~ ^[0-9]+\.[0-9]+(\.[0-9]+)?$ ]]; then
+            echo "[ERROR] Invalid version format: '$PREV_VER'. Expected semantic version like '1.3.2'."
+            exit 1
+          fi
+          echo "Target rollback version: ${PREV_VER}"
+
+      - name: Install Subversion
+        run: sudo apt-get update && sudo apt-get install -y subversion
+
+      - name: Checkout Trunk from WordPress.org SVN
+        run: |
+          SLUG="genioussonu-site-checkup"
+          SVN_URL="https://plugins.svn.wordpress.org/${SLUG}/"
+          mkdir -p svn-rollback
+          echo "Checking out trunk from ${SVN_URL}..."
+          svn checkout "${SVN_URL}trunk" svn-rollback/trunk --depth infinity
+
+      - name: Update Stable Tag in Readme
+        run: |
+          PREV_VER="${{ github.event.inputs.previous_version }}"
+          README="svn-rollback/trunk/readme.txt"
+          if [ ! -f "$README" ]; then
+            echo "[ERROR] readme.txt not found in SVN trunk!"
+            exit 1
+          fi
+          echo "Current Stable tag in SVN trunk:"
+          grep -E '^[ \t]*Stable tag:' "$README" || true
+
+          sed -i -E "s/^([ \t]*Stable tag:[ \t]*)[0-9]+\.[0-9]+(\.[0-9]+)?/\1${PREV_VER}/" "$README"
+
+          echo "Updated Stable tag in SVN trunk:"
+          grep -E '^[ \t]*Stable tag:' "$README"
+
+      - name: Commit Readme Rollback to SVN Trunk
+        env:
+          SVN_USERNAME: ${{ secrets.SVN_USERNAME }}
+          SVN_PASSWORD: ${{ secrets.SVN_PASSWORD }}
+        run: |
+          PREV_VER="${{ github.event.inputs.previous_version }}"
+          REASON="${{ github.event.inputs.reason }}"
+          cd svn-rollback/trunk
+          svn diff readme.txt
+          echo "Committing rollback to WordPress.org SVN..."
+          svn commit -m "Rollback Stable tag to ${PREV_VER} - ${REASON}" \
+            --no-auth-cache \
+            --non-interactive \
+            --username "${SVN_USERNAME}" \
+            --password "${SVN_PASSWORD}"
+          echo "✓ SVN trunk Stable tag successfully rolled back to v${PREV_VER}!"

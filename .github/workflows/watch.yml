@@ -1,0 +1,105 @@
+name: Weekly Health & Compatibility Watch
+
+on:
+  schedule:
+    # Run every Monday at 08:00 UTC
+    - cron: '0 8 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+concurrency:
+  group: watch-scheduled
+  cancel-in-progress: false
+
+jobs:
+  health-check:
+    name: Check WordPress Core Compatibility & Asset URLs
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+
+      - name: Setup PHP Environment
+        uses: shivammathur/setup-php@c16828b6d41829e1eb162de813f80c694a530f2c
+        with:
+          php-version: '8.2'
+          tools: wp-cli
+
+      - name: Setup Python
+        uses: actions/setup-python@42375524e23c412d93fb67b49958b491fce71c38
+        with:
+          python-version: '3.10'
+
+      - name: Run Compatibility & Link Health Audits
+        id: run_audit
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          ISSUES=()
+
+          # 1. Compare "Tested up to" in readme.txt against latest WordPress release
+          echo "Checking WordPress Core latest version..."
+          WP_API_RESP=$(curl -s "https://api.wordpress.org/core/version-check/1.7/")
+          LATEST_WP=$(echo "$WP_API_RESP" | jq -r '.offers[0].current' 2>/dev/null || echo "")
+          
+          # Extract major.minor from core (e.g. 6.7.1 -> 6.7)
+          if [ -n "$LATEST_WP" ]; then
+            LATEST_WP_MAJOR_MINOR=$(echo "$LATEST_WP" | cut -d'.' -f1,2)
+            TESTED_UP_TO=$(grep -E '^[ \t]*Tested up to:' readme.txt | awk '{print $NF}' | tr -d '\r')
+            echo "Current Tested up to: ${TESTED_UP_TO}"
+            echo "Latest WordPress release: ${LATEST_WP} (branch: ${LATEST_WP_MAJOR_MINOR})"
+
+            if [ "$TESTED_UP_TO" != "$LATEST_WP_MAJOR_MINOR" ] && [ "$(printf '%s\n%s' "$TESTED_UP_TO" "$LATEST_WP_MAJOR_MINOR" | sort -V | head -n1)" = "$TESTED_UP_TO" ]; then
+              ISSUES+=("WordPress Core has released version ${LATEST_WP}. Plugin 'Tested up to' is currently ${TESTED_UP_TO}.")
+            fi
+          fi
+
+          # 2. Check all URLs in readme.txt and genioussonu-site-checkup.php
+          echo "Auditing public URLs in headers and documentation..."
+          URLS=$(grep -E -o "https?://[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}(/[a-zA-Z0-9_.~:/?#[\]@!$&'()*+,;=-]*)?" readme.txt genioussonu-site-checkup.php | sort -u || true)
+          for u in $URLS; do
+            # Skip WordPress XML namespaces or SVN URLs
+            if [[ "$u" =~ (schemas.xmlsoap.org|w.org/svg|xmlns) ]]; then
+              continue
+            fi
+            CODE=$(curl -s -L -o /dev/null -w "%{http_code}" --connect-timeout 8 --max-time 12 "$u" || echo "000")
+            if [ "$CODE" != "200" ] && [ "$CODE" != "301" ] && [ "$CODE" != "302" ]; then
+              ISSUES+=("Dead or unreachable URL detected: ${u} (HTTP status ${CODE})")
+            fi
+          done
+
+          # 3. Run Precheck & Plugin Check Baseline on latest code
+          echo "Running precheck validation..."
+          if ! bash bin/precheck > /tmp/precheck_watch.log 2>&1; then
+            ISSUES+=("Precheck gate failed during scheduled watch check. Inspect /tmp/precheck_watch.log.")
+          fi
+
+          # 4. Open or update GitHub Issue if any finding was recorded
+          if [ ${#ISSUES[@]} -gt 0 ]; then
+            echo "Findings detected (${#ISSUES[@]} issues). Filing or updating issue..."
+            ISSUE_TITLE="[Compatibility Watch] Action Required: WordPress Compatibility or URL Audit Finding"
+            {
+              echo "### Weekly Automated Health Check Findings"
+              echo ""
+              echo "The scheduled compatibility watch detected the following items requiring review:"
+              echo ""
+              for item in "${ISSUES[@]}"; do
+                echo "- ${item}"
+              done
+              echo ""
+              echo "**Note:** This is an automated notification. This workflow never commits directly to SVN."
+            } > /tmp/issue_body.md
+
+            # Check if open issue already exists
+            EXISTING_ISSUE=$(gh issue list --search "in:title \"${ISSUE_TITLE}\"" --state open --json number --jq '.[0].number' || echo "")
+            if [ -n "$EXISTING_ISSUE" ]; then
+              gh issue comment "$EXISTING_ISSUE" --body-file /tmp/issue_body.md
+            else
+              gh issue create --title "$ISSUE_TITLE" --body-file /tmp/issue_body.md --label "maintenance" || true
+            fi
+          else
+            echo "✓ All compatibility, URL, and precheck tests passed cleanly! Zero issues detected."
+          fi

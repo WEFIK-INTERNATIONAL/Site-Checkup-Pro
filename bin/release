@@ -1,0 +1,156 @@
+#!/usr/bin/env bash
+# ==============================================================================
+# bin/release — GeniousSonu Site Checkup Release Tool
+#
+# Automates the complete pre-release validation, four-point version bumping,
+# changelog/what's-new update, precheck gating, packaging, and tagging.
+#
+# Usage:
+#   bin/release <patch|minor|major|x.y.z>
+#
+# Rules enforced:
+#   - Refuses execution if working tree is dirty
+#   - Refuses execution if new version <= latest git tag
+#   - Synchronizes plugin header, GENISICH_VERSION constant, readme Stable tag,
+#     update-info.json, and what's-new data
+#   - Executes bin/precheck quality gate
+#   - Builds dual distribution zip packages
+#   - Commits "Release x.y.z"
+#   - Creates annotated tag "vx.y.z"
+#   - Prints exact git push command (NEVER pushes)
+# ==============================================================================
+
+set -euo pipefail
+
+ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+cd "${ROOT_DIR}"
+
+if [ $# -lt 1 ]; then
+    echo "Usage: bin/release <patch|minor|major|x.y.z>"
+    exit 1
+fi
+
+BUMP_TYPE="$1"
+
+# 1. Refuse on dirty tree
+if [ -n "$(git status --porcelain)" ]; then
+    echo "======================================================="
+    echo " [ERROR] Git working tree is dirty!"
+    echo "======================================================="
+    git status --short
+    echo ""
+    echo "Please commit or stash your changes before running bin/release."
+    exit 1
+fi
+
+# 2. Determine latest git tag
+LATEST_TAG=$(git tag -l 'v*' | sed 's/^v//' | grep -E '^[0-9]+\.[0-9]+\.[0-9]+$' | sort -V | tail -n1 || true)
+if [ -z "${LATEST_TAG}" ]; then
+    # Fallback to reading plugin header if no tags exist
+    LATEST_TAG=$(grep -E '^[ \t]*\*[ \t]*Version:' genioussonu-site-checkup.php | head -n1 | awk '{print $NF}' | tr -d '\r')
+fi
+
+IFS='.' read -r MAJOR MINOR PATCH <<< "${LATEST_TAG}"
+MAJOR="${MAJOR:-1}"
+MINOR="${MINOR:-0}"
+PATCH="${PATCH:-0}"
+
+case "${BUMP_TYPE}" in
+    patch)
+        NEW_VERSION="${MAJOR}.${MINOR}.$((PATCH + 1))"
+        ;;
+    minor)
+        NEW_VERSION="${MAJOR}.$((MINOR + 1)).0"
+        ;;
+    major)
+        NEW_VERSION="$((MAJOR + 1)).0.0"
+        ;;
+    *)
+        if [[ ! "${BUMP_TYPE}" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "[ERROR] Invalid version or bump type: '${BUMP_TYPE}'."
+            echo "Expected 'patch', 'minor', 'major', or semantic version 'x.y.z'."
+            exit 1
+        fi
+        NEW_VERSION="${BUMP_TYPE}"
+        ;;
+esac
+
+# 3. Refuse if new version is not strictly greater than latest tag
+if [ "${NEW_VERSION}" = "${LATEST_TAG}" ]; then
+    echo "[ERROR] New version (${NEW_VERSION}) is equal to latest tag (${LATEST_TAG}). Version must increase."
+    exit 1
+fi
+
+SORTED_CHECK=$(printf "%s\n%s\n" "${LATEST_TAG}" "${NEW_VERSION}" | sort -V | head -n1)
+if [ "${SORTED_CHECK}" != "${LATEST_TAG}" ]; then
+    echo "[ERROR] New version (${NEW_VERSION}) is less than latest tag (${LATEST_TAG}). Version must strictly increase."
+    exit 1
+fi
+
+echo "======================================================="
+echo " Releasing GeniousSonu Site Checkup: v${LATEST_TAG} -> v${NEW_VERSION}"
+echo "======================================================="
+
+# 4. Bump Plugin Header Version & Constant in genioussonu-site-checkup.php
+sed -i -E "s/^([ \t]*\*[ \t]*Version:[ \t]*)[0-9]+\.[0-9]+(\.[0-9]+)?/\1${NEW_VERSION}/" genioussonu-site-checkup.php
+sed -i -E "s/(define\([ \t]*'GENISICH_VERSION',[ \t]*')[0-9]+\.[0-9]+(\.[0-9]+)?(')/\1${NEW_VERSION}\3/" genioussonu-site-checkup.php
+
+# 5. Bump Stable tag in readme.txt
+sed -i -E "s/^([ \t]*Stable tag:[ \t]*)[0-9]+\.[0-9]+(\.[0-9]+)?/\1${NEW_VERSION}/" readme.txt
+
+# 6. Ensure changelog entry exists in readme.txt
+if ! grep -q -E "^=\s*${NEW_VERSION}\s*=" readme.txt; then
+    echo "Adding changelog entry template for v${NEW_VERSION} in readme.txt..."
+    python3 -c "
+with open('readme.txt', 'r', encoding='utf-8') as f:
+    content = f.read()
+target = '== Changelog ==\n'
+replacement = '== Changelog ==\n\n= ${NEW_VERSION} =\n* Maintenance release, security audit updates, and stability improvements.\n'
+if target in content:
+    new_content = content.replace(target, replacement, 1)
+    with open('readme.txt', 'w', encoding='utf-8') as f:
+        f.write(new_content)
+"
+fi
+
+# 7. Update update-info.json and what's-new data via generator
+php bin/generate-update-info.php
+
+# 8. Verify four-point version consistency
+php bin/check-version-consistency.php --tag="v${NEW_VERSION}"
+
+# 9. Execute precheck quality gate
+echo ""
+echo "Running pre-submission quality gate (bin/precheck)..."
+bin/precheck
+
+# 10. Build dual distribution zip packages
+echo ""
+echo "Building distribution packages for v${NEW_VERSION}..."
+bash bin/build-release.sh "${NEW_VERSION}"
+
+# 11. Git Commit and Tag
+echo ""
+echo "Committing release v${NEW_VERSION}..."
+git add genioussonu-site-checkup.php readme.txt update-info.json genioussonu-site-checkup.zip
+if [ -f "build/genioussonu-site-checkup-selfhosted.zip" ]; then
+    git add build/genioussonu-site-checkup-selfhosted.zip || true
+fi
+git commit -m "Release ${NEW_VERSION}"
+
+echo "Creating tag v${NEW_VERSION}..."
+git tag -a "v${NEW_VERSION}" -m "Release v${NEW_VERSION}"
+
+# 12. Final confirmation & Print push instruction (NEVER PUSH)
+echo ""
+echo "======================================================="
+echo " Release v${NEW_VERSION} successfully prepared locally!"
+echo "======================================================="
+echo " Tag: v${NEW_VERSION}"
+echo " Package: genioussonu-site-checkup.zip ($(du -h genioussonu-site-checkup.zip | cut -f1))"
+echo ""
+echo " To publish to GitHub and trigger the WordPress.org release pipeline:"
+echo "   git push origin HEAD && git push origin v${NEW_VERSION}"
+echo ""
+echo " NOTE: This script does NOT push to any remote repository."
+echo "======================================================="
