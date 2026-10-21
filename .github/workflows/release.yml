@@ -179,8 +179,6 @@ jobs:
     name: Deploy to WordPress.org SVN
     needs: [ verify, build, e2e ]
     runs-on: ubuntu-latest
-    environment:
-      name: wordpress-org
     steps:
       - name: Check out repository
         uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
@@ -192,9 +190,6 @@ jobs:
 
       - name: Deploy to WordPress.org Plugin Repository
         uses: 10up/action-wordpress-plugin-deploy@e6a227995083578a04f0d9b15a6e806b7155e344
-        with:
-          generate-zip: false
-          dry-run: ${{ github.event.inputs.dry_run == 'true' || github.event.inputs.dry_run == true }}
         env:
           SVN_USERNAME: ${{ secrets.SVN_USERNAME }}
           SVN_PASSWORD: ${{ secrets.SVN_PASSWORD }}
@@ -202,6 +197,7 @@ jobs:
           BUILD_DIR: build/wporg/genioussonu-site-checkup
           ASSETS_DIR: .wordpress-org
           VERSION: ${{ needs.build.outputs.version }}
+          DRY_RUN: ${{ github.event.inputs.dry_run == 'true' || github.event.inputs.dry_run == true }}
 
   # ============================================================================
   # 5. GITHUB-RELEASE: Publish GitHub Release with Changelog & Assets

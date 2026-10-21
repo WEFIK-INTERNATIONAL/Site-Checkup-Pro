@@ -22,8 +22,6 @@ jobs:
   rollback:
     name: Rollback Stable Tag in SVN Trunk
     runs-on: ubuntu-latest
-    environment:
-      name: wordpress-org
     steps:
       - name: Validate Inputs
         run: |
