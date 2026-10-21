@@ -1597,9 +1597,11 @@ run_test( "Encryption: HKDF key derivation, authenticated cipher roundtrip, and 
 		return false;
 	}
 
-	// Tamper test: Alter one character in payload
-	$tampered = substr_replace( $encrypted, 'Z', 10, 1 );
-	$tamper_res = GENISICH_Encryption::decrypt( $tampered );
+	// Tamper test: Alter one character in payload (guarantee different character)
+	$char_to_replace = isset( $encrypted[10] ) ? $encrypted[10] : 'A';
+	$new_char        = ( 'Z' === $char_to_replace ) ? 'A' : 'Z';
+	$tampered        = substr_replace( $encrypted, $new_char, 10, 1 );
+	$tamper_res      = GENISICH_Encryption::decrypt( $tampered );
 
 	return ( '' === $tamper_res );
 } );
