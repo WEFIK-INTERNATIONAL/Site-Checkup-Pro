@@ -69,11 +69,15 @@ rm -f build/wporg/genioussonu-site-checkup/AGENTS.md
 rm -f build/wporg/genioussonu-site-checkup/DEVELOPMENT.md
 rm -f build/wporg/genioussonu-site-checkup/CONTRIBUTING.md
 rm -f build/wporg/genioussonu-site-checkup/README.md
+rm -f build/wporg/genioussonu-site-checkup/RELEASING.md
+rm -rf build/wporg/genioussonu-site-checkup/.wordpress-org/
 rm -rf build/self-hosted/genioussonu-site-checkup/.agents/
 rm -f build/self-hosted/genioussonu-site-checkup/AGENTS.md
 rm -f build/self-hosted/genioussonu-site-checkup/DEVELOPMENT.md
 rm -f build/self-hosted/genioussonu-site-checkup/CONTRIBUTING.md
 rm -f build/self-hosted/genioussonu-site-checkup/README.md
+rm -f build/self-hosted/genioussonu-site-checkup/RELEASING.md
+rm -rf build/self-hosted/genioussonu-site-checkup/.wordpress-org/
 
 cd build/wporg
 zip -r ../genioussonu-site-checkup-wporg.zip genioussonu-site-checkup -x "*.DS_Store"
