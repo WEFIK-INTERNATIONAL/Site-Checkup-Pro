@@ -14,7 +14,12 @@
 
 set -e
 
-VERSION="${1:-1.3.3}"
+if [ -n "${1:-}" ]; then
+    VERSION="$1"
+else
+    VERSION=$(grep "Version:" genioussonu-site-checkup.php | head -n1 | awk '{print $NF}' | tr -d '\r')
+    VERSION="${VERSION:-1.3.3}"
+fi
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 
 echo "======================================================="
