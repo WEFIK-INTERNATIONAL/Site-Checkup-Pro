@@ -143,7 +143,10 @@ if ( ! function_exists( 'wp_upload_dir' ) ) {
 }
 if ( ! function_exists( 'wp_generate_password' ) ) {
 	function wp_generate_password( $length = 12, $special = true, $extra = true ) {
-		return bin2hex( random_bytes( (int) ( $length / 2 ) ) );
+		if ( function_exists( 'random_bytes' ) ) {
+			return bin2hex( random_bytes( (int) ( $length / 2 ) ) );
+		}
+		return substr( md5( uniqid( (string) mt_rand(), true ) ), 0, $length );
 	}
 }
 if ( ! defined( 'OBJECT_K' ) ) { define( 'OBJECT_K', 'OBJECT_K' ); }
@@ -383,14 +386,11 @@ if ( ! function_exists( 'wp_check_password' ) ) {
 		return $password === 'valid_admin_password';
 	}
 }
-if ( ! class_exists( 'WP_Session_Tokens' ) ) {
-	class WP_Session_Tokens {
-		private static $sessions = array();
-		public static function get_instance( $user_id ) {
-			if ( ! isset( self::$sessions[ $user_id ] ) ) {
-				self::$sessions[ $user_id ] = new self();
-			}
-			return self::$sessions[ $user_id ];
+if ( ! class_exists( 'WP_User_Meta_Session_Tokens' ) ) {
+	class WP_User_Meta_Session_Tokens {
+		protected $user_id;
+		public function __construct( $user_id = 0 ) {
+			$this->user_id = $user_id;
 		}
 		public function get_all() {
 			return array(
@@ -405,6 +405,18 @@ if ( ! class_exists( 'WP_Session_Tokens' ) ) {
 		public function destroy( $verifier ) { return true; }
 		public function destroy_others( $token ) { return true; }
 		public function destroy_all() { return true; }
+	}
+}
+
+if ( ! class_exists( 'WP_Session_Tokens' ) ) {
+	class WP_Session_Tokens {
+		private static $sessions = array();
+		public static function get_instance( $user_id ) {
+			if ( ! isset( self::$sessions[ $user_id ] ) ) {
+				self::$sessions[ $user_id ] = new WP_User_Meta_Session_Tokens( $user_id );
+			}
+			return self::$sessions[ $user_id ];
+		}
 	}
 }
 
