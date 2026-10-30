@@ -78,6 +78,12 @@ else
     log_fail "Test Suite" "One or more automated tests failed: ${TEST_OUTPUT}"
 fi
 
+if php bin/compare-registry-baseline >/dev/null 2>&1; then
+    log_pass "Task Registry baseline matches committed baseline (64 tasks, 7 sections)"
+else
+    log_fail "Task Registry Baseline" "Task registry baseline differs from committed baseline."
+fi
+
 # ------------------------------------------------------------------------------
 # Gate 4: Forbidden-Pattern Gate with Committed Allowlist
 # ------------------------------------------------------------------------------
@@ -176,13 +182,30 @@ else
 fi
 
 # ------------------------------------------------------------------------------
-# Gate 6: Package Gate on the Built Zip
+# Gate 6: Package Gate on the Built Zip in Temp Directory
 # ------------------------------------------------------------------------------
 echo ""
 echo "--- [6/8] WordPress.org Built Zip Package Gate ---"
 
-# Build package via build-release.sh
-bash bin/build-release.sh >/dev/null 2>&1
+TMP_BUILD_DIR=$(mktemp -d /tmp/genisich-precheck-XXXXXX)
+trap 'rm -rf "${TMP_BUILD_DIR}"' EXIT
+
+mkdir -p "${TMP_BUILD_DIR}/${SLUG}"
+rsync -rc --exclude-from='.distignore' ./ "${TMP_BUILD_DIR}/${SLUG}/"
+rm -f "${TMP_BUILD_DIR}/${SLUG}/includes/class-update-checker.php"
+rm -rf "${TMP_BUILD_DIR}/${SLUG}/includes/plugin-update-checker/"
+rm -f "${TMP_BUILD_DIR}/${SLUG}/update-info.json"
+rm -f "${TMP_BUILD_DIR}/${SLUG}/includes/class-nginx-tier2.php"
+rm -rf "${TMP_BUILD_DIR}/${SLUG}/.agents/"
+rm -f "${TMP_BUILD_DIR}/${SLUG}/AGENTS.md"
+rm -f "${TMP_BUILD_DIR}/${SLUG}/DEVELOPMENT.md"
+rm -f "${TMP_BUILD_DIR}/${SLUG}/CONTRIBUTING.md"
+rm -f "${TMP_BUILD_DIR}/${SLUG}/README.md"
+rm -f "${TMP_BUILD_DIR}/${SLUG}/RELEASING.md"
+rm -rf "${TMP_BUILD_DIR}/${SLUG}/.wordpress-org/"
+
+(cd "${TMP_BUILD_DIR}" && zip -q -r "${TMP_BUILD_DIR}/${SLUG}.zip" "${SLUG}" -x "*.DS_Store")
+ZIP_FILE="${TMP_BUILD_DIR}/${SLUG}.zip"
 
 PKG_FAILURES=0
 

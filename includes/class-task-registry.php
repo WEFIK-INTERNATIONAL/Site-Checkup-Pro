@@ -90,6 +90,14 @@ class GENISICH_Task_Registry {
 	}
 
 	/**
+	 * Reset singleton instance for testing or dynamic feature toggle.
+	 */
+	public static function reset_instance() {
+		self::$instance = null;
+		unset( self::$sections['staging_protection'] );
+	}
+
+	/**
 	 * Constructor.
 	 */
 	private function __construct() {
@@ -1332,8 +1340,17 @@ class GENISICH_Task_Registry {
 			'automation_level' => 'C',
 			'sub_type'         => 'manual',
 			'status_callback'  => function () {
-				$blog_public = (int) get_option( 'blog_public', 1 );
+				$env             = class_exists( 'GENISICH_Environment_Badge' ) ? GENISICH_Environment_Badge::get_environment() : 'production';
+				$staging_enabled = (bool) get_option( 'genisich_staging_enabled', false );
+				$blog_public     = (int) get_option( 'blog_public', 1 );
+
 				if ( 0 === $blog_public ) {
+					if ( 'production' !== $env && $staging_enabled ) {
+						return array(
+							'status'  => 'done',
+							'message' => __( 'Search engine visibility disabled in Settings &rarr; Reading (expected on non-production environment).', 'genioussonu-site-checkup' ),
+						);
+					}
 					return array(
 						'status'  => 'attention',
 						'message' => __( 'Search engine visibility is disabled in Settings &rarr; Reading (Disallow: /).', 'genioussonu-site-checkup' ),
@@ -1344,6 +1361,12 @@ class GENISICH_Task_Registry {
 				if ( file_exists( $file ) ) {
 					$content = file_get_contents( $file );
 					if ( preg_match( '/Disallow:\s*\/\s*$/m', $content ) ) {
+						if ( 'production' !== $env && $staging_enabled ) {
+							return array(
+								'status'  => 'done',
+								'message' => __( 'Physical robots.txt is blocking crawlers with "Disallow: /" (expected on non-production environment).', 'genioussonu-site-checkup' ),
+							);
+						}
 						return array(
 							'status'  => 'attention',
 							'message' => __( 'Physical robots.txt is blocking crawlers with "Disallow: /".', 'genioussonu-site-checkup' ),
@@ -1887,6 +1910,18 @@ class GENISICH_Task_Registry {
 			'sub_type'         => 'report',
 		) ) );
 
+		// ==========================================
+		// SECTION 8: STAGING PROTECTION (CONDITIONAL)
+		// ==========================================
+		if ( get_option( 'genisich_staging_enabled', false ) ) {
+			self::$sections['staging_protection'] = array(
+				'label' => __( 'Staging Protection', 'genioussonu-site-checkup' ),
+				'icon'  => 'dashicons-admin-site-alt3',
+				'desc'  => __( 'Staging environment exclusion, search crawler blocking, and production launch protection.', 'genioussonu-site-checkup' ),
+			);
+			$this->register_staging_tasks();
+		}
+
 		/**
 		 * Fires after all built-in tasks are registered.
 		 * Allows a future Pro add-on plugin (or custom agency integration)
@@ -1895,6 +1930,61 @@ class GENISICH_Task_Registry {
 		 * @param GENISICH_Task_Registry $this Task registry instance.
 		 */
 		do_action( 'genisich_register_tasks', $this );
+	}
+
+	/**
+	 * Register Staging Protection tasks.
+	 */
+	private function register_staging_tasks() {
+		$this->register( new GENISICH_Task( array(
+			'id'               => 'staging_production_launch_guard',
+			'section'          => 'staging_protection',
+			'title'            => __( 'Production Launch Guard', 'genioussonu-site-checkup' ),
+			'description'      => __( 'Audits production environment for lingering staging directives, Disallow: /, blog_public = 0, or staging canonical hosts.', 'genioussonu-site-checkup' ),
+			'automation_level' => 'C',
+			'sub_type'         => 'manual',
+			'status_callback'  => function () {
+				if ( class_exists( 'GENISICH_Staging_Protection' ) ) {
+					return GENISICH_Staging_Protection::get_instance()->run_production_launch_guard();
+				}
+				return array( 'status' => 'done', 'message' => __( 'Production launch guard clean.', 'genioussonu-site-checkup' ) );
+			},
+		) ) );
+
+		$this->register( new GENISICH_Task( array(
+			'id'               => 'staging_exclusion_audit',
+			'section'          => 'staging_protection',
+			'title'            => __( 'Staging Crawler & Search Exclusion', 'genioussonu-site-checkup' ),
+			'description'      => __( 'Enforces Disallow: / in virtual robots.txt, X-Robots-Tag noindex headers, and sitemap deactivation on pre-production environments.', 'genioussonu-site-checkup' ),
+			'automation_level' => 'A',
+			'sub_type'         => 'instant',
+			'has_undo'         => true,
+			'status_callback'  => function () {
+				$env = class_exists( 'GENISICH_Environment_Badge' ) ? GENISICH_Environment_Badge::get_environment() : 'production';
+				if ( 'production' === $env ) {
+					return array( 'status' => 'not_applicable', 'message' => __( 'Not applicable on production environment.', 'genioussonu-site-checkup' ) );
+				}
+				$blog_public = (int) get_option( 'blog_public', 1 );
+				if ( 0 === $blog_public ) {
+					return array( 'status' => 'done', 'message' => __( 'Staging exclusion active: blog_public is 0 and crawler blocking headers engaged.', 'genioussonu-site-checkup' ) );
+				}
+				return array( 'status' => 'attention', 'message' => __( 'Staging site is publicly discoverable; blog_public is 1.', 'genioussonu-site-checkup' ) );
+			},
+			'run_callback'     => function () {
+				if ( class_exists( 'GENISICH_Staging_Protection' ) ) {
+					GENISICH_Staging_Protection::get_instance()->enable();
+					return array( 'success' => true, 'message' => __( 'Staging protection exclusion directives engaged.', 'genioussonu-site-checkup' ) );
+				}
+				return array( 'success' => false, 'message' => __( 'Staging protection unavailable.', 'genioussonu-site-checkup' ) );
+			},
+			'undo_callback'    => function () {
+				if ( class_exists( 'GENISICH_Staging_Protection' ) ) {
+					GENISICH_Staging_Protection::get_instance()->disable();
+					return array( 'success' => true, 'message' => __( 'Staging protection exclusion directives reverted.', 'genioussonu-site-checkup' ) );
+				}
+				return array( 'success' => false, 'message' => __( 'Staging protection unavailable.', 'genioussonu-site-checkup' ) );
+			},
+		) ) );
 	}
 
 	/**

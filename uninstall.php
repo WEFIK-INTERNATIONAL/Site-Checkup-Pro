@@ -71,6 +71,10 @@ delete_option( 'genisich_manual_backup_confirmed_at' );
 delete_option( 'genisich_salts_last_rotated' );
 delete_option( 'genisich_scaffolded_child_theme' );
 delete_option( 'genisich_review_prompt_dismissed' );
+delete_option( 'genisich_staging_enabled' );
+delete_option( 'genisich_staging_settings' );
+delete_option( 'genisich_staging_verification_creds' );
+delete_option( 'genisich_staging_last_verification' );
 
 // Purge any remaining genisich_ or legacy wpsg_ prefixed options and transients from the database.
 // phpcs:ignore WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.DirectDatabaseQuery.DirectQuery
@@ -99,6 +103,7 @@ wp_clear_scheduled_hook( 'genisich_scheduled_reminders' );
 wp_clear_scheduled_hook( 'genisich_prune_audit_logs' );
 wp_clear_scheduled_hook( 'genisich_prune_rate_limits' );
 wp_clear_scheduled_hook( 'genisich_daily_integrity_scan' );
+wp_clear_scheduled_hook( 'genisich_staging_recheck_event' );
 wp_clear_scheduled_hook( 'wpsg_scheduled_reminders' );
 wp_clear_scheduled_hook( 'wpsg_prune_audit_logs' );
 wp_clear_scheduled_hook( 'wpsg_prune_rate_limits' );

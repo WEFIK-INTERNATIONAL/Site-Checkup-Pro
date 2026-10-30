@@ -36,7 +36,11 @@ class GENISICH_Alert_Dispatcher {
 		}
 
 		// Throttle identical alerts to at most 1 every 15 minutes to prevent alert storms.
-		$throttle_key = 'genisich_alert_throt_' . sanitize_key( $event_type );
+		$control_id_suffix = ! empty( $context['control_id'] ) ? '_' . sanitize_key( $context['control_id'] ) : '';
+		$throttle_key      = 'genisich_alert_throt_' . sanitize_key( $event_type ) . $control_id_suffix;
+		if ( strlen( $throttle_key ) > 60 ) {
+			$throttle_key = 'genisich_alert_throt_' . md5( $event_type . $control_id_suffix );
+		}
 		if ( get_transient( $throttle_key ) ) {
 			return false;
 		}

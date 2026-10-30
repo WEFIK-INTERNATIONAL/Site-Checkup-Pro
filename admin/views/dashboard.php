@@ -173,6 +173,17 @@ $genisich_login_slug    = GENISICH_Login_Renamer::get_login_slug();
 					<span class="genisich-sidebar-badge" id="genisich-badge-seo">3</span>
 				</button>
 
+				<button type="button" class="genisich-sidebar-item genisich-tab" data-tab="staging_protection">
+					<span class="dashicons dashicons-admin-site-alt3" aria-hidden="true"></span>
+					<span class="genisich-sidebar-label"><?php esc_html_e( 'Staging Protection', 'genioussonu-site-checkup' ); ?></span>
+					<span class="genisich-sidebar-badge" id="genisich-badge-staging-protection">
+						<?php
+						$is_staging_on = class_exists( 'GENISICH_Staging_Protection' ) && GENISICH_Staging_Protection::get_instance()->is_enabled();
+						echo $is_staging_on ? esc_html__( 'Active', 'genioussonu-site-checkup' ) : esc_html__( 'Off', 'genioussonu-site-checkup' );
+						?>
+					</span>
+				</button>
+
 				<button type="button" class="genisich-sidebar-item genisich-tab" data-tab="all">
 					<span class="dashicons dashicons-list-view" aria-hidden="true"></span>
 					<span class="genisich-sidebar-label"><?php esc_html_e( 'All Checks', 'genioussonu-site-checkup' ); ?></span>
@@ -561,6 +572,52 @@ $genisich_login_slug    = GENISICH_Login_Renamer::get_login_slug();
 						</div>
 					</div>
 
+				</div>
+
+				<!-- Staging Protection Card (Always visible, explains feature, enable toggle) -->
+				<div class="genisich-staging-overview-card" style="margin-top: 24px; padding: 20px 24px; background: var(--genisich-surface); border: 1px solid var(--genisich-border); border-radius: var(--genisich-radius-lg); display: flex; align-items: center; justify-content: space-between; gap: 20px; flex-wrap: wrap;">
+					<div style="display: flex; align-items: flex-start; gap: 16px; max-width: 650px;">
+						<div style="width: 44px; height: 44px; border-radius: 10px; background: rgba(59, 130, 246, 0.12); color: #3b82f6; display: flex; align-items: center; justify-content: center; font-size: 22px; flex-shrink: 0;">
+							<span class="dashicons dashicons-admin-site-alt3" style="font-size: 24px; width: 24px; height: 24px;"></span>
+						</div>
+						<div>
+							<div style="display: flex; align-items: center; gap: 10px; margin-bottom: 4px; flex-wrap: wrap;">
+								<h3 style="margin: 0; font-size: 16px; font-weight: 600; color: var(--genisich-text-primary);"><?php esc_html_e( 'Staging Protection & Exclusion SOP', 'genioussonu-site-checkup' ); ?></h3>
+								<span class="genisich-status-indicator <?php echo ( class_exists( 'GENISICH_Staging_Protection' ) && GENISICH_Staging_Protection::get_instance()->is_enabled() ) ? 'genisich-status-done' : 'genisich-status-neutral'; ?>" id="genisich-staging-compliance-pill">
+									<span class="genisich-status-dot" aria-hidden="true"></span>
+									<span id="genisich-staging-compliance-text">
+										<?php
+										if ( class_exists( 'GENISICH_Staging_Protection' ) ) {
+											echo esc_html( GENISICH_Staging_Protection::get_instance()->get_compliance_status() );
+										} else {
+											esc_html_e( 'Not protected', 'genioussonu-site-checkup' );
+										}
+										?>
+									</span>
+								</span>
+							</div>
+							<p style="margin: 0; font-size: 13px; line-height: 1.5; color: var(--genisich-text-secondary);">
+								<?php esc_html_e( 'Enforces Disallow: / in virtual robots.txt, X-Robots-Tag headers, and XML sitemap deactivation to prevent search engine indexing and crawler discovery of pre-production environments. Built with a production safety invariant.', 'genioussonu-site-checkup' ); ?>
+							</p>
+						</div>
+					</div>
+					<div style="display: flex; align-items: center; gap: 16px;">
+						<div style="display: flex; align-items: center; gap: 8px;">
+							<label class="genisich-toggle-switch" style="position: relative; display: inline-block; width: 44px; height: 24px;">
+								<input type="checkbox" id="genisich-toggle-staging-protection" <?php checked( class_exists( 'GENISICH_Staging_Protection' ) && GENISICH_Staging_Protection::get_instance()->is_enabled() ); ?> style="opacity: 0; width: 0; height: 0;">
+								<span class="genisich-toggle-slider" style="position: absolute; cursor: pointer; inset: 0; background-color: var(--genisich-border); transition: .2s; border-radius: 24px;"></span>
+							</label>
+							<span style="font-size: 13px; font-weight: 500; color: var(--genisich-text-primary);" id="genisich-staging-toggle-label">
+								<?php
+								$is_staging_on = class_exists( 'GENISICH_Staging_Protection' ) && GENISICH_Staging_Protection::get_instance()->is_enabled();
+								echo $is_staging_on ? esc_html__( 'Enabled', 'genioussonu-site-checkup' ) : esc_html__( 'Disabled', 'genioussonu-site-checkup' );
+								?>
+							</span>
+						</div>
+						<button type="button" class="genisich-btn genisich-btn-secondary genisich-btn-sm" data-open-tab="staging_protection">
+							<?php esc_html_e( 'View Controls &rarr;', 'genioussonu-site-checkup' ); ?>
+						</button>
+					</div>
 				</div>
 
 				<!-- Quick Security Tools Strip -->

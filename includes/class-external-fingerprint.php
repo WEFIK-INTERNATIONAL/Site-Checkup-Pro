@@ -55,9 +55,8 @@ class GENISICH_External_Fingerprint {
 			'redirection' => 0, // Do not follow redirects to login/homepage
 			'sslverify'   => true,
 			'headers'     => array(
-				'User-Agent'                  => 'GeniousSonuSiteCheckup-FingerprintScanner/' . ( defined( 'GENISICH_VERSION' ) ? GENISICH_VERSION : '1.3.1' ),
-				'X-GENISICH-Self-Verification'    => '1',
-				'Accept'                      => '*/*',
+				'User-Agent' => 'GeniousSonuSiteCheckup-FingerprintScanner/' . ( defined( 'GENISICH_VERSION' ) ? GENISICH_VERSION : '1.3.1' ),
+				'Accept'     => '*/*',
 			),
 		);
 
@@ -72,7 +71,12 @@ class GENISICH_External_Fingerprint {
 				continue;
 			}
 
-			$response = wp_remote_get( $target_url, $req_args );
+			$probe_args = $req_args;
+			if ( class_exists( 'GENISICH_HTTP_Verifier' ) ) {
+				$probe_args['headers'][ GENISICH_HTTP_Verifier::VERIFY_HEADER ] = GENISICH_HTTP_Verifier::generate_verify_token();
+			}
+
+			$response = wp_remote_get( $target_url, $probe_args );
 			if ( is_wp_error( $response ) ) {
 				continue;
 			}

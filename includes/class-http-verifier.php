@@ -43,20 +43,31 @@ class GENISICH_HTTP_Verifier {
 	const VERIFY_HEADER = 'X-GENISICH-Self-Verification';
 
 	/**
-	 * Generate an authenticated self-verification token.
+	 * Generate an authenticated single-use self-verification token.
 	 *
-	 * @return string Format "{timestamp}:{hmac}".
+	 * Stores a hashed transient lookup and returns the raw token.
+	 *
+	 * @return string Single-use token.
 	 */
 	public static function generate_verify_token() {
-		$time = time();
-		$salt = function_exists( 'wp_salt' ) ? wp_salt( 'nonce' ) : 'genisich_salt';
-		$hmac = hash_hmac( 'sha256', "genisich_self_verify:{$time}", $salt );
+		if ( function_exists( 'wp_generate_password' ) ) {
+			$token = wp_generate_password( 32, false );
+		} elseif ( function_exists( 'random_bytes' ) ) {
+			$token = bin2hex( random_bytes( 16 ) );
+		} else {
+			$token = hash( 'sha256', uniqid( (string) microtime( true ), true ) );
+		}
 
-		return "{$time}:{$hmac}";
+		$transient_key = 'genisich_vtok_' . hash( 'sha256', $token );
+		set_transient( $transient_key, $token, 120 );
+
+		return $token;
 	}
 
 	/**
 	 * Check if the current incoming request is an internal self-verification probe.
+	 *
+	 * Uses single-use transient lookup and hash_equals().
 	 *
 	 * @return bool True if valid internal probe.
 	 */
@@ -72,27 +83,21 @@ class GENISICH_HTTP_Verifier {
 			}
 		}
 
-		if ( empty( $header ) ) {
+		if ( empty( $header ) || strlen( $header ) < 16 ) {
 			return false;
 		}
 
-		$parts = explode( ':', $header, 2 );
-		if ( 2 !== count( $parts ) ) {
+		$transient_key = 'genisich_vtok_' . hash( 'sha256', $header );
+		$stored_token  = get_transient( $transient_key );
+
+		if ( empty( $stored_token ) || ! is_string( $stored_token ) ) {
 			return false;
 		}
 
-		$time = (int) $parts[0];
-		$hmac = $parts[1];
+		// Single-use: delete immediately to prevent reuse
+		delete_transient( $transient_key );
 
-		// Probe must have been generated within the last 120 seconds
-		if ( abs( time() - $time ) > 120 ) {
-			return false;
-		}
-
-		$salt          = function_exists( 'wp_salt' ) ? wp_salt( 'nonce' ) : 'genisich_salt';
-		$expected_hmac = hash_hmac( 'sha256', "genisich_self_verify:{$time}", $salt );
-
-		return hash_equals( $expected_hmac, $hmac );
+		return hash_equals( $stored_token, $header );
 	}
 
 	/**
@@ -110,14 +115,14 @@ class GENISICH_HTTP_Verifier {
 	public static function fetch_loopback( $url, $method = 'GET', array $custom_args = array(), $force_fresh = false ) {
 		// Strict SSRF guard: target URL must match the configured home_url() host and scheme
 		$home     = home_url();
-		$home_p   = wp_parse_url( $home );
-		$target_p = wp_parse_url( $url );
+		$home_host   = (string) wp_parse_url( $home, PHP_URL_HOST );
+		$target_host = (string) wp_parse_url( $url, PHP_URL_HOST );
 
-		if ( ! $home_p || ! $target_p || empty( $target_p['host'] ) ) {
+		if ( '' === $home_host || '' === $target_host ) {
 			return new WP_Error( 'invalid_loopback_url', __( 'Invalid loopback URL specified.', 'genioussonu-site-checkup' ) );
 		}
 
-		if ( strtolower( $home_p['host'] ) !== strtolower( $target_p['host'] ) ) {
+		if ( strtolower( $home_host ) !== strtolower( $target_host ) ) {
 			return new WP_Error( 'forbidden_loopback_host', __( 'Loopback verification is strictly confined to home_url() host.', 'genioussonu-site-checkup' ) );
 		}
 
@@ -262,6 +267,9 @@ class GENISICH_HTTP_Verifier {
 
 	/**
 	 * 1. Verify Clickjacking (X-Frame-Options or CSP frame-ancestors).
+	 *
+	 * @param bool $force_fresh Bypass cached loopback response.
+	 * @return array Verification status array.
 	 */
 	private static function verify_clickjacking( $force_fresh ) {
 		$res = self::fetch_loopback( home_url( '/' ), 'GET', array(), $force_fresh );
@@ -293,6 +301,9 @@ class GENISICH_HTTP_Verifier {
 
 	/**
 	 * 2. Verify MIME Sniffing (X-Content-Type-Options: nosniff).
+	 *
+	 * @param bool $force_fresh Bypass cached loopback response.
+	 * @return array Verification status array.
 	 */
 	private static function verify_nosniff( $force_fresh ) {
 		$res = self::fetch_loopback( home_url( '/' ), 'GET', array(), $force_fresh );
@@ -318,6 +329,9 @@ class GENISICH_HTTP_Verifier {
 
 	/**
 	 * 3. Verify HSTS (Strict-Transport-Security) with staged-rollout checks.
+	 *
+	 * @param bool $force_fresh Bypass cached loopback response.
+	 * @return array Verification status array.
 	 */
 	private static function verify_hsts( $force_fresh ) {
 		if ( ! is_ssl() ) {
@@ -352,6 +366,9 @@ class GENISICH_HTTP_Verifier {
 
 	/**
 	 * 4. Verify Hide PHP Version (X-Powered-By is absent).
+	 *
+	 * @param bool $force_fresh Bypass cached loopback response.
+	 * @return array Verification status array.
 	 */
 	private static function verify_hide_php_version( $force_fresh ) {
 		$res = self::fetch_loopback( home_url( '/' ), 'GET', array(), $force_fresh );
@@ -379,6 +396,9 @@ class GENISICH_HTTP_Verifier {
 	 * 5. Verify Directory Browsing (Options -Indexes / autoindex off).
 	 *
 	 * Uses a dedicated, plugin-owned test directory lacking index.php to prevent false 200s from core.
+	 *
+	 * @param bool $force_fresh Bypass cached loopback response.
+	 * @return array Verification status array.
 	 */
 	private static function verify_directory_listing( $force_fresh ) {
 		$uploads = wp_upload_dir();
@@ -449,6 +469,9 @@ class GENISICH_HTTP_Verifier {
 
 	/**
 	 * 6. Verify Protect Sensitive System Files (wp-config.php, .env, readme.html).
+	 *
+	 * @param bool $force_fresh Bypass cached loopback response.
+	 * @return array Verification status array.
 	 */
 	private static function verify_sensitive_files( $force_fresh ) {
 		$targets = array(
@@ -495,6 +518,9 @@ class GENISICH_HTTP_Verifier {
 
 	/**
 	 * 7. Verify Block xmlrpc.php via Web Server.
+	 *
+	 * @param bool $force_fresh Bypass cached loopback response.
+	 * @return array Verification status array.
 	 */
 	private static function verify_xmlrpc_blocked( $force_fresh ) {
 		$url = home_url( '/xmlrpc.php' );
@@ -524,6 +550,9 @@ class GENISICH_HTTP_Verifier {
 	 * 8. Verify Deny PHP Execution in Uploads.
 	 *
 	 * Uses a SYNTHETIC non-existent .php URL to verify web-server layer 403 blocking without disk writes.
+	 *
+	 * @param bool $force_fresh Bypass cached loopback response.
+	 * @return array Verification status array.
 	 */
 	private static function verify_uploads_php_denied( $force_fresh ) {
 		$uploads   = wp_upload_dir();
@@ -553,6 +582,9 @@ class GENISICH_HTTP_Verifier {
 
 	/**
 	 * 9. Verify Basic Query String Firewall.
+	 *
+	 * @param bool $force_fresh Bypass cached loopback response.
+	 * @return array Verification status array.
 	 */
 	private static function verify_basic_firewall( $force_fresh ) {
 		$probe_url = home_url( '/?genisich_test_sqli=union+select' );
@@ -580,6 +612,9 @@ class GENISICH_HTTP_Verifier {
 
 	/**
 	 * 10. Verify Bad Bots Noise Reduction.
+	 *
+	 * @param bool $force_fresh Bypass cached loopback response.
+	 * @return array Verification status array.
 	 */
 	private static function verify_bad_bots( $force_fresh ) {
 		$res = self::fetch_loopback( home_url( '/' ), 'GET', array( 'user-agent' => 'sqlmap/1.5#dev' ), $force_fresh );
@@ -606,6 +641,9 @@ class GENISICH_HTTP_Verifier {
 
 	/**
 	 * 11. Verify WordPress Version Meta Tag is Hidden.
+	 *
+	 * @param bool $force_fresh Bypass cached loopback response.
+	 * @return array Verification status array.
 	 */
 	private static function verify_fingerprint_hidden( $force_fresh ) {
 		$res = self::fetch_loopback( home_url( '/' ), 'GET', array(), $force_fresh );
@@ -631,6 +669,9 @@ class GENISICH_HTTP_Verifier {
 
 	/**
 	 * 12. Verify Content-Security-Policy Header.
+	 *
+	 * @param bool $force_fresh Bypass cached loopback response.
+	 * @return array Verification status array.
 	 */
 	private static function verify_csp( $force_fresh ) {
 		$res = self::fetch_loopback( home_url( '/' ), 'GET', array(), $force_fresh );
@@ -662,6 +703,9 @@ class GENISICH_HTTP_Verifier {
 
 	/**
 	 * 13. Verify security.txt disclosure policy.
+	 *
+	 * @param bool $force_fresh Bypass cached loopback response.
+	 * @return array Verification status array.
 	 */
 	private static function verify_security_txt( $force_fresh ) {
 		$url = home_url( '/.well-known/security.txt' );
@@ -690,6 +734,9 @@ class GENISICH_HTTP_Verifier {
 
 	/**
 	 * 14. Verify Login URL Rename.
+	 *
+	 * @param bool $force_fresh Bypass cached loopback response.
+	 * @return array Verification status array.
 	 */
 	private static function verify_login_url_rename( $force_fresh ) {
 		$slug = get_option( 'genisich_login_slug', '' );
@@ -727,6 +774,11 @@ class GENISICH_HTTP_Verifier {
 
 	/**
 	 * 15. Verify wp-config PHP Constants via fresh-process diagnostic probe.
+	 *
+	 * @param string $constant_name  Constant name.
+	 * @param bool   $force_fresh    Bypass cached loopback response.
+	 * @param bool   $expected_value Expected boolean value.
+	 * @return array Verification status array.
 	 */
 	private static function verify_diagnostic_constant( $constant_name, $force_fresh, $expected_value = true ) {
 		$probe_url = rest_url( 'genioussonu-site-checkup/v1/diagnostic-probe' );
@@ -771,6 +823,9 @@ class GENISICH_HTTP_Verifier {
 
 	/**
 	 * 16. Verify User Enumeration Protection.
+	 *
+	 * @param bool $force_fresh Bypass cached loopback response.
+	 * @return array Verification status array.
 	 */
 	private static function verify_user_enumeration( $force_fresh ) {
 		$res_author = self::fetch_loopback( home_url( '/?author=1' ), 'GET', array(), $force_fresh );

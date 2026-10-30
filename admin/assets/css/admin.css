@@ -1060,6 +1060,7 @@ body[class*="genioussonu-site-checkup"] [class*="notice"]:not(.genisich-notice):
 	right: 0;
 	bottom: 0;
 	background: rgba(15, 23, 42, 0.45);
+	-webkit-backdrop-filter: blur(2px);
 	backdrop-filter: blur(2px);
 	display: flex;
 	align-items: center;
@@ -1981,6 +1982,7 @@ body[class*="genioussonu-site-checkup"] [class*="notice"]:not(.genisich-notice):
 	color: var(--genisich-text-secondary);
 	font-family: var(--genisich-font-mono);
 	background: var(--genisich-surface-subtle);
+	-webkit-user-select: none;
 	user-select: none;
 }
 
@@ -2996,6 +2998,7 @@ body.rtl .genisich-overflow-item {
 	position: fixed;
 	inset: 0;
 	background: rgba(15, 23, 42, 0.45);
+	-webkit-backdrop-filter: blur(2px);
 	backdrop-filter: blur(2px);
 	z-index: var(--genisich-z-drawer-backdrop);
 	opacity: 0;

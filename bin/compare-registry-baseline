@@ -1,0 +1,106 @@
+#!/usr/bin/env php
+<?php
+/**
+ * Compare Task Registry against Baseline
+ *
+ * Compares current task registry or candidate file against a baseline,
+ * strictly ignoring version strings.
+ *
+ * @package GeniousSonu_Site_Checkup
+ */
+
+$root_dir       = dirname( __DIR__ );
+$baseline_file  = isset( $argv[1] ) ? $argv[1] : $root_dir . '/tests/task-registry-baseline.json';
+$candidate_file = isset( $argv[2] ) ? $argv[2] : null;
+
+if ( ! file_exists( $baseline_file ) ) {
+	fwrite( STDERR, "Error: Baseline file not found: {$baseline_file}\n" );
+	exit( 1 );
+}
+
+$baseline_raw = json_decode( file_get_contents( $baseline_file ), true );
+if ( ! is_array( $baseline_raw ) ) {
+	fwrite( STDERR, "Error: Invalid JSON in baseline file: {$baseline_file}\n" );
+	exit( 1 );
+}
+
+if ( $candidate_file ) {
+	if ( ! file_exists( $candidate_file ) ) {
+		fwrite( STDERR, "Error: Candidate file not found: {$candidate_file}\n" );
+		exit( 1 );
+	}
+	$candidate_raw = json_decode( file_get_contents( $candidate_file ), true );
+} else {
+	// Generate current registry snapshot in memory using bootstrap-mocks
+	require_once $root_dir . '/tests/bootstrap-mocks.php';
+	$registry   = GENISICH_Task_Registry::get_instance();
+	$tasks      = $registry->get_all();
+	$sections   = array();
+	$tasks_data = array();
+
+	foreach ( $tasks as $id => $task ) {
+		$data = $task->to_array();
+		if ( ! in_array( $data['section'], $sections, true ) ) {
+			$sections[] = $data['section'];
+		}
+		$tasks_data[ $id ] = array(
+			'id'               => $data['id'],
+			'section'          => $data['section'],
+			'title'            => $data['title'],
+			'automation_level' => $data['automation_level'],
+			'sub_type'         => $data['sub_type'],
+			'requires_backup'  => $data['requires_backup'],
+			'requires_reauth'  => $data['requires_reauth'],
+			'has_undo'         => $data['has_undo'],
+			'has_diff'         => $data['has_diff'],
+			'status'           => $data['status'],
+			'honest_status'    => isset( $data['honest_status'] ) ? $data['honest_status'] : '',
+			'status_label'     => isset( $data['status_label'] ) ? $data['status_label'] : '',
+		);
+	}
+
+	$candidate_raw = array(
+		'schema'              => isset( $baseline_raw['schema'] ) ? $baseline_raw['schema'] : 'genisich-task-registry-baseline-v1',
+		'version'             => 'ignored',
+		'total_tasks'         => count( $tasks_data ),
+		'sections'            => $sections,
+		'section_definitions' => GENISICH_Task_Registry::$sections,
+		'tasks'               => $tasks_data,
+	);
+}
+
+// Ignore version strings
+unset( $baseline_raw['version'] );
+unset( $candidate_raw['version'] );
+
+// Normalize JSON representations for comparison
+$baseline_norm  = json_encode( $baseline_raw, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES );
+$candidate_norm = json_encode( $candidate_raw, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES );
+
+if ( $baseline_norm === $candidate_norm ) {
+	$count     = isset( $candidate_raw['total_tasks'] ) ? $candidate_raw['total_tasks'] : count( $candidate_raw['tasks'] ?? array() );
+	$sec_count = count( $candidate_raw['sections'] ?? array() );
+	echo "Registry matches baseline ({$count} tasks across {$sec_count} sections).\n";
+	exit( 0 );
+}
+
+fwrite( STDERR, "Error: Task registry differs from baseline!\n" );
+
+// Print specific differences
+if ( ( $baseline_raw['total_tasks'] ?? 0 ) !== ( $candidate_raw['total_tasks'] ?? 0 ) ) {
+	fwrite( STDERR, "Task count mismatch: expected " . ( $baseline_raw['total_tasks'] ?? 0 ) . ", got " . ( $candidate_raw['total_tasks'] ?? 0 ) . "\n" );
+}
+
+$base_keys = array_keys( $baseline_raw['tasks'] ?? array() );
+$cand_keys = array_keys( $candidate_raw['tasks'] ?? array() );
+$missing   = array_diff( $base_keys, $cand_keys );
+$added     = array_diff( $cand_keys, $base_keys );
+
+if ( ! empty( $missing ) ) {
+	fwrite( STDERR, "Missing tasks: " . implode( ', ', $missing ) . "\n" );
+}
+if ( ! empty( $added ) ) {
+	fwrite( STDERR, "Added tasks: " . implode( ', ', $added ) . "\n" );
+}
+
+exit( 1 );

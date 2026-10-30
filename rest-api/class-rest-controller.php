@@ -416,6 +416,30 @@ class GENISICH_Rest_Controller extends WP_REST_Controller {
 			'callback'            => array( $this, 'get_changelog_digest' ),
 			'permission_callback' => array( $this, 'check_permissions' ),
 		) );
+
+		// 35. Staging Protection Status
+		register_rest_route( $this->namespace, '/staging/status', array(
+			'methods'             => WP_REST_Server::READABLE,
+			'callback'            => array( $this, 'get_staging_status' ),
+			'permission_callback' => array( $this, 'check_permissions' ),
+		) );
+
+		// 36. Staging Protection Toggle
+		register_rest_route( $this->namespace, '/staging/toggle', array(
+			'methods'             => WP_REST_Server::CREATABLE,
+			'callback'            => array( $this, 'toggle_staging' ),
+			'permission_callback' => array( $this, 'check_permissions' ),
+			'args'                => array(
+				'enabled' => array( 'type' => 'boolean', 'required' => true ),
+			),
+		) );
+
+		// 37. Staging Protection Settings
+		register_rest_route( $this->namespace, '/staging/settings', array(
+			'methods'             => WP_REST_Server::CREATABLE,
+			'callback'            => array( $this, 'update_staging_settings' ),
+			'permission_callback' => array( $this, 'check_permissions' ),
+		) );
 	}
 
 	/**
@@ -521,13 +545,16 @@ class GENISICH_Rest_Controller extends WP_REST_Controller {
 
 			$serialized_tasks[] = $task_data;
 
-			if ( 'done' === $task_data['status'] ) {
-				$done_count++;
-			}
+			if ( 'staging_protection' !== $task->section ) {
+				$total_count++;
+				if ( 'done' === $task_data['status'] ) {
+					$done_count++;
+				}
 
-			// Collect IDs for client-driven "Run All Safe" batch
-			if ( 'A' === $task->automation_level && 'instant' === $task->sub_type && 'done' !== $task_data['status'] ) {
-				$safe_instant_ids[] = $task->id;
+				// Collect IDs for client-driven "Run All Safe" batch
+				if ( 'A' === $task->automation_level && 'instant' === $task->sub_type && 'done' !== $task_data['status'] ) {
+					$safe_instant_ids[] = $task->id;
+				}
 			}
 		}
 
@@ -536,15 +563,17 @@ class GENISICH_Rest_Controller extends WP_REST_Controller {
 		$backup_status     = GENISICH_Backup_Guard::get_backup_status();
 
 		return array(
-			'tasks'             => $serialized_tasks,
-			'sections'          => GENISICH_Task_Registry::$sections,
-			'safe_instant_ids'  => $safe_instant_ids,
-			'total_count'       => $total_count,
-			'done_count'        => $done_count,
-			'sop_coverage_pct'  => ( $total_count > 0 ) ? round( ( $done_count / $total_count ) * 100 ) : 0,
-			'server_type'       => $server_type,
-			'supports_htaccess' => $supports_htaccess,
-			'backup_status'     => $backup_status,
+			'tasks'              => $serialized_tasks,
+			'sections'           => GENISICH_Task_Registry::$sections,
+			'safe_instant_ids'   => $safe_instant_ids,
+			'total_count'        => $total_count,
+			'done_count'         => $done_count,
+			'sop_coverage_pct'   => ( $total_count > 0 ) ? round( ( $done_count / $total_count ) * 100 ) : 0,
+			'server_type'        => $server_type,
+			'supports_htaccess'  => $supports_htaccess,
+			'backup_status'      => $backup_status,
+			'staging_compliance' => class_exists( 'GENISICH_Staging_Protection' ) ? GENISICH_Staging_Protection::get_instance()->get_compliance_status() : 'Not applicable (production)',
+			'staging_enabled'    => class_exists( 'GENISICH_Staging_Protection' ) ? GENISICH_Staging_Protection::get_instance()->is_enabled() : false,
 		);
 	}
 
@@ -1697,6 +1726,103 @@ class GENISICH_Rest_Controller extends WP_REST_Controller {
 		return rest_ensure_response( array(
 			'success' => true,
 			'data'    => $digest,
+		) );
+	}
+
+	/**
+	 * Get staging protection status.
+	 *
+	 * @param WP_REST_Request $request Request object.
+	 * @return WP_REST_Response|WP_Error
+	 */
+	public function get_staging_status( $request ) {
+		if ( ! class_exists( 'GENISICH_Staging_Protection' ) ) {
+			return new WP_Error( 'staging_unavailable', __( 'Staging Protection subsystem unavailable.', 'genioussonu-site-checkup' ), array( 'status' => 500 ) );
+		}
+
+		$staging = GENISICH_Staging_Protection::get_instance();
+		return rest_ensure_response( array(
+			'enabled'           => $staging->is_enabled(),
+			'environment'       => $staging->get_current_environment(),
+			'compliance_status' => $staging->get_compliance_status(),
+			'settings'          => $staging->get_settings(),
+			'launch_guard'      => $staging->run_production_launch_guard(),
+		) );
+	}
+
+	/**
+	 * Toggle staging protection on/off.
+	 *
+	 * @param WP_REST_Request $request Request object.
+	 * @return WP_REST_Response|WP_Error
+	 */
+	public function toggle_staging( $request ) {
+		$nonce_error = $this->verify_action_nonce( $request, 'toggle_staging' );
+		if ( is_wp_error( $nonce_error ) ) {
+			return $nonce_error;
+		}
+
+		if ( ! class_exists( 'GENISICH_Staging_Protection' ) ) {
+			return new WP_Error( 'staging_unavailable', __( 'Staging Protection subsystem unavailable.', 'genioussonu-site-checkup' ), array( 'status' => 500 ) );
+		}
+
+		$enabled = (bool) $request->get_param( 'enabled' );
+		$staging = GENISICH_Staging_Protection::get_instance();
+
+		if ( $enabled ) {
+			$staging->enable();
+			$message = __( 'Staging protection enabled. Crawler exclusion directives active.', 'genioussonu-site-checkup' );
+		} else {
+			$staging->disable();
+			$message = __( 'Staging protection disabled. Environment directives reverted.', 'genioussonu-site-checkup' );
+		}
+
+		// Reset registry singleton so next task query re-evaluates staging section
+		if ( class_exists( 'GENISICH_Task_Registry' ) ) {
+			GENISICH_Task_Registry::reset_instance();
+		}
+
+		return rest_ensure_response( array(
+			'success'           => true,
+			'enabled'           => $staging->is_enabled(),
+			'compliance_status' => $staging->get_compliance_status(),
+			'message'           => $message,
+		) );
+	}
+
+	/**
+	 * Update staging protection settings.
+	 *
+	 * @param WP_REST_Request $request Request object.
+	 * @return WP_REST_Response|WP_Error
+	 */
+	public function update_staging_settings( $request ) {
+		$nonce_error = $this->verify_action_nonce( $request, 'update_staging_settings' );
+		if ( is_wp_error( $nonce_error ) ) {
+			return $nonce_error;
+		}
+
+		if ( ! class_exists( 'GENISICH_Staging_Protection' ) ) {
+			return new WP_Error( 'staging_unavailable', __( 'Staging Protection subsystem unavailable.', 'genioussonu-site-checkup' ), array( 'status' => 500 ) );
+		}
+
+		$params   = $request->get_json_params();
+		$allowed  = array( 'protection_mode', 'hosting_provider', 'responsible_person', 'schedule', 'alert_preferences' );
+		$filtered = array();
+		if ( is_array( $params ) ) {
+			foreach ( $allowed as $key ) {
+				if ( isset( $params[ $key ] ) ) {
+					$filtered[ $key ] = $params[ $key ];
+				}
+			}
+		}
+
+		GENISICH_Staging_Protection::get_instance()->update_settings( $filtered );
+
+		return rest_ensure_response( array(
+			'success'  => true,
+			'settings' => GENISICH_Staging_Protection::get_instance()->get_settings(),
+			'message'  => __( 'Staging protection settings updated.', 'genioussonu-site-checkup' ),
 		) );
 	}
 }

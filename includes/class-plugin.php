@@ -146,6 +146,14 @@ class GENISICH_Plugin {
 			GENISICH_Environment_Badge::get_instance();
 		}
 
+		// Initialize Staging Protection Subsystem.
+		if ( file_exists( GENISICH_PLUGIN_DIR . 'includes/class-staging-protection.php' ) ) {
+			require_once GENISICH_PLUGIN_DIR . 'includes/class-staging-protection.php';
+			if ( class_exists( 'GENISICH_Staging_Protection' ) ) {
+				GENISICH_Staging_Protection::get_instance();
+			}
+		}
+
 		// Initialize Weekly Changelog Digest.
 		if ( class_exists( 'GENISICH_Changelog_Digest' ) ) {
 			GENISICH_Changelog_Digest::get_instance();
