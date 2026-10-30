@@ -54,7 +54,7 @@ class GENISICH_Report_Generator {
 		$done_count  = 0;
 
 		foreach ( $tasks as $id => $task ) {
-			if ( 'report' === $task->section ) {
+			if ( 'report' === $task->section || 'staging_protection' === $task->section ) {
 				continue;
 			}
 
@@ -120,8 +120,9 @@ class GENISICH_Report_Generator {
 			'manual_done'      => $manual_done,
 			'attention'        => $attention,
 			'pending'          => $pending,
-			'audit_logs'       => $recent_logs,
-			'incident_contact' => $incident_contact,
+			'audit_logs'         => $recent_logs,
+			'incident_contact'   => $incident_contact,
+			'staging_compliance' => class_exists( 'GENISICH_Staging_Protection' ) ? GENISICH_Staging_Protection::get_instance()->get_compliance_status() : 'Not applicable (production)',
 		);
 	}
 }

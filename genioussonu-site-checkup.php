@@ -97,6 +97,11 @@ function genisich_deactivate() {
 	if ( class_exists( 'GENISICH_Scheduler' ) ) {
 		GENISICH_Scheduler::clear_schedules();
 	}
+	if ( class_exists( 'GENISICH_Staging_Protection' ) ) {
+		GENISICH_Staging_Protection::deactivate();
+	} else {
+		wp_clear_scheduled_hook( 'genisich_staging_recheck_event' );
+	}
 }
 register_deactivation_hook( __FILE__, 'genisich_deactivate' );
 

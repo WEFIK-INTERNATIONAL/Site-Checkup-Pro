@@ -1,0 +1,55 @@
+#!/usr/bin/env php
+<?php
+/**
+ * Snapshot Task Registry (Mock Mode)
+ *
+ * Uses tests/bootstrap-mocks.php to generate deterministic registry snapshot.
+ *
+ * @package GeniousSonu_Site_Checkup
+ */
+
+$root_dir = dirname( __DIR__ );
+require_once $root_dir . '/tests/bootstrap-mocks.php';
+
+$output_file = isset( $argv[1] ) ? $argv[1] : $root_dir . '/tests/task-registry-baseline.json';
+
+$registry   = GENISICH_Task_Registry::get_instance();
+$tasks      = $registry->get_all();
+$sections   = array();
+$tasks_data = array();
+
+foreach ( $tasks as $id => $task ) {
+	$data = $task->to_array();
+	if ( ! in_array( $data['section'], $sections, true ) ) {
+		$sections[] = $data['section'];
+	}
+	$tasks_data[ $id ] = array(
+		'id'               => $data['id'],
+		'section'          => $data['section'],
+		'title'            => $data['title'],
+		'automation_level' => $data['automation_level'],
+		'sub_type'         => $data['sub_type'],
+		'requires_backup'  => $data['requires_backup'],
+		'requires_reauth'  => $data['requires_reauth'],
+		'has_undo'         => $data['has_undo'],
+		'has_diff'         => $data['has_diff'],
+		'status'           => $data['status'],
+		'honest_status'    => isset( $data['honest_status'] ) ? $data['honest_status'] : '',
+		'status_label'     => isset( $data['status_label'] ) ? $data['status_label'] : '',
+	);
+}
+
+$section_defs = GENISICH_Task_Registry::$sections;
+
+$snapshot = array(
+	'schema'              => 'genisich-task-registry-baseline-v1',
+	'version'             => defined( 'GENISICH_VERSION' ) ? GENISICH_VERSION : '1.3.4',
+	'total_tasks'         => count( $tasks_data ),
+	'sections'            => $sections,
+	'section_definitions' => $section_defs,
+	'tasks'               => $tasks_data,
+);
+
+$json = json_encode( $snapshot, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES ) . "\n";
+file_put_contents( $output_file, $json );
+echo "Snapshot saved to {$output_file} (" . count( $tasks_data ) . " tasks).\n";

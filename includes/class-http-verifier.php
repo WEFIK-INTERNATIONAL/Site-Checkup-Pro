@@ -43,20 +43,29 @@ class GENISICH_HTTP_Verifier {
 	const VERIFY_HEADER = 'X-GENISICH-Self-Verification';
 
 	/**
-	 * Generate an authenticated self-verification token.
+	 * Generate an authenticated single-use self-verification token.
 	 *
-	 * @return string Format "{timestamp}:{hmac}".
+	 * Stores a hashed transient lookup and returns the raw token.
+	 *
+	 * @return string Single-use token.
 	 */
 	public static function generate_verify_token() {
-		$time = time();
-		$salt = function_exists( 'wp_salt' ) ? wp_salt( 'nonce' ) : 'genisich_salt';
-		$hmac = hash_hmac( 'sha256', "genisich_self_verify:{$time}", $salt );
+		if ( function_exists( 'wp_generate_password' ) ) {
+			$token = wp_generate_password( 32, false );
+		} else {
+			$token = bin2hex( random_bytes( 16 ) );
+		}
 
-		return "{$time}:{$hmac}";
+		$transient_key = 'genisich_vtok_' . hash( 'sha256', $token );
+		set_transient( $transient_key, $token, 120 );
+
+		return $token;
 	}
 
 	/**
 	 * Check if the current incoming request is an internal self-verification probe.
+	 *
+	 * Uses single-use transient lookup and hash_equals().
 	 *
 	 * @return bool True if valid internal probe.
 	 */
@@ -72,27 +81,21 @@ class GENISICH_HTTP_Verifier {
 			}
 		}
 
-		if ( empty( $header ) ) {
+		if ( empty( $header ) || strlen( $header ) < 16 ) {
 			return false;
 		}
 
-		$parts = explode( ':', $header, 2 );
-		if ( 2 !== count( $parts ) ) {
+		$transient_key = 'genisich_vtok_' . hash( 'sha256', $header );
+		$stored_token  = get_transient( $transient_key );
+
+		if ( empty( $stored_token ) || ! is_string( $stored_token ) ) {
 			return false;
 		}
 
-		$time = (int) $parts[0];
-		$hmac = $parts[1];
+		// Single-use: delete immediately to prevent reuse
+		delete_transient( $transient_key );
 
-		// Probe must have been generated within the last 120 seconds
-		if ( abs( time() - $time ) > 120 ) {
-			return false;
-		}
-
-		$salt          = function_exists( 'wp_salt' ) ? wp_salt( 'nonce' ) : 'genisich_salt';
-		$expected_hmac = hash_hmac( 'sha256', "genisich_self_verify:{$time}", $salt );
-
-		return hash_equals( $expected_hmac, $hmac );
+		return hash_equals( $stored_token, $header );
 	}
 
 	/**
@@ -110,14 +113,14 @@ class GENISICH_HTTP_Verifier {
 	public static function fetch_loopback( $url, $method = 'GET', array $custom_args = array(), $force_fresh = false ) {
 		// Strict SSRF guard: target URL must match the configured home_url() host and scheme
 		$home     = home_url();
-		$home_p   = wp_parse_url( $home );
-		$target_p = wp_parse_url( $url );
+		$home_host   = (string) wp_parse_url( $home, PHP_URL_HOST );
+		$target_host = (string) wp_parse_url( $url, PHP_URL_HOST );
 
-		if ( ! $home_p || ! $target_p || empty( $target_p['host'] ) ) {
+		if ( '' === $home_host || '' === $target_host ) {
 			return new WP_Error( 'invalid_loopback_url', __( 'Invalid loopback URL specified.', 'genioussonu-site-checkup' ) );
 		}
 
-		if ( strtolower( $home_p['host'] ) !== strtolower( $target_p['host'] ) ) {
+		if ( strtolower( $home_host ) !== strtolower( $target_host ) ) {
 			return new WP_Error( 'forbidden_loopback_host', __( 'Loopback verification is strictly confined to home_url() host.', 'genioussonu-site-checkup' ) );
 		}
 

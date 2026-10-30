@@ -233,10 +233,14 @@ class GENISICH_Plugin_Integrity {
 		// 3. Delete plugin directory.
 		$result = delete_plugins( array( $clean_path ) );
 
-		if ( is_wp_error( $result ) ) {
+		if ( true !== $result ) {
+			$error_message = ( is_object( $result ) && method_exists( $result, 'get_error_message' ) )
+				? $result->get_error_message()
+				: __( 'Failed to delete plugin files.', 'genioussonu-site-checkup' );
+
 			return array(
 				'success' => false,
-				'message' => $result->get_error_message(),
+				'message' => $error_message,
 			);
 		}
 

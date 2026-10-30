@@ -1,0 +1,74 @@
+#!/usr/bin/env bash
+# ==============================================================================
+# bin/snapshot-registry-live — Live Task Registry Snapshot (WP-CLI Mode)
+#
+# Connects to the local test environment and captures real to_array() statuses.
+# ==============================================================================
+
+set -eo pipefail
+
+ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+SITE_PATH="/home/dayshift/Local Sites/test111/app/public"
+SOCKET="/home/dayshift/.config/Local/run/zTgRTRJAJ/mysql/mysqld.sock"
+OUTPUT_FILE="${1:-${ROOT_DIR}/tests/task-registry-live-baseline.json}"
+
+if [ ! -d "${SITE_PATH}" ]; then
+    echo "Error: LocalWP site path not found: ${SITE_PATH}"
+    exit 1
+fi
+
+# Ensure services are up
+if ! pgrep -f "mysqld.*zTgRTRJAJ" > /dev/null; then
+    bash "${ROOT_DIR}/bin/start-test-services.sh" >/dev/null 2>&1 || true
+fi
+
+# Sync plugin files to site
+bash "${ROOT_DIR}/bin/sync-local.sh" >/dev/null 2>&1
+
+PHP_BIN="php"
+WP_CLI="/usr/local/bin/wp"
+
+EVAL_CODE='
+$registry = GENISICH_Task_Registry::get_instance();
+$tasks = $registry->get_all();
+$sections = array();
+$tasks_data = array();
+
+foreach ( $tasks as $id => $task ) {
+	$data = $task->to_array();
+	if ( ! in_array( $data["section"], $sections, true ) ) {
+		$sections[] = $data["section"];
+	}
+	$tasks_data[ $id ] = array(
+		"id"               => $data["id"],
+		"section"          => $data["section"],
+		"title"            => $data["title"],
+		"automation_level" => $data["automation_level"],
+		"sub_type"         => $data["sub_type"],
+		"requires_backup"  => $data["requires_backup"],
+		"requires_reauth"  => $data["requires_reauth"],
+		"has_undo"         => $data["has_undo"],
+		"has_diff"         => $data["has_diff"],
+		"status"           => $data["status"],
+		"honest_status"    => isset( $data["honest_status"] ) ? $data["honest_status"] : "",
+		"status_label"     => isset( $data["status_label"] ) ? $data["status_label"] : "",
+	);
+}
+
+$section_defs = GENISICH_Task_Registry::$sections;
+
+$snapshot = array(
+	"schema"              => "genisich-task-registry-live-baseline-v1",
+	"version"             => defined( "GENISICH_VERSION" ) ? GENISICH_VERSION : "1.3.4",
+	"total_tasks"         => count( $tasks_data ),
+	"sections"            => $sections,
+	"section_definitions" => $section_defs,
+	"tasks"               => $tasks_data,
+);
+
+echo json_encode( $snapshot, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES ) . "\n";
+'
+
+${PHP_BIN} -d memory_limit=512M -d mysqli.default_socket="${SOCKET}" "${WP_CLI}" --path="${SITE_PATH}" eval "${EVAL_CODE}" > "${OUTPUT_FILE}"
+
+echo "Live snapshot saved to ${OUTPUT_FILE} ($(grep -c '"id":' "${OUTPUT_FILE}") tasks)."

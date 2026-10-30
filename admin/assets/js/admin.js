@@ -248,9 +248,13 @@
 		state.tasks = Array.isArray(res.tasks) ? res.tasks : Object.values(res.tasks || {});
 		state.sections = res.sections || {};
 		state.safeInstantIds = res.safe_instant_ids || [];
-		state.totalCount = res.total_count || state.tasks.length || 0;
-		state.doneCount = res.done_count || 0;
-		state.sopCoveragePct = res.sop_coverage_pct || 0;
+		if (typeof res.total_count !== 'undefined') {
+			state.totalCount = res.total_count;
+			state.doneCount = res.done_count || 0;
+			state.sopCoveragePct = res.sop_coverage_pct || 0;
+		} else {
+			recalculateCoreTotals();
+		}
 		if (res.server_type) state.serverType = res.server_type;
 		if (typeof res.supports_htaccess !== 'undefined') state.supportsHtaccess = res.supports_htaccess;
 		state.backupStatus = res.backup_status || {};
@@ -259,6 +263,16 @@
 
 		updateKpis();
 		renderViews();
+	}
+
+	/**
+	 * Recalculate core metrics strictly excluding staging protection from SOP totals
+	 */
+	function recalculateCoreTotals() {
+		const coreTasks = state.tasks.filter(t => t.section !== 'staging_protection');
+		state.totalCount = coreTasks.length;
+		state.doneCount = coreTasks.filter(t => t.status === 'done').length;
+		state.sopCoveragePct = state.totalCount > 0 ? Math.round((state.doneCount / state.totalCount) * 100) : 0;
 	}
 
 	/**
@@ -375,7 +389,11 @@
 
 		// Quick Action buttons on Overview
 		dom.btnQuickLoginUrl = document.getElementById('genisich-btn-quick-login-url');
-		dom.btnQuickSessions = document.getElementById('genisich-btn-quick-sessions');
+		// Staging Protection
+		dom.toggleStagingProtection = document.getElementById('genisich-toggle-staging-protection');
+		dom.stagingToggleLabel = document.getElementById('genisich-staging-toggle-label');
+		dom.stagingCompliancePill = document.getElementById('genisich-staging-compliance-pill');
+		dom.stagingComplianceText = document.getElementById('genisich-staging-compliance-text');
 
 		// Features Panel Controls
 		dom.featLoginSlug = document.getElementById('genisich-feat-login-slug');
@@ -900,6 +918,70 @@
 			dom.btnQuickSessions.addEventListener('click', loadSessions);
 		}
 
+		// Staging Protection Master Toggle with Confirmation
+		if (dom.toggleStagingProtection) {
+			dom.toggleStagingProtection.addEventListener('change', async (e) => {
+				const shouldEnable = e.target.checked;
+				// Revert toggle state until user confirms
+				e.target.checked = !shouldEnable;
+
+				const confirmed = await showConfirmModal({
+					title: shouldEnable ? 'Enable Staging Protection?' : 'Disable Staging Protection?',
+					message: shouldEnable
+						? 'Enabling Staging Protection will enforce Disallow: / in virtual robots.txt, inject X-Robots-Tag headers, and disable XML sitemaps to prevent crawlers and search engines from indexing this pre-production environment.'
+						: 'Disabling Staging Protection will remove all crawler exclusion filters and restore previous search engine visibility settings.',
+					notice: shouldEnable
+						? 'Production Safety Invariant: blocking directives strictly never run on production.'
+						: 'Make sure this site is not exposed or indexable before disabling.',
+					confirmText: shouldEnable ? 'Enable Protection' : 'Disable Protection',
+					confirmClass: shouldEnable ? 'genisich-btn-primary' : 'genisich-btn-danger',
+					iconClass: 'dashicons-admin-site-alt3'
+				});
+
+				if (!confirmed) {
+					return;
+				}
+
+				try {
+					dom.toggleStagingProtection.disabled = true;
+					const res = await apiCall({
+						path: '/genioussonu-site-checkup/v1/staging/toggle',
+						method: 'POST',
+						headers: (window.genisichData && window.genisichData.nonces && window.genisichData.nonces.toggle_staging)
+							? { 'X-GENISICH-Nonce': window.genisichData.nonces.toggle_staging }
+							: {},
+						data: { enabled: shouldEnable }
+					});
+
+					dom.toggleStagingProtection.disabled = false;
+					if (res && res.success) {
+						dom.toggleStagingProtection.checked = res.enabled;
+						if (dom.stagingToggleLabel) {
+							dom.stagingToggleLabel.textContent = res.enabled ? 'Enabled' : 'Disabled';
+						}
+						if (dom.stagingComplianceText) {
+							dom.stagingComplianceText.textContent = res.compliance_status || '';
+						}
+						if (dom.stagingCompliancePill) {
+							dom.stagingCompliancePill.className = `genisich-status-indicator ${res.enabled ? 'genisich-status-done' : 'genisich-status-neutral'}`;
+						}
+						const sbBadge = document.getElementById('genisich-badge-staging-protection');
+						if (sbBadge) {
+							sbBadge.textContent = res.enabled ? 'Active' : 'Off';
+						}
+						showToast('success', 'Staging Protection', res.message || 'Updated successfully.');
+						// Reload tasks catalog to reflect registry changes
+						loadTasks();
+					} else {
+						showToast('error', 'Update Failed', (res && res.message) ? res.message : 'Could not toggle staging protection.');
+					}
+				} catch (err) {
+					dom.toggleStagingProtection.disabled = false;
+					showToast('error', 'Error', err.message || 'Failed to toggle staging protection.');
+				}
+			});
+		}
+
 		// Features Panel Event Listeners
 		if (dom.btnSaveFeatLogin) {
 			dom.btnSaveFeatLogin.addEventListener('click', saveFeatureLoginSlug);
@@ -1197,7 +1279,19 @@
 		}
 
 		// Update each section card and sidebar badge
-		const sectionKeys = ['security_update', 'general_check', 'hardening', 'advanced_protection', 'regular_checks', 'seo_sop'];
+		const allSectionKeys = Object.keys(state.sections || {});
+		const sectionKeys = allSectionKeys.length > 0 ? allSectionKeys : ['security_update', 'general_check', 'hardening', 'advanced_protection', 'regular_checks', 'seo_sop'];
+
+		const sidebarBadgeMap = {
+			'security_update': 'genisich-badge-sec-update',
+			'general_check': 'genisich-badge-gen-check',
+			'hardening': 'genisich-badge-hardening',
+			'advanced_protection': 'genisich-badge-adv-prot',
+			'regular_checks': 'genisich-badge-reg-checks',
+			'seo_sop': 'genisich-badge-seo',
+			'staging_protection': 'genisich-badge-staging-protection',
+		};
+
 		sectionKeys.forEach(key => {
 			const tasks = state.tasks.filter(t => t.section === key);
 			const total = tasks.length;
@@ -1215,23 +1309,24 @@
 			if (stat) stat.textContent = `${total} checks`;
 
 			// Sidebar badge
-			const sidebarBadgeMap = {
-				'security_update': 'genisich-badge-sec-update',
-				'general_check': 'genisich-badge-gen-check',
-				'hardening': 'genisich-badge-hardening',
-				'advanced_protection': 'genisich-badge-adv-prot',
-				'regular_checks': 'genisich-badge-reg-checks',
-				'seo_sop': 'genisich-badge-seo',
-			};
-			const sbBadge = document.getElementById(sidebarBadgeMap[key]);
+			const sbBadgeId = sidebarBadgeMap[key] || `genisich-badge-${key.replace(/_/g, '-')}`;
+			const sbBadge = document.getElementById(sbBadgeId);
 			if (sbBadge) {
-				sbBadge.textContent = `${done}/${total}`;
+				if (key === 'staging_protection') {
+					const isStagingOn = dom.toggleStagingProtection ? dom.toggleStagingProtection.checked : (total > 0);
+					sbBadge.textContent = isStagingOn ? (total > 0 ? `${done}/${total}` : 'Active') : 'Off';
+				} else {
+					sbBadge.textContent = `${done}/${total}`;
+				}
 			}
 		});
 
 		const allBadge = document.getElementById('genisich-badge-all');
 		if (allBadge) {
-			allBadge.textContent = `${state.doneCount}/${state.totalCount}`;
+			const coreTasks = state.tasks.filter(t => t.section !== 'staging_protection');
+			const coreTotal = coreTasks.length;
+			const coreDone = coreTasks.filter(t => t.status === 'done').length;
+			allBadge.textContent = `${coreDone}/${coreTotal}`;
 		}
 	}
 
@@ -1469,9 +1564,8 @@
 	 * Render Priority Action Needed Queue on Overview
 	 */
 	function renderAttentionQueue() {
-		if (!dom.overviewAttention || !dom.attentionItems) return;
-
-		const attentionTasks = state.tasks.filter(t => t.status === 'attention' || t.status === 'failed');
+		// Staging tasks are excluded from the core "Fix these first" / attention queue
+		const attentionTasks = state.tasks.filter(t => t.section !== 'staging_protection' && (t.status === 'attention' || t.status === 'failed'));
 
 		if (attentionTasks.length === 0) {
 			dom.overviewAttention.style.display = 'none';
@@ -2259,8 +2353,7 @@
 			state.justUpdatedTaskId = taskId;
 
 			// Recalculate summary metrics
-			state.doneCount = state.tasks.filter(t => t.status === 'done').length;
-			state.sopCoveragePct = Math.round((state.doneCount / state.totalCount) * 100);
+			recalculateCoreTotals();
 
 			updateKpis();
 			renderTasksTable();
@@ -2320,8 +2413,7 @@
 			task.live_message = res.live_message || res.message;
 			state.justUpdatedTaskId = taskId;
 
-			state.doneCount = state.tasks.filter(t => t.status === 'done').length;
-			state.sopCoveragePct = Math.round((state.doneCount / state.totalCount) * 100);
+			recalculateCoreTotals();
 
 			updateKpis();
 			renderTasksTable();
@@ -2358,8 +2450,7 @@
 			task.last_run_at = new Date().toISOString();
 			state.justUpdatedTaskId = taskId;
 
-			state.doneCount = state.tasks.filter(t => t.status === 'done').length;
-			state.sopCoveragePct = Math.round((state.doneCount / state.totalCount) * 100);
+			recalculateCoreTotals();
 
 			updateKpis();
 			renderTasksTable();
@@ -2507,8 +2598,7 @@
 			}
 
 			state.batchIndex++;
-			state.doneCount = state.tasks.filter(t => t.status === 'done').length;
-			state.sopCoveragePct = state.totalCount > 0 ? Math.round((state.doneCount / state.totalCount) * 100) : 0;
+			recalculateCoreTotals();
 			updateKpis();
 			renderTasksTable();
 
@@ -2536,8 +2626,7 @@
 		if (dom.btnHeroRunSafe) dom.btnHeroRunSafe.disabled = false;
 		if (dom.btnRunSection) dom.btnRunSection.disabled = false;
 
-		state.doneCount = state.tasks.filter(t => t.status === 'done').length;
-		state.sopCoveragePct = state.totalCount > 0 ? Math.round((state.doneCount / state.totalCount) * 100) : 0;
+		recalculateCoreTotals();
 		updateKpis();
 		updateStickyBulkBar();
 		showToast('success', 'Batch Verification Complete', 'All automated safe tasks verified successfully.');
@@ -2665,8 +2754,7 @@
 			task.note = note;
 			task.next_reminder_at = nextReminderAt;
 
-			state.doneCount = state.tasks.filter(t => t.status === 'done').length;
-			state.sopCoveragePct = Math.round((state.doneCount / state.totalCount) * 100);
+			recalculateCoreTotals();
 
 			closeAllModals();
 			updateKpis();
