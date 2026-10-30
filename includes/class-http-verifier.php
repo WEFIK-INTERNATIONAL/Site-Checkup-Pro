@@ -55,7 +55,7 @@ class GENISICH_HTTP_Verifier {
 		} elseif ( function_exists( 'random_bytes' ) ) {
 			$token = bin2hex( random_bytes( 16 ) );
 		} else {
-			$token = md5( uniqid( (string) wp_rand(), true ) );
+			$token = hash( 'sha256', uniqid( (string) microtime( true ), true ) );
 		}
 
 		$transient_key = 'genisich_vtok_' . hash( 'sha256', $token );

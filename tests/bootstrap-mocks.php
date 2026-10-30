@@ -146,7 +146,7 @@ if ( ! function_exists( 'wp_generate_password' ) ) {
 		if ( function_exists( 'random_bytes' ) ) {
 			return bin2hex( random_bytes( (int) ( $length / 2 ) ) );
 		}
-		return substr( md5( uniqid( (string) mt_rand(), true ) ), 0, $length );
+		return substr( hash( 'sha256', uniqid( (string) microtime( true ), true ) ), 0, $length );
 	}
 }
 if ( ! defined( 'OBJECT_K' ) ) { define( 'OBJECT_K', 'OBJECT_K' ); }
@@ -388,6 +388,11 @@ if ( ! function_exists( 'wp_check_password' ) ) {
 }
 if ( ! class_exists( 'WP_User_Meta_Session_Tokens' ) ) {
 	class WP_User_Meta_Session_Tokens {
+		/**
+		 * User ID.
+		 *
+		 * @var int
+		 */
 		protected $user_id;
 		public function __construct( $user_id = 0 ) {
 			$this->user_id = $user_id;
