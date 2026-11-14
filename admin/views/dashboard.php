@@ -21,7 +21,12 @@ $genisich_sections      = GENISICH_Task_Registry::$sections;
 $genisich_server_type   = GENISICH_Htaccess_Manager::get_server_type();
 $genisich_has_htaccess  = GENISICH_Htaccess_Manager::supports_htaccess();
 $genisich_backup_status = GENISICH_Backup_Guard::get_backup_status();
-$genisich_login_slug    = GENISICH_Login_Renamer::get_login_slug();
+$genisich_login_slug            = GENISICH_Login_Renamer::get_login_slug();
+$genisich_login_status          = GENISICH_Login_Renamer::get_status();
+$genisich_login_block_behavior  = GENISICH_Login_Renamer::get_block_behavior();
+$genisich_login_custom_redirect = GENISICH_Login_Renamer::get_custom_redirect();
+$genisich_login_cache_warning   = GENISICH_Login_Renamer::get_page_cache_warning();
+$genisich_login_url             = ! empty( $genisich_login_slug ) ? GENISICH_Login_Renamer::get_custom_login_url() : GENISICH_Login_Renamer::get_unfiltered_login_url();
 ?>
 
 <div class="wrap genisich-wrap" id="genisich-app">
@@ -754,45 +759,119 @@ $genisich_login_slug    = GENISICH_Login_Renamer::get_login_slug();
 				<div class="genisich-features-cards-container">
 					
 					<!-- Feature 1: Rename Login URL -->
-					<div class="genisich-feature-card">
+					<div class="genisich-feature-card" id="genisich-feature-login-rename-card">
 						<div class="genisich-feature-card-header">
 							<div class="genisich-feature-card-icon"><span class="dashicons dashicons-admin-network"></span></div>
 							<div class="genisich-feature-card-titles">
 								<h3><?php esc_html_e( 'Custom Login URL (Hide /wp-admin & /wp-login.php)', 'genioussonu-site-checkup' ); ?></h3>
-								<p><?php esc_html_e( 'Protects against brute force attacks by hiding the default login endpoint and blocking /wp-admin probes with an unguessable 404.', 'genioussonu-site-checkup' ); ?></p>
+								<p><?php esc_html_e( 'Protects against automated credential-stuffing and brute force bots by moving the WordPress login screen behind a custom secret path.', 'genioussonu-site-checkup' ); ?></p>
 							</div>
 							<div class="genisich-feature-card-status">
-								<?php if ( ! empty( $genisich_login_slug ) ) : ?>
-									<span class="genisich-status-indicator genisich-status-done"><span class="genisich-status-dot"></span> <?php esc_html_e( 'Active', 'genioussonu-site-checkup' ); ?></span>
+								<?php
+								$genisich_override_active = defined( 'GENISICH_DISABLE_LOGIN_RENAME' ) && GENISICH_DISABLE_LOGIN_RENAME;
+								$genisich_conflicting_mod = GENISICH_Login_Renamer::get_conflicting_plugin();
+								if ( $genisich_override_active ) : ?>
+									<span class="genisich-status-indicator genisich-status-attention"><span class="dashicons dashicons-warning" style="font-size: 14px; width: 14px; height: 14px;"></span> <?php esc_html_e( 'Disabled (wp-config override)', 'genioussonu-site-checkup' ); ?></span>
+								<?php elseif ( is_multisite() ) : ?>
+									<span class="genisich-status-indicator genisich-status-attention"><span class="dashicons dashicons-warning" style="font-size: 14px; width: 14px; height: 14px;"></span> <?php esc_html_e( 'Disabled (Multisite)', 'genioussonu-site-checkup' ); ?></span>
+								<?php elseif ( false !== $genisich_conflicting_mod ) : ?>
+									<span class="genisich-status-indicator genisich-status-attention"><span class="dashicons dashicons-info" style="font-size: 14px; width: 14px; height: 14px;"></span> <?php /* translators: %s: conflicting plugin name */ printf( esc_html__( 'Managed via %s', 'genioussonu-site-checkup' ), esc_html( $genisich_conflicting_mod ) ); ?></span>
+								<?php elseif ( GENISICH_Login_Renamer::STATUS_ACTIVE === $genisich_login_status ) : ?>
+									<span class="genisich-status-indicator genisich-status-done"><span class="dashicons dashicons-yes-alt" style="font-size: 14px; width: 14px; height: 14px;"></span> <?php esc_html_e( 'Active (Enforced)', 'genioussonu-site-checkup' ); ?></span>
+								<?php elseif ( GENISICH_Login_Renamer::STATUS_PENDING === $genisich_login_status ) : ?>
+									<span class="genisich-status-indicator genisich-status-attention"><span class="dashicons dashicons-clock" style="font-size: 14px; width: 14px; height: 14px;"></span> <?php esc_html_e( 'Pending Verification', 'genioussonu-site-checkup' ); ?></span>
 								<?php else : ?>
-									<span class="genisich-status-indicator genisich-status-attention"><span class="genisich-status-dot"></span> <?php esc_html_e( 'Default', 'genioussonu-site-checkup' ); ?></span>
+									<span class="genisich-status-indicator genisich-status-default"><span class="dashicons dashicons-dismiss" style="font-size: 14px; width: 14px; height: 14px;"></span> <?php esc_html_e( 'Disabled (Default wp-login.php)', 'genioussonu-site-checkup' ); ?></span>
 								<?php endif; ?>
 							</div>
 						</div>
 						<div class="genisich-feature-card-body">
+							<?php if ( GENISICH_Login_Renamer::STATUS_PENDING === $genisich_login_status ) : ?>
+								<div class="genisich-notice genisich-notice-info" style="margin-bottom: 16px;">
+									<span class="dashicons dashicons-info"></span>
+									<div>
+										<strong><?php esc_html_e( 'Two-Phase Activation — Verification Pending:', 'genioussonu-site-checkup' ); ?></strong>
+										<p style="margin: 3px 0 0;"><?php esc_html_e( 'Your new login URL is active and ready for testing! Direct access to /wp-login.php will remain accessible until an administrator logs in via the new URL. Once verified, full protection will automatically enforce.', 'genioussonu-site-checkup' ); ?></p>
+									</div>
+								</div>
+							<?php endif; ?>
+
+							<?php if ( ! empty( $genisich_login_cache_warning ) ) : ?>
+								<div class="genisich-notice genisich-notice-warning" style="margin-bottom: 16px;">
+									<span class="dashicons dashicons-warning"></span>
+									<div>
+										<strong><?php esc_html_e( 'Page Cache Notice:', 'genioussonu-site-checkup' ); ?></strong>
+										<p style="margin: 3px 0 0;"><?php echo esc_html( $genisich_login_cache_warning ); ?></p>
+									</div>
+								</div>
+							<?php endif; ?>
+
 							<div class="genisich-feature-form-row">
-								<label for="genisich-feat-login-slug"><?php esc_html_e( 'Login URL Path:', 'genioussonu-site-checkup' ); ?></label>
+								<label for="genisich-feat-login-slug"><?php esc_html_e( 'Custom Login Slug:', 'genioussonu-site-checkup' ); ?></label>
 								<div class="genisich-input-prefix-wrap">
 									<span class="genisich-input-prefix"><?php echo esc_html( home_url( '/' ) ); ?></span>
-									<input type="text" id="genisich-feat-login-slug" class="genisich-input" value="<?php echo esc_attr( $genisich_login_slug ); ?>" placeholder="secret-login" />
+									<input type="text" id="genisich-feat-login-slug" class="genisich-input" value="<?php echo esc_attr( $genisich_login_slug ); ?>" placeholder="secret-login" autocomplete="off" />
 									<span class="genisich-input-suffix">/</span>
 								</div>
 								<button type="button" class="genisich-btn genisich-btn-primary" id="genisich-btn-save-feature-login"><?php esc_html_e( 'Save URL', 'genioussonu-site-checkup' ); ?></button>
 								<?php if ( ! empty( $genisich_login_slug ) ) : ?>
 									<button type="button" class="genisich-btn genisich-btn-subtle" id="genisich-btn-reset-feature-login"><?php esc_html_e( 'Revert to Default', 'genioussonu-site-checkup' ); ?></button>
-									<a href="<?php echo esc_url( home_url( '/' . $genisich_login_slug . '/' ) ); ?>" target="_blank" class="genisich-btn genisich-btn-secondary">
-										<span class="dashicons dashicons-external"></span> <?php esc_html_e( 'Test Login URL', 'genioussonu-site-checkup' ); ?>
-									</a>
 								<?php endif; ?>
 							</div>
+
+							<!-- Live Full-URL Preview -->
+							<div class="genisich-login-preview-box" style="margin: 10px 0 16px; padding: 10px 14px; background: var(--genisich-bg-surface, #f8f9fa); border: 1px solid var(--genisich-border-subtle, #e5e7eb); border-radius: 6px; display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;">
+								<div>
+									<span style="font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; color: var(--genisich-text-secondary);"><?php esc_html_e( 'Full Login URL:', 'genioussonu-site-checkup' ); ?></span>
+									<div id="genisich-login-url-preview-text" style="font-family: monospace; font-size: 13px; font-weight: 600; color: var(--genisich-text-primary); margin-top: 2px;">
+										<?php echo esc_html( $genisich_login_url ); ?>
+									</div>
+								</div>
+								<?php if ( ! empty( $genisich_login_slug ) ) : ?>
+									<div style="display: flex; gap: 8px; flex-wrap: wrap;">
+										<button type="button" class="genisich-btn genisich-btn-sm genisich-btn-secondary" id="genisich-btn-copy-login-url" data-url="<?php echo esc_attr( $genisich_login_url ); ?>">
+											<span class="dashicons dashicons-admin-page"></span> <?php esc_html_e( 'Copy URL', 'genioussonu-site-checkup' ); ?>
+										</button>
+										<a href="<?php echo esc_url( $genisich_login_url ); ?>" target="_blank" class="genisich-btn genisich-btn-sm genisich-btn-secondary" id="genisich-btn-open-login-url">
+											<span class="dashicons dashicons-external"></span> <?php esc_html_e( 'Open in new tab', 'genioussonu-site-checkup' ); ?>
+										</a>
+										<button type="button" class="genisich-btn genisich-btn-sm genisich-btn-secondary" id="genisich-btn-test-login-probes">
+											<span class="dashicons dashicons-shield-alt"></span> <?php esc_html_e( 'Test now', 'genioussonu-site-checkup' ); ?>
+										</button>
+										<button type="button" class="genisich-btn genisich-btn-sm genisich-btn-secondary" id="genisich-btn-email-login-url">
+											<span class="dashicons dashicons-email-alt"></span> <?php esc_html_e( 'Email me the URL', 'genioussonu-site-checkup' ); ?>
+										</button>
+									</div>
+								<?php endif; ?>
+							</div>
+
+							<!-- Blocked Request Configuration -->
+							<div class="genisich-form-group" style="margin-bottom: 16px;">
+								<label for="genisich-feat-login-block-behavior" style="font-weight: 600; font-size: 13px; display: block; margin-bottom: 6px;">
+									<?php esc_html_e( 'Blocked Request Handling (when /wp-login.php or anonymous /wp-admin/ is probed):', 'genioussonu-site-checkup' ); ?>
+								</label>
+								<select id="genisich-feat-login-block-behavior" class="genisich-select" style="max-width: 380px;">
+									<option value="404" <?php selected( $genisich_login_block_behavior, '404' ); ?>><?php esc_html_e( 'Real 404 Not Found (Default — Recommended)', 'genioussonu-site-checkup' ); ?></option>
+									<option value="home" <?php selected( $genisich_login_block_behavior, 'home' ); ?>><?php esc_html_e( 'Redirect to Home Page', 'genioussonu-site-checkup' ); ?></option>
+									<option value="custom" <?php selected( $genisich_login_block_behavior, 'custom' ); ?>><?php esc_html_e( 'Redirect to Custom Internal URL', 'genioussonu-site-checkup' ); ?></option>
+								</select>
+								<div id="genisich-custom-redirect-wrap" style="margin-top: 8px; <?php echo ( 'custom' === $genisich_login_block_behavior ) ? '' : 'display: none;'; ?>">
+									<input type="url" id="genisich-feat-login-custom-redirect" class="genisich-input" style="max-width: 480px;" placeholder="<?php echo esc_attr( home_url( '/contact/' ) ); ?>" value="<?php echo esc_attr( $genisich_login_custom_redirect ); ?>" />
+									<p class="genisich-text-secondary" style="font-size: 12px; margin: 4px 0 0;"><?php esc_html_e( 'Must be a relative or same-site URL. External/open redirects are rejected for security.', 'genioussonu-site-checkup' ); ?></p>
+								</div>
+							</div>
+
+							<!-- Probe Results Container (injected dynamically via JS upon Test Now) -->
+							<div id="genisich-login-probe-results" style="display: none; margin-bottom: 16px;"></div>
+
+							<!-- Lockout Recovery Guard -->
 							<div class="genisich-feature-notice">
-								<span class="dashicons dashicons-info"></span>
-								<span>
-									<strong><?php esc_html_e( 'Lockout Recovery Guard:', 'genioussonu-site-checkup' ); ?></strong>
-									<?php esc_html_e( 'If you ever forget your custom slug, add ', 'genioussonu-site-checkup' ); ?>
+								<span class="dashicons dashicons-shield"></span>
+								<div>
+									<strong><?php esc_html_e( 'Emergency Recovery Safeguard & Transparency:', 'genioussonu-site-checkup' ); ?></strong>
+									<p style="margin: 3px 0 4px;"><?php esc_html_e( 'A custom login URL provides security through obscurity to deflect automated scanners — it is not authentication. If you ever lose access to your custom slug, add this constant to wp-config.php via SSH or FTP to immediately restore standard /wp-login.php:', 'genioussonu-site-checkup' ); ?></p>
 									<code>define( 'GENISICH_DISABLE_LOGIN_RENAME', true );</code>
-									<?php esc_html_e( ' to your wp-config.php to immediately restore the standard /wp-login.php.', 'genioussonu-site-checkup' ); ?>
-								</span>
+								</div>
 							</div>
 						</div>
 					</div>

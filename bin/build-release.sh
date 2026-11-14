@@ -43,17 +43,47 @@ rm -f genioussonu-site-checkup*.zip site-checkup-pro*.zip genioussonu-site-check
 mkdir -p build/self-hosted/genioussonu-site-checkup
 mkdir -p build/wporg/genioussonu-site-checkup
 
+copy_dist_files() {
+    local target_dir="$1"
+    if command -v rsync >/dev/null 2>&1; then
+        rsync -rc --exclude-from='.distignore' ./ "${target_dir}/"
+    else
+        python bin/copy-dist.py "${target_dir}" || python3 bin/copy-dist.py "${target_dir}"
+    fi
+}
+
+create_zip() {
+    local zip_path="$1"
+    local source_dir="$2"
+    if command -v zip >/dev/null 2>&1; then
+        zip -r "${zip_path}" "${source_dir}" -x "*.DS_Store"
+    else
+        python -c "
+import zipfile, os, sys
+zip_path, src_dir = sys.argv[1], sys.argv[2]
+with zipfile.ZipFile(zip_path, 'w', compression=zipfile.ZIP_DEFLATED) as z:
+    for root, dirs, files in os.walk(src_dir):
+        for f in files:
+            if f == '.DS_Store':
+                continue
+            p = os.path.join(root, f)
+            arcname = os.path.relpath(p, '.')
+            z.write(p, arcname)
+" "${zip_path}" "${source_dir}"
+    fi
+}
+
 # 2. Build Target A: Self-Hosted Release (includes Update Checker)
 echo "Packaging Target 1: Self-Hosted (with Update Checker)..."
-rsync -rc --exclude-from='.distignore' ./ build/self-hosted/genioussonu-site-checkup/
+copy_dist_files "build/self-hosted/genioussonu-site-checkup"
 
 cd build/self-hosted
-zip -r ../genioussonu-site-checkup-selfhosted.zip genioussonu-site-checkup -x "*.DS_Store"
+create_zip "../genioussonu-site-checkup-selfhosted.zip" "genioussonu-site-checkup"
 cd "${ROOT_DIR}"
 
 # 3. Build Target B: WordPress.org Release (Guideline 8 Compliant: Strips Update Checker)
 echo "Packaging Target 2: WordPress.org Compliant (stripped update-checker, slug: genioussonu-site-checkup)..."
-rsync -rc --exclude-from='.distignore' ./ build/wporg/genioussonu-site-checkup/
+copy_dist_files "build/wporg/genioussonu-site-checkup"
 
 # Strip update checker completely from WP.org build target
 rm -f build/wporg/genioussonu-site-checkup/includes/class-update-checker.php
@@ -80,7 +110,7 @@ rm -f build/self-hosted/genioussonu-site-checkup/RELEASING.md
 rm -rf build/self-hosted/genioussonu-site-checkup/.wordpress-org/
 
 cd build/wporg
-zip -r ../genioussonu-site-checkup-wporg.zip genioussonu-site-checkup -x "*.DS_Store"
+create_zip "../genioussonu-site-checkup-wporg.zip" "genioussonu-site-checkup"
 # Copy the single official package for WordPress.org publication
 cp ../genioussonu-site-checkup-wporg.zip "${ROOT_DIR}/genioussonu-site-checkup.zip"
 cd "${ROOT_DIR}"

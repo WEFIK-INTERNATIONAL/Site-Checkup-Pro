@@ -186,6 +186,8 @@ class GENISICH_Admin_Menu {
 				'confirm_backup'  => wp_create_nonce( 'genisich_confirm_backup' ),
 				'update_baseline' => wp_create_nonce( 'genisich_update_baseline' ),
 				'set_login_slug'  => wp_create_nonce( 'genisich_set_login_slug' ),
+				'test_login_slug' => wp_create_nonce( 'genisich_test_login_slug' ),
+				'email_login_slug' => wp_create_nonce( 'genisich_email_login_slug' ),
 				'restore_plugin'  => wp_create_nonce( 'genisich_restore_plugin' ),
 				'delete_plugin'   => wp_create_nonce( 'genisich_delete_plugin' ),
 				'reauth'          => wp_create_nonce( 'genisich_reauth' ),

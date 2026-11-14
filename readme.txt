@@ -7,7 +7,7 @@ Tags: security, hardening, vulnerability scanner, audit, login security
 Requires at least: 5.8
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.3.4
+Stable tag: 1.3.5
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -122,15 +122,18 @@ Every automated fix can be toggled off directly from the Site Checkup dashboard 
 GeniousSonu Site Checkup detects Nginx server software (`$_SERVER['SERVER_SOFTWARE']`). Tasks that rely on `.htaccess` are marked as "Not Applicable on this Server" and feature a "View Nginx Snippet" button with 1-click copy for your server configuration.
 
 = What if I get locked out using the custom login URL? =
-Emergency recovery strictly requires filesystem access. Open `wp-config.php` via FTP, SSH, or your hosting control panel and add:
+The plugin features a built-in two-phase activation guard: when you configure a new slug, it starts in a "Pending" state where both your new custom URL and the standard `/wp-login.php` remain fully operational until you successfully authenticate via the new slug. If an emergency occurs later, you can instantly override the feature via filesystem access. Open `wp-config.php` via FTP, SSH, or your hosting control panel and add:
 `define( 'GENISICH_DISABLE_LOGIN_RENAME', true );`
-This immediately deactivates the login renamer and restores access to the default `/wp-login.php`.
+This master switch is evaluated before routing begins and immediately restores standard `/wp-login.php` access.
+
+= Is a custom login URL a replacement for strong authentication? =
+No. Moving the login URL is an obscurity and hygiene measure designed to mitigate untargeted automated brute-force attacks and bot scanning noise, significantly lowering server load. It is not a replacement for authentication. You must always enforce strong passwords, rate limiting, and two-factor authentication (2FA).
 
 = Does GeniousSonu Site Checkup store my database password or salts in the audit log? =
 No. Our audit logging system features an automated secret scrubber. Edits to `wp-config.php` only log constant names and boolean flags (e.g. `{"DISALLOW_FILE_EDIT": true}`). Salt rotations only log `{"salts_rotated": true}` with zero key material.
 
 = Does this plugin work on WordPress Multisite? =
-Version 1.0 is optimized for single-site agency workflows. On Multisite installations, settings and actions are strictly restricted to Super Administrators (`is_super_admin()`).
+The custom login URL feature is automatically disabled on WordPress Multisite networks to avoid network-wide routing conflicts and lockouts. Multisite installations display an explanatory notice.
 
 == Screenshots ==
 
@@ -140,6 +143,15 @@ Version 1.0 is optimized for single-site agency workflows. On Multisite installa
 4. Client-facing executive SOP coverage report ready for PDF export with emergency incident response contacts.
 
 == Changelog ==
+
+= 1.3.5 =
+* Feature: Complete re-architecture of custom login URL routing with robust early lifecycle detection, preserving full query strings and supporting subdirectory installs, plain permalinks, and pretty permalinks.
+* Feature: Two-phase activation workflow (Pending -> Active) with explicit 'CHANGE' confirmation token to prevent accidental lockout.
+* Feature: Anonymous /wp-admin/ and /wp-login.php access blocking with configurable behavior (strict 404, home redirect, or validated internal URL) and zero information disclosure in redirects.
+* Feature: Comprehensive URL filtering across site_url, network_site_url, login_url, logout_url, lostpassword_url, register_url, wp_redirect, and all core email templates (password reset, new user, privacy requests).
+* Feature: Automated 6-point verification probe runner with real-time test diagnostics and one-click admin email notifications.
+* Feature: Page caching plugin detection (W3 Total Cache, WP Rocket, LiteSpeed, Cache Enabler) with exclusion guidance to prevent stale login token caching.
+* Security: Fail-safe filesystem override constant GENISICH_DISABLE_LOGIN_RENAME evaluated prior to any routing.
 
 = 1.3.4 =
 * Docs: Optimize WordPress.org search visibility with natural keywords, verified search tags, and real-world FAQs.

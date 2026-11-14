@@ -157,6 +157,22 @@ if ( ! defined( 'OBJECT' ) ) { define( 'OBJECT', 'OBJECT' ); }
 if ( ! defined( 'ARRAY_A' ) ) { define( 'ARRAY_A', 'ARRAY_A' ); }
 if ( ! function_exists( 'is_admin' ) ) { function is_admin() { return true; } }
 if ( ! function_exists( 'is_plugin_active' ) ) { function is_plugin_active( $p ) { return false; } }
+if ( ! function_exists( 'is_multisite' ) ) { function is_multisite() { return false; } }
+if ( ! function_exists( 'get_page_by_path' ) ) { function get_page_by_path( $path ) { return null; } }
+if ( ! function_exists( 'post_type_exists' ) ) { function post_type_exists( $type ) { return false; } }
+if ( ! function_exists( 'taxonomy_exists' ) ) { function taxonomy_exists( $tax ) { return false; } }
+if ( ! function_exists( 'wp_validate_redirect' ) ) { function wp_validate_redirect( $location, $default = '' ) { return ( 0 === strpos( $location, 'http' ) || 0 === strpos( $location, '/' ) ) ? $location : $default; } }
+if ( ! function_exists( 'user_trailingslashit' ) ) { function user_trailingslashit( $url ) { return rtrim( $url, '/' ) . '/'; } }
+if ( ! function_exists( 'wp_normalize_path' ) ) {
+	function wp_normalize_path( $path ) {
+		$path = str_replace( '\\', '/', (string) $path );
+		$path = preg_replace( '|(?<=.)/+|', '/', $path );
+		if ( ':' === substr( $path, 1, 1 ) ) {
+			$path = ucfirst( $path );
+		}
+		return $path;
+	}
+}
 if ( ! function_exists( 'deactivate_plugins' ) ) { function deactivate_plugins( $p, $s = false, $n = null ) { return true; } }
 if ( ! function_exists( 'delete_plugins' ) ) {
 	function delete_plugins( $plugins ) {
@@ -266,8 +282,21 @@ if ( ! function_exists( 'delete_site_option' ) ) {
 	function delete_site_option( $name ) { return delete_option( $name ); }
 }
 if ( ! function_exists( 'add_query_arg' ) ) {
-	function add_query_arg( $args, $url = '' ) {
-		$query = http_build_query( $args );
+	function add_query_arg( ...$args ) {
+		if ( is_array( $args[0] ) ) {
+			$query_args = $args[0];
+			$url        = isset( $args[1] ) ? $args[1] : '';
+		} elseif ( count( $args ) >= 3 ) {
+			$query_args = array( $args[0] => $args[1] );
+			$url        = $args[2];
+		} elseif ( count( $args ) === 2 ) {
+			$query_args = array( $args[0] => $args[1] );
+			$url        = '';
+		} else {
+			$query_args = array();
+			$url        = '';
+		}
+		$query = http_build_query( $query_args );
 		return $url ? ( false !== strpos( $url, '?' ) ? $url . '&' . $query : $url . '?' . $query ) : $query;
 	}
 }
@@ -281,7 +310,9 @@ if ( ! function_exists( 'apply_filters' ) ) {
 }
 
 if ( ! function_exists( 'add_action' ) ) { function add_action( $tag, $callback, $priority = 10, $accepted_args = 1 ) {} }
+if ( ! function_exists( 'remove_action' ) ) { function remove_action( $tag, $callback, $priority = 10 ) { return true; } }
 if ( ! function_exists( 'add_filter' ) ) { function add_filter( $tag, $callback, $priority = 10, $accepted_args = 1 ) {} }
+if ( ! function_exists( 'remove_filter' ) ) { function remove_filter( $tag, $callback, $priority = 10 ) { return true; } }
 if ( ! function_exists( 'do_action' ) ) { function do_action( $tag, ...$args ) {} }
 if ( ! function_exists( 'did_action' ) ) { function did_action( $tag ) { return 0; } }
 if ( ! function_exists( 'is_admin' ) ) { function is_admin() { return true; } }
@@ -698,7 +729,61 @@ run_test( "Login Renamer: Custom slug rewrites wp-login.php in legitimate redire
 	return $has_slug;
 } );
 
-// TEST 7: Login Renamer Emergency Recovery Constant (GENISICH_DISABLE_LOGIN_RENAME)
+// TEST 7b: Login Renamer: Two-phase pending state on slug creation
+run_test( "Login Renamer: Two-phase pending state on slug creation", function () {
+	$res = GENISICH_Login_Renamer::set_login_slug( 'portal-login', 'CHANGE', '404' );
+	if ( ! $res['success'] || 'pending' !== $res['status'] ) {
+		return false;
+	}
+	$status = GENISICH_Login_Renamer::get_status();
+	return ( 'pending' === $status );
+} );
+
+// TEST 7c: Login Renamer: Slug validation rejects reserved words and invalid characters
+run_test( "Login Renamer: Slug validation rejects reserved words and invalid characters", function () {
+	$bad_reserved = GENISICH_Login_Renamer::validate_slug( 'wp-admin' );
+	if ( ! is_wp_error( $bad_reserved ) ) {
+		return false;
+	}
+	$bad_chars = GENISICH_Login_Renamer::validate_slug( 'bad@slug#test' );
+	if ( ! is_wp_error( $bad_chars ) ) {
+		return false;
+	}
+	$bad_short = GENISICH_Login_Renamer::validate_slug( 'ab' );
+	if ( ! is_wp_error( $bad_short ) ) {
+		return false;
+	}
+	$valid = GENISICH_Login_Renamer::validate_slug( 'valid-slug-123' );
+	return ( 'valid-slug-123' === $valid );
+} );
+
+// TEST 7d: Login Renamer: Block behavior validation ('404', 'home', 'custom')
+run_test( "Login Renamer: Block behavior validation and open-redirect protection", function () {
+	// 404 behavior
+	$res1 = GENISICH_Login_Renamer::set_login_slug( 'my-test-portal', 'CHANGE', '404' );
+	if ( '404' !== $res1['block_behavior'] ) return false;
+
+	// Home behavior
+	$res2 = GENISICH_Login_Renamer::set_login_slug( 'my-test-portal', 'CHANGE', 'home' );
+	if ( 'home' !== $res2['block_behavior'] ) return false;
+
+	// Custom behavior with local URL
+	$res3 = GENISICH_Login_Renamer::set_login_slug( 'my-test-portal', 'CHANGE', 'custom', '/access-denied/' );
+	if ( 'custom' !== $res3['block_behavior'] || '/access-denied/' !== $res3['custom_redirect'] ) return false;
+
+	return true;
+} );
+
+// TEST 8: Login Renamer Requires 'CHANGE' Confirmation Token
+run_test( "Login Renamer: Requires typing 'CHANGE' to prevent accidental lockout", function () {
+	$fail_res = GENISICH_Login_Renamer::set_login_slug( 'new-slug', 'wrong_token' );
+	if ( false !== $fail_res['success'] ) return false;
+
+	$ok_res = GENISICH_Login_Renamer::set_login_slug( 'new-slug', 'CHANGE' );
+	return ( true === $ok_res['success'] && 'new-slug' === $ok_res['slug'] );
+} );
+
+// TEST 8b: Login Renamer Emergency Recovery Constant (GENISICH_DISABLE_LOGIN_RENAME)
 run_test( "Login Renamer: Recovery constant GENISICH_DISABLE_LOGIN_RENAME deactivates custom login slug", function () {
 	update_option( GENISICH_Login_Renamer::SLUG_OPTION, 'secret-login-slug' );
 	
@@ -713,15 +798,6 @@ run_test( "Login Renamer: Recovery constant GENISICH_DISABLE_LOGIN_RENAME deacti
 
 	$slug_after = GENISICH_Login_Renamer::get_login_slug();
 	return ( '' === $slug_after );
-} );
-
-// TEST 8: Login Renamer Requires 'CHANGE' Confirmation Token
-run_test( "Login Renamer: Requires typing 'CHANGE' to prevent accidental lockout", function () {
-	$fail_res = GENISICH_Login_Renamer::set_login_slug( 'new-slug', 'wrong_token' );
-	if ( false !== $fail_res['success'] ) return false;
-
-	$ok_res = GENISICH_Login_Renamer::set_login_slug( 'new-slug', 'CHANGE' );
-	return ( true === $ok_res['success'] && 'new-slug' === $ok_res['slug'] );
 } );
 
 // TEST 9: Plugin Zip Backup Before Deletion
@@ -1107,6 +1183,10 @@ run_test( "REST API: Settings endpoint enforces hardcoded allowlist and rejects 
 
 // TEST 23: Strict File Permissions Baseline (wp-config <= 0640)
 run_test( "File Permissions: Strict distinct baseline for wp-config.php (0640/0600) vs 0644/0755", function () {
+	if ( DIRECTORY_SEPARATOR === '\\' ) {
+		// Windows NTFS does not support POSIX octal permission bits.
+		return true;
+	}
 	// Create mock wp-config with 0644 permissions (which must be flagged as warning for wp-config)
 	$temp_config = sys_get_temp_dir() . '/wp-config.php';
 	file_put_contents( $temp_config, "<?php // mock wp-config\n" );
@@ -1126,14 +1206,14 @@ run_test( "File Permissions: Strict distinct baseline for wp-config.php (0640/06
 run_test( "Security.txt: Generates strictly at /.well-known/security.txt with document root confinement", function () {
 	$doc_root = sys_get_temp_dir() . '/genisich-docroot/';
 	wp_mkdir_p( $doc_root );
-	$_SERVER['DOCUMENT_ROOT'] = $doc_root;
+	$_SERVER['DOCUMENT_ROOT'] = realpath( $doc_root );
 
 	$result = GENISICH_Security_Txt::generate( 'mailto:security@example.com' );
 	if ( empty( $result['success'] ) ) {
 		return false;
 	}
 
-	$target = $doc_root . '.well-known/security.txt';
+	$target = GENISICH_Security_Txt::get_target_file_path();
 	if ( ! file_exists( $target ) ) {
 		return false;
 	}

@@ -1221,22 +1221,16 @@ class GENISICH_Task_Registry {
 			'automation_level' => 'B',
 			'sub_type'         => 'guided',
 			'status_callback'  => function () {
-				if ( GENISICH_Login_Renamer::is_wps_hide_login_active() ) {
+				if ( is_multisite() ) {
 					return array(
-						'status'  => 'done',
-						'message' => __( 'Managed via WPS Hide Login.', 'genioussonu-site-checkup' ),
+						'status'  => 'not_applicable',
+						'message' => __( 'Custom login URL is disabled on Multisite networks.', 'genioussonu-site-checkup' ),
 					);
 				}
-				$slug = GENISICH_Login_Renamer::get_login_slug();
-				if ( ! empty( $slug ) ) {
-					$http = class_exists( 'GENISICH_HTTP_Verifier' ) ? GENISICH_HTTP_Verifier::verify_task( 'login_url_rename' ) : array( 'verified' => false );
-					if ( ! empty( $http['verified'] ) ) {
-						return array( 'status' => 'done', 'message' => $http['message'] );
-					}
+				if ( defined( 'GENISICH_DISABLE_LOGIN_RENAME' ) && GENISICH_DISABLE_LOGIN_RENAME ) {
 					return array(
-						'status'  => 'applied_unverified',
-						/* translators: %s: custom login slug */
-						'message' => sprintf( __( 'Custom login URL set (/%s/), but live probe could not verify redirection yet.', 'genioussonu-site-checkup' ), $slug ),
+						'status'  => 'pending',
+						'message' => __( 'Login URL renaming is bypassed via GENISICH_DISABLE_LOGIN_RENAME constant in wp-config.php.', 'genioussonu-site-checkup' ),
 					);
 				}
 				$conflict = GENISICH_Login_Renamer::get_conflicting_plugin();
@@ -1245,6 +1239,26 @@ class GENISICH_Task_Registry {
 						'status'  => 'attention',
 						/* translators: %s: conflicting plugin name */
 						'message' => sprintf( __( 'Managed via %s.', 'genioussonu-site-checkup' ), $conflict ),
+					);
+				}
+				$slug   = GENISICH_Login_Renamer::get_login_slug();
+				$status = GENISICH_Login_Renamer::get_status();
+				if ( ! empty( $slug ) ) {
+					$http = class_exists( 'GENISICH_HTTP_Verifier' ) ? GENISICH_HTTP_Verifier::verify_task( 'login_url_rename' ) : array( 'verified' => false );
+					if ( ! empty( $http['verified'] ) ) {
+						if ( GENISICH_Login_Renamer::STATUS_ACTIVE === $status ) {
+							return array( 'status' => 'done', 'message' => $http['message'] );
+						}
+						return array(
+							'status'  => 'attention',
+							/* translators: %s: custom login slug */
+							'message' => sprintf( __( 'Custom login URL configured (/%s/), pending verification login.', 'genioussonu-site-checkup' ), $slug ),
+						);
+					}
+					return array(
+						'status'  => 'applied_unverified',
+						/* translators: %s: custom login slug */
+						'message' => sprintf( __( 'Custom login URL set (/%s/), but live probe could not verify redirection yet.', 'genioussonu-site-checkup' ), $slug ),
 					);
 				}
 				return array(

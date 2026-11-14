@@ -907,6 +907,109 @@
 		if (dom.btnResetFeatLogin) {
 			dom.btnResetFeatLogin.addEventListener('click', resetFeatureLoginSlug);
 		}
+
+		// Live login URL preview listener
+		const loginPreviewEl = document.getElementById('genisich-login-url-preview-text');
+		if (dom.featLoginSlug && loginPreviewEl) {
+			dom.featLoginSlug.addEventListener('input', () => {
+				const val = dom.featLoginSlug.value.trim().replace(/^\/+|\/+$/g, '');
+				const base = (window.genisichData && window.genisichData.homeUrl) ? window.genisichData.homeUrl.replace(/\/+$/, '') : '';
+				loginPreviewEl.textContent = val ? `${base}/${val}/` : `${base}/wp-login.php`;
+			});
+		}
+
+		// Block behavior dropdown change
+		const behaviorSelect = document.getElementById('genisich-feat-login-block-behavior');
+		const customWrap = document.getElementById('genisich-custom-redirect-wrap');
+		if (behaviorSelect && customWrap) {
+			behaviorSelect.addEventListener('change', () => {
+				customWrap.style.display = (behaviorSelect.value === 'custom') ? 'block' : 'none';
+			});
+		}
+
+		// Copy login URL button
+		const copyLoginBtn = document.getElementById('genisich-btn-copy-login-url');
+		if (copyLoginBtn) {
+			copyLoginBtn.addEventListener('click', async () => {
+				const url = copyLoginBtn.getAttribute('data-url') || (loginPreviewEl ? loginPreviewEl.textContent.trim() : '');
+				if (url && navigator.clipboard) {
+					try {
+						await navigator.clipboard.writeText(url);
+						const origHtml = copyLoginBtn.innerHTML;
+						copyLoginBtn.innerHTML = '<span class="dashicons dashicons-yes"></span> Copied!';
+						setTimeout(() => { copyLoginBtn.innerHTML = origHtml; }, 2000);
+					} catch (err) {
+						prompt('Copy custom login URL:', url);
+					}
+				}
+			});
+		}
+
+		// Test now: live verification probes
+		const testLoginBtn = document.getElementById('genisich-btn-test-login-probes');
+		const probeResultsEl = document.getElementById('genisich-login-probe-results');
+		if (testLoginBtn && probeResultsEl) {
+			testLoginBtn.addEventListener('click', async () => {
+				testLoginBtn.disabled = true;
+				testLoginBtn.innerHTML = '<span class="dashicons dashicons-update spin"></span> Testing...';
+				probeResultsEl.style.display = 'block';
+				probeResultsEl.innerHTML = '<div style="padding: 10px; background: #fff; border: 1px solid var(--genisich-border-subtle); border-radius: 6px;">Running 6 live verification probes...</div>';
+				try {
+					const res = await apiCall({
+						path: '/genioussonu-site-checkup/v1/tasks/test-login-slug',
+						method: 'POST',
+						headers: (window.genisichData && window.genisichData.nonces && window.genisichData.nonces.test_login_slug) ? { 'X-GENISICH-Nonce': window.genisichData.nonces.test_login_slug } : {},
+					});
+					if (res && res.probes) {
+						let html = `<div style="padding: 12px; background: #fff; border: 1px solid var(--genisich-border-subtle); border-radius: 6px;">
+							<div style="font-weight: 600; margin-bottom: 8px; color: ${res.verified ? 'var(--genisich-green, #16a34a)' : 'var(--genisich-amber, #d97706)'};">
+								${res.verified ? '✓ All Probes Passed' : '⚠ Verification Notice'}: ${res.message}
+							</div>
+							<table style="width: 100%; border-collapse: collapse; font-size: 12px;">
+								<tbody>`;
+						for (const key in res.probes) {
+							const p = res.probes[key];
+							html += `<tr style="border-top: 1px solid var(--genisich-border-subtle);">
+								<td style="padding: 6px 8px; font-weight: 600;">${p.label}</td>
+								<td style="padding: 6px 8px; color: ${p.passed ? '#16a34a' : '#dc2626'}; font-weight: 600;">${p.passed ? 'PASS' : 'FAIL'}</td>
+								<td style="padding: 6px 8px; color: var(--genisich-text-secondary);">${p.details}</td>
+							</tr>`;
+						}
+						html += `</tbody></table></div>`;
+						probeResultsEl.innerHTML = html;
+					} else {
+						probeResultsEl.innerHTML = `<div style="padding: 10px; color: #dc2626;">${res.message || 'Verification probes failed'}</div>`;
+					}
+				} catch (err) {
+					probeResultsEl.innerHTML = `<div style="padding: 10px; color: #dc2626;">Error: ${err.message || 'Could not run verification probes'}</div>`;
+				} finally {
+					testLoginBtn.disabled = false;
+					testLoginBtn.innerHTML = '<span class="dashicons dashicons-shield-alt"></span> Test now';
+				}
+			});
+		}
+
+		// Email me the URL
+		const emailLoginBtn = document.getElementById('genisich-btn-email-login-url');
+		if (emailLoginBtn) {
+			emailLoginBtn.addEventListener('click', async () => {
+				emailLoginBtn.disabled = true;
+				emailLoginBtn.innerHTML = '<span class="dashicons dashicons-update spin"></span> Sending...';
+				try {
+					const res = await apiCall({
+						path: '/genioussonu-site-checkup/v1/tasks/email-login-slug',
+						method: 'POST',
+						headers: (window.genisichData && window.genisichData.nonces && window.genisichData.nonces.email_login_slug) ? { 'X-GENISICH-Nonce': window.genisichData.nonces.email_login_slug } : {},
+					});
+					alert(res.message || 'Login URL emailed successfully.');
+				} catch (err) {
+					alert(`Error: ${err.message || 'Could not send email'}`);
+				} finally {
+					emailLoginBtn.disabled = false;
+					emailLoginBtn.innerHTML = '<span class="dashicons dashicons-email-alt"></span> Email me the URL';
+				}
+			});
+		}
 		if (dom.btnFeatViewSessions) {
 			dom.btnFeatViewSessions.addEventListener('click', loadSessions);
 		}
@@ -1327,11 +1430,13 @@
 
 		try {
 			dom.btnSaveFeatLogin.disabled = true;
+			const block_behavior = (document.getElementById('genisich-feat-login-block-behavior')?.value) || '404';
+			const custom_redirect = (document.getElementById('genisich-feat-login-custom-redirect')?.value.trim()) || '';
 			const res = await apiCall({
 				path: '/genioussonu-site-checkup/v1/tasks/set-login-slug',
 				method: 'POST',
 				headers: (window.genisichData && window.genisichData.nonces && window.genisichData.nonces.set_login_slug) ? { 'X-GENISICH-Nonce': window.genisichData.nonces.set_login_slug } : {},
-				data: { slug, confirm: 'CHANGE' },
+				data: { slug, confirm: 'CHANGE', block_behavior, custom_redirect },
 			});
 
 			if (res && res.reauth_required) {

@@ -30,3 +30,5 @@ RELEASING.md
 .wordpress-org/
 .agents/
 .markdownlint*
+svn-staging/
+scratch/

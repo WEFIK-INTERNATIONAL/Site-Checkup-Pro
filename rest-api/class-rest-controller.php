@@ -155,9 +155,25 @@ class GENISICH_Rest_Controller extends WP_REST_Controller {
 			'callback'            => array( $this, 'set_login_slug' ),
 			'permission_callback' => array( $this, 'check_permissions' ),
 			'args'                => array(
-				'slug'    => array( 'sanitize_callback' => 'sanitize_title', 'required' => true ),
-				'confirm' => array( 'sanitize_callback' => 'sanitize_text_field', 'required' => true ),
+				'slug'            => array( 'sanitize_callback' => 'sanitize_title', 'required' => true ),
+				'confirm'         => array( 'sanitize_callback' => 'sanitize_text_field', 'required' => true ),
+				'block_behavior'  => array( 'sanitize_callback' => 'sanitize_key', 'required' => false, 'default' => '404' ),
+				'custom_redirect' => array( 'sanitize_callback' => 'esc_url_raw', 'required' => false, 'default' => '' ),
 			),
+		) );
+
+		// 8b. Run Live Probes for Login Slug
+		register_rest_route( $this->namespace, '/tasks/test-login-slug', array(
+			'methods'             => WP_REST_Server::CREATABLE,
+			'callback'            => array( $this, 'test_login_slug' ),
+			'permission_callback' => array( $this, 'check_permissions' ),
+		) );
+
+		// 8c. Dispatch Email with Custom Login URL
+		register_rest_route( $this->namespace, '/tasks/email-login-slug', array(
+			'methods'             => WP_REST_Server::CREATABLE,
+			'callback'            => array( $this, 'email_login_slug' ),
+			'permission_callback' => array( $this, 'check_permissions' ),
 		) );
 
 		// 9. Quarantine & Delete Unwanted Plugin with Zip Backup
@@ -853,24 +869,105 @@ class GENISICH_Rest_Controller extends WP_REST_Controller {
 			}
 		}
 
-		$slug    = $request->get_param( 'slug' );
-		$confirm = $request->get_param( 'confirm' );
+		$slug            = $request->get_param( 'slug' );
+		$confirm         = $request->get_param( 'confirm' );
+		$block_behavior  = $request->get_param( 'block_behavior' );
+		$custom_redirect = $request->get_param( 'custom_redirect' );
 
-		$result = GENISICH_Login_Renamer::set_login_slug( $slug, $confirm );
+		if ( empty( $block_behavior ) ) {
+			$block_behavior = '404';
+		}
+		if ( empty( $custom_redirect ) ) {
+			$custom_redirect = '';
+		}
+
+		$result = GENISICH_Login_Renamer::set_login_slug( $slug, $confirm, $block_behavior, $custom_redirect );
 
 		if ( ! empty( $result['success'] ) ) {
 			GENISICH_Audit_Log::log(
 				'login_url_rename',
 				'rename_login',
 				null,
-				array( 'slug_configured' => true ),
+				array(
+					'slug_configured' => true,
+					'status'          => $result['status'] ?? 'pending',
+					'block_behavior'  => $block_behavior,
+				),
 				'success',
 				/* translators: %s: custom login slug */
-				sprintf( __( 'Custom login URL activated: /%s/', 'genioussonu-site-checkup' ), $result['slug'] )
+				sprintf( __( 'Custom login URL set (pending verification): /%s/', 'genioussonu-site-checkup' ), $result['slug'] ?? '' )
 			);
 		}
 
 		return rest_ensure_response( $result );
+	}
+
+	/**
+	 * Run live 6-point verification probe suite for custom login URL.
+	 *
+	 * @param WP_REST_Request $request Request object.
+	 * @return WP_REST_Response|WP_Error
+	 */
+	public function test_login_slug( $request ) {
+		$nonce_check = $this->verify_action_nonce( $request, 'test_login_slug' );
+		if ( is_wp_error( $nonce_check ) ) {
+			// Fallback: accept set_login_slug nonce if present
+			$fallback = $this->verify_action_nonce( $request, 'set_login_slug' );
+			if ( is_wp_error( $fallback ) ) {
+				return $nonce_check;
+			}
+		}
+
+		$results = GENISICH_Login_Renamer::run_probes();
+
+		if ( class_exists( 'GENISICH_Audit_Log' ) ) {
+			GENISICH_Audit_Log::log(
+				'login_url_rename',
+				'probe_test',
+				null,
+				$results['probes'] ?? array(),
+				! empty( $results['verified'] ) ? 'success' : 'warning',
+				$results['message'] ?? ''
+			);
+		}
+
+		return rest_ensure_response( $results );
+	}
+
+	/**
+	 * Dispatch email containing the custom login URL and recovery instructions to site admin.
+	 *
+	 * @param WP_REST_Request $request Request object.
+	 * @return WP_REST_Response|WP_Error
+	 */
+	public function email_login_slug( $request ) {
+		$nonce_check = $this->verify_action_nonce( $request, 'email_login_slug' );
+		if ( is_wp_error( $nonce_check ) ) {
+			$fallback = $this->verify_action_nonce( $request, 'set_login_slug' );
+			if ( is_wp_error( $fallback ) ) {
+				return $nonce_check;
+			}
+		}
+
+		$slug = GENISICH_Login_Renamer::get_login_slug();
+		if ( empty( $slug ) ) {
+			return rest_ensure_response( array(
+				'success' => false,
+				'message' => __( 'Cannot send email: No custom login URL is currently configured.', 'genioussonu-site-checkup' ),
+			) );
+		}
+
+		$status = GENISICH_Login_Renamer::get_status();
+		$instance = GENISICH_Login_Renamer::get_instance();
+		$instance->send_admin_email_notification( GENISICH_Login_Renamer::STATUS_ACTIVE === $status ? 'activated' : 'created', $slug );
+
+		$admin_email = get_option( 'admin_email' );
+
+		return rest_ensure_response( array(
+			'success' => true,
+			/* translators: %s: administrator email */
+			'message' => sprintf( __( 'Custom login URL and recovery instructions successfully emailed to %s.', 'genioussonu-site-checkup' ), $admin_email ),
+		) );
 	}
 
 	/**

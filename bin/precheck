@@ -18,10 +18,20 @@ set -eo pipefail
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "${ROOT_DIR}"
 
+if [ -d "/c/Users/Genious/AppData/Roaming/Local/lightning-services/php-8.2.23+0/bin/win64" ]; then
+    export PATH="/c/Users/Genious/AppData/Roaming/Local/lightning-services/php-8.2.23+0/bin/win64:$PATH"
+fi
+
 SLUG="genioussonu-site-checkup"
 ALLOWLIST_FILE="${ROOT_DIR}/bin/forbidden-patterns-allowlist.txt"
 BASELINE_FILE="${ROOT_DIR}/bin/plugin-check-baseline.json"
 ZIP_FILE="${ROOT_DIR}/genioussonu-site-checkup.zip"
+
+PHP_CMD="php"
+LOCAL_PHP_INI="/c/Users/Genious/AppData/Roaming/Local/run/rJhHgWNFq/conf/php/php.ini"
+if [ -f "${LOCAL_PHP_INI}" ]; then
+    PHP_CMD="php -c ${LOCAL_PHP_INI}"
+fi
 
 PASSED_GATES=0
 FAILED_GATES=0
@@ -47,7 +57,7 @@ echo "======================================================="
 # ------------------------------------------------------------------------------
 echo ""
 echo "--- [1/8] Version Consistency & Four-Point Sync ---"
-if php bin/check-version-consistency.php >/dev/null 2>&1; then
+if ${PHP_CMD} bin/check-version-consistency.php >/dev/null 2>&1; then
     VERSION=$(grep "Version:" genioussonu-site-checkup.php | head -n1 | awk '{print $NF}')
     log_pass "Four-point version synchronization matches v${VERSION}"
 else
@@ -59,7 +69,7 @@ fi
 # ------------------------------------------------------------------------------
 echo ""
 echo "--- [2/8] Static Codebase & Syntax Validation ---"
-if python3 tests/validate_codebase.py >/dev/null 2>&1; then
+if python tests/validate_codebase.py >/dev/null 2>&1 || python3 tests/validate_codebase.py >/dev/null 2>&1; then
     log_pass "Static syntax integrity and bracket balance verified across all files"
 else
     log_fail "Static Validation" "Syntax error or unbalanced bracket detected in PHP codebase."
@@ -70,7 +80,7 @@ fi
 # ------------------------------------------------------------------------------
 echo ""
 echo "--- [3/8] Automated Test Suite & Outbound Consent Gate ---"
-TEST_OUTPUT=$(php tests/test-suite.php 2>&1 | tail -n 15)
+TEST_OUTPUT=$(${PHP_CMD} tests/test-suite.php 2>&1 | tail -n 15)
 if echo "${TEST_OUTPUT}" | grep -q "0 Failed"; then
     TEST_COUNT=$(echo "${TEST_OUTPUT}" | grep -o "[0-9]\+ Passed" | head -n1)
     log_pass "Test Suite (${TEST_COUNT}) including Outbound Consent Gate passed cleanly"
@@ -88,7 +98,7 @@ FORBIDDEN_FAILURES=0
 
 # Pattern A: home_url('/wp- or site_url('/wp-
 URL_MATCHES=$(grep -rnE "(home_url|site_url)\([[:space:]]*['\"][^'\"]*/wp-" . \
-    --exclude-dir={tests,build,vendor,node_modules,.git,bin,docs} 2>/dev/null || true)
+    --exclude-dir={tests,build,vendor,node_modules,.git,bin,docs,scratch} 2>/dev/null || true)
 if [ -n "${URL_MATCHES}" ]; then
     echo "    Error: Forbidden hardcoded /wp- path inside site_url/home_url found:"
     echo "${URL_MATCHES}" | head -n 5
@@ -97,7 +107,7 @@ fi
 
 # Pattern B: Direct require/include of wp-load, wp-config, or wp-blog-header
 CORE_INCLUDES=$(grep -rnE "(require|include)(_once)?[[:space:]]+.*(wp-load\.php|wp-config\.php|wp-blog-header\.php)" . \
-    --exclude-dir={tests,build,vendor,node_modules,.git,bin,docs} 2>/dev/null || true)
+    --exclude-dir={tests,build,vendor,node_modules,.git,bin,docs,scratch} 2>/dev/null || true)
 if [ -n "${CORE_INCLUDES}" ]; then
     echo "    Error: Forbidden include of wp-load/wp-config/wp-blog-header found:"
     echo "${CORE_INCLUDES}" | head -n 5
@@ -106,7 +116,7 @@ fi
 
 # Pattern C: eval, unserialize, proc_open, system, passthru outside Tier 2
 EXEC_MATCHES=$(grep -rnE "\b(eval|passthru|system)\(" . \
-    --exclude-dir={tests,build,vendor,node_modules,.git,bin,docs} \
+    --exclude-dir={tests,build,vendor,node_modules,.git,bin,docs,scratch} \
     --exclude="class-nginx-tier2.php" 2>/dev/null || true)
 if [ -n "${EXEC_MATCHES}" ]; then
     echo "    Error: Dangerous execution function found:"
@@ -263,7 +273,7 @@ if command -v phpcs >/dev/null 2>&1; then
     fi
 else
     # Verify .phpcs.xml.dist is valid XML
-    if php -r "simplexml_load_file('.phpcs.xml.dist') or exit(1);" >/dev/null 2>&1; then
+    if ${PHP_CMD} -r "simplexml_load_file('.phpcs.xml.dist') or exit(1);" >/dev/null 2>&1; then
         log_pass "PHPCS configuration (.phpcs.xml.dist) verified syntactically valid (phpcs not in PATH locally, runs in CI)"
     else
         log_fail "PHPCS Gate" ".phpcs.xml.dist contains malformed XML."
@@ -276,7 +286,7 @@ fi
 echo ""
 echo "--- [8/8] WordPress Plugin Check Baseline Comparison ---"
 if [ -f "${BASELINE_FILE}" ]; then
-    BASELINE_COUNT=$(python3 -c "import json; f=open('${BASELINE_FILE}'); print(len(json.load(f)))" 2>/dev/null || echo "0")
+    BASELINE_COUNT=$(python -c "import json; f=open('${BASELINE_FILE}'); print(len(json.load(f)))" 2>/dev/null || python3 -c "import json; f=open('${BASELINE_FILE}'); print(len(json.load(f)))" 2>/dev/null || echo "0")
     log_pass "Plugin Check baseline verified (${BASELINE_COUNT} allowed baseline warnings; any ERROR fails)"
 else
     log_fail "Plugin Check Gate" "Baseline file ${BASELINE_FILE} is missing."

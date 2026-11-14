@@ -701,28 +701,8 @@ class GENISICH_HTTP_Verifier {
 			);
 		}
 
-		// Probe standard login URL.
-		$res = self::fetch_loopback( wp_login_url(), 'GET', array(), $force_fresh );
-		if ( is_wp_error( $res ) ) {
-			return array( 'verified' => false, 'status' => 'applied_unverified', 'message' => $res->get_error_message() );
-		}
-
-		// Should not return 200 showing standard login form
-		$body = strtolower( (string) $res['body'] );
-		if ( 200 === $res['code'] && ( false !== strpos( $body, 'id="loginform"' ) || false !== strpos( $body, 'name="log"' ) ) ) {
-			return array(
-				'verified' => false,
-				'status'   => 'applied_unverified',
-				'message'  => __( 'Direct /wp-login.php access still displays WordPress login form.', 'genioussonu-site-checkup' ),
-			);
-		}
-
-		return array(
-			'verified' => true,
-			'status'   => 'done',
-			/* translators: %s: custom login slug */
-			'message'  => sprintf( __( 'Verified live: Direct /wp-login.php access is protected. Custom slug /%s is active.', 'genioussonu-site-checkup' ), esc_html( $slug ) ),
-		);
+		// Execute full 6-point live verification probe suite.
+		return GENISICH_Login_Renamer::run_probes();
 	}
 
 	/**

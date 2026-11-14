@@ -145,8 +145,10 @@ class GENISICH_Security_Txt {
 		}
 
 		// Security confinement: verify canonical path stays strictly inside document root
-		$real_dir = realpath( $well_known_dir );
-		if ( ! $real_dir || 0 !== strpos( $real_dir, $doc_root ) ) {
+		$real_dir  = realpath( $well_known_dir );
+		$norm_dir  = function_exists( 'wp_normalize_path' ) ? wp_normalize_path( $real_dir ) : str_replace( '\\', '/', (string) $real_dir );
+		$norm_root = function_exists( 'wp_normalize_path' ) ? wp_normalize_path( $doc_root ) : str_replace( '\\', '/', (string) $doc_root );
+		if ( ! $real_dir || 0 !== strpos( $norm_dir, rtrim( $norm_root, '/' ) ) ) {
 			return array(
 				'success' => false,
 				'message' => __( 'Security error: Destination directory resolves outside of the approved document root.', 'genioussonu-site-checkup' ),
