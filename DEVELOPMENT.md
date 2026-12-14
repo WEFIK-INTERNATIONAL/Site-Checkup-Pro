@@ -5,7 +5,7 @@
 ### ⚠️ Critical Constraint: Do NOT Use Symlinks Across Directory Trees
 
 In LocalWP and containerized WordPress environments, the web server (Apache/Nginx) and PHP-FPM process run inside isolated mount/container namespaces.
-**Symbolic links from `wp-content/plugins/genioussonu-site-checkup` to an external path (e.g. `~/Pictures/GeniousSonu Site Checkup`) are broken and invisible to the web server's PHP execution context.**
+**Symbolic links from `wp-content/plugins/genioussonu-site-checkup` to an external path (e.g. `~/Pictures/Site Checkup`) are broken and invisible to the web server's PHP execution context.**
 While host-level CLI tools may resolve the symlink, real HTTP requests fail with `file_exists() === false`, causing WordPress to report _"Plugin file does not exist"_ and automatically deactivate the plugin.
 
 ### Proper Local Synchronization (`bin/sync-local.sh`)
@@ -32,7 +32,7 @@ Before committing any changes, always run the automated PHP test suite:
 php tests/test-suite.php
 ```
 
-All 59 tests must pass with zero failures.
+All tests must pass with zero failures.
 
 ---
 
@@ -50,7 +50,7 @@ All 59 tests must pass with zero failures.
 
 ### Phase 5 Roadmap
 
-- **Multi-site Agency Dashboard**: Architecture explicitly deferred to Phase 5. GeniousSonu Site Checkup currently focuses on single-site and standard network node execution. Network-wide aggregated dashboards and cross-site management will be implemented as a dedicated Phase 5 module.
+- **Multi-site Agency Dashboard**: Architecture explicitly deferred to Phase 5. Site Checkup currently focuses on single-site and standard network node execution. Network-wide aggregated dashboards and cross-site management will be implemented as a dedicated Phase 5 module.
 
 ---
 
@@ -95,8 +95,8 @@ It is critical to distinguish between the two distinct development workflows:
      ```
   3. **Verify "Update Available" Notice**:
      Navigate to **Plugins &rarr; Installed Plugins** (`wp-admin/plugins.php`).
-     Confirm the notice appears beneath GeniousSonu Site Checkup:
-     > _"There is a new version of GeniousSonu Site Checkup available. View version X.X.X details or update now."_
+     Confirm the notice appears beneath Site Checkup:
+     > _"There is a new version of Site Checkup available. View version X.X.X details or update now."_
   4. **Verify "View Version Details" Thickbox Modal**:
      Click **"View version X.X.X details"**. Confirm the Thickbox modal opens cleanly, populated with:
      - Plugin Name, Author, Active Version, and Latest Version.

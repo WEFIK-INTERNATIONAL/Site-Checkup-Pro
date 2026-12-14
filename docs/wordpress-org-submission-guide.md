@@ -1,6 +1,6 @@
 # WordPress.org Official Submission Guide
 
-> **GeniousSonu Site Checkup** — WordPress Plugin Directory Submission Protocol
+> **Site Checkup** — WordPress Plugin Directory Submission Protocol
 > Submitting Account: **`genioussonu`** (`https://profiles.wordpress.org/genioussonu/`)  
 > Target Plugin Slug: **`genioussonu-site-checkup`**
 

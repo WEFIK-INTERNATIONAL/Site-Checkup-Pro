@@ -1,6 +1,6 @@
 # Release Management & Version Bumping Protocol
 
-Follow this protocol strictly before creating any tagged release for GeniousSonu Site Checkup:
+Follow this protocol strictly before creating any tagged release for Site Checkup:
 
 ## 1. Four-Point Version Synchronization
 Before creating any git tag, bump and synchronize the version number across all four locations so they match exactly:

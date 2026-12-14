@@ -40,9 +40,9 @@ class GENISICH_Backup_Bridge {
 
 		if ( ! empty( $status['trigger_url'] ) ) {
 			return array(
-				'success'     => true,
-				'redirect_url'=> $status['trigger_url'],
-				'message'     => sprintf(
+				'success'      => true,
+				'redirect_url' => $status['trigger_url'],
+				'message'      => sprintf(
 					/* translators: %s: plugin name */
 					__( 'Please trigger a full backup via %s before continuing.', 'genioussonu-site-checkup' ),
 					$status['plugin_name'] ? $status['plugin_name'] : __( 'your backup plugin', 'genioussonu-site-checkup' )

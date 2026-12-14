@@ -1,6 +1,6 @@
 <?php
 /**
- * Automated Verification Test Suite for GeniousSonu Site Checkup
+ * Automated Verification Test Suite for Site Checkup
  *
  * Runs comprehensive assertions on security architecture, scanners, settings allowlists, and role gates.
  *
@@ -186,7 +186,7 @@ if ( ! function_exists( 'delete_plugins' ) ) {
 	}
 }
 wp_mkdir_p( WP_PLUGIN_DIR );
-if ( ! function_exists( 'get_bloginfo' ) ) { function get_bloginfo( $show = '' ) { return 'GeniousSonu Site Checkup Test'; } }
+if ( ! function_exists( 'get_bloginfo' ) ) { function get_bloginfo( $show = '' ) { return 'Site Checkup Test'; } }
 if ( ! function_exists( 'get_plugins' ) ) {
 	function get_plugins() {
 		return ( isset( $GLOBALS['_mock_plugins'] ) && is_array( $GLOBALS['_mock_plugins'] ) ) ? $GLOBALS['_mock_plugins'] : array();
@@ -538,7 +538,6 @@ if ( ! function_exists( 'insert_with_markers' ) ) {
 require_once ABSPATH . 'includes/class-database.php';
 require_once ABSPATH . 'includes/class-alert-dispatcher.php';
 require_once ABSPATH . 'includes/class-encryption.php';
-require_once ABSPATH . 'includes/class-hosting-panel-bridge.php';
 require_once ABSPATH . 'includes/class-http-verifier.php';
 require_once ABSPATH . 'includes/class-audit-log.php';
 require_once ABSPATH . 'includes/class-backup-guard.php';
@@ -589,7 +588,7 @@ function run_test( $name, $callback ) {
 }
 
 echo "=======================================================\n";
-echo " GeniousSonu Site Checkup — Automated Test Suite\n";
+echo " Site Checkup — Automated Test Suite\n";
 echo "=======================================================\n\n";
 
 // TEST 0: SQL Table Identifier Allowlist
@@ -1527,7 +1526,7 @@ run_test( "Type Safety: Session manager and report generator handle numeric/inte
 } );
 
 // TEST 34: Plugins Page Links (Settings, Docs & FAQs, Video Tutorials)
-run_test( "Plugins Screen: Action links and row meta provide Settings, Docs & FAQs, and Video Tutorials", function () {
+run_test( "Plugins Screen: Action links and row meta provide Settings and Docs & FAQs, and no dead links", function () {
 	$menu = GENISICH_Admin_Menu::get_instance();
 	$basename = defined( 'GENISICH_BASENAME' ) ? GENISICH_BASENAME : 'genioussonu-site-checkup/genioussonu-site-checkup.php';
 
@@ -1562,31 +1561,8 @@ run_test( "Plugins Screen: Action links and row meta provide Settings, Docs & FA
 		}
 	}
 
-	return ( $has_settings_action && $has_settings_meta && $has_docs_meta && $has_tutorials_meta );
-} );
-
-// TEST 35: Auto-Updates Transient Support & Filter
-run_test( "Auto-Updates: Enables auto-update transient data and core auto-update filter", function () {
-	$plugin = GENISICH_Plugin::get_instance();
-	$basename = defined( 'GENISICH_BASENAME' ) ? GENISICH_BASENAME : 'genioussonu-site-checkup/genioussonu-site-checkup.php';
-
-	// 1. Transient filter sets update-supported data in no_update when up-to-date
-	$mock_transient = new stdClass();
-	$mock_transient->response = array();
-	$mock_transient->no_update = array();
-	$filtered_transient = $plugin->filter_update_plugins_transient( $mock_transient );
-
-	$has_no_update_entry = isset( $filtered_transient->no_update[ $basename ] ) && 'genioussonu-site-checkup' === $filtered_transient->no_update[ $basename ]->slug;
-
-	// 2. Background auto_update_plugin filter check
-	update_site_option( 'auto_update_plugins', array( $basename ) );
-	$item = (object) array( 'plugin' => $basename );
-	$should_update = $plugin->filter_auto_update_plugin( false, $item );
-
-	// Reset option
-	delete_site_option( 'auto_update_plugins' );
-
-	return ( $has_no_update_entry && true === $should_update );
+	// The tutorials page does not exist (404), so it must not be linked.
+	return ( $has_settings_action && $has_settings_meta && $has_docs_meta && ! $has_tutorials_meta );
 } );
 
 // TEST 38: HKDF Encryption & Decryption Roundtrip with Tamper Detection
@@ -1610,36 +1586,6 @@ run_test( "Encryption: HKDF key derivation, authenticated cipher roundtrip, and 
 	$tamper_res      = GENISICH_Encryption::decrypt( $tampered );
 
 	return ( '' === $tamper_res );
-} );
-
-// TEST 39: Hosting Panel Bridge: Detection, Host Validation & Opt-in Consent
-run_test( "Hosting Panel Bridge: SSRF host protection and strict opt-in consent gating", function () {
-	// 1. Consent gating: without optin, apply_directive fails immediately
-	update_option( 'genisich_settings', array(
-		'hosting_panel_type'    => 'plesk',
-		'hosting_panel_url'     => 'https://plesk.example.com:8443',
-		'hosting_panel_key_enc' => GENISICH_Encryption::encrypt( 'test_token' ),
-		'hosting_panel_optin'   => 0,
-	) );
-
-	$unconsented = GENISICH_Hosting_Panel_Bridge::apply_directive( 'Clickjacking', 'add_header X-Frame-Options SAMEORIGIN;' );
-	if ( false !== $unconsented['success'] || false === strpos( $unconsented['message'], 'consent' ) ) {
-		return false;
-	}
-
-	// 2. SSRF Host Protection: Private/loopback hosts blocked
-	update_option( 'genisich_settings', array(
-		'hosting_panel_type'    => 'plesk',
-		'hosting_panel_url'     => 'http://127.0.0.1:8443',
-		'hosting_panel_key_enc' => GENISICH_Encryption::encrypt( 'test_token' ),
-		'hosting_panel_optin'   => 1,
-	) );
-	$ssrf_res = GENISICH_Hosting_Panel_Bridge::apply_directive( 'Clickjacking', 'add_header X-Frame-Options SAMEORIGIN;' );
-	if ( false !== $ssrf_res['success'] || false === strpos( $ssrf_res['message'], 'SSRF' ) ) {
-		return false;
-	}
-
-	return true;
 } );
 
 // TEST 40: Tier 2 Companion Script Root Marker & Ownership Security
@@ -1982,7 +1928,7 @@ run_test( 'Diagnostic Snapshot: Compiles sanitized system state and markdown exp
 	}
 
 	// 3. Markdown format verification
-	if ( false === strpos( $snapshot['markdown'], '### GeniousSonu Site Checkup — Developer Diagnostic Snapshot' ) ) return false;
+	if ( false === strpos( $snapshot['markdown'], '### Site Checkup — Developer Diagnostic Snapshot' ) ) return false;
 	if ( false === strpos( $snapshot['markdown'], '#### WordPress Environment' ) ) return false;
 	if ( false === strpos( $snapshot['markdown'], '#### Server & Database' ) ) return false;
 
@@ -2014,10 +1960,19 @@ run_test( 'Cron Job Auditor: Detects overdue stalled cron events and duplicate h
 				'sig3' => array( 'schedule' => 'hourly', 'interval' => 3600, 'args' => array() ),
 			),
 		),
-		// 4. Duplicate hook instance 2 (same hook at different timestamp)
+		// 4. Duplicate hook instance 2 (same hook and same args, so same signature, at another timestamp)
 		( $now + 1800 ) => array(
 			'conflicting_worker_hook' => array(
-				'sig4' => array( 'schedule' => 'hourly', 'interval' => 3600, 'args' => array() ),
+				'sig3' => array( 'schedule' => 'hourly', 'interval' => 3600, 'args' => array() ),
+			),
+			// 5. Same hook with different args is NOT a duplicate (e.g. one publish_future_post per post)
+			'publish_future_post' => array(
+				'sigA' => array( 'schedule' => false, 'args' => array( 1 ) ),
+			),
+		),
+		( $now + 2400 ) => array(
+			'publish_future_post' => array(
+				'sigB' => array( 'schedule' => false, 'args' => array( 2 ) ),
 			),
 		),
 	);
@@ -2036,14 +1991,15 @@ run_test( 'Cron Job Auditor: Detects overdue stalled cron events and duplicate h
 	// Check summary
 	if ( $audit['summary']['total_jobs'] < 4 ) return false;
 	if ( $audit['summary']['overdue_count'] < 1 ) return false;
-	if ( $audit['summary']['duplicate_count'] < 2 ) return false;
+	// Exactly the two same-signature instances; the per-post publish_future_post events are not duplicates.
+	if ( 2 !== $audit['summary']['duplicate_count'] ) return false;
 
 	// Check source detection
 	$core_source = GENISICH_Cron_Auditor::resolve_hook_source( 'wp_version_check' );
 	if ( 'WordPress Core' !== $core_source['name'] ) return false;
 
 	$genisich_source = GENISICH_Cron_Auditor::resolve_hook_source( 'genisich_weekly_integrity' );
-	if ( 'GeniousSonu Site Checkup' !== $genisich_source['name'] ) return false;
+	if ( 'Site Checkup' !== $genisich_source['name'] ) return false;
 
 	return true;
 } );
@@ -2635,7 +2591,7 @@ run_test( 'Re-Auth Settings: Destructive task strictly enforces password confirm
 // ------------------------------------------------------------------
 // Test 74: Honest Statuses & Capability Guidance
 // ------------------------------------------------------------------
-run_test( 'Honest Statuses: Evaluates tasks across the 7 honest states and appends plugin capability guidance', function () {
+run_test( 'Honest Statuses: Evaluates tasks across the 7 honest states and returns plugin capability guidance', function () {
 	require_once ABSPATH . 'includes/class-task.php';
 
 	// 1. Level A with run_callback -> needs_action (auto-fix available)
@@ -2650,7 +2606,7 @@ run_test( 'Honest Statuses: Evaluates tasks across the 7 honest states and appen
 	$auto_data = $task_auto->to_array();
 	if ( 'needs_action' !== $auto_data['status'] ) return false;
 	if ( 'Needs Action (auto-fix available)' !== $auto_data['status_label'] ) return false;
-	if ( false === strpos( $auto_data['live_message'], 'What the plugin can do' ) ) return false;
+	if ( empty( $auto_data['plugin_capability'] ) ) return false;
 
 	// 2. Level B guided task -> needs_host_or_manual
 	$task_guided = new GENISICH_Task( array(
@@ -2664,7 +2620,7 @@ run_test( 'Honest Statuses: Evaluates tasks across the 7 honest states and appen
 	$guided_data = $task_guided->to_array();
 	if ( 'needs_host_or_manual' !== $guided_data['status'] ) return false;
 	if ( 'Needs Host or Manual' !== $guided_data['status_label'] ) return false;
-	if ( false === strpos( $guided_data['live_message'], 'What the plugin can do' ) ) return false;
+	if ( empty( $guided_data['plugin_capability'] ) ) return false;
 
 	// 3. Informational Level D task -> informational
 	$task_info = new GENISICH_Task( array(
@@ -2852,6 +2808,29 @@ run_test( 'CSP Report: non-string fields from the public endpoint are dropped in
 	}
 	$reports = get_transient( GENISICH_Fingerprint_Guard::CSP_TRANSIENT );
 	return is_array( $reports ) && '' === $reports[0]['document_uri'] && 'https://evil.test/x.js' === $reports[0]['blocked_uri'];
+} );
+
+run_test( 'wp-config Manager: salt rotation re-encrypts stored API keys for the new salts', function () {
+	$path  = ABSPATH . 'wp-config.php';
+	$names = array( 'AUTH_KEY', 'SECURE_AUTH_KEY', 'LOGGED_IN_KEY', 'NONCE_KEY', 'AUTH_SALT', 'SECURE_AUTH_SALT', 'LOGGED_IN_SALT', 'NONCE_SALT' );
+	$lines = array( '<?php', '// ' . str_repeat( 'filler ', 20 ) );
+	foreach ( $names as $n ) {
+		$lines[] = "define( '{$n}', 'old-{$n}' );";
+	}
+	update_option( 'genisich_settings', array( 'nvd_api_key_enc' => GENISICH_Encryption::encrypt( 'nvd-secret-1', GENISICH_Encryption::HKDF_INFO_NVD ) ) );
+	try {
+		file_put_contents( $path, implode( "\n", $lines ) . "\n" );
+		$r = GENISICH_Wp_Config_Manager::rotate_salts();
+		if ( empty( $r['success'] ) || ! preg_match( "/define\( 'AUTH_KEY', '(.*)' \);/", file_get_contents( $path ), $k ) || ! preg_match( "/define\( 'AUTH_SALT', '(.*)' \);/", file_get_contents( $path ), $sa ) ) {
+			return false;
+		}
+		$master   = stripcslashes( $k[1] ) . stripcslashes( $sa[1] );
+		$settings = get_option( 'genisich_settings' );
+		return 'nvd-secret-1' === GENISICH_Encryption::decrypt( $settings['nvd_api_key_enc'], GENISICH_Encryption::HKDF_INFO_NVD, $master );
+	} finally {
+		@unlink( $path );
+		update_option( 'genisich_settings', array() );
+	}
 } );
 
 echo "\n=======================================================\n";

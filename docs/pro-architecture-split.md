@@ -1,6 +1,6 @@
 # Architecture Reference: Free vs. Pro Division & Add-on Extensibility
 
-> **GeniousSonu Site Checkup** — Future Commercial Architecture Reference
+> **Site Checkup** — Future Commercial Architecture Reference
 > Author: **SK Sahinur Islam** (`https://www.genioussonu.me/`)
 
 ---

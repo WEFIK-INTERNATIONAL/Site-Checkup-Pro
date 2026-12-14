@@ -14,9 +14,9 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 ?>
 <div class="genisich-modal-overlay" id="genisich-modal-diagnostic" style="display: none;" role="dialog" aria-modal="true" aria-labelledby="genisich-diagnostic-modal-title">
-	<div class="genisich-modal genisich-modal-lg" style="max-width: 800px;">
+	<div class="genisich-modal genisich-modal-lg">
 		<div class="genisich-modal-header">
-			<h3 class="genisich-modal-title" id="genisich-diagnostic-modal-title" style="display: flex; align-items: center; gap: 8px;">
+			<h3 class="genisich-modal-title" id="genisich-diagnostic-modal-title">
 				<span class="dashicons dashicons-clipboard"></span>
 				<?php esc_html_e( 'System Diagnostic Snapshot', 'genioussonu-site-checkup' ); ?>
 			</h3>

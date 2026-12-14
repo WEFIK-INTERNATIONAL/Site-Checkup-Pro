@@ -67,355 +67,565 @@ class GENISICH_Rest_Controller extends WP_REST_Controller {
 	 */
 	public function register_routes() {
 		// 1. Get All Tasks + Summary
-		register_rest_route( $this->namespace, '/tasks', array(
-			'methods'             => WP_REST_Server::READABLE,
-			'callback'            => array( $this, 'get_tasks' ),
-			'permission_callback' => array( $this, 'check_permissions' ),
-		) );
-
-		// 2. Run Single Task
-		register_rest_route( $this->namespace, '/tasks/(?P<id>[a-zA-Z0-9_-]+)/run', array(
-			'methods'             => WP_REST_Server::CREATABLE,
-			'callback'            => array( $this, 'run_task' ),
-			'permission_callback' => array( $this, 'check_permissions' ),
-			'args'                => array(
-				'id'           => array( 'sanitize_callback' => 'sanitize_key', 'required' => true ),
-				'reauth_token' => array( 'sanitize_callback' => 'sanitize_text_field' ),
-			),
-		) );
-
-		// 3. Undo Single Task
-		register_rest_route( $this->namespace, '/tasks/(?P<id>[a-zA-Z0-9_-]+)/undo', array(
-			'methods'             => WP_REST_Server::CREATABLE,
-			'callback'            => array( $this, 'undo_task' ),
-			'permission_callback' => array( $this, 'check_permissions' ),
-			'args'                => array(
-				'id'           => array( 'sanitize_callback' => 'sanitize_key', 'required' => true ),
-				'reauth_token' => array( 'sanitize_callback' => 'sanitize_text_field' ),
-			),
-		) );
-
-		// 3b. Verify Single Task (Standing "Check Now" Action)
-		register_rest_route( $this->namespace, '/tasks/(?P<id>[a-zA-Z0-9_-]+)/verify', array(
-			'methods'             => WP_REST_Server::CREATABLE,
-			'callback'            => array( $this, 'verify_task' ),
-			'permission_callback' => array( $this, 'check_permissions' ),
-			'args'                => array(
-				'id' => array( 'sanitize_callback' => 'sanitize_key', 'required' => true ),
-			),
-		) );
-
-		// 3c. Diagnostic Probe for Fresh Runtime Evaluation
-		register_rest_route( $this->namespace, '/diagnostic-probe', array(
-			'methods'             => WP_REST_Server::READABLE,
-			'callback'            => array( $this, 'get_diagnostic_probe' ),
-			'permission_callback' => array( $this, 'check_probe_permissions' ),
-		) );
-
-		// 4. Get Diff Preview for Task
-		register_rest_route( $this->namespace, '/tasks/(?P<id>[a-zA-Z0-9_-]+)/diff', array(
-			'methods'             => WP_REST_Server::READABLE,
-			'callback'            => array( $this, 'get_diff' ),
-			'permission_callback' => array( $this, 'check_permissions' ),
-			'args'                => array(
-				'id' => array( 'sanitize_callback' => 'sanitize_key', 'required' => true ),
-			),
-		) );
-
-		// 5. Update Task Status / Notes / Reminder (Level C only)
-		register_rest_route( $this->namespace, '/tasks/(?P<id>[a-zA-Z0-9_-]+)/status', array(
-			'methods'             => WP_REST_Server::CREATABLE,
-			'callback'            => array( $this, 'update_task_status' ),
-			'permission_callback' => array( $this, 'check_permissions' ),
-			'args'                => array(
-				'id'               => array( 'sanitize_callback' => 'sanitize_key', 'required' => true ),
-				'status'           => array( 'sanitize_callback' => 'sanitize_key' ),
-				'note'             => array( 'sanitize_callback' => 'sanitize_textarea_field' ),
-				'next_reminder_at' => array( 'sanitize_callback' => 'sanitize_text_field' ),
-			),
-		) );
-
-		// 6. Confirm Manual Backup
-		register_rest_route( $this->namespace, '/tasks/confirm-backup', array(
-			'methods'             => WP_REST_Server::CREATABLE,
-			'callback'            => array( $this, 'confirm_backup' ),
-			'permission_callback' => array( $this, 'check_permissions' ),
-		) );
-
-		// 7. Update Baseline Snapshot
-		register_rest_route( $this->namespace, '/tasks/update-baseline', array(
-			'methods'             => WP_REST_Server::CREATABLE,
-			'callback'            => array( $this, 'update_baseline' ),
-			'permission_callback' => array( $this, 'check_permissions' ),
-		) );
-
-		// 8. Change Login Slug
-		register_rest_route( $this->namespace, '/tasks/set-login-slug', array(
-			'methods'             => WP_REST_Server::CREATABLE,
-			'callback'            => array( $this, 'set_login_slug' ),
-			'permission_callback' => array( $this, 'check_permissions' ),
-			'args'                => array(
-				'slug'    => array( 'sanitize_callback' => 'sanitize_title', 'required' => true ),
-				'confirm' => array( 'sanitize_callback' => 'sanitize_text_field', 'required' => true ),
-			),
-		) );
-
-		// 9. Quarantine & Delete Unwanted Plugin with Zip Backup
-		register_rest_route( $this->namespace, '/tasks/delete-plugin', array(
-			'methods'             => WP_REST_Server::CREATABLE,
-			'callback'            => array( $this, 'delete_plugin' ),
-			'permission_callback' => array( $this, 'check_permissions' ),
-			'args'                => array(
-				'slug'        => array( 'sanitize_callback' => 'sanitize_file_name', 'required' => true ),
-				'plugin_path' => array( 'sanitize_callback' => 'sanitize_text_field', 'required' => false ),
-			),
-		) );
-
-		// 10. Restore Plugin from Zip Backup
-		register_rest_route( $this->namespace, '/tasks/restore-plugin', array(
-			'methods'             => WP_REST_Server::CREATABLE,
-			'callback'            => array( $this, 'restore_plugin' ),
-			'permission_callback' => array( $this, 'check_permissions' ),
-			'args'                => array(
-				'slug' => array( 'sanitize_callback' => 'sanitize_file_name', 'required' => true ),
-			),
-		) );
-
-		// 10. Get Audit Log
-		register_rest_route( $this->namespace, '/audit-log', array(
-			'methods'             => WP_REST_Server::READABLE,
-			'callback'            => array( $this, 'get_audit_log' ),
-			'permission_callback' => array( $this, 'check_permissions' ),
-			'args'                => array(
-				'limit'  => array( 'sanitize_callback' => 'absint', 'default' => 50 ),
-				'offset' => array( 'sanitize_callback' => 'absint', 'default' => 0 ),
-			),
-		) );
-
-		// 11. Get Report Data
-		register_rest_route( $this->namespace, '/report', array(
-			'methods'             => WP_REST_Server::READABLE,
-			'callback'            => array( $this, 'get_report' ),
-			'permission_callback' => array( $this, 'check_permissions' ),
-		) );
-
-		// 12. Session Re-Authentication Endpoint
-		register_rest_route( $this->namespace, '/reauth', array(
-			'methods'             => WP_REST_Server::CREATABLE,
-			'callback'            => array( $this, 'reauth' ),
-			'permission_callback' => array( $this, 'check_permissions' ),
-			'args'                => array(
-				'password' => array( 'required' => true, 'type' => 'string' ),
-			),
-		) );
-
-		// 13. Active Sessions List
-		register_rest_route( $this->namespace, '/sessions', array(
-			'methods'             => WP_REST_Server::READABLE,
-			'callback'            => array( $this, 'get_sessions' ),
-			'permission_callback' => array( $this, 'check_permissions' ),
-			'args'                => array(
-				'user_id' => array( 'sanitize_callback' => 'absint' ),
-			),
-		) );
-
-		// 14. Destroy Specific Session
-		register_rest_route( $this->namespace, '/sessions/destroy', array(
-			'methods'             => WP_REST_Server::CREATABLE,
-			'callback'            => array( $this, 'destroy_session' ),
-			'permission_callback' => array( $this, 'check_permissions' ),
-			'args'                => array(
-				'verifier' => array( 'required' => true, 'sanitize_callback' => 'sanitize_text_field' ),
-				'user_id'  => array( 'sanitize_callback' => 'absint' ),
-			),
-		) );
-
-		// 15. Destroy All Other Sessions
-		register_rest_route( $this->namespace, '/sessions/destroy-others', array(
-			'methods'             => WP_REST_Server::CREATABLE,
-			'callback'            => array( $this, 'destroy_other_sessions' ),
-			'permission_callback' => array( $this, 'check_permissions' ),
-			'args'                => array(
-				'user_id' => array( 'sanitize_callback' => 'absint' ),
-			),
-		) );
-
-		// 16. Application Passwords List
-		register_rest_route( $this->namespace, '/app-passwords', array(
-			'methods'             => WP_REST_Server::READABLE,
-			'callback'            => array( $this, 'get_app_passwords' ),
-			'permission_callback' => array( $this, 'check_permissions' ),
-		) );
-
-		// 17. Revoke Application Password
-		register_rest_route( $this->namespace, '/app-passwords/revoke', array(
-			'methods'             => WP_REST_Server::CREATABLE,
-			'callback'            => array( $this, 'revoke_app_password' ),
-			'permission_callback' => array( $this, 'check_permissions' ),
-			'args'                => array(
-				'uuid'         => array( 'required' => true, 'sanitize_callback' => 'sanitize_text_field' ),
-				'user_id'      => array( 'required' => true, 'sanitize_callback' => 'absint' ),
-				'reauth_token' => array( 'sanitize_callback' => 'sanitize_text_field' ),
-			),
-		) );
-
-		// 18. Public CSP Violation Report Collector (Rate-Limited, Size-Capped)
-		register_rest_route( $this->namespace, '/csp-report', array(
-			'methods'             => WP_REST_Server::CREATABLE,
-			'callback'            => array( $this, 'receive_csp_report' ),
-			'permission_callback' => '__return_true',
-		) );
-
-		// 19. Get CSP Violation Reports
-		register_rest_route( $this->namespace, '/csp-reports', array(
-			'methods'             => WP_REST_Server::READABLE,
-			'callback'            => array( $this, 'get_csp_reports' ),
-			'permission_callback' => array( $this, 'check_permissions' ),
-		) );
-
-		// 20. Dismiss Notice from Notice Inbox
-		register_rest_route( $this->namespace, '/notices/dismiss', array(
-			'methods'             => WP_REST_Server::CREATABLE,
-			'callback'            => array( $this, 'dismiss_notice' ),
-			'permission_callback' => array( $this, 'check_permissions' ),
-			'args'                => array(
-				'hash' => array( 'required' => true, 'sanitize_callback' => 'sanitize_text_field' ),
-			),
-		) );
-
-		// 21. Reset Dismissed Notices
-		register_rest_route( $this->namespace, '/notices/reset', array(
-			'methods'             => WP_REST_Server::CREATABLE,
-			'callback'            => array( $this, 'reset_notices' ),
-			'permission_callback' => array( $this, 'check_permissions' ),
-		) );
-
-		// 22. Get Core & Uploads Integrity Status
-		register_rest_route( $this->namespace, '/integrity/status', array(
-			'methods'             => WP_REST_Server::READABLE,
-			'callback'            => array( $this, 'get_integrity_status' ),
-			'permission_callback' => array( $this, 'check_permissions' ),
-		) );
-
-		// 23. Run Full Integrity Scan
-		register_rest_route( $this->namespace, '/integrity/scan', array(
-			'methods'             => WP_REST_Server::CREATABLE,
-			'callback'            => array( $this, 'run_integrity_scan' ),
-			'permission_callback' => array( $this, 'check_permissions' ),
-		) );
-
-		// 24. Scoped Plugin Settings (Strict Key Allowlist)
-		register_rest_route( $this->namespace, '/settings', array(
+		register_rest_route(
+			$this->namespace,
+			'/tasks',
 			array(
 				'methods'             => WP_REST_Server::READABLE,
-				'callback'            => array( $this, 'get_settings' ),
+				'callback'            => array( $this, 'get_tasks' ),
 				'permission_callback' => array( $this, 'check_permissions' ),
-			),
+			)
+		);
+
+		// 2. Run Single Task
+		register_rest_route(
+			$this->namespace,
+			'/tasks/(?P<id>[a-zA-Z0-9_-]+)/run',
 			array(
 				'methods'             => WP_REST_Server::CREATABLE,
-				'callback'            => array( $this, 'save_settings' ),
+				'callback'            => array( $this, 'run_task' ),
 				'permission_callback' => array( $this, 'check_permissions' ),
-			),
-		) );
+				'args'                => array(
+					'id'           => array(
+						'sanitize_callback' => 'sanitize_key',
+						'required'          => true,
+					),
+					'reauth_token' => array( 'sanitize_callback' => 'sanitize_text_field' ),
+				),
+			)
+		);
+
+		// 3. Undo Single Task
+		register_rest_route(
+			$this->namespace,
+			'/tasks/(?P<id>[a-zA-Z0-9_-]+)/undo',
+			array(
+				'methods'             => WP_REST_Server::CREATABLE,
+				'callback'            => array( $this, 'undo_task' ),
+				'permission_callback' => array( $this, 'check_permissions' ),
+				'args'                => array(
+					'id'           => array(
+						'sanitize_callback' => 'sanitize_key',
+						'required'          => true,
+					),
+					'reauth_token' => array( 'sanitize_callback' => 'sanitize_text_field' ),
+				),
+			)
+		);
+
+		// 3b. Verify Single Task (Standing "Check Now" Action)
+		register_rest_route(
+			$this->namespace,
+			'/tasks/(?P<id>[a-zA-Z0-9_-]+)/verify',
+			array(
+				'methods'             => WP_REST_Server::CREATABLE,
+				'callback'            => array( $this, 'verify_task' ),
+				'permission_callback' => array( $this, 'check_permissions' ),
+				'args'                => array(
+					'id' => array(
+						'sanitize_callback' => 'sanitize_key',
+						'required'          => true,
+					),
+				),
+			)
+		);
+
+		// 3c. Diagnostic Probe for Fresh Runtime Evaluation
+		register_rest_route(
+			$this->namespace,
+			'/diagnostic-probe',
+			array(
+				'methods'             => WP_REST_Server::READABLE,
+				'callback'            => array( $this, 'get_diagnostic_probe' ),
+				'permission_callback' => array( $this, 'check_probe_permissions' ),
+			)
+		);
+
+		// 4. Get Diff Preview for Task
+		register_rest_route(
+			$this->namespace,
+			'/tasks/(?P<id>[a-zA-Z0-9_-]+)/diff',
+			array(
+				'methods'             => WP_REST_Server::READABLE,
+				'callback'            => array( $this, 'get_diff' ),
+				'permission_callback' => array( $this, 'check_permissions' ),
+				'args'                => array(
+					'id' => array(
+						'sanitize_callback' => 'sanitize_key',
+						'required'          => true,
+					),
+				),
+			)
+		);
+
+		// 5. Update Task Status / Notes / Reminder (Level C only)
+		register_rest_route(
+			$this->namespace,
+			'/tasks/(?P<id>[a-zA-Z0-9_-]+)/status',
+			array(
+				'methods'             => WP_REST_Server::CREATABLE,
+				'callback'            => array( $this, 'update_task_status' ),
+				'permission_callback' => array( $this, 'check_permissions' ),
+				'args'                => array(
+					'id'               => array(
+						'sanitize_callback' => 'sanitize_key',
+						'required'          => true,
+					),
+					'status'           => array( 'sanitize_callback' => 'sanitize_key' ),
+					'note'             => array( 'sanitize_callback' => 'sanitize_textarea_field' ),
+					'next_reminder_at' => array( 'sanitize_callback' => 'sanitize_text_field' ),
+				),
+			)
+		);
+
+		// 6. Confirm Manual Backup
+		register_rest_route(
+			$this->namespace,
+			'/tasks/confirm-backup',
+			array(
+				'methods'             => WP_REST_Server::CREATABLE,
+				'callback'            => array( $this, 'confirm_backup' ),
+				'permission_callback' => array( $this, 'check_permissions' ),
+			)
+		);
+
+		// 7. Update Baseline Snapshot
+		register_rest_route(
+			$this->namespace,
+			'/tasks/update-baseline',
+			array(
+				'methods'             => WP_REST_Server::CREATABLE,
+				'callback'            => array( $this, 'update_baseline' ),
+				'permission_callback' => array( $this, 'check_permissions' ),
+			)
+		);
+
+		// 8. Change Login Slug
+		register_rest_route(
+			$this->namespace,
+			'/tasks/set-login-slug',
+			array(
+				'methods'             => WP_REST_Server::CREATABLE,
+				'callback'            => array( $this, 'set_login_slug' ),
+				'permission_callback' => array( $this, 'check_permissions' ),
+				'args'                => array(
+					'slug'    => array(
+						'sanitize_callback' => 'sanitize_title',
+						'required'          => true,
+					),
+					'confirm' => array(
+						'sanitize_callback' => 'sanitize_text_field',
+						'required'          => true,
+					),
+				),
+			)
+		);
+
+		// 9. Quarantine & Delete Unwanted Plugin with Zip Backup
+		register_rest_route(
+			$this->namespace,
+			'/tasks/delete-plugin',
+			array(
+				'methods'             => WP_REST_Server::CREATABLE,
+				'callback'            => array( $this, 'delete_plugin' ),
+				'permission_callback' => array( $this, 'check_permissions' ),
+				'args'                => array(
+					'slug'        => array(
+						'sanitize_callback' => 'sanitize_file_name',
+						'required'          => true,
+					),
+					'plugin_path' => array(
+						'sanitize_callback' => 'sanitize_text_field',
+						'required'          => false,
+					),
+				),
+			)
+		);
+
+		// 10. Restore Plugin from Zip Backup
+		register_rest_route(
+			$this->namespace,
+			'/tasks/restore-plugin',
+			array(
+				'methods'             => WP_REST_Server::CREATABLE,
+				'callback'            => array( $this, 'restore_plugin' ),
+				'permission_callback' => array( $this, 'check_permissions' ),
+				'args'                => array(
+					'slug' => array(
+						'sanitize_callback' => 'sanitize_file_name',
+						'required'          => true,
+					),
+				),
+			)
+		);
+
+		// 10. Get Audit Log
+		register_rest_route(
+			$this->namespace,
+			'/audit-log',
+			array(
+				'methods'             => WP_REST_Server::READABLE,
+				'callback'            => array( $this, 'get_audit_log' ),
+				'permission_callback' => array( $this, 'check_permissions' ),
+				'args'                => array(
+					'limit'  => array(
+						'sanitize_callback' => 'absint',
+						'default'           => 50,
+					),
+					'offset' => array(
+						'sanitize_callback' => 'absint',
+						'default'           => 0,
+					),
+				),
+			)
+		);
+
+		// 11. Get Report Data
+		register_rest_route(
+			$this->namespace,
+			'/report',
+			array(
+				'methods'             => WP_REST_Server::READABLE,
+				'callback'            => array( $this, 'get_report' ),
+				'permission_callback' => array( $this, 'check_permissions' ),
+			)
+		);
+
+		// 12. Session Re-Authentication Endpoint
+		register_rest_route(
+			$this->namespace,
+			'/reauth',
+			array(
+				'methods'             => WP_REST_Server::CREATABLE,
+				'callback'            => array( $this, 'reauth' ),
+				'permission_callback' => array( $this, 'check_permissions' ),
+				'args'                => array(
+					'password' => array(
+						'required' => true,
+						'type'     => 'string',
+					),
+				),
+			)
+		);
+
+		// 13. Active Sessions List
+		register_rest_route(
+			$this->namespace,
+			'/sessions',
+			array(
+				'methods'             => WP_REST_Server::READABLE,
+				'callback'            => array( $this, 'get_sessions' ),
+				'permission_callback' => array( $this, 'check_permissions' ),
+				'args'                => array(
+					'user_id' => array( 'sanitize_callback' => 'absint' ),
+				),
+			)
+		);
+
+		// 14. Destroy Specific Session
+		register_rest_route(
+			$this->namespace,
+			'/sessions/destroy',
+			array(
+				'methods'             => WP_REST_Server::CREATABLE,
+				'callback'            => array( $this, 'destroy_session' ),
+				'permission_callback' => array( $this, 'check_permissions' ),
+				'args'                => array(
+					'verifier' => array(
+						'required'          => true,
+						'sanitize_callback' => 'sanitize_text_field',
+					),
+					'user_id'  => array( 'sanitize_callback' => 'absint' ),
+				),
+			)
+		);
+
+		// 15. Destroy All Other Sessions
+		register_rest_route(
+			$this->namespace,
+			'/sessions/destroy-others',
+			array(
+				'methods'             => WP_REST_Server::CREATABLE,
+				'callback'            => array( $this, 'destroy_other_sessions' ),
+				'permission_callback' => array( $this, 'check_permissions' ),
+				'args'                => array(
+					'user_id' => array( 'sanitize_callback' => 'absint' ),
+				),
+			)
+		);
+
+		// 16. Application Passwords List
+		register_rest_route(
+			$this->namespace,
+			'/app-passwords',
+			array(
+				'methods'             => WP_REST_Server::READABLE,
+				'callback'            => array( $this, 'get_app_passwords' ),
+				'permission_callback' => array( $this, 'check_permissions' ),
+			)
+		);
+
+		// 17. Revoke Application Password
+		register_rest_route(
+			$this->namespace,
+			'/app-passwords/revoke',
+			array(
+				'methods'             => WP_REST_Server::CREATABLE,
+				'callback'            => array( $this, 'revoke_app_password' ),
+				'permission_callback' => array( $this, 'check_permissions' ),
+				'args'                => array(
+					'uuid'         => array(
+						'required'          => true,
+						'sanitize_callback' => 'sanitize_text_field',
+					),
+					'user_id'      => array(
+						'required'          => true,
+						'sanitize_callback' => 'absint',
+					),
+					'reauth_token' => array( 'sanitize_callback' => 'sanitize_text_field' ),
+				),
+			)
+		);
+
+		// 18. Public CSP Violation Report Collector (Rate-Limited, Size-Capped)
+		register_rest_route(
+			$this->namespace,
+			'/csp-report',
+			array(
+				'methods'             => WP_REST_Server::CREATABLE,
+				'callback'            => array( $this, 'receive_csp_report' ),
+				'permission_callback' => '__return_true',
+			)
+		);
+
+		// 19. Get CSP Violation Reports
+		register_rest_route(
+			$this->namespace,
+			'/csp-reports',
+			array(
+				'methods'             => WP_REST_Server::READABLE,
+				'callback'            => array( $this, 'get_csp_reports' ),
+				'permission_callback' => array( $this, 'check_permissions' ),
+			)
+		);
+
+		// 20. Dismiss Notice from Notice Inbox
+		register_rest_route(
+			$this->namespace,
+			'/notices/dismiss',
+			array(
+				'methods'             => WP_REST_Server::CREATABLE,
+				'callback'            => array( $this, 'dismiss_notice' ),
+				'permission_callback' => array( $this, 'check_permissions' ),
+				'args'                => array(
+					'hash' => array(
+						'required'          => true,
+						'sanitize_callback' => 'sanitize_text_field',
+					),
+				),
+			)
+		);
+
+		// 21. Reset Dismissed Notices
+		register_rest_route(
+			$this->namespace,
+			'/notices/reset',
+			array(
+				'methods'             => WP_REST_Server::CREATABLE,
+				'callback'            => array( $this, 'reset_notices' ),
+				'permission_callback' => array( $this, 'check_permissions' ),
+			)
+		);
+
+		// 22. Get Core & Uploads Integrity Status
+		register_rest_route(
+			$this->namespace,
+			'/integrity/status',
+			array(
+				'methods'             => WP_REST_Server::READABLE,
+				'callback'            => array( $this, 'get_integrity_status' ),
+				'permission_callback' => array( $this, 'check_permissions' ),
+			)
+		);
+
+		// 23. Run Full Integrity Scan
+		register_rest_route(
+			$this->namespace,
+			'/integrity/scan',
+			array(
+				'methods'             => WP_REST_Server::CREATABLE,
+				'callback'            => array( $this, 'run_integrity_scan' ),
+				'permission_callback' => array( $this, 'check_permissions' ),
+			)
+		);
+
+		// 24. Scoped Plugin Settings (Strict Key Allowlist)
+		register_rest_route(
+			$this->namespace,
+			'/settings',
+			array(
+				array(
+					'methods'             => WP_REST_Server::READABLE,
+					'callback'            => array( $this, 'get_settings' ),
+					'permission_callback' => array( $this, 'check_permissions' ),
+				),
+				array(
+					'methods'             => WP_REST_Server::CREATABLE,
+					'callback'            => array( $this, 'save_settings' ),
+					'permission_callback' => array( $this, 'check_permissions' ),
+				),
+			)
+		);
 
 		// 25. Vulnerability Intelligence Scan
-		register_rest_route( $this->namespace, '/vulnerabilities', array(
-			'methods'             => WP_REST_Server::READABLE,
-			'callback'            => array( $this, 'get_vulnerabilities' ),
-			'permission_callback' => array( $this, 'check_permissions' ),
-		) );
+		register_rest_route(
+			$this->namespace,
+			'/vulnerabilities',
+			array(
+				'methods'             => WP_REST_Server::READABLE,
+				'callback'            => array( $this, 'get_vulnerabilities' ),
+				'permission_callback' => array( $this, 'check_permissions' ),
+			)
+		);
 
-		register_rest_route( $this->namespace, '/vulnerabilities/scan', array(
-			'methods'             => WP_REST_Server::CREATABLE,
-			'callback'            => array( $this, 'scan_vulnerabilities' ),
-			'permission_callback' => array( $this, 'check_permissions' ),
-		) );
+		register_rest_route(
+			$this->namespace,
+			'/vulnerabilities/scan',
+			array(
+				'methods'             => WP_REST_Server::CREATABLE,
+				'callback'            => array( $this, 'scan_vulnerabilities' ),
+				'permission_callback' => array( $this, 'check_permissions' ),
+			)
+		);
 
-		register_rest_route( $this->namespace, '/vulnerabilities/verify-fix', array(
-			'methods'             => WP_REST_Server::CREATABLE,
-			'callback'            => array( $this, 'verify_vulnerability_fix' ),
-			'permission_callback' => array( $this, 'check_permissions' ),
-			'args'                => array(
-				'slug' => array(
-					'required'          => true,
-					'type'              => 'string',
-					'sanitize_callback' => 'sanitize_key',
+		register_rest_route(
+			$this->namespace,
+			'/vulnerabilities/verify-fix',
+			array(
+				'methods'             => WP_REST_Server::CREATABLE,
+				'callback'            => array( $this, 'verify_vulnerability_fix' ),
+				'permission_callback' => array( $this, 'check_permissions' ),
+				'args'                => array(
+					'slug' => array(
+						'required'          => true,
+						'type'              => 'string',
+						'sanitize_callback' => 'sanitize_key',
+					),
+					'type' => array(
+						'required'          => false,
+						'type'              => 'string',
+						'default'           => 'plugin',
+						'sanitize_callback' => 'sanitize_key',
+					),
 				),
-				'type' => array(
-					'required'          => false,
-					'type'              => 'string',
-					'default'           => 'plugin',
-					'sanitize_callback' => 'sanitize_key',
-				),
-			),
-		) );
+			)
+		);
 
 		// 26. Generate RFC 9116 security.txt
-		register_rest_route( $this->namespace, '/security-txt/generate', array(
-			'methods'             => WP_REST_Server::CREATABLE,
-			'callback'            => array( $this, 'generate_security_txt' ),
-			'permission_callback' => array( $this, 'check_permissions' ),
-		) );
+		register_rest_route(
+			$this->namespace,
+			'/security-txt/generate',
+			array(
+				'methods'             => WP_REST_Server::CREATABLE,
+				'callback'            => array( $this, 'generate_security_txt' ),
+				'permission_callback' => array( $this, 'check_permissions' ),
+			)
+		);
 
 		// 27. Dismiss Review Prompt
-		register_rest_route( $this->namespace, '/review-prompt/dismiss', array(
-			'methods'             => WP_REST_Server::CREATABLE,
-			'callback'            => array( $this, 'dismiss_review_prompt' ),
-			'permission_callback' => array( $this, 'check_permissions' ),
-		) );
+		register_rest_route(
+			$this->namespace,
+			'/review-prompt/dismiss',
+			array(
+				'methods'             => WP_REST_Server::CREATABLE,
+				'callback'            => array( $this, 'dismiss_review_prompt' ),
+				'permission_callback' => array( $this, 'check_permissions' ),
+			)
+		);
 
 		// 28. REST API Security Auditor
-		register_rest_route( $this->namespace, '/developer/rest-audit', array(
-			'methods'             => WP_REST_Server::READABLE,
-			'callback'            => array( $this, 'get_rest_audit' ),
-			'permission_callback' => array( $this, 'check_permissions' ),
-		) );
+		register_rest_route(
+			$this->namespace,
+			'/developer/rest-audit',
+			array(
+				'methods'             => WP_REST_Server::READABLE,
+				'callback'            => array( $this, 'get_rest_audit' ),
+				'permission_callback' => array( $this, 'check_permissions' ),
+			)
+		);
 
 		// 29. Developer Diagnostic Snapshot
-		register_rest_route( $this->namespace, '/developer/diagnostic-snapshot', array(
-			'methods'             => WP_REST_Server::READABLE,
-			'callback'            => array( $this, 'get_diagnostic_snapshot' ),
-			'permission_callback' => array( $this, 'check_permissions' ),
-		) );
+		register_rest_route(
+			$this->namespace,
+			'/developer/diagnostic-snapshot',
+			array(
+				'methods'             => WP_REST_Server::READABLE,
+				'callback'            => array( $this, 'get_diagnostic_snapshot' ),
+				'permission_callback' => array( $this, 'check_permissions' ),
+			)
+		);
 
 		// 30. WP-Cron Scheduled Events Audit
-		register_rest_route( $this->namespace, '/developer/cron-audit', array(
-			'methods'             => WP_REST_Server::READABLE,
-			'callback'            => array( $this, 'get_cron_audit' ),
-			'permission_callback' => array( $this, 'check_permissions' ),
-		) );
+		register_rest_route(
+			$this->namespace,
+			'/developer/cron-audit',
+			array(
+				'methods'             => WP_REST_Server::READABLE,
+				'callback'            => array( $this, 'get_cron_audit' ),
+				'permission_callback' => array( $this, 'check_permissions' ),
+			)
+		);
 
 		// 31. Database Health Scanner
-		register_rest_route( $this->namespace, '/developer/db-health', array(
-			'methods'             => WP_REST_Server::READABLE,
-			'callback'            => array( $this, 'get_db_health' ),
-			'permission_callback' => array( $this, 'check_permissions' ),
-		) );
+		register_rest_route(
+			$this->namespace,
+			'/developer/db-health',
+			array(
+				'methods'             => WP_REST_Server::READABLE,
+				'callback'            => array( $this, 'get_db_health' ),
+				'permission_callback' => array( $this, 'check_permissions' ),
+			)
+		);
 
 		// 32. Database Health Protected Cleanup (Level B)
-		register_rest_route( $this->namespace, '/developer/db-health/clean', array(
-			'methods'             => WP_REST_Server::CREATABLE,
-			'callback'            => array( $this, 'clean_db_health' ),
-			'permission_callback' => array( $this, 'check_permissions' ),
-			'args'                => array(
-				'type'         => array( 'sanitize_callback' => 'sanitize_key', 'default' => 'all' ),
-				'reauth_token' => array( 'sanitize_callback' => 'sanitize_text_field' ),
-			),
-		) );
+		register_rest_route(
+			$this->namespace,
+			'/developer/db-health/clean',
+			array(
+				'methods'             => WP_REST_Server::CREATABLE,
+				'callback'            => array( $this, 'clean_db_health' ),
+				'permission_callback' => array( $this, 'check_permissions' ),
+				'args'                => array(
+					'type'         => array(
+						'sanitize_callback' => 'sanitize_key',
+						'default'           => 'all',
+					),
+					'reauth_token' => array( 'sanitize_callback' => 'sanitize_text_field' ),
+				),
+			)
+		);
 
 		// 33. Migration Readiness Check
-		register_rest_route( $this->namespace, '/developer/migration-readiness', array(
-			'methods'             => WP_REST_Server::READABLE,
-			'callback'            => array( $this, 'get_migration_readiness' ),
-			'permission_callback' => array( $this, 'check_permissions' ),
-		) );
+		register_rest_route(
+			$this->namespace,
+			'/developer/migration-readiness',
+			array(
+				'methods'             => WP_REST_Server::READABLE,
+				'callback'            => array( $this, 'get_migration_readiness' ),
+				'permission_callback' => array( $this, 'check_permissions' ),
+			)
+		);
 
 		// 34. Weekly Changelog Digest
-		register_rest_route( $this->namespace, '/developer/changelog-digest', array(
-			'methods'             => WP_REST_Server::READABLE,
-			'callback'            => array( $this, 'get_changelog_digest' ),
-			'permission_callback' => array( $this, 'check_permissions' ),
-		) );
+		register_rest_route(
+			$this->namespace,
+			'/developer/changelog-digest',
+			array(
+				'methods'             => WP_REST_Server::READABLE,
+				'callback'            => array( $this, 'get_changelog_digest' ),
+				'permission_callback' => array( $this, 'check_permissions' ),
+			)
+		);
 	}
 
 	/**
@@ -427,7 +637,7 @@ class GENISICH_Rest_Controller extends WP_REST_Controller {
 		if ( ! current_user_can( 'manage_options' ) ) {
 			return new WP_Error(
 				'rest_forbidden',
-				__( 'You do not have administrative permissions to access GeniousSonu Site Checkup.', 'genioussonu-site-checkup' ),
+				__( 'You do not have administrative permissions to access Site Checkup.', 'genioussonu-site-checkup' ),
 				array( 'status' => rest_authorization_required_code() )
 			);
 		}
@@ -473,7 +683,7 @@ class GENISICH_Rest_Controller extends WP_REST_Controller {
 		if ( false !== $status_table ) {
 			$status_table = esc_sql( $status_table );
 		}
-		$db_rows      = array();
+		$db_rows = array();
 		if ( false !== $status_table && isset( $wpdb ) && is_object( $wpdb ) && method_exists( $wpdb, 'get_results' ) ) {
 			$output_type = defined( 'OBJECT_K' ) ? OBJECT_K : 'OBJECT_K';
 			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, PluginCheck.Security.DirectDB.UnescapedDBParameter, WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Identifier is allowlisted and escaped; query has no runtime values.
@@ -493,14 +703,14 @@ class GENISICH_Rest_Controller extends WP_REST_Controller {
 				continue;
 			}
 
-			$total_count++;
+			++$total_count;
 			$db_record = isset( $db_rows[ $id ] ) ? $db_rows[ $id ] : null;
 			try {
 				$task_data = $task->to_array( $db_record );
 			} catch ( \Throwable $e ) {
 				if ( defined( 'WP_DEBUG' ) && WP_DEBUG ) {
 					// phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_error_log -- This call is reachable only when WP_DEBUG is enabled.
-					error_log( sprintf( '[GeniousSonu Site Checkup] Error serializing task "%s": %s in %s:%d', $task->id, $e->getMessage(), $e->getFile(), $e->getLine() ) );
+					error_log( sprintf( '[Site Checkup] Error serializing task "%s": %s in %s:%d', $task->id, $e->getMessage(), $e->getFile(), $e->getLine() ) );
 				}
 				$task_data = array(
 					'id'               => $task->id,
@@ -522,7 +732,7 @@ class GENISICH_Rest_Controller extends WP_REST_Controller {
 			$serialized_tasks[] = $task_data;
 
 			if ( 'done' === $task_data['status'] ) {
-				$done_count++;
+				++$done_count;
 			}
 
 			// Collect IDs for client-driven "Run All Safe" batch
@@ -537,7 +747,7 @@ class GENISICH_Rest_Controller extends WP_REST_Controller {
 
 		return array(
 			'tasks'             => $serialized_tasks,
-			'sections'          => GENISICH_Task_Registry::$sections,
+			'sections'          => GENISICH_Task_Registry::get_sections(),
 			'safe_instant_ids'  => $safe_instant_ids,
 			'total_count'       => $total_count,
 			'done_count'        => $done_count,
@@ -581,8 +791,8 @@ class GENISICH_Rest_Controller extends WP_REST_Controller {
 			}
 		}
 
-		$task_id       = $request->get_param( 'id' );
-		$reauth_token  = $request->get_header( 'X-GENISICH-Reauth' );
+		$task_id      = $request->get_param( 'id' );
+		$reauth_token = $request->get_header( 'X-GENISICH-Reauth' );
 		if ( ! $reauth_token ) {
 			$reauth_token = $request->get_param( 'reauth_token' );
 		}
@@ -637,7 +847,11 @@ class GENISICH_Rest_Controller extends WP_REST_Controller {
 
 		$verification = class_exists( 'GENISICH_HTTP_Verifier' )
 			? GENISICH_HTTP_Verifier::verify_task( $task_id, true )
-			: array( 'verified' => false, 'status' => 'pending', 'message' => '' );
+			: array(
+				'verified' => false,
+				'status'   => 'pending',
+				'message'  => '',
+			);
 
 		$new_status = ! empty( $verification['verified'] ) ? 'done' : ( ! empty( $verification['status'] ) ? $verification['status'] : 'applied_unverified' );
 
@@ -651,14 +865,16 @@ class GENISICH_Rest_Controller extends WP_REST_Controller {
 			array( 'verification' => $verification )
 		);
 
-		return rest_ensure_response( array(
-			'success'      => ! empty( $verification['verified'] ),
-			'task_id'      => $task_id,
-			'status'       => $new_status,
-			'message'      => ! empty( $verification['message'] ) ? $verification['message'] : '',
-			'live_message' => ! empty( $verification['message'] ) ? $verification['message'] : '',
-			'verified'     => ! empty( $verification['verified'] ),
-		) );
+		return rest_ensure_response(
+			array(
+				'success'      => ! empty( $verification['verified'] ),
+				'task_id'      => $task_id,
+				'status'       => $new_status,
+				'message'      => ! empty( $verification['message'] ) ? $verification['message'] : '',
+				'live_message' => ! empty( $verification['message'] ) ? $verification['message'] : '',
+				'verified'     => ! empty( $verification['verified'] ),
+			)
+		);
 	}
 
 	/**
@@ -688,15 +904,17 @@ class GENISICH_Rest_Controller extends WP_REST_Controller {
 	 * @return WP_REST_Response
 	 */
 	public function get_diagnostic_probe( $request ) {
-		return rest_ensure_response( array(
-			'success'   => true,
-			'constants' => array(
-				'DISALLOW_FILE_EDIT' => defined( 'DISALLOW_FILE_EDIT' ) && DISALLOW_FILE_EDIT,
-				'WP_DEBUG_DISPLAY'   => defined( 'WP_DEBUG_DISPLAY' ) && ! WP_DEBUG_DISPLAY,
-			),
-			'login_slug' => get_option( 'genisich_login_slug', '' ),
-			'timestamp'  => time(),
-		) );
+		return rest_ensure_response(
+			array(
+				'success'    => true,
+				'constants'  => array(
+					'DISALLOW_FILE_EDIT' => defined( 'DISALLOW_FILE_EDIT' ) && DISALLOW_FILE_EDIT,
+					'WP_DEBUG_DISPLAY'   => defined( 'WP_DEBUG_DISPLAY' ) ? (bool) WP_DEBUG_DISPLAY : null,
+				),
+				'login_slug' => get_option( 'genisich_login_slug', '' ),
+				'timestamp'  => time(),
+			)
+		);
 	}
 
 	/**
@@ -715,10 +933,12 @@ class GENISICH_Rest_Controller extends WP_REST_Controller {
 
 		$diff = $task->get_diff();
 
-		return rest_ensure_response( array(
-			'task_id' => $task_id,
-			'diff'    => $diff,
-		) );
+		return rest_ensure_response(
+			array(
+				'task_id' => $task_id,
+				'diff'    => $diff,
+			)
+		);
 	}
 
 	/**
@@ -752,9 +972,14 @@ class GENISICH_Rest_Controller extends WP_REST_Controller {
 			);
 		}
 
+		$status = $status ? sanitize_key( $status ) : 'done';
+		if ( ! in_array( $status, array( 'done', 'pending' ), true ) ) {
+			return new WP_Error( 'invalid_status', __( 'Manual checklist items can only be marked done or pending.', 'genioussonu-site-checkup' ), array( 'status' => 400 ) );
+		}
+
 		$updated = GENISICH_Task_Runner::update_db_status(
 			$task_id,
-			$status ? $status : 'done',
+			$status,
 			$task->automation_level,
 			$note,
 			$next_reminder_at
@@ -764,16 +989,21 @@ class GENISICH_Rest_Controller extends WP_REST_Controller {
 			$task_id,
 			'mark_done',
 			null,
-			array( 'status' => $status, 'note' => $note ),
+			array(
+				'status' => $status,
+				'note'   => $note,
+			),
 			'success',
 			__( 'Manual SOP checklist item updated.', 'genioussonu-site-checkup' )
 		);
 
-		return rest_ensure_response( array(
-			'success' => $updated,
-			'task_id' => $task_id,
-			'status'  => $status,
-		) );
+		return rest_ensure_response(
+			array(
+				'success' => $updated,
+				'task_id' => $task_id,
+				'status'  => $status,
+			)
+		);
 	}
 
 	/**
@@ -790,10 +1020,12 @@ class GENISICH_Rest_Controller extends WP_REST_Controller {
 
 		GENISICH_Backup_Guard::confirm_manual_backup();
 
-		return rest_ensure_response( array(
-			'success' => true,
-			'message' => __( 'Manual backup confirmation recorded.', 'genioussonu-site-checkup' ),
-		) );
+		return rest_ensure_response(
+			array(
+				'success' => true,
+				'message' => __( 'Manual backup confirmation recorded.', 'genioussonu-site-checkup' ),
+			)
+		);
 	}
 
 	/**
@@ -819,10 +1051,12 @@ class GENISICH_Rest_Controller extends WP_REST_Controller {
 			__( 'Security baseline snapshot updated with current administrators and options.', 'genioussonu-site-checkup' )
 		);
 
-		return rest_ensure_response( array(
-			'success' => $updated,
-			'message' => __( 'Baseline updated successfully.', 'genioussonu-site-checkup' ),
-		) );
+		return rest_ensure_response(
+			array(
+				'success' => $updated,
+				'message' => __( 'Baseline updated successfully.', 'genioussonu-site-checkup' ),
+			)
+		);
 	}
 
 	/**
@@ -845,11 +1079,13 @@ class GENISICH_Rest_Controller extends WP_REST_Controller {
 				$reauth_token = $request->get_param( 'reauth_token' );
 			}
 			if ( class_exists( 'GENISICH_Session_Manager' ) && ! GENISICH_Session_Manager::validate_reauth_token( $reauth_token ) ) {
-				return rest_ensure_response( array(
-					'success'         => false,
-					'reauth_required' => true,
-					'message'         => __( 'Administrator password confirmation is required before changing the login URL.', 'genioussonu-site-checkup' ),
-				) );
+				return rest_ensure_response(
+					array(
+						'success'         => false,
+						'reauth_required' => true,
+						'message'         => __( 'Administrator password confirmation is required before changing the login URL.', 'genioussonu-site-checkup' ),
+					)
+				);
 			}
 		}
 
@@ -893,11 +1129,13 @@ class GENISICH_Rest_Controller extends WP_REST_Controller {
 				$reauth_token = $request->get_param( 'reauth_token' );
 			}
 			if ( class_exists( 'GENISICH_Session_Manager' ) && ! GENISICH_Session_Manager::validate_reauth_token( $reauth_token ) ) {
-				return rest_ensure_response( array(
-					'success'         => false,
-					'reauth_required' => true,
-					'message'         => __( 'Administrator password confirmation is required before deleting plugins.', 'genioussonu-site-checkup' ),
-				) );
+				return rest_ensure_response(
+					array(
+						'success'         => false,
+						'reauth_required' => true,
+						'message'         => __( 'Administrator password confirmation is required before deleting plugins.', 'genioussonu-site-checkup' ),
+					)
+				);
 			}
 		}
 
@@ -974,9 +1212,11 @@ class GENISICH_Rest_Controller extends WP_REST_Controller {
 
 		$logs = GENISICH_Audit_Log::get_logs( $limit, $offset );
 
-		return rest_ensure_response( array(
-			'logs' => $logs,
-		) );
+		return rest_ensure_response(
+			array(
+				'logs' => $logs,
+			)
+		);
 	}
 
 	/**
@@ -1039,10 +1279,12 @@ class GENISICH_Rest_Controller extends WP_REST_Controller {
 
 		$sessions = GENISICH_Session_Manager::get_user_sessions( $target_user_id );
 
-		return rest_ensure_response( array(
-			'user_id'  => $target_user_id,
-			'sessions' => $sessions,
-		) );
+		return rest_ensure_response(
+			array(
+				'user_id'  => $target_user_id,
+				'sessions' => $sessions,
+			)
+		);
 	}
 
 	/**
@@ -1099,9 +1341,11 @@ class GENISICH_Rest_Controller extends WP_REST_Controller {
 	public function get_app_passwords( $request ) {
 		$passwords = GENISICH_App_Password_Manager::get_all_application_passwords();
 
-		return rest_ensure_response( array(
-			'passwords' => $passwords,
-		) );
+		return rest_ensure_response(
+			array(
+				'passwords' => $passwords,
+			)
+		);
 	}
 
 	/**
@@ -1189,9 +1433,11 @@ class GENISICH_Rest_Controller extends WP_REST_Controller {
 	public function get_csp_reports( $request ) {
 		$reports = class_exists( 'GENISICH_Fingerprint_Guard' ) ? GENISICH_Fingerprint_Guard::get_csp_violations() : array();
 
-		return rest_ensure_response( array(
-			'reports' => $reports,
-		) );
+		return rest_ensure_response(
+			array(
+				'reports' => $reports,
+			)
+		);
 	}
 
 	/**
@@ -1239,10 +1485,12 @@ class GENISICH_Rest_Controller extends WP_REST_Controller {
 		$checksums = class_exists( 'GENISICH_Integrity_Monitor' ) ? GENISICH_Integrity_Monitor::check_core_checksums( false ) : array();
 		$execs     = class_exists( 'GENISICH_Integrity_Monitor' ) ? GENISICH_Integrity_Monitor::scan_uploads_for_executables() : array();
 
-		return rest_ensure_response( array(
-			'checksums'   => $checksums,
-			'executables' => $execs,
-		) );
+		return rest_ensure_response(
+			array(
+				'checksums'   => $checksums,
+				'executables' => $execs,
+			)
+		);
 	}
 
 	/**
@@ -1260,10 +1508,12 @@ class GENISICH_Rest_Controller extends WP_REST_Controller {
 		$checksums = class_exists( 'GENISICH_Integrity_Monitor' ) ? GENISICH_Integrity_Monitor::check_core_checksums( true ) : array();
 		$execs     = class_exists( 'GENISICH_Integrity_Monitor' ) ? GENISICH_Integrity_Monitor::scan_uploads_for_executables() : array();
 
-		return rest_ensure_response( array(
-			'checksums'   => $checksums,
-			'executables' => $execs,
-		) );
+		return rest_ensure_response(
+			array(
+				'checksums'   => $checksums,
+				'executables' => $execs,
+			)
+		);
 	}
 
 	/**
@@ -1282,50 +1532,43 @@ class GENISICH_Rest_Controller extends WP_REST_Controller {
 		$has_patchstack_key = ! empty( $settings['patchstack_api_key_enc'] ) || ! empty( $settings['patchstack_api_key'] );
 		$redacted_key       = $has_patchstack_key ? '••••••••' : '';
 
-		return rest_ensure_response( array(
-			'success'  => true,
-			'settings' => array(
-				'patchstack_api_key_masked' => $redacted_key,
-				'has_patchstack_key'        => $has_patchstack_key,
-				'patchstack_optin'          => ! empty( $settings['patchstack_optin'] ),
-				'ghsa_optin'                => ! empty( $settings['ghsa_optin'] ),
-				'has_ghsa_key'              => ! empty( $settings['ghsa_api_key_enc'] ),
-				'ghsa_key_masked'           => ! empty( $settings['ghsa_api_key_enc'] ) ? '••••••••' : '',
-				'osv_optin'                 => ! empty( $settings['osv_optin'] ),
-				'has_osv_key'               => ! empty( $settings['osv_api_key_enc'] ),
-				'osv_key_masked'            => ! empty( $settings['osv_api_key_enc'] ) ? '••••••••' : '',
-				'nvd_optin'                 => ! empty( $settings['nvd_optin'] ),
-				'has_nvd_key'               => ! empty( $settings['nvd_api_key_enc'] ),
-				'nvd_key_masked'            => ! empty( $settings['nvd_api_key_enc'] ) ? '••••••••' : '',
-				'cisa_kev_optin'            => ! empty( $settings['cisa_kev_optin'] ),
-				'has_cisa_kev_key'          => ! empty( $settings['cisa_kev_api_key_enc'] ),
-				'cisa_kev_key_masked'       => ! empty( $settings['cisa_kev_api_key_enc'] ) ? '••••••••' : '',
-				'wporg_api_optin'           => ! empty( $settings['wporg_api_optin'] ),
-				'wpscan_optin'              => ! empty( $settings['wpscan_optin'] ),
-				'has_wpscan_key'            => ! empty( $settings['wpscan_api_key_enc'] ),
-				'wpscan_has_token'          => ! empty( $settings['wpscan_api_key_enc'] ),
-				'wpscan_key_masked'         => ! empty( $settings['wpscan_api_key_enc'] ) ? '••••••••' : '',
-				'webhook_url'               => isset( $settings['webhook_url'] ) ? $settings['webhook_url'] : '',
-				'webhook_optin'             => ! empty( $settings['webhook_optin'] ),
-				'incident_contact_name'     => isset( $settings['incident_contact_name'] ) ? $settings['incident_contact_name'] : '',
-				'incident_contact_email'    => isset( $settings['incident_contact_email'] ) ? $settings['incident_contact_email'] : '',
-				'incident_contact_phone'    => isset( $settings['incident_contact_phone'] ) ? $settings['incident_contact_phone'] : '',
-				'incident_contact_notes'    => isset( $settings['incident_contact_notes'] ) ? $settings['incident_contact_notes'] : '',
-				'agency_name'               => isset( $settings['agency_name'] ) ? $settings['agency_name'] : '',
-				// Hosting Panel Integration (Tier 1)
-				'hosting_panel_detected'    => class_exists( 'GENISICH_Hosting_Panel_Bridge' ) ? GENISICH_Hosting_Panel_Bridge::detect_panel() : array(),
-				'hosting_panel_type'        => isset( $settings['hosting_panel_type'] ) ? $settings['hosting_panel_type'] : 'auto',
-				'hosting_panel_url'         => isset( $settings['hosting_panel_url'] ) ? $settings['hosting_panel_url'] : '',
-				'has_hosting_panel_key'     => ! empty( $settings['hosting_panel_key_enc'] ),
-				'hosting_panel_has_token'   => ! empty( $settings['hosting_panel_key_enc'] ),
-				'hosting_panel_key_masked'  => ! empty( $settings['hosting_panel_key_enc'] ) ? '••••••••' : '',
-				'hosting_panel_optin'       => ! empty( $settings['hosting_panel_optin'] ),
-				'require_password_confirmation' => ! empty( $settings['require_password_confirmation'] ),
-				'supports_htaccess'         => class_exists( 'GENISICH_Htaccess_Manager' ) ? GENISICH_Htaccess_Manager::supports_htaccess() : false,
-				'has_nginx_tier1'           => class_exists( 'GENISICH_Htaccess_Manager' ) ? GENISICH_Htaccess_Manager::has_nginx_tier1() : false,
-				'has_nginx_tier2'           => class_exists( 'GENISICH_Htaccess_Manager' ) ? GENISICH_Htaccess_Manager::has_nginx_tier2() : false,
-			),
-		) );
+		return rest_ensure_response(
+			array(
+				'success'  => true,
+				'settings' => array(
+					'patchstack_api_key_masked'     => $redacted_key,
+					'has_patchstack_key'            => $has_patchstack_key,
+					'patchstack_optin'              => ! empty( $settings['patchstack_optin'] ),
+					'ghsa_optin'                    => ! empty( $settings['ghsa_optin'] ),
+					'has_ghsa_key'                  => ! empty( $settings['ghsa_api_key_enc'] ),
+					'ghsa_key_masked'               => ! empty( $settings['ghsa_api_key_enc'] ) ? '••••••••' : '',
+					'osv_optin'                     => ! empty( $settings['osv_optin'] ),
+					'has_osv_key'                   => ! empty( $settings['osv_api_key_enc'] ),
+					'osv_key_masked'                => ! empty( $settings['osv_api_key_enc'] ) ? '••••••••' : '',
+					'nvd_optin'                     => ! empty( $settings['nvd_optin'] ),
+					'has_nvd_key'                   => ! empty( $settings['nvd_api_key_enc'] ),
+					'nvd_key_masked'                => ! empty( $settings['nvd_api_key_enc'] ) ? '••••••••' : '',
+					'cisa_kev_optin'                => ! empty( $settings['cisa_kev_optin'] ),
+					'has_cisa_kev_key'              => ! empty( $settings['cisa_kev_api_key_enc'] ),
+					'cisa_kev_key_masked'           => ! empty( $settings['cisa_kev_api_key_enc'] ) ? '••••••••' : '',
+					'wporg_api_optin'               => ! empty( $settings['wporg_api_optin'] ),
+					'wpscan_optin'                  => ! empty( $settings['wpscan_optin'] ),
+					'has_wpscan_key'                => ! empty( $settings['wpscan_api_key_enc'] ),
+					'wpscan_has_token'              => ! empty( $settings['wpscan_api_key_enc'] ),
+					'wpscan_key_masked'             => ! empty( $settings['wpscan_api_key_enc'] ) ? '••••••••' : '',
+					'webhook_url'                   => isset( $settings['webhook_url'] ) ? $settings['webhook_url'] : '',
+					'webhook_optin'                 => ! empty( $settings['webhook_optin'] ),
+					'incident_contact_name'         => isset( $settings['incident_contact_name'] ) ? $settings['incident_contact_name'] : '',
+					'incident_contact_email'        => isset( $settings['incident_contact_email'] ) ? $settings['incident_contact_email'] : '',
+					'incident_contact_phone'        => isset( $settings['incident_contact_phone'] ) ? $settings['incident_contact_phone'] : '',
+					'incident_contact_notes'        => isset( $settings['incident_contact_notes'] ) ? $settings['incident_contact_notes'] : '',
+					'agency_name'                   => isset( $settings['agency_name'] ) ? $settings['agency_name'] : '',
+					'require_password_confirmation' => ! empty( $settings['require_password_confirmation'] ),
+					'supports_htaccess'             => class_exists( 'GENISICH_Htaccess_Manager' ) ? GENISICH_Htaccess_Manager::supports_htaccess() : false,
+					'has_nginx_tier2'               => class_exists( 'GENISICH_Htaccess_Manager' ) ? GENISICH_Htaccess_Manager::has_nginx_tier2() : false,
+				),
+			)
+		);
 	}
 
 	/**
@@ -1337,27 +1580,38 @@ class GENISICH_Rest_Controller extends WP_REST_Controller {
 	 */
 	public function save_settings( $request ) {
 		$allowlist = array(
-			'patchstack_optin'       => function( $v ) { return ! empty( $v ) ? 1 : 0; },
-			'ghsa_optin'             => function( $v ) { return ! empty( $v ) ? 1 : 0; },
-			'osv_optin'              => function( $v ) { return ! empty( $v ) ? 1 : 0; },
-			'nvd_optin'              => function( $v ) { return ! empty( $v ) ? 1 : 0; },
-			'cisa_kev_optin'         => function( $v ) { return ! empty( $v ) ? 1 : 0; },
-			'wporg_api_optin'        => function( $v ) { return ! empty( $v ) ? 1 : 0; },
-			'wpscan_optin'           => function( $v ) { return ! empty( $v ) ? 1 : 0; },
-			'webhook_url'            => function( $v ) { return esc_url_raw( trim( (string) $v ) ); },
-			'webhook_optin'          => function( $v ) { return ! empty( $v ) ? 1 : 0; },
-			'incident_contact_name'  => function( $v ) { return sanitize_text_field( trim( (string) $v ) ); },
-			'incident_contact_email' => function( $v ) { return sanitize_email( trim( (string) $v ) ); },
-			'incident_contact_phone' => function( $v ) {
+			'patchstack_optin'              => function ( $v ) {
+				return ! empty( $v ) ? 1 : 0; },
+			'ghsa_optin'                    => function ( $v ) {
+				return ! empty( $v ) ? 1 : 0; },
+			'osv_optin'                     => function ( $v ) {
+				return ! empty( $v ) ? 1 : 0; },
+			'nvd_optin'                     => function ( $v ) {
+				return ! empty( $v ) ? 1 : 0; },
+			'cisa_kev_optin'                => function ( $v ) {
+				return ! empty( $v ) ? 1 : 0; },
+			'wporg_api_optin'               => function ( $v ) {
+				return ! empty( $v ) ? 1 : 0; },
+			'wpscan_optin'                  => function ( $v ) {
+				return ! empty( $v ) ? 1 : 0; },
+			'webhook_url'                   => function ( $v ) {
+				return esc_url_raw( trim( (string) $v ) ); },
+			'webhook_optin'                 => function ( $v ) {
+				return ! empty( $v ) ? 1 : 0; },
+			'incident_contact_name'         => function ( $v ) {
+				return sanitize_text_field( trim( (string) $v ) ); },
+			'incident_contact_email'        => function ( $v ) {
+				return sanitize_email( trim( (string) $v ) ); },
+			'incident_contact_phone'        => function ( $v ) {
 				$clean = preg_replace( '/[^\+0-9\-\(\)\s]/', '', (string) $v );
 				return substr( trim( $clean ), 0, 25 );
 			},
-			'incident_contact_notes' => function( $v ) { return sanitize_textarea_field( trim( (string) $v ) ); },
-			'agency_name'            => function( $v ) { return sanitize_text_field( trim( (string) $v ) ); },
-			'hosting_panel_type'     => function( $v ) { return sanitize_key( trim( (string) $v ) ); },
-			'hosting_panel_url'      => function( $v ) { return esc_url_raw( trim( (string) $v ) ); },
-			'hosting_panel_optin'    => function( $v ) { return ! empty( $v ) ? 1 : 0; },
-			'require_password_confirmation' => function( $v ) { return ! empty( $v ) ? 1 : 0; },
+			'incident_contact_notes'        => function ( $v ) {
+				return sanitize_textarea_field( trim( (string) $v ) ); },
+			'agency_name'                   => function ( $v ) {
+				return sanitize_text_field( trim( (string) $v ) ); },
+			'require_password_confirmation' => function ( $v ) {
+				return ! empty( $v ) ? 1 : 0; },
 		);
 
 		$params = $request->get_json_params();
@@ -1372,6 +1626,16 @@ class GENISICH_Rest_Controller extends WP_REST_Controller {
 
 		$was_reauth_required = ! empty( $current_settings['require_password_confirmation'] );
 
+		// The environment tag is its own option (read by the admin bar badge on every page).
+		if ( array_key_exists( 'environment_type', $params ) && class_exists( 'GENISICH_Environment_Badge' ) ) {
+			$env = sanitize_key( (string) $params['environment_type'] );
+			if ( in_array( $env, array( 'production', 'staging', 'development' ), true ) ) {
+				update_option( GENISICH_Environment_Badge::OPTION_KEY, $env );
+			} elseif ( '' === $env ) {
+				delete_option( GENISICH_Environment_Badge::OPTION_KEY );
+			}
+		}
+
 		foreach ( $allowlist as $key => $sanitizer ) {
 			if ( array_key_exists( $key, $params ) ) {
 				$current_settings[ $key ] = call_user_func( $sanitizer, $params[ $key ] );
@@ -1382,18 +1646,19 @@ class GENISICH_Rest_Controller extends WP_REST_Controller {
 		if ( $was_reauth_required && empty( $current_settings['require_password_confirmation'] ) && class_exists( 'GENISICH_Session_Manager' ) ) {
 			$reauth_token = $request->get_header( 'X-GENISICH-Reauth' );
 			if ( ! GENISICH_Session_Manager::validate_reauth_token( $reauth_token ) ) {
-				return rest_ensure_response( array(
-					'success'         => false,
-					'reauth_required' => true,
-					'message'         => __( 'Confirm your password to turn off password confirmation for destructive actions.', 'genioussonu-site-checkup' ),
-				) );
+				return rest_ensure_response(
+					array(
+						'success'         => false,
+						'reauth_required' => true,
+						'message'         => __( 'Confirm your password to turn off password confirmation for destructive actions.', 'genioussonu-site-checkup' ),
+					)
+				);
 			}
 		}
 
 		// Secrets are only ever stored encrypted. A masked value (•) means "unchanged"; an empty value removes the key.
 		$secret_fields   = array(
 			'patchstack_api_key_enc' => array( array( 'patchstack_api_key' ), GENISICH_Encryption::HKDF_INFO_PATCHSTACK ),
-			'hosting_panel_key_enc'  => array( array( 'hosting_panel_token', 'hosting_panel_api_key' ), GENISICH_Encryption::HKDF_INFO_HOSTING_PANEL ),
 			'wpscan_api_key_enc'     => array( array( 'wpscan_token', 'wpscan_api_key' ), GENISICH_Encryption::HKDF_INFO_WPSCAN ),
 			'ghsa_api_key_enc'       => array( array( 'ghsa_token', 'ghsa_api_key' ), GENISICH_Encryption::HKDF_INFO_GHSA ),
 			'osv_api_key_enc'        => array( array( 'osv_api_key' ), GENISICH_Encryption::HKDF_INFO_OSV ),
@@ -1430,14 +1695,17 @@ class GENISICH_Rest_Controller extends WP_REST_Controller {
 		update_option( 'genisich_settings', $current_settings );
 
 		// Invalidate vulnerability cache if API keys or opt-ins were updated
-		if ( $secrets_changed ) {
+		$optin_keys = array( 'patchstack_optin', 'ghsa_optin', 'osv_optin', 'nvd_optin', 'cisa_kev_optin', 'wporg_api_optin', 'wpscan_optin' );
+		if ( $secrets_changed || array_intersect( $optin_keys, array_keys( $params ) ) ) {
 			delete_transient( 'genisich_vulnerability_cache' );
 		}
 
-		return rest_ensure_response( array(
-			'success' => true,
-			'message' => __( 'Plugin settings updated successfully.', 'genioussonu-site-checkup' ),
-		) );
+		return rest_ensure_response(
+			array(
+				'success' => true,
+				'message' => __( 'Plugin settings updated successfully.', 'genioussonu-site-checkup' ),
+			)
+		);
 	}
 
 	/**
@@ -1449,7 +1717,10 @@ class GENISICH_Rest_Controller extends WP_REST_Controller {
 	public function get_vulnerabilities( $request ) {
 		$data = class_exists( 'GENISICH_Vulnerability_Checker' )
 			? GENISICH_Vulnerability_Checker::get_vulnerability_status( false )
-			: array( 'status' => 'pending', 'message' => __( 'Vulnerability module unavailable.', 'genioussonu-site-checkup' ) );
+			: array(
+				'status'  => 'pending',
+				'message' => __( 'Vulnerability module unavailable.', 'genioussonu-site-checkup' ),
+			);
 
 		return rest_ensure_response( $data );
 	}
@@ -1463,7 +1734,10 @@ class GENISICH_Rest_Controller extends WP_REST_Controller {
 	public function scan_vulnerabilities( $request ) {
 		$data = class_exists( 'GENISICH_Vulnerability_Checker' )
 			? GENISICH_Vulnerability_Checker::get_vulnerability_status( true )
-			: array( 'status' => 'pending', 'message' => __( 'Vulnerability module unavailable.', 'genioussonu-site-checkup' ) );
+			: array(
+				'status'  => 'pending',
+				'message' => __( 'Vulnerability module unavailable.', 'genioussonu-site-checkup' ),
+			);
 
 		return rest_ensure_response( $data );
 	}
@@ -1508,7 +1782,10 @@ class GENISICH_Rest_Controller extends WP_REST_Controller {
 		$contact = $request->get_param( 'contact' );
 		$result  = class_exists( 'GENISICH_Security_Txt' )
 			? GENISICH_Security_Txt::generate( $contact )
-			: array( 'success' => false, 'message' => __( 'Security.txt module unavailable.', 'genioussonu-site-checkup' ) );
+			: array(
+				'success' => false,
+				'message' => __( 'Security.txt module unavailable.', 'genioussonu-site-checkup' ),
+			);
 
 		return rest_ensure_response( $result );
 	}
@@ -1520,10 +1797,12 @@ class GENISICH_Rest_Controller extends WP_REST_Controller {
 	 */
 	public function dismiss_review_prompt() {
 		update_option( 'genisich_review_prompt_dismissed', true );
-		return rest_ensure_response( array(
-			'success' => true,
-			'message' => __( 'Review prompt dismissed.', 'genioussonu-site-checkup' ),
-		) );
+		return rest_ensure_response(
+			array(
+				'success' => true,
+				'message' => __( 'Review prompt dismissed.', 'genioussonu-site-checkup' ),
+			)
+		);
 	}
 
 	/**
@@ -1538,10 +1817,12 @@ class GENISICH_Rest_Controller extends WP_REST_Controller {
 		}
 
 		$results = GENISICH_Rest_Auditor::audit_routes();
-		return rest_ensure_response( array(
-			'success' => true,
-			'data'    => $results,
-		) );
+		return rest_ensure_response(
+			array(
+				'success' => true,
+				'data'    => $results,
+			)
+		);
 	}
 
 	/**
@@ -1556,10 +1837,12 @@ class GENISICH_Rest_Controller extends WP_REST_Controller {
 		}
 
 		$snapshot = GENISICH_Diagnostic_Snapshot::compile();
-		return rest_ensure_response( array(
-			'success' => true,
-			'data'    => $snapshot,
-		) );
+		return rest_ensure_response(
+			array(
+				'success' => true,
+				'data'    => $snapshot,
+			)
+		);
 	}
 
 	/**
@@ -1574,10 +1857,12 @@ class GENISICH_Rest_Controller extends WP_REST_Controller {
 		}
 
 		$audit = GENISICH_Cron_Auditor::audit_cron_jobs();
-		return rest_ensure_response( array(
-			'success' => true,
-			'data'    => $audit,
-		) );
+		return rest_ensure_response(
+			array(
+				'success' => true,
+				'data'    => $audit,
+			)
+		);
 	}
 
 	/**
@@ -1592,10 +1877,12 @@ class GENISICH_Rest_Controller extends WP_REST_Controller {
 		}
 
 		$scan = GENISICH_Db_Health_Scanner::scan();
-		return rest_ensure_response( array(
-			'success' => true,
-			'data'    => $scan,
-		) );
+		return rest_ensure_response(
+			array(
+				'success' => true,
+				'data'    => $scan,
+			)
+		);
 	}
 
 	/**
@@ -1621,10 +1908,24 @@ class GENISICH_Rest_Controller extends WP_REST_Controller {
 
 		$result = GENISICH_Db_Health_Scanner::cleanup( $type, $reauth_token );
 		if ( ! empty( $result['needs_reauth'] ) ) {
-			return new WP_Error( 'genisich_reauth_required', $result['message'], array( 'status' => 403, 'needs_reauth' => true ) );
+			return new WP_Error(
+				'genisich_reauth_required',
+				$result['message'],
+				array(
+					'status'       => 403,
+					'needs_reauth' => true,
+				)
+			);
 		}
 		if ( ! empty( $result['needs_backup'] ) ) {
-			return new WP_Error( 'genisich_backup_required', $result['message'], array( 'status' => 412, 'needs_backup' => true ) );
+			return new WP_Error(
+				'genisich_backup_required',
+				$result['message'],
+				array(
+					'status'       => 412,
+					'needs_backup' => true,
+				)
+			);
 		}
 		if ( empty( $result['success'] ) ) {
 			return new WP_Error( 'genisich_cleanup_failed', $result['message'], array( 'status' => 400 ) );
@@ -1645,10 +1946,12 @@ class GENISICH_Rest_Controller extends WP_REST_Controller {
 		}
 
 		$scan = GENISICH_Migration_Readiness::scan();
-		return rest_ensure_response( array(
-			'success' => true,
-			'data'    => $scan,
-		) );
+		return rest_ensure_response(
+			array(
+				'success' => true,
+				'data'    => $scan,
+			)
+		);
 	}
 
 	/**
@@ -1663,9 +1966,11 @@ class GENISICH_Rest_Controller extends WP_REST_Controller {
 		}
 
 		$digest = GENISICH_Changelog_Digest::compile_digest();
-		return rest_ensure_response( array(
-			'success' => true,
-			'data'    => $digest,
-		) );
+		return rest_ensure_response(
+			array(
+				'success' => true,
+				'data'    => $digest,
+			)
+		);
 	}
 }

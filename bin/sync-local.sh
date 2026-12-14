@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # ==============================================================================
-# GeniousSonu Site Checkup — Local Environment Synchronizer
+# Site Checkup — Local Environment Synchronizer
 #
 # Copies files from this Git repository into LocalWP site directories.
 # NOTE: Do NOT use symlinks to external directories because LocalWP's web server

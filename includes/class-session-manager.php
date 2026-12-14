@@ -155,7 +155,10 @@ class GENISICH_Session_Manager {
 					$current_user_id,
 					$target_user ? $target_user->user_login : $target_user_id
 				),
-				array( 'admin_id' => $current_user_id, 'target_user_id' => $target_user_id )
+				array(
+					'admin_id'       => $current_user_id,
+					'target_user_id' => $target_user_id,
+				)
 			);
 		}
 
@@ -183,7 +186,10 @@ class GENISICH_Session_Manager {
 		}
 
 		if ( ! class_exists( 'WP_Session_Tokens' ) ) {
-			return array( 'success' => false, 'message' => __( 'WP_Session_Tokens not available.', 'genioussonu-site-checkup' ) );
+			return array(
+				'success' => false,
+				'message' => __( 'WP_Session_Tokens not available.', 'genioussonu-site-checkup' ),
+			);
 		}
 
 		$manager = WP_Session_Tokens::get_instance( $target_user_id );
@@ -312,7 +318,7 @@ class GENISICH_Session_Manager {
 
 		// Store in transient for the 30-minute trusted window.
 		$transient_key = 'genisich_reauth_' . $current_user->ID . '_' . substr( $token_hash, 0, 32 );
-		$payload = array(
+		$payload       = array(
 			'token_hash' => $token_hash,
 			'user_id'    => $current_user->ID,
 			'user_pass'  => $user_pass_salt,
@@ -411,4 +417,3 @@ class GENISICH_Session_Manager {
 		return self::validate_reauth_token( $token );
 	}
 }
-

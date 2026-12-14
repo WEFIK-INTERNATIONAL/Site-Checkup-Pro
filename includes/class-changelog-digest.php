@@ -50,8 +50,8 @@ class GENISICH_Changelog_Digest {
 	 * Constructor.
 	 */
 	public function __construct() {
+		// Scheduling lives in GENISICH_Scheduler::register_schedules() (activation and upgrades).
 		add_action( self::CRON_HOOK, array( $this, 'send_scheduled_digest' ) );
-		$this->ensure_scheduled();
 	}
 
 	/**
@@ -74,16 +74,16 @@ class GENISICH_Changelog_Digest {
 		$plugin_updates = function_exists( 'get_site_transient' ) ? get_site_transient( 'update_plugins' ) : null;
 		$theme_updates  = function_exists( 'get_site_transient' ) ? get_site_transient( 'update_themes' ) : null;
 
-		$all_plugins = function_exists( 'get_plugins' ) ? get_plugins() : array();
+		$all_plugins  = function_exists( 'get_plugins' ) ? get_plugins() : array();
 		$digest_items = array();
 
 		// 1. Process plugin updates
 		if ( is_object( $plugin_updates ) && ! empty( $plugin_updates->response ) && is_array( $plugin_updates->response ) ) {
 			foreach ( $plugin_updates->response as $plugin_file => $update_data ) {
-				$plugin_info = isset( $all_plugins[ $plugin_file ] ) ? $all_plugins[ $plugin_file ] : array();
-				$name        = ! empty( $plugin_info['Name'] ) ? $plugin_info['Name'] : $plugin_file;
-				$cur_ver     = ! empty( $plugin_info['Version'] ) ? $plugin_info['Version'] : 'Unknown';
-				$new_ver     = is_object( $update_data ) && isset( $update_data->new_version ) ? $update_data->new_version : ( is_array( $update_data ) && isset( $update_data['new_version'] ) ? $update_data['new_version'] : 'New' );
+				$plugin_info    = isset( $all_plugins[ $plugin_file ] ) ? $all_plugins[ $plugin_file ] : array();
+				$name           = ! empty( $plugin_info['Name'] ) ? $plugin_info['Name'] : $plugin_file;
+				$cur_ver        = ! empty( $plugin_info['Version'] ) ? $plugin_info['Version'] : 'Unknown';
+				$new_ver        = is_object( $update_data ) && isset( $update_data->new_version ) ? $update_data->new_version : ( is_array( $update_data ) && isset( $update_data['new_version'] ) ? $update_data['new_version'] : 'New' );
 				$upgrade_notice = is_object( $update_data ) && isset( $update_data->upgrade_notice ) ? $update_data->upgrade_notice : '';
 
 				$digest_items[] = array(
@@ -129,7 +129,7 @@ class GENISICH_Changelog_Digest {
 				'has_updates'     => count( $digest_items ) > 0,
 				'last_checked_at' => current_time( 'mysql' ),
 			),
-			'items' => $digest_items,
+			'items'   => $digest_items,
 		);
 	}
 

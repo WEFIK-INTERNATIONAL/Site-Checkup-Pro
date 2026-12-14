@@ -87,7 +87,7 @@ async function main() {
         });
         await new Promise(r => setTimeout(r, 3000));
 
-        // Navigate to GeniousSonu Site Checkup page
+        // Navigate to Site Checkup page
         await send('Page.navigate', { url: `http://test111.local/wp-admin/admin.php?page=${targetPage}` });
         await new Promise(r => setTimeout(r, 3500));
 

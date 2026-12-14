@@ -36,7 +36,7 @@ class GENISICH_Report_Generator {
 		if ( false !== $status_table ) {
 			$status_table = esc_sql( $status_table );
 		}
-		$db_rows      = array();
+		$db_rows = array();
 		if ( false !== $status_table && isset( $wpdb ) && is_object( $wpdb ) && method_exists( $wpdb, 'get_results' ) ) {
 			$output_type = defined( 'OBJECT_K' ) ? OBJECT_K : 'OBJECT_K';
 			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, PluginCheck.Security.DirectDB.UnescapedDBParameter, WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Identifier is allowlisted and escaped; query has no runtime values.
@@ -58,7 +58,7 @@ class GENISICH_Report_Generator {
 				continue;
 			}
 
-			$total_count++;
+			++$total_count;
 			$db_record = ( is_array( $db_rows ) && isset( $db_rows[ $id ] ) ) ? $db_rows[ $id ] : null;
 			try {
 				$serialized = $task->to_array( $db_record );
@@ -81,7 +81,7 @@ class GENISICH_Report_Generator {
 			}
 
 			if ( 'done' === $serialized['status'] ) {
-				$done_count++;
+				++$done_count;
 				if ( 'C' === $task->automation_level ) {
 					$manual_done[] = $serialized;
 				} else {
@@ -112,7 +112,7 @@ class GENISICH_Report_Generator {
 			'site_name'        => $site_name,
 			'site_url'         => $site_url,
 			'generated_at'     => function_exists( 'current_time' ) ? current_time( 'F j, Y, g:i a' ) : gmdate( 'F j, Y, g:i a' ),
-			'agency_name'      => ! empty( $settings['agency_name'] ) ? $settings['agency_name'] : $site_name . ' Security Team',
+			'agency_name'      => ! empty( $settings['agency_name'] ) ? $settings['agency_name'] : $site_name,
 			'coverage_pct'     => $coverage_pct,
 			'total_tasks'      => $total_count,
 			'done_tasks'       => $done_count,

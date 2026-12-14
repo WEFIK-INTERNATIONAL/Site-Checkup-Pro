@@ -161,15 +161,15 @@ class GENISICH_Audit_Log {
 			return array();
 		}
 
-		$table_name = genisich_get_table_name( 'audit_log' );
+		$table_name  = genisich_get_table_name( 'audit_log' );
 		$users_table = genisich_get_table_name( 'users' );
 		if ( false === $table_name || false === $users_table ) {
 			return array();
 		}
 		$table_name  = esc_sql( $table_name );
 		$users_table = esc_sql( $users_table );
-		$limit      = min( 500, max( 1, absint( $limit ) ) );
-		$offset     = absint( $offset );
+		$limit       = min( 500, max( 1, absint( $limit ) ) );
+		$offset      = absint( $offset );
 
 		$allowed_orderby = array(
 			'created_at' => 'a.created_at',
@@ -177,8 +177,8 @@ class GENISICH_Audit_Log {
 			'action'     => 'a.action',
 			'result'     => 'a.result',
 		);
-		$sort_col = isset( $allowed_orderby[ $orderby ] ) ? $allowed_orderby[ $orderby ] : 'a.created_at';
-		$sort_dir = 'ASC' === strtoupper( $order ) ? 'ASC' : 'DESC';
+		$sort_col        = isset( $allowed_orderby[ $orderby ] ) ? $allowed_orderby[ $orderby ] : 'a.created_at';
+		$sort_dir        = 'ASC' === strtoupper( $order ) ? 'ASC' : 'DESC';
 
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, PluginCheck.Security.DirectDB.UnescapedDBParameter -- Table identifiers are allowlisted and escaped; pagination values are prepared.
 		$rows = $wpdb->get_results(

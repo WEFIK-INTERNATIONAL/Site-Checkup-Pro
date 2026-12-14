@@ -86,7 +86,7 @@ class GENISICH_Update_Checker {
 	 * Initialize YahnisElsts/plugin-update-checker library.
 	 */
 	private function init_puc() {
-		$puc_loader = dirname( __FILE__ ) . '/plugin-update-checker/plugin-update-checker.php';
+		$puc_loader = __DIR__ . '/plugin-update-checker/plugin-update-checker.php';
 		if ( ! file_exists( $puc_loader ) ) {
 			return;
 		}

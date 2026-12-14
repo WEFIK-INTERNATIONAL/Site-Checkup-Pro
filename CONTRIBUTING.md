@@ -1,6 +1,6 @@
-# Contributing to GeniousSonu Site Checkup
+# Contributing to Site Checkup
 
-Thank you for your interest in contributing to GeniousSonu Site Checkup!
+Thank you for your interest in contributing to Site Checkup!
 
 ## Development Guidelines
 

@@ -48,25 +48,6 @@ class GENISICH_Task_Runner {
 			);
 		}
 
-		// Cache-busting for scanners: when explicitly running/re-scanning, purge transient caches.
-		if ( $force_refresh || 'instant' === $task->sub_type ) {
-			$cache_transients = array(
-				'file_permissions_audit'       => 'genisich_file_perms_cache',
-				'php_server_restrictions'      => 'genisich_php_restrictions_cache',
-				'db_prefix_check'              => 'genisich_db_prefix_cache',
-				'tls_cert_depth_check'         => 'genisich_tls_depth_cache',
-				'email_domain_auth_check'      => 'genisich_email_auth_cache',
-				'wp_debug_display_check'       => 'genisich_debug_display_cache',
-				'core_checksum_integrity'      => 'genisich_core_checksums',
-				'plugin_integrity_check'       => 'genisich_plugin_integrity_cache',
-				'vulnerability_database_check' => 'genisich_vulnerability_cache',
-			);
-			if ( isset( $cache_transients[ $task_id ] ) ) {
-				delete_transient( $cache_transients[ $task_id ] );
-			}
-			wp_cache_delete( 'genisich_task_status_' . $task_id, 'genioussonu-site-checkup' );
-		}
-
 		// 2. Concurrency Mutex Lock: Prevent concurrent executions of the same task.
 		$lock_key = 'genisich_task_lock_' . sanitize_key( $task_id );
 		if ( get_transient( $lock_key ) ) {
@@ -111,6 +92,25 @@ class GENISICH_Task_Runner {
 			$auth_salt     = function_exists( 'wp_salt' ) ? wp_salt( 'auth' ) : 'genisich_salt';
 			$snapshot_hash = hash_hmac( 'sha256', wp_json_encode( $before_status ), $auth_salt );
 
+			// Cache-busting for scanners, done after the 'before' snapshot so a Run click scans once, not three times.
+			if ( $force_refresh || 'instant' === $task->sub_type ) {
+				$cache_transients = array(
+					'file_permissions_audit'       => 'genisich_file_perms_cache',
+					'php_server_restrictions'      => 'genisich_php_restrictions_cache',
+					'db_prefix_check'              => 'genisich_db_prefix_cache',
+					'tls_cert_depth_check'         => 'genisich_tls_depth_cache',
+					'email_domain_auth_check'      => 'genisich_email_auth_cache',
+					'wp_debug_display_check'       => 'genisich_debug_display_cache',
+					'core_checksum_integrity'      => 'genisich_core_checksums',
+					'plugin_integrity_check'       => 'genisich_plugin_integrity_cache',
+					'vulnerability_database_check' => 'genisich_vulnerability_cache',
+				);
+				if ( isset( $cache_transients[ $task_id ] ) ) {
+					delete_transient( $cache_transients[ $task_id ] );
+				}
+				wp_cache_delete( 'genisich_task_status_' . $task_id, 'genioussonu-site-checkup' );
+			}
+
 			// 6. Execute task callback (Perform).
 			$result = $task->run( $force_refresh );
 
@@ -135,7 +135,11 @@ class GENISICH_Task_Runner {
 			// If the task has an independent HTTP-level verifier available, execute it:
 			$http_verification = class_exists( 'GENISICH_HTTP_Verifier' )
 				? GENISICH_HTTP_Verifier::verify_task( $task_id, true )
-				: array( 'verified' => false, 'status' => 'pending', 'message' => '' );
+				: array(
+					'verified' => false,
+					'status'   => 'pending',
+					'message'  => '',
+				);
 
 			if ( ! empty( $http_verification['message'] ) && 'No HTTP verification procedure defined for this task.' !== $http_verification['message'] ) {
 				// This is an HTTP-verifiable task!
@@ -157,7 +161,8 @@ class GENISICH_Task_Runner {
 					self::update_db_status( $task_id, 'done', $task->automation_level );
 				}
 
-				$after_status = $task->get_live_status( $force_refresh );
+				// The run above refreshed any cached result, so read it back instead of scanning again.
+				$after_status = $task->get_live_status( false );
 
 				if ( $is_success ) {
 					$live_st = isset( $after_status['status'] ) ? $after_status['status'] : 'done';
@@ -165,7 +170,7 @@ class GENISICH_Task_Runner {
 						$new_status    = 'done';
 						$verified_live = true;
 					} elseif ( 'instant' === $task->sub_type ) {
-						$new_status = in_array( $live_st, array( 'done', 'attention', 'failed' ), true ) ? $live_st : 'attention';
+						$new_status    = in_array( $live_st, array( 'done', 'attention', 'failed' ), true ) ? $live_st : 'attention';
 						$verified_live = true;
 					} elseif ( 'writes_files' === $task->sub_type ) {
 						// File write succeeded but live check not confirmed
@@ -202,7 +207,7 @@ class GENISICH_Task_Runner {
 			);
 
 			// 9. Update task status in database with snapshot hash.
-			$metadata   = array(
+			$metadata = array(
 				'snapshot_hash' => $snapshot_hash,
 				'before_status' => $before_status,
 				'after_status'  => $after_status,
@@ -226,7 +231,7 @@ class GENISICH_Task_Runner {
 				'live_data'    => isset( $after_status['data'] ) ? $after_status['data'] : ( isset( $result['data'] ) ? $result['data'] : ( isset( $result['summary'] ) ? $result['summary'] : ( isset( $after_status['issues'] ) ? $after_status['issues'] : null ) ) ),
 			);
 
-		} catch ( Exception $e ) {
+		} catch ( \Throwable $e ) {
 			GENISICH_Audit_Log::log(
 				$task_id,
 				'run',
@@ -341,7 +346,7 @@ class GENISICH_Task_Runner {
 				'live_message' => isset( $after_status['message'] ) ? $after_status['message'] : $message,
 			);
 
-		} catch ( Exception $e ) {
+		} catch ( \Throwable $e ) {
 			return array(
 				'success' => false,
 				'message' => $e->getMessage(),
@@ -386,6 +391,9 @@ class GENISICH_Task_Runner {
 	 * @return bool
 	 */
 	public static function update_db_status( $task_id, $status, $automation_level = 'A', $note = null, $next_reminder_at = null, $metadata = null ) {
+		if ( class_exists( 'GENISICH_Plugin' ) ) {
+			GENISICH_Plugin::flush_task_status_cache();
+		}
 		global $wpdb;
 
 		$table_name = genisich_get_table_name( 'task_status' );
@@ -409,7 +417,10 @@ class GENISICH_Task_Runner {
 		}
 
 		if ( null !== $next_reminder_at ) {
-			$data['next_reminder_at'] = $next_reminder_at ? sanitize_text_field( $next_reminder_at ) : null;
+			// Store reminders as UTC MySQL datetimes; anything unparseable clears the reminder.
+			$reminder_ts              = $next_reminder_at ? strtotime( (string) $next_reminder_at ) : false;
+			$data['next_reminder_at'] = $reminder_ts ? gmdate( 'Y-m-d H:i:s', $reminder_ts ) : null;
+			delete_transient( 'genisich_due_reminders_count' );
 		}
 
 		if ( null !== $metadata ) {

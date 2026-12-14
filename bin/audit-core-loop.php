@@ -1,6 +1,6 @@
 <?php
 /**
- * GeniousSonu Site Checkup — Pre-Launch Core Loop Audit Script
+ * Site Checkup — Pre-Launch Core Loop Audit Script
  *
  * Runs inside WordPress execution environment via WP-CLI eval-file.
  * Systematically tests every SOP section and every task:
@@ -25,7 +25,7 @@ global $wpdb;
 wp_set_current_user( 1 );
 
 echo "\n=======================================================\n";
-echo " GeniousSonu Site Checkup — Core Loop Pre-Launch Audit\n";
+echo " Site Checkup — Core Loop Pre-Launch Audit\n";
 echo " Site URL: " . get_site_url() . "\n";
 echo " WP Version: " . get_bloginfo( 'version' ) . "\n";
 echo " PHP Version: " . PHP_VERSION . "\n";

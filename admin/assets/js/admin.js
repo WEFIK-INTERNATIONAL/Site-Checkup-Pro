@@ -1,5 +1,5 @@
 /**
- * GeniousSonu Site Checkup Admin Application
+ * Site Checkup admin application
  *
  * Handles client-driven sequential batch execution, optimistic task updates,
  * accessible status badges, diff preview modals, and Nginx snippet exports.
@@ -285,9 +285,25 @@
 			applyTasksPayload(window.genisichData.initialData);
 		} else {
 			state.loading = true;
+			loadTasks();
 		}
 
-		loadTasks();
+		// Same-page #tab links (e.g. the admin bar badge while already on the dashboard).
+		window.addEventListener('hashchange', () => {
+			const tab = (window.location.hash || '').replace('#', '');
+			if (tab && tab !== state.activeTab && document.querySelector(`.genisich-tab[data-tab="${CSS.escape(tab)}"]`)) {
+				switchTab(tab);
+			}
+		});
+
+		// Deep links: the "Audit Log" submenu and #tab URLs (e.g. #settings from the admin bar badge).
+		const params = new URLSearchParams(window.location.search);
+		const hashTab = (window.location.hash || '').replace('#', '');
+		if (params.get('page') === 'genioussonu-site-checkup-audit') {
+			switchTab('audit_trail');
+		} else if (hashTab && document.querySelector(`.genisich-tab[data-tab="${CSS.escape(hashTab)}"]`)) {
+			switchTab(hashTab);
+		}
 		initReviewPrompt();
 	}
 
@@ -386,7 +402,6 @@
 		dom.btnFeatAppPasswords = document.getElementById('genisich-btn-feat-app-passwords');
 		dom.btnFeatCspReports = document.getElementById('genisich-btn-feat-csp-reports');
 		dom.btnFeatUpdateBaseline = document.getElementById('genisich-btn-feat-update-baseline');
-		dom.btnTriggerSettingsModal = document.getElementById('genisich-btn-trigger-settings-modal');
 
 		// Modals
 		dom.modalDiff = document.getElementById('genisich-modal-diff');
@@ -455,49 +470,14 @@
 
 		// Settings Modal
 		dom.btnOpenSettings = document.getElementById('genisich-btn-open-settings');
-		dom.modalSettings = document.getElementById('genisich-modal-settings');
 		dom.btnCloseSettings = document.getElementById('genisich-btn-close-settings');
 		dom.btnCancelSettings = document.getElementById('genisich-btn-cancel-settings');
-		dom.btnSaveSettings = document.getElementById('genisich-btn-save-settings');
-		dom.settingPatchstackKey = document.getElementById('genisich-setting-patchstack-key');
-		dom.settingPatchstackOptin = document.getElementById('genisich-setting-patchstack-optin');
-		dom.patchstackMaskedStatus = document.getElementById('genisich-patchstack-masked-status');
 
-		dom.settingGhsaKey = document.getElementById('genisich-setting-ghsa-key');
-		dom.settingGhsaOptin = document.getElementById('genisich-setting-ghsa-optin');
-		dom.ghsaMaskedStatus = document.getElementById('genisich-ghsa-masked-status');
 
-		dom.settingOsvKey = document.getElementById('genisich-setting-osv-key');
-		dom.settingOsvOptin = document.getElementById('genisich-setting-osv-optin');
-		dom.osvMaskedStatus = document.getElementById('genisich-osv-masked-status');
 
-		dom.settingNvdKey = document.getElementById('genisich-setting-nvd-key');
-		dom.settingNvdOptin = document.getElementById('genisich-setting-nvd-optin');
-		dom.nvdMaskedStatus = document.getElementById('genisich-nvd-masked-status');
 
-		dom.settingCisaKevKey = document.getElementById('genisich-setting-cisa-kev-key');
-		dom.settingCisaKevOptin = document.getElementById('genisich-setting-cisa-kev-optin');
-		dom.cisaKevMaskedStatus = document.getElementById('genisich-cisa-kev-masked-status');
 
-		dom.settingWpscanToken = document.getElementById('genisich-setting-wpscan-token');
-		dom.settingWpscanOptin = document.getElementById('genisich-setting-wpscan-optin');
-		dom.wpscanMaskedStatus = document.getElementById('genisich-wpscan-masked-status');
 
-		dom.panelDetectionInfo = document.getElementById('genisich-panel-detection-info');
-		dom.settingPanelType = document.getElementById('genisich-setting-panel-type');
-		dom.settingPanelUrl = document.getElementById('genisich-setting-panel-url');
-		dom.settingPanelToken = document.getElementById('genisich-setting-panel-token');
-		dom.panelMaskedStatus = document.getElementById('genisich-panel-masked-status');
-		dom.settingPanelOptin = document.getElementById('genisich-setting-panel-optin');
-		dom.settingWebhookUrl = document.getElementById('genisich-setting-webhook-url');
-		dom.settingWebhookOptin = document.getElementById('genisich-setting-webhook-optin');
-		dom.settingIncidentName = document.getElementById('genisich-setting-incident-name');
-		dom.settingIncidentEmail = document.getElementById('genisich-setting-incident-email');
-		dom.settingIncidentPhone = document.getElementById('genisich-setting-incident-phone');
-		dom.settingIncidentNotes = document.getElementById('genisich-setting-incident-notes');
-		dom.settingRequirePasswordConfirmation = document.getElementById('genisich-setting-require-password-confirmation');
-		dom.settingAgencyName = document.getElementById('genisich-setting-agency-name');
-		dom.settingsSaveStatus = document.getElementById('genisich-settings-save-status');
 
 		// Posture Hero & Gauge
 		dom.posturePct = document.getElementById('genisich-posture-pct');
@@ -513,43 +493,12 @@
 		dom.attentionItems = document.getElementById('genisich-attention-items');
 
 		// In-page Settings
-		dom.pageSettingPatchstackKey = document.getElementById('genisich-page-setting-patchstack-key');
-		dom.pagePatchstackMaskedStatus = document.getElementById('genisich-page-patchstack-masked-status');
-		dom.pageSettingPatchstackOptin = document.getElementById('genisich-page-setting-patchstack-optin');
 
-		dom.pageSettingGhsaKey = document.getElementById('genisich-page-setting-ghsa-key');
-		dom.pageSettingGhsaOptin = document.getElementById('genisich-page-setting-ghsa-optin');
-		dom.pageGhsaMaskedStatus = document.getElementById('genisich-page-ghsa-masked-status');
 
-		dom.pageSettingOsvKey = document.getElementById('genisich-page-setting-osv-key');
-		dom.pageSettingOsvOptin = document.getElementById('genisich-page-setting-osv-optin');
-		dom.pageOsvMaskedStatus = document.getElementById('genisich-page-osv-masked-status');
 
-		dom.pageSettingNvdKey = document.getElementById('genisich-page-setting-nvd-key');
-		dom.pageSettingNvdOptin = document.getElementById('genisich-page-setting-nvd-optin');
-		dom.pageNvdMaskedStatus = document.getElementById('genisich-page-nvd-masked-status');
 
-		dom.pageSettingCisaKevKey = document.getElementById('genisich-page-setting-cisa-kev-key');
-		dom.pageSettingCisaKevOptin = document.getElementById('genisich-page-setting-cisa-kev-optin');
-		dom.pageCisaKevMaskedStatus = document.getElementById('genisich-page-cisa-kev-masked-status');
 
-		dom.pageSettingWpscanToken = document.getElementById('genisich-page-setting-wpscan-token');
-		dom.pageSettingWpscanOptin = document.getElementById('genisich-page-setting-wpscan-optin');
-		dom.pageWpscanMaskedStatus = document.getElementById('genisich-page-wpscan-masked-status');
 
-		dom.pagePanelDetectionInfo = document.getElementById('genisich-page-panel-detection-info');
-		dom.pageSettingPanelType = document.getElementById('genisich-page-setting-panel-type');
-		dom.pageSettingPanelUrl = document.getElementById('genisich-page-setting-panel-url');
-		dom.pageSettingPanelToken = document.getElementById('genisich-page-setting-panel-token');
-		dom.pagePanelMaskedStatus = document.getElementById('genisich-page-panel-masked-status');
-		dom.pageSettingPanelOptin = document.getElementById('genisich-page-setting-panel-optin');
-		dom.pageSettingWebhookUrl = document.getElementById('genisich-page-setting-webhook-url');
-		dom.pageSettingWebhookOptin = document.getElementById('genisich-page-setting-webhook-optin');
-		dom.pageSettingIncidentName = document.getElementById('genisich-page-setting-incident-name');
-		dom.pageSettingIncidentEmail = document.getElementById('genisich-page-setting-incident-email');
-		dom.pageSettingIncidentPhone = document.getElementById('genisich-page-setting-incident-phone');
-		dom.pageSettingAgencyName = document.getElementById('genisich-page-setting-agency-name');
-		dom.pageSettingIncidentNotes = document.getElementById('genisich-page-setting-incident-notes');
 		dom.pageSettingsSaveStatus = document.getElementById('genisich-page-settings-save-status');
 		dom.btnPageSaveSettings = document.getElementById('genisich-btn-page-save-settings');
 
@@ -770,7 +719,7 @@
 				return;
 			}
 
-			// KPI Card Click Navigation
+			// KPI Card Click Navigation (keyboard activation is handled in the keydown listener below)
 			const kpiCard = e.target.closest('.genisich-kpi-card');
 			if (kpiCard && !e.target.closest('button, a')) {
 				const target = kpiCard.getAttribute('data-kpi-target');
@@ -816,6 +765,15 @@
 		}
 
 		// Accessible Modal & Drawer Keyboard Trap (Escape & Tab cycling)
+		// KPI cards are role="button": activate with Enter or Space like real buttons.
+		document.addEventListener('keydown', (e) => {
+			const card = e.target && e.target.closest ? e.target.closest('.genisich-kpi-card') : null;
+			if (card && (e.key === 'Enter' || e.key === ' ')) {
+				e.preventDefault();
+				card.click();
+			}
+		});
+
 		window.addEventListener('keydown', (e) => {
 			if (e.key === 'Escape') {
 				closeAllModals();
@@ -885,8 +843,12 @@
 		}
 
 		// In-page Settings Save Button
-		if (dom.btnPageSaveSettings) {
-			dom.btnPageSaveSettings.addEventListener('click', () => saveSettings(true));
+		const settingsForm = document.getElementById('genisich-settings-form');
+		if (settingsForm) {
+			settingsForm.addEventListener('submit', (e) => {
+				e.preventDefault();
+				saveSettings();
+			});
 		}
 
 		// Quick Buttons in Overview
@@ -921,9 +883,6 @@
 		}
 		if (dom.btnFeatUpdateBaseline) {
 			dom.btnFeatUpdateBaseline.addEventListener('click', updateBaseline);
-		}
-		if (dom.btnTriggerSettingsModal) {
-			dom.btnTriggerSettingsModal.addEventListener('click', openSettingsModal);
 		}
 
 		// Filters
@@ -1056,6 +1015,14 @@
 		// Re-Auth Modal Submit
 		if (dom.btnReauthSubmit) {
 			dom.btnReauthSubmit.addEventListener('click', handleReauthSubmit);
+			if (dom.reauthPassword) {
+				dom.reauthPassword.addEventListener('keydown', (e) => {
+					if (e.key === 'Enter') {
+						e.preventDefault();
+						handleReauthSubmit();
+					}
+				});
+			}
 		}
 
 		// Destroy Other Sessions Button
@@ -1065,7 +1032,7 @@
 
 		// Settings Modal Events
 		if (dom.btnOpenSettings) {
-			dom.btnOpenSettings.addEventListener('click', openSettingsModal);
+			dom.btnOpenSettings.addEventListener('click', () => switchTab('settings'));
 		}
 		if (dom.btnCloseSettings) {
 			dom.btnCloseSettings.addEventListener('click', closeAllModals);
@@ -1073,9 +1040,7 @@
 		if (dom.btnCancelSettings) {
 			dom.btnCancelSettings.addEventListener('click', closeAllModals);
 		}
-		if (dom.btnSaveSettings) {
-			dom.btnSaveSettings.addEventListener('click', saveSettings);
-		}
+
 
 		// REST API Security Auditor Events
 		if (dom.btnRefreshRestAudit) {
@@ -1138,7 +1103,7 @@
 			});
 			applyTasksPayload(res);
 		} catch (err) {
-			console.error('Failed to load GeniousSonu Site Checkup tasks:', err);
+			console.error('Site Checkup: failed to load checks:', err);
 			state.loading = false;
 			state.loadError = err.message || 'Error communicating with REST API.';
 			if (dom.tbody && (!state.tasks || state.tasks.length === 0)) {
@@ -1166,6 +1131,11 @@
 	 */
 	function switchTab(tabId, preserveSearch = false) {
 		state.activeTab = tabId;
+		state.filterSection = '';
+		if (dom.filterSection) dom.filterSection.value = '';
+		if (window.history && window.history.replaceState) {
+			window.history.replaceState(null, '', tabId === 'overview' ? window.location.pathname + window.location.search : `#${tabId}`);
+		}
 
 		if (!preserveSearch) {
 			state.searchQuery = '';
@@ -1176,12 +1146,18 @@
 
 		// Update active class on all tab buttons
 		document.querySelectorAll('.genisich-tab').forEach(t => {
-			if (t.getAttribute('data-tab') === tabId) {
-				t.classList.add('active');
+			const isActive = t.getAttribute('data-tab') === tabId;
+			t.classList.toggle('active', isActive);
+			if (isActive) {
+				t.setAttribute('aria-current', 'page');
 			} else {
-				t.classList.remove('active');
+				t.removeAttribute('aria-current');
 			}
 		});
+		const main = document.querySelector('.genisich-main-content');
+		if (main && window.innerWidth <= 782) {
+			main.scrollIntoView({ block: 'start' });
+		}
 
 		renderViews();
 	}
@@ -1209,10 +1185,10 @@
 			if (bar) bar.style.width = `${pct}%`;
 
 			const txt = document.getElementById(`genisich-cat-txt-${key}`);
-			if (txt) txt.textContent = `${done} / ${total} Completed`;
+			if (txt) txt.textContent = `${done} / ${total} done`;
 
 			const stat = document.getElementById(`genisich-cat-stat-${key}`);
-			if (stat) stat.textContent = `${total} checks`;
+			if (stat) stat.textContent = `${total} ${total === 1 ? 'check' : 'checks'}`;
 
 			// Sidebar badge
 			const sidebarBadgeMap = {
@@ -1266,7 +1242,7 @@
 		}
 
 		if (dom.btnRunSection) {
-			dom.btnRunSection.innerHTML = `<span class="dashicons dashicons-controls-play"></span> Run Safe Checks in ${escapeHtml(title)}`;
+			dom.btnRunSection.innerHTML = `<span class="dashicons dashicons-controls-play" aria-hidden="true"></span> Run read-only checks`;
 		}
 	}
 
@@ -1278,13 +1254,13 @@
 
 		let targetTasks = [];
 		if (state.activeTab === 'all') {
-			targetTasks = state.tasks.filter(t => t.automation_level === 'A' && t.status !== 'done');
+			targetTasks = state.tasks.filter(t => isScannerTask(t) && t.status !== 'done');
 		} else {
-			targetTasks = state.tasks.filter(t => t.section === state.activeTab && t.automation_level === 'A' && t.status !== 'done');
+			targetTasks = state.tasks.filter(t => t.section === state.activeTab && isScannerTask(t) && t.status !== 'done');
 		}
 
 		if (targetTasks.length === 0) {
-			alert('All automated safe checks in this section are already completed!');
+			alert('Every read-only check in this section is already up to date. Changes that write configuration are applied one by one with their own Run button.');
 			return;
 		}
 
@@ -1345,7 +1321,7 @@
 
 			if (res.success) {
 				alert(res.message);
-				window.location.reload();
+				setTimeout(() => window.location.reload(), 2500);
 			} else {
 				alert(`Failed: ${res.message}`);
 				dom.btnSaveFeatLogin.disabled = false;
@@ -1390,7 +1366,7 @@
 
 			if (res.success) {
 				alert(res.message);
-				window.location.reload();
+				setTimeout(() => window.location.reload(), 2500);
 			} else {
 				alert(`Failed: ${res.message}`);
 			}
@@ -1405,7 +1381,7 @@
 	function updateKpis() {
 		if (dom.kpiCoverage) dom.kpiCoverage.textContent = `${state.sopCoveragePct}%`;
 		if (dom.headerScorePct) dom.headerScorePct.textContent = `${state.sopCoveragePct}%`;
-		if (dom.kpiFraction) dom.kpiFraction.textContent = `${state.doneCount} of ${state.totalCount} tasks active`;
+		if (dom.kpiFraction) dom.kpiFraction.textContent = `${state.doneCount} of ${state.totalCount} checks done`;
 		if (dom.coverageBar) dom.coverageBar.style.width = `${state.sopCoveragePct}%`;
 		if (dom.kpiServer) dom.kpiServer.textContent = state.serverType.toUpperCase();
 
@@ -1461,7 +1437,7 @@
 		}
 
 		if (dom.postureStatsText) {
-			dom.postureStatsText.textContent = `${done} of ${total} verified standard operating procedures active across all 6 hardening domains.`;
+			dom.postureStatsText.textContent = `${done} of ${total} checks are done and verified. Open a section to see what is left.`;
 		}
 	}
 
@@ -1540,7 +1516,7 @@
 			loadDevToolkit();
 		} else if (state.activeTab === 'settings') {
 			if (dom.panelSettings) dom.panelSettings.style.display = 'block';
-			loadSettings(true);
+			loadSettings();
 		} else {
 			// Specific task section or 'all'
 			if (dom.panelTasks) dom.panelTasks.style.display = 'block';
@@ -1790,7 +1766,7 @@
 		const statusBadge = getStatusBadgeHtml(task.status);
 		const levelBadge = getLevelBadgeHtml(task.automation_level, task.sub_type);
 		const actionsHtml = getActionButtonsHtml(task);
-		const lastRunText = task.last_run_at ? formatDate(task.last_run_at) : '<span class="genisich-text-muted">Not checked yet</span>';
+		const lastRunText = task.last_run_at ? formatDate(task.last_run_at) : '<span class="genisich-text-muted">Live check</span>';
 		const isJustUpdated = state.justUpdatedTaskId === task.id;
 		const rowClass = `genisich-task-row ${task.status === 'done' ? 'genisich-row-completed' : ''} ${isJustUpdated ? 'genisich-row-highlight' : ''}`;
 		const isManualNginx = !state.supportsHtaccess && task.nginx_snippet && !task.has_nginx_tier1 && !task.has_nginx_tier2 && task.status !== 'done';
@@ -1927,7 +1903,12 @@
 		// Level A: Automated
 		else if (task.automation_level === 'A') {
 			if (task.id === 'detect_unwanted_plugins' && task.status === 'attention') {
-				primaryBtn = `<button type="button" class="genisich-btn genisich-btn-sm genisich-btn-danger genisich-btn-open-delete-plugin" data-slug="" data-name="" data-path=""><span class="dashicons dashicons-trash"></span> Remove Plugin</button>`;
+				const flagged = (task.live_data && Array.isArray(task.live_data.plugins)) ? task.live_data.plugins : [];
+				if (flagged.length > 0) {
+					primaryBtn = flagged.map(pl => `<button type="button" class="genisich-btn genisich-btn-sm genisich-btn-danger genisich-btn-open-delete-plugin" data-slug="${escapeHtml(pl.slug)}" data-name="${escapeHtml(pl.name)}" data-path="${escapeHtml(pl.plugin_path)}"><span class="dashicons dashicons-trash" aria-hidden="true"></span> Remove ${escapeHtml(pl.name)}</button>`).join(' ');
+				} else {
+					primaryBtn = `<button type="button" class="genisich-btn genisich-btn-sm genisich-btn-secondary genisich-btn-run" data-id="${escapeHtml(task.id)}"><span class="dashicons dashicons-update" aria-hidden="true"></span> Re-scan</button>`;
+				}
 			} else if (task.status === 'done') {
 				const label = isScanner ? 'Re-scan' : 'Re-run';
 				primaryBtn = `<button type="button" class="genisich-btn genisich-btn-sm genisich-btn-secondary genisich-btn-run" data-id="${escapeHtml(task.id)}" title="Task verified. Click to re-run."><span class="dashicons dashicons-update"></span> ${label}</button>`;
@@ -1998,7 +1979,7 @@
 			} else if (task.guide_data && task.guide_data.link) {
 				primaryBtn = `<a href="${escapeHtml(task.guide_data.link)}" class="genisich-btn genisich-btn-sm genisich-btn-secondary" target="_blank" rel="noopener noreferrer"><span class="dashicons dashicons-external"></span> ${escapeHtml(task.guide_data.button_label || 'Configure')}</a>`;
 			} else {
-				primaryBtn = `<button type="button" class="genisich-btn genisich-btn-sm genisich-btn-secondary genisich-btn-open-note" data-id="${escapeHtml(task.id)}"><span class="dashicons dashicons-edit"></span> Notes</button>`;
+				primaryBtn = `<button type="button" class="genisich-btn genisich-btn-sm genisich-btn-secondary" data-action="open-drawer" data-task-id="${escapeHtml(task.id)}"><span class="dashicons dashicons-visibility"></span> View Steps</button>`;
 			}
 		}
 		// Level C: Manual SOP Tracking
@@ -2006,12 +1987,14 @@
 			primaryBtn = `<button type="button" class="genisich-btn genisich-btn-sm genisich-btn-secondary genisich-btn-open-note" data-id="${escapeHtml(task.id)}"><span class="dashicons dashicons-edit"></span> ${task.status === 'done' ? 'Edit Notes' : 'Mark Done'}</button>`;
 		}
 
-		// Always offer Note editor in secondary overflow menu
-		secondaryActions.push(`
-			<button type="button" class="genisich-overflow-item genisich-btn-open-note" data-id="${escapeHtml(task.id)}">
-				<span class="dashicons dashicons-edit" aria-hidden="true"></span> ${task.note ? 'Edit Notes &amp; Reminders' : 'Add Note / Reminder'}
-			</button>
-		`);
+		// Notes and reminders are stored for manual (Level C) checklist items only.
+		if (task.automation_level === 'C') {
+			secondaryActions.push(`
+				<button type="button" class="genisich-overflow-item genisich-btn-open-note" data-id="${escapeHtml(task.id)}" role="menuitem">
+					<span class="dashicons dashicons-edit" aria-hidden="true"></span> ${task.note ? 'Edit Notes &amp; Reminders' : 'Add Note / Reminder'}
+				</button>
+			`);
+		}
 
 		// If task has Nginx snippet, offer it
 		if (task.nginx_snippet && state.serverType !== 'apache') {
@@ -2054,7 +2037,10 @@
 			const statusBadge = getStatusBadgeHtml(task.status);
 			let evidenceHtml = '';
 			if (task.live_message) {
-				evidenceHtml += `<div class="genisich-drawer-evidence-box"><strong>Live Telemetry:</strong><br>${escapeHtml(task.live_message)}</div>`;
+				evidenceHtml += `<div class="genisich-drawer-evidence-box"><strong>Latest result:</strong><br>${escapeHtml(task.live_message)}</div>`;
+			}
+			if (task.plugin_capability && task.plugin_capability !== task.live_message) {
+				evidenceHtml += `<div class="genisich-drawer-evidence-box" style="margin-top:8px;"><strong>What Site Checkup can do:</strong><br>${escapeHtml(task.plugin_capability)}</div>`;
 			}
 			if (task.live_data) {
 				const dataStr = typeof task.live_data === 'object' ? JSON.stringify(task.live_data, null, 2) : String(task.live_data);
@@ -2072,12 +2058,12 @@
 					<h4>Status &amp; Verification</h4>
 					<div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
 						${statusBadge}
-						<span class="genisich-chip" style="text-transform:capitalize;">Domain: ${escapeHtml(task.section || 'General')}</span>
+						<span class="genisich-chip">${escapeHtml((state.sections[task.section] && state.sections[task.section].label) || task.section || '')}</span>
 						${task.last_run_at ? `<span class="genisich-text-muted" style="font-size:12px;">Last Run: ${formatDate(task.last_run_at)}</span>` : ''}
 					</div>
 				</div>
 				<div class="genisich-drawer-section">
-					<h4>SOP Hardening Rationale</h4>
+					<h4>Why it matters</h4>
 					<div class="genisich-drawer-evidence-box">
 						<p style="margin:0;">${escapeHtml(task.description || 'No description available.')}</p>
 					</div>
@@ -2110,6 +2096,7 @@
 			setTimeout(() => dom.drawerBackdrop.classList.add('active'), 10);
 		}
 		dom.drawer.style.display = 'flex';
+		dom.drawer.setAttribute('aria-hidden', 'false');
 		setTimeout(() => dom.drawer.classList.add('active'), 10);
 		if (dom.drawerClose) dom.drawerClose.focus();
 	}
@@ -2120,6 +2107,7 @@
 	function closeTaskDrawer() {
 		if (!dom.drawer) return;
 		dom.drawer.classList.remove('active');
+		dom.drawer.setAttribute('aria-hidden', 'true');
 		if (dom.drawerBackdrop) {
 			dom.drawerBackdrop.classList.remove('active');
 			setTimeout(() => {
@@ -2147,8 +2135,9 @@
 	 */
 	function updateStickyBulkBar() {
 		if (!dom.stickyBulkBar) return;
-		const isTaskTab = state.activeTab !== 'audit_trail' && state.activeTab !== 'dev_toolkit' && state.activeTab !== 'settings' && state.activeTab !== 'rest_api';
-		const pendingSafeTasks = state.tasks.filter(t => t.automation_level === 'A' && t.sub_type === 'instant' && t.status !== 'done');
+		// Only checklist screens get the bar; Overview has its own button and tool screens have none.
+		const isTaskTab = ['overview', 'features', 'audit_trail', 'dev_toolkit', 'settings', 'rest_api'].indexOf(state.activeTab) === -1;
+		const pendingSafeTasks = state.tasks.filter(t => isScannerTask(t) && t.status !== 'done');
 
 		if (isTaskTab && (pendingSafeTasks.length > 0 || state.batchRunning)) {
 			dom.stickyBulkBar.style.display = 'block';
@@ -2168,8 +2157,8 @@
 					dom.btnStickyBatchRun.style.display = 'inline-flex';
 					dom.btnStickyBatchRun.disabled = false;
 				}
-				if (dom.stickyBulkTitle) dom.stickyBulkTitle.textContent = 'Run All Safe Tasks';
-				if (dom.stickyBulkDesc) dom.stickyBulkDesc.textContent = `${pendingSafeTasks.length} non-destructive procedures ready to verify in sequence.`;
+				if (dom.stickyBulkTitle) dom.stickyBulkTitle.textContent = 'Run read-only checks';
+				if (dom.stickyBulkDesc) dom.stickyBulkDesc.textContent = `${pendingSafeTasks.length} checks can run now. They only read your site and change nothing.`;
 			}
 		} else {
 			dom.stickyBulkBar.style.display = 'none';
@@ -2405,7 +2394,7 @@
 
 				// Re-fetch tasks to update live findings state and metrics
 				await loadTasks();
-				if (state.currentTab === 'audit') {
+				if (state.activeTab === 'audit_trail') {
 					await loadAuditLogs();
 				}
 			} else {
@@ -2436,11 +2425,11 @@
 	async function startBatchRunner() {
 		// Only select non-file-writing, instant, uncompleted Level A tasks
 		const queue = state.tasks
-			.filter(t => t.automation_level === 'A' && t.sub_type === 'instant' && t.status !== 'done')
+			.filter(t => isScannerTask(t) && t.status !== 'done')
 			.map(t => t.id);
 
 		if (queue.length === 0) {
-			showToast('info', 'Batch Run', 'All safe instant tasks are already completed!');
+			showToast('info', 'Read-only checks', 'Every read-only check is already up to date.');
 			return;
 		}
 
@@ -2723,12 +2712,8 @@
 	 */
 	function openDeletePluginModal(slug, name, path) {
 		if (!slug) {
-			const task = state.tasks.find(t => t.id === 'detect_unwanted_plugins');
-			if (task && task.live_data && Array.isArray(task.live_data.plugins) && task.live_data.plugins.length > 0) {
-				slug = task.live_data.plugins[0].slug;
-				name = task.live_data.plugins[0].name;
-				path = task.live_data.plugins[0].plugin_path;
-			}
+			showToast('error', 'Remove Plugin', 'Re-scan the Unwanted Plugins check first, then choose the plugin to remove.');
+			return;
 		}
 		state.pendingDeletePlugin = { slug: slug || '', name: name || slug || 'Unknown Plugin', path: path || '' };
 		if (dom.deletePluginName) dom.deletePluginName.textContent = state.pendingDeletePlugin.name;
@@ -2846,7 +2831,10 @@
 	 */
 	function requireReauth(callback) {
 		// If password confirmation is disabled in settings (default OFF), proceed immediately without password modal
-		if (!state.settings || !state.settings.require_password_confirmation) {
+		const reauthOn = (state.settings && typeof state.settings.require_password_confirmation !== 'undefined')
+			? !!state.settings.require_password_confirmation
+			: !!(window.genisichData && window.genisichData.requireReauth);
+		if (!reauthOn) {
 			if (typeof callback === 'function') {
 				callback('');
 			}
@@ -3184,6 +3172,9 @@
 		confirmClass = 'genisich-btn-danger',
 		iconClass = 'dashicons-warning'
 	} = {}) {
+		if (typeof state.confirmCleanup === 'function') {
+			state.confirmCleanup(false);
+		}
 		return new Promise((resolve) => {
 			if (!dom.modalConfirm) {
 				resolve(window.confirm(message));
@@ -3212,6 +3203,7 @@
 			const cleanup = (val) => {
 				if (!resolved) {
 					resolved = true;
+					state.confirmCleanup = null;
 					dom.btnConfirmSubmit?.removeEventListener('click', onConfirm);
 					dom.btnConfirmCancel?.removeEventListener('click', onCancel);
 					if (dom.modalConfirm) dom.modalConfirm.style.display = 'none';
@@ -3231,6 +3223,7 @@
 
 			dom.btnConfirmSubmit?.addEventListener('click', onConfirm, { once: true });
 			dom.btnConfirmCancel?.addEventListener('click', onCancel, { once: true });
+			state.confirmCleanup = cleanup;
 
 			openModal(dom.modalConfirm);
 		});
@@ -3407,7 +3400,7 @@
 			const res = await apiCall({
 				path: '/genioussonu-site-checkup/v1/settings',
 				method: 'POST',
-				data: { genisich_environment_type: env },
+				data: { environment_type: env },
 			});
 			if (res && res.success) {
 				if (window.genisichData) window.genisichData.environmentType = env;
@@ -3656,6 +3649,9 @@
 	}
 
 	function closeAllModals() {
+		if (typeof state.confirmCleanup === 'function') {
+			state.confirmCleanup(false);
+		}
 		document.querySelectorAll('.genisich-modal-overlay, .genisich-modal-backdrop').forEach(m => {
 			m.style.display = 'none';
 		});
@@ -3669,256 +3665,61 @@
 	}
 
 	/**
-	 * Settings Operations (Modal & In-Page)
+	 * Settings (one form; fields are described by data-setting / data-secret attributes)
 	 */
-	async function openSettingsModal() {
-		if (!dom.modalSettings) return;
-		openModal(dom.modalSettings);
-		await loadSettings(false);
-	}
-
-	async function loadSettings(isPage = false) {
-		const statusEl = isPage ? dom.pageSettingsSaveStatus : dom.settingsSaveStatus;
-		if (statusEl) statusEl.textContent = 'Loading settings...';
+	async function loadSettings() {
+		const form = document.getElementById('genisich-settings-form');
+		const statusEl = dom.pageSettingsSaveStatus;
+		if (!form) return;
 		try {
 			const res = await apiCall({ path: '/genioussonu-site-checkup/v1/settings' });
-			if (res && res.settings) {
-				const s = res.settings;
-
-				// Patchstack API Key
-				if (dom.settingPatchstackKey) dom.settingPatchstackKey.value = '';
-				if (dom.pageSettingPatchstackKey) dom.pageSettingPatchstackKey.value = '';
-
-				const patchstackMasked = s.has_patchstack_key
-					? `Current Key: ${s.patchstack_api_key_masked}`
-					: 'No API key set (default checks active).';
-				if (dom.patchstackMaskedStatus) dom.patchstackMaskedStatus.textContent = patchstackMasked;
-				if (dom.pagePatchstackMaskedStatus) dom.pagePatchstackMaskedStatus.textContent = patchstackMasked;
-
-				if (dom.settingPatchstackOptin) dom.settingPatchstackOptin.checked = !!s.patchstack_optin;
-				if (dom.pageSettingPatchstackOptin) dom.pageSettingPatchstackOptin.checked = !!s.patchstack_optin;
-
-				// GitHub Security Advisories
-				if (dom.settingGhsaKey) dom.settingGhsaKey.value = '';
-				if (dom.pageSettingGhsaKey) dom.pageSettingGhsaKey.value = '';
-				const ghsaMasked = s.has_ghsa_key ? 'Token configured & encrypted at rest.' : 'No token set (public rate limits apply).';
-				if (dom.ghsaMaskedStatus) dom.ghsaMaskedStatus.textContent = ghsaMasked;
-				if (dom.pageGhsaMaskedStatus) dom.pageGhsaMaskedStatus.textContent = ghsaMasked;
-				if (dom.settingGhsaOptin) dom.settingGhsaOptin.checked = !!s.ghsa_optin;
-				if (dom.pageSettingGhsaOptin) dom.pageSettingGhsaOptin.checked = !!s.ghsa_optin;
-
-				// OSV
-				if (dom.settingOsvKey) dom.settingOsvKey.value = '';
-				if (dom.pageSettingOsvKey) dom.pageSettingOsvKey.value = '';
-				const osvMasked = s.has_osv_key ? 'API key configured & encrypted at rest.' : 'No API key set (public queries active).';
-				if (dom.osvMaskedStatus) dom.osvMaskedStatus.textContent = osvMasked;
-				if (dom.pageOsvMaskedStatus) dom.pageOsvMaskedStatus.textContent = osvMasked;
-				if (dom.settingOsvOptin) dom.settingOsvOptin.checked = !!s.osv_optin;
-				if (dom.pageSettingOsvOptin) dom.pageSettingOsvOptin.checked = !!s.osv_optin;
-
-				// NVD
-				if (dom.settingNvdKey) dom.settingNvdKey.value = '';
-				if (dom.pageSettingNvdKey) dom.pageSettingNvdKey.value = '';
-				const nvdMasked = s.has_nvd_key ? 'API key configured & encrypted at rest.' : 'No API key set (rate-limited public API active).';
-				if (dom.nvdMaskedStatus) dom.nvdMaskedStatus.textContent = nvdMasked;
-				if (dom.pageNvdMaskedStatus) dom.pageNvdMaskedStatus.textContent = nvdMasked;
-				if (dom.settingNvdOptin) dom.settingNvdOptin.checked = !!s.nvd_optin;
-				if (dom.pageSettingNvdOptin) dom.pageSettingNvdOptin.checked = !!s.nvd_optin;
-
-				// CISA KEV
-				if (dom.settingCisaKevKey) dom.settingCisaKevKey.value = '';
-				if (dom.pageSettingCisaKevKey) dom.pageSettingCisaKevKey.value = '';
-				const cisaKevMasked = s.has_cisa_kev_key ? 'Token configured & encrypted at rest.' : 'No custom token set (public catalog feed active).';
-				if (dom.cisaKevMaskedStatus) dom.cisaKevMaskedStatus.textContent = cisaKevMasked;
-				if (dom.pageCisaKevMaskedStatus) dom.pageCisaKevMaskedStatus.textContent = cisaKevMasked;
-				if (dom.settingCisaKevOptin) dom.settingCisaKevOptin.checked = !!s.cisa_kev_optin;
-				if (dom.pageSettingCisaKevOptin) dom.pageSettingCisaKevOptin.checked = !!s.cisa_kev_optin;
-
-				// WPScan
-				if (dom.settingWpscanToken) dom.settingWpscanToken.value = '';
-				if (dom.pageSettingWpscanToken) dom.pageSettingWpscanToken.value = '';
-				const wpscanMasked = (s.has_wpscan_key || s.wpscan_has_token) ? 'API token configured & encrypted at rest.' : 'No API token configured.';
-				if (dom.wpscanMaskedStatus) dom.wpscanMaskedStatus.textContent = wpscanMasked;
-				if (dom.pageWpscanMaskedStatus) dom.pageWpscanMaskedStatus.textContent = wpscanMasked;
-				if (dom.settingWpscanOptin) dom.settingWpscanOptin.checked = !!s.wpscan_optin;
-				if (dom.pageSettingWpscanOptin) dom.pageSettingWpscanOptin.checked = !!s.wpscan_optin;
-
-				// Hosting Panel Bridge
-				if (dom.settingPanelType) dom.settingPanelType.value = s.hosting_panel_type || '';
-				if (dom.pageSettingPanelType) dom.pageSettingPanelType.value = s.hosting_panel_type || '';
-
-				if (dom.settingPanelUrl) dom.settingPanelUrl.value = s.hosting_panel_url || '';
-				if (dom.pageSettingPanelUrl) dom.pageSettingPanelUrl.value = s.hosting_panel_url || '';
-
-				if (dom.settingPanelToken) dom.settingPanelToken.value = '';
-				if (dom.pageSettingPanelToken) dom.pageSettingPanelToken.value = '';
-
-				const panelMasked = s.hosting_panel_has_token
-					? 'Token configured & encrypted at rest with HKDF + AES-256-GCM / libsodium.'
-					: 'No API token configured.';
-				if (dom.panelMaskedStatus) dom.panelMaskedStatus.textContent = panelMasked;
-				if (dom.pagePanelMaskedStatus) dom.pagePanelMaskedStatus.textContent = panelMasked;
-
-				if (dom.settingPanelOptin) dom.settingPanelOptin.checked = !!s.hosting_panel_optin;
-				if (dom.pageSettingPanelOptin) dom.pageSettingPanelOptin.checked = !!s.hosting_panel_optin;
-
-				let detectionHtml = '';
-				if (s.detected_panel) {
-					detectionHtml += `Auto-detected server environment: <strong>${escapeHtml(s.detected_panel)}</strong>. `;
-				}
-				if (s.nginx_tier === 'tier2') {
-					detectionHtml += '<span style="color:#10b981;font-weight:600;">&bull; Tier 2 Companion Script Active</span>';
-				} else if (s.nginx_tier === 'tier1') {
-					detectionHtml += '<span style="color:#10b981;font-weight:600;">&bull; Tier 1 Control Panel Bridge Active</span>';
+			const s = (res && res.settings) ? res.settings : {};
+			form.querySelectorAll('[data-setting]').forEach(el => {
+				const key = el.getAttribute('data-setting');
+				if (el.type === 'checkbox') {
+					el.checked = !!s[key];
 				} else {
-					detectionHtml += '<span style="color:#d97706;font-weight:500;">&bull; Direct file-write mode / Manual Nginx</span>';
+					el.value = (s[key] !== undefined && s[key] !== null) ? s[key] : '';
 				}
-
-				if (dom.panelDetectionInfo) {
-					dom.panelDetectionInfo.innerHTML = detectionHtml;
-					dom.panelDetectionInfo.style.display = 'block';
-				}
-				if (dom.pagePanelDetectionInfo) {
-					dom.pagePanelDetectionInfo.innerHTML = detectionHtml;
-					dom.pagePanelDetectionInfo.style.display = 'block';
-				}
-
-				// Webhook
-				if (dom.settingWebhookUrl) dom.settingWebhookUrl.value = s.webhook_url || '';
-				if (dom.pageSettingWebhookUrl) dom.pageSettingWebhookUrl.value = s.webhook_url || '';
-
-				if (dom.settingWebhookOptin) dom.settingWebhookOptin.checked = !!s.webhook_optin;
-				if (dom.pageSettingWebhookOptin) dom.pageSettingWebhookOptin.checked = !!s.webhook_optin;
-
-				// Incident Contact & Agency
-				if (dom.settingIncidentName) dom.settingIncidentName.value = s.incident_contact_name || '';
-				if (dom.pageSettingIncidentName) dom.pageSettingIncidentName.value = s.incident_contact_name || '';
-
-				if (dom.settingIncidentEmail) dom.settingIncidentEmail.value = s.incident_contact_email || '';
-				if (dom.pageSettingIncidentEmail) dom.pageSettingIncidentEmail.value = s.incident_contact_email || '';
-
-				if (dom.settingIncidentPhone) dom.settingIncidentPhone.value = s.incident_contact_phone || '';
-				if (dom.pageSettingIncidentPhone) dom.pageSettingIncidentPhone.value = s.incident_contact_phone || '';
-
-				if (dom.settingIncidentNotes) dom.settingIncidentNotes.value = s.incident_contact_notes || '';
-				if (dom.pageSettingIncidentNotes) dom.pageSettingIncidentNotes.value = s.incident_contact_notes || '';
-
-				if (dom.settingAgencyName) dom.settingAgencyName.value = s.agency_name || '';
-				if (dom.pageSettingAgencyName) dom.pageSettingAgencyName.value = s.agency_name || '';
-
-				if (dom.settingRequirePasswordConfirmation) dom.settingRequirePasswordConfirmation.checked = !!s.require_password_confirmation;
-				state.settings = s;
-
-				if (statusEl) statusEl.textContent = '';
-			}
+			});
+			form.querySelectorAll('[data-secret]').forEach(el => {
+				const has = !!s[el.getAttribute('data-has')];
+				el.value = '';
+				el.placeholder = has ? 'Saved — leave blank to keep, type a new key to replace' : 'Not set';
+				const hint = form.querySelector(`[data-secret-status="${el.getAttribute('data-secret')}"]`);
+				if (hint) hint.textContent = has ? 'A key is saved (encrypted). To remove it, clear the field and type a single space.' : '';
+			});
+			state.settings = s;
 		} catch (e) {
-			if (statusEl) statusEl.textContent = 'Error loading settings.';
+			if (statusEl) statusEl.textContent = 'Could not load settings: ' + (e.message || 'request failed');
 		}
 	}
 
-	async function saveSettings(isPage = false) {
-		const btn = isPage ? dom.btnPageSaveSettings : dom.btnSaveSettings;
-		const statusEl = isPage ? dom.pageSettingsSaveStatus : dom.settingsSaveStatus;
-		if (!btn) return;
+	async function saveSettings(reauthToken = null) {
+		const form = document.getElementById('genisich-settings-form');
+		const btn = dom.btnPageSaveSettings;
+		const statusEl = dom.pageSettingsSaveStatus;
+		if (!form || !btn) return;
+
+		const payload = {};
+		form.querySelectorAll('[data-setting]').forEach(el => {
+			payload[el.getAttribute('data-setting')] = el.type === 'checkbox' ? (el.checked ? 1 : 0) : el.value.trim();
+		});
+		form.querySelectorAll('[data-secret]').forEach(el => {
+			// Blank = keep the saved key; a single space = remove it; anything else = replace it.
+			if (el.value === ' ') {
+				payload[el.getAttribute('data-secret')] = '';
+			} else if (el.value.trim()) {
+				payload[el.getAttribute('data-secret')] = el.value.trim();
+			}
+		});
 
 		const orig = btn.innerHTML;
 		btn.disabled = true;
-		btn.innerHTML = '<span class="genisich-spinner" aria-hidden="true"></span> Saving...';
-		if (statusEl) statusEl.textContent = '';
-
-		const payload = {};
-
-		if (isPage) {
-			if (dom.pageSettingPatchstackKey && dom.pageSettingPatchstackKey.value.trim()) {
-				payload.patchstack_api_key = dom.pageSettingPatchstackKey.value.trim();
-			}
-			if (dom.pageSettingPatchstackOptin) payload.patchstack_optin = dom.pageSettingPatchstackOptin.checked ? 1 : 0;
-
-			if (dom.pageSettingGhsaKey && dom.pageSettingGhsaKey.value.trim()) {
-				payload.ghsa_api_key = dom.pageSettingGhsaKey.value.trim();
-			}
-			if (dom.pageSettingGhsaOptin) payload.ghsa_optin = dom.pageSettingGhsaOptin.checked ? 1 : 0;
-
-			if (dom.pageSettingOsvKey && dom.pageSettingOsvKey.value.trim()) {
-				payload.osv_api_key = dom.pageSettingOsvKey.value.trim();
-			}
-			if (dom.pageSettingOsvOptin) payload.osv_optin = dom.pageSettingOsvOptin.checked ? 1 : 0;
-
-			if (dom.pageSettingNvdKey && dom.pageSettingNvdKey.value.trim()) {
-				payload.nvd_api_key = dom.pageSettingNvdKey.value.trim();
-			}
-			if (dom.pageSettingNvdOptin) payload.nvd_optin = dom.pageSettingNvdOptin.checked ? 1 : 0;
-
-			if (dom.pageSettingCisaKevKey && dom.pageSettingCisaKevKey.value.trim()) {
-				payload.cisa_kev_api_key = dom.pageSettingCisaKevKey.value.trim();
-			}
-			if (dom.pageSettingCisaKevOptin) payload.cisa_kev_optin = dom.pageSettingCisaKevOptin.checked ? 1 : 0;
-
-			if (dom.pageSettingWpscanToken && dom.pageSettingWpscanToken.value.trim()) {
-				payload.wpscan_token = dom.pageSettingWpscanToken.value.trim();
-			}
-			if (dom.pageSettingWpscanOptin) payload.wpscan_optin = dom.pageSettingWpscanOptin.checked ? 1 : 0;
-
-			if (dom.pageSettingPanelType) payload.hosting_panel_type = dom.pageSettingPanelType.value;
-			if (dom.pageSettingPanelUrl) payload.hosting_panel_url = dom.pageSettingPanelUrl.value.trim();
-			if (dom.pageSettingPanelToken && dom.pageSettingPanelToken.value.trim()) {
-				payload.hosting_panel_token = dom.pageSettingPanelToken.value.trim();
-			}
-			if (dom.pageSettingPanelOptin) payload.hosting_panel_optin = dom.pageSettingPanelOptin.checked ? 1 : 0;
-
-			if (dom.pageSettingWebhookUrl) payload.webhook_url = dom.pageSettingWebhookUrl.value.trim();
-			if (dom.pageSettingWebhookOptin) payload.webhook_optin = dom.pageSettingWebhookOptin.checked ? 1 : 0;
-			if (dom.pageSettingIncidentName) payload.incident_contact_name = dom.pageSettingIncidentName.value.trim();
-			if (dom.pageSettingIncidentEmail) payload.incident_contact_email = dom.pageSettingIncidentEmail.value.trim();
-			if (dom.pageSettingIncidentPhone) payload.incident_contact_phone = dom.pageSettingIncidentPhone.value.trim();
-			if (dom.pageSettingIncidentNotes) payload.incident_contact_notes = dom.pageSettingIncidentNotes.value.trim();
-			if (dom.pageSettingAgencyName) payload.agency_name = dom.pageSettingAgencyName.value.trim();
-		} else {
-			if (dom.settingPatchstackKey && dom.settingPatchstackKey.value.trim()) {
-				payload.patchstack_api_key = dom.settingPatchstackKey.value.trim();
-			}
-			if (dom.settingPatchstackOptin) payload.patchstack_optin = dom.settingPatchstackOptin.checked ? 1 : 0;
-
-			if (dom.settingGhsaKey && dom.settingGhsaKey.value.trim()) {
-				payload.ghsa_api_key = dom.settingGhsaKey.value.trim();
-			}
-			if (dom.settingGhsaOptin) payload.ghsa_optin = dom.settingGhsaOptin.checked ? 1 : 0;
-
-			if (dom.settingOsvKey && dom.settingOsvKey.value.trim()) {
-				payload.osv_api_key = dom.settingOsvKey.value.trim();
-			}
-			if (dom.settingOsvOptin) payload.osv_optin = dom.settingOsvOptin.checked ? 1 : 0;
-
-			if (dom.settingNvdKey && dom.settingNvdKey.value.trim()) {
-				payload.nvd_api_key = dom.settingNvdKey.value.trim();
-			}
-			if (dom.settingNvdOptin) payload.nvd_optin = dom.settingNvdOptin.checked ? 1 : 0;
-
-			if (dom.settingCisaKevKey && dom.settingCisaKevKey.value.trim()) {
-				payload.cisa_kev_api_key = dom.settingCisaKevKey.value.trim();
-			}
-			if (dom.settingCisaKevOptin) payload.cisa_kev_optin = dom.settingCisaKevOptin.checked ? 1 : 0;
-
-			if (dom.settingWpscanToken && dom.settingWpscanToken.value.trim()) {
-				payload.wpscan_token = dom.settingWpscanToken.value.trim();
-			}
-			if (dom.settingWpscanOptin) payload.wpscan_optin = dom.settingWpscanOptin.checked ? 1 : 0;
-
-			if (dom.settingPanelType) payload.hosting_panel_type = dom.settingPanelType.value;
-			if (dom.settingPanelUrl) payload.hosting_panel_url = dom.settingPanelUrl.value.trim();
-			if (dom.settingPanelToken && dom.settingPanelToken.value.trim()) {
-				payload.hosting_panel_token = dom.settingPanelToken.value.trim();
-			}
-			if (dom.settingPanelOptin) payload.hosting_panel_optin = dom.settingPanelOptin.checked ? 1 : 0;
-
-			if (dom.settingWebhookUrl) payload.webhook_url = dom.settingWebhookUrl.value.trim();
-			if (dom.settingWebhookOptin) payload.webhook_optin = dom.settingWebhookOptin.checked ? 1 : 0;
-			if (dom.settingIncidentName) payload.incident_contact_name = dom.settingIncidentName.value.trim();
-			if (dom.settingIncidentEmail) payload.incident_contact_email = dom.settingIncidentEmail.value.trim();
-			if (dom.settingIncidentPhone) payload.incident_contact_phone = dom.settingIncidentPhone.value.trim();
-			if (dom.settingIncidentNotes) payload.incident_contact_notes = dom.settingIncidentNotes.value.trim();
-			if (dom.settingAgencyName) payload.agency_name = dom.settingAgencyName.value.trim();
-			if (dom.settingRequirePasswordConfirmation) payload.require_password_confirmation = dom.settingRequirePasswordConfirmation.checked ? 1 : 0;
+		btn.innerHTML = '<span class="genisich-spinner" aria-hidden="true"></span> Saving…';
+		if (statusEl) {
+			statusEl.className = 'genisich-save-status';
+			statusEl.textContent = '';
 		}
 
 		try {
@@ -3926,30 +3727,29 @@
 				path: '/genioussonu-site-checkup/v1/settings',
 				method: 'POST',
 				data: payload,
+				headers: reauthToken ? { 'X-GENISICH-Reauth': reauthToken } : {},
 			});
+			if (res && res.reauth_required) {
+				btn.disabled = false;
+				btn.innerHTML = orig;
+				state.settings = Object.assign({}, state.settings || {}, { require_password_confirmation: true });
+				clearReauthToken();
+				requireReauth((token) => saveSettings(token));
+				return;
+			}
 			if (res && res.success) {
 				if (statusEl) {
-					statusEl.style.color = 'var(--genisich-success)';
-					statusEl.textContent = 'Settings saved successfully!';
+					statusEl.className = 'genisich-save-status is-success';
+					statusEl.textContent = 'Settings saved.';
+					setTimeout(() => { statusEl.textContent = ''; }, 4000);
 				}
-				await loadSettings(isPage);
-
-				if (!isPage) {
-					setTimeout(() => {
-						closeAllModals();
-						loadTasks();
-					}, 600);
-				} else {
-					loadTasks();
-					setTimeout(() => {
-						if (statusEl) statusEl.textContent = '';
-					}, 4000);
-				}
+				await loadSettings();
+				loadTasks();
 			}
 		} catch (e) {
 			if (statusEl) {
-				statusEl.style.color = 'var(--genisich-danger)';
-				statusEl.textContent = e.message || 'Failed to save settings.';
+				statusEl.className = 'genisich-save-status is-error';
+				statusEl.textContent = e.message || 'Settings could not be saved.';
 			}
 		} finally {
 			btn.disabled = false;

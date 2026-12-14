@@ -74,7 +74,7 @@ class GENISICH_Login_Guard {
 	 * @return string
 	 */
 	public static function get_client_ip() {
-		$remote_addr = isset( $_SERVER['REMOTE_ADDR'] ) ? sanitize_text_field( wp_unslash( $_SERVER['REMOTE_ADDR'] ) ) : '127.0.0.1';
+		$remote_addr     = isset( $_SERVER['REMOTE_ADDR'] ) ? sanitize_text_field( wp_unslash( $_SERVER['REMOTE_ADDR'] ) ) : '127.0.0.1';
 		$trusted_proxies = self::get_trusted_proxies();
 
 		// If no trusted proxies configured, strictly use REMOTE_ADDR.
@@ -113,9 +113,14 @@ class GENISICH_Login_Guard {
 			$proxies  = array_merge( $proxies, is_array( $constant ) ? $constant : explode( ',', (string) $constant ) );
 		}
 		$proxies = (array) apply_filters( 'genisich_trusted_proxies', $proxies );
-		return array_values( array_filter( array_map( 'trim', array_map( 'strval', $proxies ) ), static function ( $ip ) {
-			return false !== filter_var( $ip, FILTER_VALIDATE_IP );
-		} ) );
+		return array_values(
+			array_filter(
+				array_map( 'trim', array_map( 'strval', $proxies ) ),
+				static function ( $ip ) {
+					return false !== filter_var( $ip, FILTER_VALIDATE_IP );
+				}
+			)
+		);
 	}
 
 	/**
@@ -220,14 +225,18 @@ class GENISICH_Login_Guard {
 
 		$table_name = genisich_get_table_name( 'rate_limits' );
 		if ( false === $table_name ) {
-			return array( 'attempts' => 0, 'locked' => false, 'lock_seconds' => 0 );
+			return array(
+				'attempts'     => 0,
+				'locked'       => false,
+				'lock_seconds' => 0,
+			);
 		}
 		$table_name = esc_sql( $table_name );
 		$clean_user = strtolower( sanitize_user( $username ) );
 		$rate_key   = self::get_rate_key( $client_ip, $clean_user );
 		$now        = gmdate( 'Y-m-d H:i:s' );
 		// Failures older than the 15-minute window no longer count toward a lockout.
-		$cutoff     = gmdate( 'Y-m-d H:i:s', time() - 900 );
+		$cutoff = gmdate( 'Y-m-d H:i:s', time() - 900 );
 
 		// 1. Atomic insertion or increment
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, PluginCheck.Security.DirectDB.UnescapedDBParameter, WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Table identifier is allowlisted and escaped; row values use prepare().
@@ -314,7 +323,10 @@ class GENISICH_Login_Guard {
 						__( 'Distributed brute-force attack detected on username "%s" (50 failed attempts from multiple addresses within 15 minutes).', 'genioussonu-site-checkup' ),
 						$clean_user
 					),
-					array( 'target_user' => $clean_user, 'total_attempts' => $user_attempts )
+					array(
+						'target_user'    => $clean_user,
+						'total_attempts' => $user_attempts,
+					)
 				);
 			}
 		}
@@ -334,7 +346,11 @@ class GENISICH_Login_Guard {
 				'login_guard',
 				'failed_attempt',
 				null,
-				array( 'ip' => $client_ip, 'user' => $logged_user, 'attempts' => $attempts ),
+				array(
+					'ip'       => $client_ip,
+					'user'     => $logged_user,
+					'attempts' => $attempts,
+				),
 				$lock_seconds > 0 ? 'failed' : 'attention',
 				$lock_seconds > 0 ? $locked_msg : $failed_msg
 			);
@@ -358,12 +374,18 @@ class GENISICH_Login_Guard {
 	public static function check_lockout( $rate_key ) {
 		global $wpdb;
 		if ( empty( $wpdb ) || ! is_object( $wpdb ) ) {
-			return array( 'is_locked' => false, 'remaining_seconds' => 0 );
+			return array(
+				'is_locked'         => false,
+				'remaining_seconds' => 0,
+			);
 		}
 
 		$table_name = genisich_get_table_name( 'rate_limits' );
 		if ( false === $table_name ) {
-			return array( 'is_locked' => false, 'remaining_seconds' => 0 );
+			return array(
+				'is_locked'         => false,
+				'remaining_seconds' => 0,
+			);
 		}
 		$table_name = esc_sql( $table_name );
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, PluginCheck.Security.DirectDB.UnescapedDBParameter, WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Table identifier is allowlisted and escaped; rate key uses prepare().
@@ -376,7 +398,10 @@ class GENISICH_Login_Guard {
 		);
 
 		if ( ! $row || empty( $row->locked_until ) ) {
-			return array( 'is_locked' => false, 'remaining_seconds' => 0 );
+			return array(
+				'is_locked'         => false,
+				'remaining_seconds' => 0,
+			);
 		}
 
 		$locked_until_ts = strtotime( $row->locked_until . ' UTC' );
@@ -390,7 +415,10 @@ class GENISICH_Login_Guard {
 			);
 		}
 
-		return array( 'is_locked' => false, 'remaining_seconds' => 0 );
+		return array(
+			'is_locked'         => false,
+			'remaining_seconds' => 0,
+		);
 	}
 	// phpcs:enable WordPress.DB.PreparedSQL.InterpolatedNotPrepared
 

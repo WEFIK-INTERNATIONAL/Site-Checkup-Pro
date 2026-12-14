@@ -32,10 +32,12 @@ class GENISICH_App_Password_Manager {
 			return array();
 		}
 
-		$users = get_users( array(
-			'role__in' => array( 'administrator', 'editor', 'author' ),
-			'fields'   => array( 'ID', 'user_login', 'display_name' ),
-		) );
+		$users = get_users(
+			array(
+				'role__in' => array( 'administrator', 'editor', 'author' ),
+				'fields'   => array( 'ID', 'user_login', 'display_name' ),
+			)
+		);
 
 		$all_passwords = array();
 
@@ -102,7 +104,10 @@ class GENISICH_App_Password_Manager {
 					'app_password_revoke',
 					'revoke',
 					null,
-					array( 'target_user_id' => $user_id, 'uuid' => $uuid ),
+					array(
+						'target_user_id' => $user_id,
+						'uuid'           => $uuid,
+					),
 					'success',
 					/* translators: %s: application password UUID */
 					sprintf( __( 'Application password %s revoked.', 'genioussonu-site-checkup' ), $uuid )

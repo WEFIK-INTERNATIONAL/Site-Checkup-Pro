@@ -53,13 +53,13 @@ class GENISICH_Integrity_Monitor {
 			);
 		}
 
-		$locale = ! empty( $wp_local_package ) ? $wp_local_package : get_locale();
+		$locale  = ! empty( $wp_local_package ) ? $wp_local_package : get_locale();
 		$api_url = sprintf( 'https://api.wordpress.org/core/checksums/1.0/?version=%s&locale=%s', $wp_version, $locale );
 
 		$response = wp_remote_get( $api_url, array( 'timeout' => 15 ) );
 		if ( is_wp_error( $response ) || 200 !== (int) wp_remote_retrieve_response_code( $response ) ) {
 			// Fallback without locale if localized checksums not found
-			$api_url = sprintf( 'https://api.wordpress.org/core/checksums/1.0/?version=%s', $wp_version );
+			$api_url  = sprintf( 'https://api.wordpress.org/core/checksums/1.0/?version=%s', $wp_version );
 			$response = wp_remote_get( $api_url, array( 'timeout' => 15 ) );
 		}
 
@@ -91,7 +91,7 @@ class GENISICH_Integrity_Monitor {
 				continue;
 			}
 
-			$total++;
+			++$total;
 			// No WordPress function returns the core installation directory for checksum verification; needed for verifying WordPress core file integrity.
 			$local_path = ABSPATH . $file;
 
@@ -130,7 +130,10 @@ class GENISICH_Integrity_Monitor {
 			GENISICH_Alert_Dispatcher::dispatch(
 				'core_file_tampering',
 				$result['message'],
-				array( 'modified' => $modified, 'missing' => $missing )
+				array(
+					'modified' => $modified,
+					'missing'  => $missing,
+				)
 			);
 		}
 
@@ -155,32 +158,38 @@ class GENISICH_Integrity_Monitor {
 
 		$found = array();
 		try {
+			// CATCH_GET_CHILD: an unreadable sub-folder is skipped instead of silently ending the scan.
 			$iterator = new RecursiveIteratorIterator(
 				new RecursiveDirectoryIterator( $uploads_dir, RecursiveDirectoryIterator::SKIP_DOTS ),
-				RecursiveIteratorIterator::LEAVES_ONLY
+				RecursiveIteratorIterator::LEAVES_ONLY,
+				RecursiveIteratorIterator::CATCH_GET_CHILD
 			);
 
-			$count = 0;
+			$executable_ext = array( 'php', 'phtml', 'pht', 'phtm', 'php3', 'php4', 'php5', 'php7', 'php8', 'phps', 'phar', 'shtml' );
 			foreach ( $iterator as $file ) {
-				if ( ++$count > 2000 ) {
-					break; // Bounded scan limit.
+				if ( $file->isDir() ) {
+					continue;
 				}
-				if ( ! $file->isDir() ) {
-					$ext = strtolower( pathinfo( $file->getFilename(), PATHINFO_EXTENSION ) );
-					if ( in_array( $ext, array( 'php', 'phtml', 'php5', 'phar', 'shtml' ), true ) ) {
-						$rel_path = substr( $file->getPathname(), strlen( $uploads_dir ) + 1 );
-						// Whitelist benign directory index guards (standard WordPress silence or HTTP 403 exit guards).
-						if ( 'index.php' === $file->getFilename() ) {
-							$content = @file_get_contents( $file->getPathname() );
-							if ( false !== $content && ( false !== strpos( $content, 'Silence is golden' ) || false !== strpos( $content, 'http_response_code( 403 )' ) || trim( $content ) === '<?php' || trim( $content ) === '<?php exit;' ) ) {
-								continue;
-							}
-						}
-						$found[] = $rel_path;
+				$ext = strtolower( pathinfo( $file->getFilename(), PATHINFO_EXTENSION ) );
+				if ( ! in_array( $ext, $executable_ext, true ) ) {
+					continue;
+				}
+				$rel_path = substr( $file->getPathname(), strlen( $uploads_dir ) + 1 );
+				// Only a tiny index.php whose whole content is a known directory guard is benign.
+				if ( 'index.php' === $file->getFilename() && $file->getSize() <= 64 ) {
+					// Whitespace-normalised so line endings and spacing don't matter.
+					$content = preg_replace( '/\s+/', ' ', trim( (string) @file_get_contents( $file->getPathname() ) ) ); // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged, WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents
+					$guards  = array( '<?php', '<?php exit;', '<?php // Silence is golden.', '<?php // Silence is golden', '<?php http_response_code( 403 );', '<?php http_response_code( 403 ); exit;', '<?php http_response_code(403); exit;' );
+					if ( in_array( $content, $guards, true ) ) {
+						continue;
 					}
 				}
+				$found[] = $rel_path;
+				if ( count( $found ) >= 200 ) {
+					break; // Enough to raise the alarm; listing thousands helps nobody.
+				}
 			}
-		} catch ( Exception $e ) {
+		} catch ( Exception $e ) { // phpcs:ignore Generic.CodeAnalysis.EmptyStatement.DetectedCatch -- Unreadable children are skipped via CATCH_GET_CHILD; this only guards the root.
 			// Directory traversal catch
 		}
 

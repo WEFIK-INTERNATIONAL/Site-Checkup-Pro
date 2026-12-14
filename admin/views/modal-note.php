@@ -17,10 +17,10 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 ?>
-<div class="genisich-modal-overlay" id="genisich-modal-note" style="display: none;">
+<div class="genisich-modal-overlay" id="genisich-modal-note" style="display: none;" role="dialog" aria-modal="true" aria-labelledby="genisich-modal-note-title">
 	<div class="genisich-modal">
 		<div class="genisich-modal-header">
-			<h3 class="genisich-modal-title">
+			<h3 class="genisich-modal-title" id="genisich-modal-note-title">
 				<span class="dashicons dashicons-edit" aria-hidden="true"></span>
 				<span id="genisich-note-modal-title"><?php esc_html_e( 'Manual Audit & Notes', 'genioussonu-site-checkup' ); ?></span>
 			</h3>

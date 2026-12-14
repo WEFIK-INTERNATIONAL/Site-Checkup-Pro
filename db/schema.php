@@ -1,6 +1,6 @@
 <?php
 /**
-* Database Schema for GeniousSonu Site Checkup
+* Database Schema for Site Checkup
  *
  *
  * @package GeniousSonu_Site_Checkup
@@ -56,7 +56,7 @@ function genisich_create_database_tables() {
 	dbDelta( $sql_status );
 
 	// Table: Audit Log (Redacted, no plain secrets)
-	$sql_audit   = "CREATE TABLE {$table_audit} (
+	$sql_audit = "CREATE TABLE {$table_audit} (
 		id bigint(20) unsigned NOT NULL AUTO_INCREMENT,
 		task_id varchar(100) NOT NULL,
 		action varchar(50) NOT NULL,
@@ -75,7 +75,7 @@ function genisich_create_database_tables() {
 	dbDelta( $sql_audit );
 
 	// Table: Rate Limits (Atomic login/reauth throttling and lockout)
-	$sql_rate_limits   = "CREATE TABLE {$table_rates} (
+	$sql_rate_limits = "CREATE TABLE {$table_rates} (
 		rate_key varchar(64) NOT NULL,
 		attempts int unsigned NOT NULL DEFAULT 1,
 		first_attempt datetime NOT NULL,

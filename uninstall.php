@@ -1,9 +1,13 @@
 <?php
 /**
- * GeniousSonu Site Checkup Uninstall Handler
+ * Site Checkup uninstall handler.
  *
- * Triggered when the plugin is deleted via the WordPress admin plugins screen.
- * Thoroughly purges all custom database tables, options, transients, and cron hooks.
+ * Runs when the plugin is deleted from Plugins > Installed Plugins. Removes the plugin's tables,
+ * options, transients, cron events and its backup folder in uploads, on every site of a network.
+ *
+ * Hardening that the administrator applied to .htaccess or wp-config.php is intentionally left in
+ * place, so deleting the plugin never silently weakens the site. Those blocks are clearly marked
+ * ("GeniousSonuSiteCheckup-") and can be removed by hand.
  *
  * @package GeniousSonu_Site_Checkup
  * @author  SK Sahinur Islam <https://www.genioussonu.me/>
@@ -16,90 +20,74 @@ if ( ! defined( 'WP_UNINSTALL_PLUGIN' ) ) {
 	exit;
 }
 
-global $wpdb;
 require_once __DIR__ . '/includes/class-database.php';
 
-// Drop custom database tables.
-$genisich_table_status      = genisich_get_table_name( 'task_status' );
-$genisich_table_audit       = genisich_get_table_name( 'audit_log' );
-$genisich_table_rate_limits = genisich_get_table_name( 'rate_limits' );
+/**
+ * Remove everything the plugin stored for the current site.
+ */
+function genisich_uninstall_current_site() {
+	global $wpdb;
 
-$genisich_tables_to_drop = array();
-if ( false !== $genisich_table_status && false !== $genisich_table_audit && false !== $genisich_table_rate_limits ) {
-	$genisich_tables_to_drop[] = esc_sql( $genisich_table_status );
-	$genisich_tables_to_drop[] = esc_sql( $genisich_table_audit );
-	$genisich_tables_to_drop[] = esc_sql( $genisich_table_rate_limits );
-}
+	// Custom tables (current names, plus wpsg_ tables from early builds if they still exist).
+	$tables = array();
+	foreach ( array( 'task_status', 'audit_log', 'rate_limits' ) as $key ) {
+		$name = genisich_get_table_name( $key );
+		if ( false !== $name ) {
+			$tables[] = esc_sql( $name );
+		}
+	}
+	foreach ( array( 'wpsg_task_status', 'wpsg_audit_log', 'wpsg_rate_limits' ) as $suffix ) {
+		$legacy = $wpdb->prefix . $suffix;
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+		if ( $wpdb->get_var( $wpdb->prepare( 'SHOW TABLES LIKE %s', $legacy ) ) === $legacy ) {
+			$tables[] = esc_sql( $legacy );
+		}
+	}
+	if ( ! empty( $tables ) ) {
+		$tables_sql = implode( ', ', array_unique( $tables ) );
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.DirectDatabaseQuery.SchemaChange, PluginCheck.Security.DirectDB.UnescapedDBParameter, WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Names are allowlisted and escaped.
+		$wpdb->query( "DROP TABLE IF EXISTS {$tables_sql};" );
+	}
 
-// Check and remove old wpsg_ tables only if they still exist from earlier builds.
-$genisich_legacy_suffixes = array( 'wpsg_task_status', 'wpsg_audit_log', 'wpsg_rate_limits' );
-foreach ( $genisich_legacy_suffixes as $genisich_legacy_suffix ) {
-	$genisich_legacy_table = $wpdb->prefix . $genisich_legacy_suffix;
-	// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
-	if ( $wpdb->get_var( $wpdb->prepare( 'SHOW TABLES LIKE %s', $genisich_legacy_table ) ) === $genisich_legacy_table ) {
-		$genisich_tables_to_drop[] = esc_sql( $genisich_legacy_table );
+	// Options and transients (genisich_ prefix, plus wpsg_ from early builds).
+	foreach ( array( 'genisich_', 'wpsg_', '_transient_genisich_', '_transient_wpsg_', '_transient_timeout_genisich_', '_transient_timeout_wpsg_' ) as $prefix ) {
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.DirectDatabaseQuery.DirectQuery
+		$wpdb->query( $wpdb->prepare( "DELETE FROM {$wpdb->options} WHERE option_name LIKE %s", $wpdb->esc_like( $prefix ) . '%' ) );
+	}
+	wp_cache_flush();
+
+	// Scheduled events.
+	$hooks = array( 'scheduled_reminders', 'prune_audit_logs', 'prune_rate_limits', 'daily_integrity_scan', 'weekly_changelog_digest' );
+	foreach ( $hooks as $hook ) {
+		wp_clear_scheduled_hook( 'genisich_' . $hook );
+		wp_clear_scheduled_hook( 'wpsg_' . $hook );
+	}
+
+	// Backup folder in uploads (zip backups of removed plugins, .htaccess backups).
+	$upload_dir = wp_upload_dir( null, false );
+	if ( ! empty( $upload_dir['basedir'] ) ) {
+		$backup_dir = trailingslashit( $upload_dir['basedir'] ) . 'genioussonu-site-checkup';
+		if ( is_dir( $backup_dir ) ) {
+			require_once ABSPATH . 'wp-admin/includes/file.php';
+			if ( WP_Filesystem() ) {
+				global $wp_filesystem;
+				$wp_filesystem->delete( $backup_dir, true );
+			}
+		}
 	}
 }
 
-if ( ! empty( $genisich_tables_to_drop ) ) {
-	$genisich_tables_sql = implode( ', ', array_unique( $genisich_tables_to_drop ) );
-	// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.DirectDatabaseQuery.SchemaChange, PluginCheck.Security.DirectDB.UnescapedDBParameter, WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Names are allowlisted and escaped.
-	$wpdb->query( "DROP TABLE IF EXISTS {$genisich_tables_sql};" );
+if ( is_multisite() ) {
+	foreach ( get_sites(
+		array(
+			'fields' => 'ids',
+			'number' => 0,
+		)
+	) as $genisich_site_id ) {
+		switch_to_blog( $genisich_site_id );
+		genisich_uninstall_current_site();
+		restore_current_blog();
+	}
+} else {
+	genisich_uninstall_current_site();
 }
-
-// Delete plugin options.
-delete_option( 'genisich_db_version' );
-delete_option( 'genisich_trusted_baseline' );
-delete_option( 'genisich_settings' );
-delete_option( 'genisich_login_slug' );
-delete_option( 'genisich_last_scan_time' );
-delete_option( 'genisich_block_user_enumeration' );
-delete_option( 'genisich_login_hardening' );
-delete_option( 'genisich_trusted_proxies' );
-delete_option( 'genisich_dismissed_notices' );
-delete_option( 'genisich_declutter_dashboard' );
-delete_option( 'genisich_hide_generator' );
-delete_option( 'genisich_strip_ver' );
-delete_option( 'genisich_csp_mode' );
-delete_option( 'genisich_alert_settings' );
-delete_option( 'genisich_last_security_txt_backup' );
-delete_option( 'genisich_completed_tasks_count' );
-delete_option( 'genisich_environment_type' );
-delete_option( 'genisich_focus_mode' );
-delete_option( 'genisich_focus_mode_sitewide' );
-delete_option( 'genisich_manual_backup_confirmed_at' );
-delete_option( 'genisich_salts_last_rotated' );
-delete_option( 'genisich_scaffolded_child_theme' );
-delete_option( 'genisich_review_prompt_dismissed' );
-
-// Purge any remaining genisich_ or legacy wpsg_ prefixed options and transients from the database.
-// phpcs:ignore WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.DirectDatabaseQuery.DirectQuery
-$wpdb->query( $wpdb->prepare( "DELETE FROM {$wpdb->options} WHERE option_name LIKE %s OR option_name LIKE %s", $wpdb->esc_like( 'genisich_' ) . '%', $wpdb->esc_like( 'wpsg_' ) . '%' ) );
-// phpcs:ignore WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.DirectDatabaseQuery.DirectQuery
-$wpdb->query( $wpdb->prepare( "DELETE FROM {$wpdb->options} WHERE option_name LIKE %s OR option_name LIKE %s", $wpdb->esc_like( '_transient_genisich_' ) . '%', $wpdb->esc_like( '_transient_wpsg_' ) . '%' ) );
-// phpcs:ignore WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.DirectDatabaseQuery.DirectQuery
-$wpdb->query( $wpdb->prepare( "DELETE FROM {$wpdb->options} WHERE option_name LIKE %s OR option_name LIKE %s", $wpdb->esc_like( '_transient_timeout_genisich_' ) . '%', $wpdb->esc_like( '_transient_timeout_wpsg_' ) . '%' ) );
-
-// Delete transients.
-delete_transient( 'genisich_plugin_integrity_cache' );
-delete_transient( 'genisich_activation_notice' );
-delete_transient( 'genisich_core_checksums' );
-delete_transient( 'genisich_csp_violations' );
-delete_transient( 'genisich_vulnerability_cache' );
-delete_transient( 'genisich_file_perms_cache' );
-delete_transient( 'genisich_php_restrictions_cache' );
-delete_transient( 'genisich_db_prefix_cache' );
-delete_transient( 'genisich_debug_display_cache' );
-delete_transient( 'genisich_tls_depth_cache' );
-delete_transient( 'genisich_email_auth_cache' );
-delete_transient( 'genisich_due_reminders_count' );
-
-// Clear any remaining scheduled cron events.
-wp_clear_scheduled_hook( 'genisich_scheduled_reminders' );
-wp_clear_scheduled_hook( 'genisich_prune_audit_logs' );
-wp_clear_scheduled_hook( 'genisich_prune_rate_limits' );
-wp_clear_scheduled_hook( 'genisich_daily_integrity_scan' );
-wp_clear_scheduled_hook( 'wpsg_scheduled_reminders' );
-wp_clear_scheduled_hook( 'wpsg_prune_audit_logs' );
-wp_clear_scheduled_hook( 'wpsg_prune_rate_limits' );
-wp_clear_scheduled_hook( 'wpsg_daily_integrity_scan' );

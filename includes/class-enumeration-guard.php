@@ -57,11 +57,9 @@ class GENISICH_Enumeration_Guard {
 		// 1. Filter REST endpoints for users.
 		add_filter( 'rest_endpoints', array( $this, 'filter_rest_endpoints' ) );
 
-		// 2. Intercept ?author= numeric query string on template_redirect.
-		add_action( 'template_redirect', array( $this, 'block_author_parameter_enumeration' ) );
-
-		// 3. Strip rel="author" links from head.
-		add_action( 'wp_head', array( $this, 'filter_author_rel_head' ), 1 );
+		// 2. Intercept ?author= numeric query string. Priority 0 runs before core's redirect_canonical (10),
+		// which would otherwise answer with a 301 to /author/<login>/ and leak the username anyway.
+		add_action( 'template_redirect', array( $this, 'block_author_parameter_enumeration' ), 0 );
 	}
 
 	/**
@@ -111,8 +109,9 @@ class GENISICH_Enumeration_Guard {
 	 * @return array
 	 */
 	public function filter_rest_endpoints( $endpoints ) {
-		// Allow logged-in users with list_users capability to access users endpoints.
-		if ( is_user_logged_in() && current_user_can( 'list_users' ) ) {
+		// Logged-in users who can manage users or edit posts keep access: the block editor's
+		// author selector reads /wp/v2/users?who=authors for Editors and Authors.
+		if ( is_user_logged_in() && ( current_user_can( 'list_users' ) || current_user_can( 'edit_posts' ) ) ) {
 			return $endpoints;
 		}
 
@@ -150,12 +149,5 @@ class GENISICH_Enumeration_Guard {
 			wp_safe_redirect( home_url( '/' ), 301 );
 			exit;
 		}
-	}
-
-	/**
-	 * Remove rel="author" tags from header.
-	 */
-	public function filter_author_rel_head() {
-		remove_action( 'wp_head', 'adjacent_posts_rel_link_wp_head', 10 );
 	}
 }

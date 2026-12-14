@@ -65,7 +65,7 @@ class GENISICH_HTTP_Verifier {
 		if ( ! empty( $_SERVER['HTTP_X_GENISICH_SELF_VERIFICATION'] ) ) {
 			$header = sanitize_text_field( wp_unslash( $_SERVER['HTTP_X_GENISICH_SELF_VERIFICATION'] ) );
 		} elseif ( function_exists( 'getallheaders' ) ) {
-			$headers = array_change_key_case( (array) getallheaders(), CASE_LOWER );
+			$headers   = array_change_key_case( (array) getallheaders(), CASE_LOWER );
 			$lower_key = strtolower( self::VERIFY_HEADER );
 			if ( ! empty( $headers[ $lower_key ] ) ) {
 				$header = sanitize_text_field( $headers[ $lower_key ] );
@@ -266,7 +266,11 @@ class GENISICH_HTTP_Verifier {
 	private static function verify_clickjacking( $force_fresh ) {
 		$res = self::fetch_loopback( home_url( '/' ), 'GET', array(), $force_fresh );
 		if ( is_wp_error( $res ) ) {
-			return array( 'verified' => false, 'status' => 'applied_unverified', 'message' => $res->get_error_message() );
+			return array(
+				'verified' => false,
+				'status'   => 'applied_unverified',
+				'message'  => $res->get_error_message(),
+			);
 		}
 
 		$x_frame = isset( $res['headers']['x-frame-options'] ) ? (string) $res['headers']['x-frame-options'] : '';
@@ -297,7 +301,11 @@ class GENISICH_HTTP_Verifier {
 	private static function verify_nosniff( $force_fresh ) {
 		$res = self::fetch_loopback( home_url( '/' ), 'GET', array(), $force_fresh );
 		if ( is_wp_error( $res ) ) {
-			return array( 'verified' => false, 'status' => 'applied_unverified', 'message' => $res->get_error_message() );
+			return array(
+				'verified' => false,
+				'status'   => 'applied_unverified',
+				'message'  => $res->get_error_message(),
+			);
 		}
 
 		$header = isset( $res['headers']['x-content-type-options'] ) ? strtolower( trim( (string) $res['headers']['x-content-type-options'] ) ) : '';
@@ -330,7 +338,11 @@ class GENISICH_HTTP_Verifier {
 
 		$res = self::fetch_loopback( home_url( '/' ), 'GET', array(), $force_fresh );
 		if ( is_wp_error( $res ) ) {
-			return array( 'verified' => false, 'status' => 'applied_unverified', 'message' => $res->get_error_message() );
+			return array(
+				'verified' => false,
+				'status'   => 'applied_unverified',
+				'message'  => $res->get_error_message(),
+			);
 		}
 
 		$hsts = isset( $res['headers']['strict-transport-security'] ) ? (string) $res['headers']['strict-transport-security'] : '';
@@ -356,7 +368,11 @@ class GENISICH_HTTP_Verifier {
 	private static function verify_hide_php_version( $force_fresh ) {
 		$res = self::fetch_loopback( home_url( '/' ), 'GET', array(), $force_fresh );
 		if ( is_wp_error( $res ) ) {
-			return array( 'verified' => false, 'status' => 'applied_unverified', 'message' => $res->get_error_message() );
+			return array(
+				'verified' => false,
+				'status'   => 'applied_unverified',
+				'message'  => $res->get_error_message(),
+			);
 		}
 
 		if ( empty( $res['headers']['x-powered-by'] ) ) {
@@ -381,8 +397,8 @@ class GENISICH_HTTP_Verifier {
 	 * Uses a dedicated, plugin-owned test directory lacking index.php to prevent false 200s from core.
 	 */
 	private static function verify_directory_listing( $force_fresh ) {
-		$uploads = wp_upload_dir();
-		$base_dir = trailingslashit( $uploads['basedir'] ) . 'genioussonu-site-checkup';
+		$uploads   = wp_upload_dir();
+		$base_dir  = trailingslashit( $uploads['basedir'] ) . 'genioussonu-site-checkup';
 		$probe_dir = $base_dir . '/probe';
 		$probe_url = trailingslashit( $uploads['baseurl'] ) . 'genioussonu-site-checkup/probe/';
 
@@ -408,7 +424,11 @@ class GENISICH_HTTP_Verifier {
 		$res = self::fetch_loopback( $probe_url, 'GET', array(), $force_fresh );
 		@rmdir( $probe_dir ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_rmdir
 		if ( is_wp_error( $res ) ) {
-			return array( 'verified' => false, 'status' => 'applied_unverified', 'message' => $res->get_error_message() );
+			return array(
+				'verified' => false,
+				'status'   => 'applied_unverified',
+				'message'  => $res->get_error_message(),
+			);
 		}
 
 		// If blocked, server returns 403 Forbidden or 404
@@ -501,7 +521,11 @@ class GENISICH_HTTP_Verifier {
 		$res = self::fetch_loopback( $url, 'POST', array( 'body' => '<methodCall><methodName>system.listMethods</methodName></methodCall>' ), $force_fresh );
 
 		if ( is_wp_error( $res ) ) {
-			return array( 'verified' => false, 'status' => 'applied_unverified', 'message' => $res->get_error_message() );
+			return array(
+				'verified' => false,
+				'status'   => 'applied_unverified',
+				'message'  => $res->get_error_message(),
+			);
 		}
 
 		if ( 403 === $res['code'] ) {
@@ -531,7 +555,11 @@ class GENISICH_HTTP_Verifier {
 
 		$res = self::fetch_loopback( $probe_url, 'GET', array(), $force_fresh );
 		if ( is_wp_error( $res ) ) {
-			return array( 'verified' => false, 'status' => 'applied_unverified', 'message' => $res->get_error_message() );
+			return array(
+				'verified' => false,
+				'status'   => 'applied_unverified',
+				'message'  => $res->get_error_message(),
+			);
 		}
 
 		// Server rule intercepts before file lookup: returns 403 Forbidden
@@ -559,7 +587,11 @@ class GENISICH_HTTP_Verifier {
 		$res       = self::fetch_loopback( $probe_url, 'GET', array(), $force_fresh );
 
 		if ( is_wp_error( $res ) ) {
-			return array( 'verified' => false, 'status' => 'applied_unverified', 'message' => $res->get_error_message() );
+			return array(
+				'verified' => false,
+				'status'   => 'applied_unverified',
+				'message'  => $res->get_error_message(),
+			);
 		}
 
 		if ( 403 === $res['code'] ) {
@@ -585,7 +617,11 @@ class GENISICH_HTTP_Verifier {
 		$res = self::fetch_loopback( home_url( '/' ), 'GET', array( 'user-agent' => 'sqlmap/1.5#dev' ), $force_fresh );
 
 		if ( is_wp_error( $res ) ) {
-			return array( 'verified' => false, 'status' => 'applied_unverified', 'message' => $res->get_error_message() );
+			return array(
+				'verified' => false,
+				'status'   => 'applied_unverified',
+				'message'  => $res->get_error_message(),
+			);
 		}
 
 		if ( 403 === $res['code'] ) {
@@ -610,7 +646,11 @@ class GENISICH_HTTP_Verifier {
 	private static function verify_fingerprint_hidden( $force_fresh ) {
 		$res = self::fetch_loopback( home_url( '/' ), 'GET', array(), $force_fresh );
 		if ( is_wp_error( $res ) ) {
-			return array( 'verified' => false, 'status' => 'applied_unverified', 'message' => $res->get_error_message() );
+			return array(
+				'verified' => false,
+				'status'   => 'applied_unverified',
+				'message'  => $res->get_error_message(),
+			);
 		}
 
 		$body = (string) $res['body'];
@@ -635,7 +675,11 @@ class GENISICH_HTTP_Verifier {
 	private static function verify_csp( $force_fresh ) {
 		$res = self::fetch_loopback( home_url( '/' ), 'GET', array(), $force_fresh );
 		if ( is_wp_error( $res ) ) {
-			return array( 'verified' => false, 'status' => 'applied_unverified', 'message' => $res->get_error_message() );
+			return array(
+				'verified' => false,
+				'status'   => 'applied_unverified',
+				'message'  => $res->get_error_message(),
+			);
 		}
 
 		$has_ro = ! empty( $res['headers']['content-security-policy-report-only'] );
@@ -668,7 +712,11 @@ class GENISICH_HTTP_Verifier {
 		$res = self::fetch_loopback( $url, 'GET', array(), $force_fresh );
 
 		if ( is_wp_error( $res ) ) {
-			return array( 'verified' => false, 'status' => 'applied_unverified', 'message' => $res->get_error_message() );
+			return array(
+				'verified' => false,
+				'status'   => 'applied_unverified',
+				'message'  => $res->get_error_message(),
+			);
 		}
 
 		$body = (string) $res['body'];
@@ -704,7 +752,11 @@ class GENISICH_HTTP_Verifier {
 		// Probe standard login URL.
 		$res = self::fetch_loopback( wp_login_url(), 'GET', array(), $force_fresh );
 		if ( is_wp_error( $res ) ) {
-			return array( 'verified' => false, 'status' => 'applied_unverified', 'message' => $res->get_error_message() );
+			return array(
+				'verified' => false,
+				'status'   => 'applied_unverified',
+				'message'  => $res->get_error_message(),
+			);
 		}
 
 		// Should not return 200 showing standard login form
@@ -745,10 +797,15 @@ class GENISICH_HTTP_Verifier {
 					);
 				}
 			}
-			return array( 'verified' => false, 'status' => 'applied_unverified', 'message' => $res->get_error_message() );
+			return array(
+				'verified' => false,
+				'status'   => 'applied_unverified',
+				'message'  => $res->get_error_message(),
+			);
 		}
 
 		$data = json_decode( (string) $res['body'], true );
+		// isset() is false for a null value, so an undefined constant never verifies.
 		if ( is_array( $data ) && isset( $data['constants'][ $constant_name ] ) ) {
 			$actual = (bool) $data['constants'][ $constant_name ];
 			if ( $actual === (bool) $expected_value ) {
@@ -776,10 +833,16 @@ class GENISICH_HTTP_Verifier {
 		$res_author = self::fetch_loopback( home_url( '/?author=1' ), 'GET', array(), $force_fresh );
 		$res_rest   = self::fetch_loopback( rest_url( 'wp/v2/users' ), 'GET', array(), $force_fresh );
 
-		$author_blocked = ( ! is_wp_error( $res_author ) && ( 403 === $res_author['code'] || 301 === $res_author['code'] || 302 === $res_author['code'] || 200 !== $res_author['code'] ) );
-		$rest_blocked   = ( ! is_wp_error( $res_rest ) && ( 401 === $res_rest['code'] || 403 === $res_rest['code'] ) );
+		// Stock WordPress answers /?author=1 with a redirect to /author/<login>/, which is the leak itself.
+		$author_blocked = false;
+		if ( ! is_wp_error( $res_author ) ) {
+			$location       = isset( $res_author['headers']['location'] ) ? (string) ( is_array( $res_author['headers']['location'] ) ? reset( $res_author['headers']['location'] ) : $res_author['headers']['location'] ) : '';
+			$is_redirect    = in_array( $res_author['code'], array( 301, 302, 307, 308 ), true );
+			$author_blocked = in_array( $res_author['code'], array( 403, 404 ), true ) || ( $is_redirect && false === strpos( $location, '/author/' ) );
+		}
+		$rest_blocked = ( ! is_wp_error( $res_rest ) && ( 401 === $res_rest['code'] || 403 === $res_rest['code'] ) );
 
-		if ( $author_blocked || $rest_blocked ) {
+		if ( $author_blocked && $rest_blocked ) {
 			return array(
 				'verified' => true,
 				'status'   => 'done',

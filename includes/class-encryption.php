@@ -58,15 +58,32 @@ class GENISICH_Encryption {
 	const HKDF_INFO_CISA_KEV = 'genisich_cisa_kev_encryption_v1';
 
 	/**
+	 * Encrypted settings keys and the HKDF context each one uses.
+	 *
+	 * @return array<string,string>
+	 */
+	public static function stored_secret_contexts() {
+		return array(
+			'patchstack_api_key_enc' => self::HKDF_INFO_PATCHSTACK,
+			'wpscan_api_key_enc'     => self::HKDF_INFO_WPSCAN,
+			'ghsa_api_key_enc'       => self::HKDF_INFO_GHSA,
+			'osv_api_key_enc'        => self::HKDF_INFO_OSV,
+			'nvd_api_key_enc'        => self::HKDF_INFO_NVD,
+			'cisa_kev_api_key_enc'   => self::HKDF_INFO_CISA_KEV,
+		);
+	}
+
+	/**
 	 * Derive a dedicated 256-bit encryption key using HKDF from a WordPress salt.
 	 *
 	 * Isolates keys across functional domains to prevent key-reuse vulnerabilities.
 	 *
-	 * @param string $info Context-specific info string.
+	 * @param string      $info   Context-specific info string.
+	 * @param string|null $master Key material to derive from (defaults to the current wp_salt( 'auth' )).
 	 * @return string 32-byte binary key.
 	 */
-	public static function derive_key( $info = self::HKDF_INFO_HOSTING_PANEL ) {
-		$raw_salt = function_exists( 'wp_salt' ) ? wp_salt( 'auth' ) : 'genisich_default_salt_key';
+	public static function derive_key( $info = self::HKDF_INFO_HOSTING_PANEL, $master = null ) {
+		$raw_salt = null !== $master ? $master : ( function_exists( 'wp_salt' ) ? wp_salt( 'auth' ) : 'genisich_default_salt_key' );
 
 		if ( function_exists( 'hash_hkdf' ) ) {
 			return hash_hkdf( 'sha256', $raw_salt, 32, $info, 'genisich_salt_context' );
@@ -81,16 +98,17 @@ class GENISICH_Encryption {
 	 *
 	 * Returns base64-encoded payload prefixed with cipher indicator.
 	 *
-	 * @param string $plaintext Data to encrypt.
-	 * @param string $info      HKDF context string.
+	 * @param string      $plaintext Data to encrypt.
+	 * @param string      $info      HKDF context string.
+	 * @param string|null $master    Optional key material (used to re-encrypt for salts about to be written).
 	 * @return string Base64-encoded ciphertext or empty string on failure.
 	 */
-	public static function encrypt( $plaintext, $info = self::HKDF_INFO_HOSTING_PANEL ) {
+	public static function encrypt( $plaintext, $info = self::HKDF_INFO_HOSTING_PANEL, $master = null ) {
 		if ( ! is_string( $plaintext ) || '' === $plaintext ) {
 			return '';
 		}
 
-		$key = self::derive_key( $info );
+		$key = self::derive_key( $info, $master );
 
 		// 1. Sodium secretbox (Primary)
 		if ( function_exists( 'sodium_crypto_secretbox' ) && function_exists( 'random_bytes' ) ) {
@@ -98,7 +116,7 @@ class GENISICH_Encryption {
 				$nonce      = random_bytes( SODIUM_CRYPTO_SECRETBOX_NONCEBYTES );
 				$ciphertext = sodium_crypto_secretbox( $plaintext, $nonce, $key );
 				return 'sod:' . base64_encode( $nonce . $ciphertext );
-			} catch ( Exception $e ) {
+			} catch ( Exception $e ) { // phpcs:ignore Generic.CodeAnalysis.EmptyStatement.DetectedCatch -- Sodium failure falls through to the OpenSSL path below.
 				// Fall through to OpenSSL
 			}
 		}
@@ -133,7 +151,7 @@ class GENISICH_Encryption {
 	 * @param string $info    HKDF context string.
 	 * @return string Decrypted plaintext or empty string on failure.
 	 */
-	public static function decrypt( $payload, $info = self::HKDF_INFO_HOSTING_PANEL ) {
+	public static function decrypt( $payload, $info = self::HKDF_INFO_HOSTING_PANEL, $master = null ) {
 		if ( ! is_string( $payload ) || '' === $payload ) {
 			return '';
 		}
@@ -149,7 +167,7 @@ class GENISICH_Encryption {
 			return '';
 		}
 
-		$key = self::derive_key( $info );
+		$key = self::derive_key( $info, $master );
 
 		if ( 'sod' === $scheme && function_exists( 'sodium_crypto_secretbox_open' ) ) {
 			$nonce_len = SODIUM_CRYPTO_SECRETBOX_NONCEBYTES;

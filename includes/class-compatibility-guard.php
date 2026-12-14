@@ -55,7 +55,7 @@ class GENISICH_Compatibility_Guard {
 
 	/**
 	 * Detect if an active security plugin provides an overlapping feature.
-	 * Allows GeniousSonu Site Checkup to offer deferral rather than fighting over hooks or rules.
+	 * Allows Site Checkup to offer deferral rather than fighting over hooks or rules.
 	 *
 	 * @param string $feature_key Feature identifier (e.g. 'xmlrpc', 'login_protection', 'security_headers').
 	 * @return array Status indicating whether an overlapping provider was detected.
@@ -95,7 +95,7 @@ class GENISICH_Compatibility_Guard {
 						'provider'    => $names,
 						'advice'      => sprintf(
 							/* translators: %s: active plugin names */
-							__( 'Active security plugin(s) (%s) already enforce login rate limiting. GeniousSonu Site Checkup rate limits will operate as a secondary defense layer.', 'genioussonu-site-checkup' ),
+							__( 'Active security plugin(s) (%s) already enforce login rate limiting. Site Checkup rate limits will operate as a secondary defense layer.', 'genioussonu-site-checkup' ),
 							$names
 						),
 					);

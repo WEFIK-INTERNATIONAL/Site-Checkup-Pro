@@ -44,9 +44,26 @@ class GENISICH_Backup_Guard {
 	 * @return array
 	 */
 	public static function get_backup_status( $max_age_hours = self::MAX_BACKUP_AGE_HOURS ) {
-		$now = current_time( 'timestamp' );
+		$now = time(); // Backup plugins record UTC timestamps.
 
-		// 1. Check UpdraftPlus
+		// 1. A recent manual confirmation (host/cPanel snapshot) counts whatever backup plugin is installed.
+		$manual_ts = (int) get_option( 'genisich_manual_backup_confirmed_at', 0 );
+		if ( $manual_ts > 0 ) {
+			$age_hours = round( ( $now - $manual_ts ) / 3600, 1 );
+			if ( $age_hours <= $max_age_hours ) {
+				return array(
+					'has_backup_plugin' => false,
+					'plugin_name'       => __( 'Manual Host/cPanel Backup', 'genioussonu-site-checkup' ),
+					'last_backup_time'  => $manual_ts,
+					'last_backup_date'  => gmdate( 'Y-m-d H:i:s', $manual_ts ),
+					'age_hours'         => $age_hours,
+					'is_recent'         => true,
+					'trigger_url'       => '',
+				);
+			}
+		}
+
+		// 2. Check UpdraftPlus
 		if ( class_exists( 'UpdraftPlus' ) || defined( 'UPDRAFTPLUS_DIR' ) ) {
 			$history = get_option( 'updraft_backup_history' );
 			if ( is_array( $history ) && ! empty( $history ) ) {
@@ -76,7 +93,7 @@ class GENISICH_Backup_Guard {
 			);
 		}
 
-		// 2. Check WPvivid
+		// 3. Check WPvivid
 		if ( defined( 'WPVIVID_PLUGIN_DIR' ) || class_exists( 'WPvivid' ) ) {
 			$list = get_option( 'wpvivid_backup_list' );
 			if ( is_array( $list ) && ! empty( $list ) ) {
@@ -111,7 +128,7 @@ class GENISICH_Backup_Guard {
 			);
 		}
 
-		// 3. Check BackWPup
+		// 4. Check BackWPup
 		if ( class_exists( 'BackWPup' ) ) {
 			return array(
 				'has_backup_plugin' => true,
@@ -119,25 +136,8 @@ class GENISICH_Backup_Guard {
 				'last_backup_time'  => null,
 				'is_recent'         => false,
 				'trigger_url'       => admin_url( 'admin.php?page=backwpupjobs' ),
-				'message'           => __( 'BackWPup is active. Please verify a recent backup has run.', 'genioussonu-site-checkup' ),
+				'message'           => __( 'BackWPup is active, but its backup history cannot be read. Run a backup, then use Confirm Backup.', 'genioussonu-site-checkup' ),
 			);
-		}
-
-		// 4. Check Manual Confirmation fallback (e.g. cPanel / hosting snapshot confirmed by dev)
-		$manual_ts = (int) get_option( 'genisich_manual_backup_confirmed_at', 0 );
-		if ( $manual_ts > 0 ) {
-			$age_hours = round( ( $now - $manual_ts ) / 3600, 1 );
-			if ( $age_hours <= $max_age_hours ) {
-				return array(
-					'has_backup_plugin' => false,
-					'plugin_name'       => __( 'Manual Host/cPanel Backup', 'genioussonu-site-checkup' ),
-					'last_backup_time'  => $manual_ts,
-					'last_backup_date'  => gmdate( 'Y-m-d H:i:s', $manual_ts ),
-					'age_hours'         => $age_hours,
-					'is_recent'         => true,
-					'trigger_url'       => '',
-				);
-			}
 		}
 
 		// No backup plugin detected and no recent manual confirmation
@@ -157,6 +157,6 @@ class GENISICH_Backup_Guard {
 	 * @return bool
 	 */
 	public static function confirm_manual_backup() {
-		return update_option( 'genisich_manual_backup_confirmed_at', current_time( 'timestamp' ) );
+		return update_option( 'genisich_manual_backup_confirmed_at', time() );
 	}
 }

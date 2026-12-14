@@ -90,7 +90,7 @@ class GENISICH_Fingerprint_Guard {
 			return;
 		}
 
-		$csp_mode = get_option( 'genisich_csp_mode', 'report_only' );
+		$csp_mode   = get_option( 'genisich_csp_mode', 'report_only' );
 		$report_url = rest_url( 'genioussonu-site-checkup/v1/csp-report' );
 
 		$policy = "default-src 'self'; " .
@@ -99,7 +99,11 @@ class GENISICH_Fingerprint_Guard {
 			"img-src 'self' data: https:; " .
 			"font-src 'self' data: https:; " .
 			"connect-src 'self' https:; " .
-			"report-uri " . esc_url_raw( $report_url );
+			// Embeds (YouTube, maps, reCAPTCHA) and media would otherwise fall back to default-src 'self'.
+			"frame-src 'self' https:; " .
+			"media-src 'self' data: https:; " .
+			"object-src 'none'; " .
+			'report-uri ' . esc_url_raw( $report_url );
 
 		if ( 'report_only' === $csp_mode ) {
 			header( 'Content-Security-Policy-Report-Only: ' . $policy );

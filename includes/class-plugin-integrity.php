@@ -36,13 +36,13 @@ class GENISICH_Plugin_Integrity {
 	 * Denylist of risky/unwanted plugins typically left behind after dev/migration.
 	 */
 	public static $unwanted_slugs = array(
-		'better-search-replace'  => 'Better Search Replace',
-		'duplicate-page'         => 'Duplicate Page',
-		'wp-file-manager'        => 'WP File Manager',
-		'file-manager-advanced'  => 'File Manager Advanced',
-		'string-locator'         => 'String Locator',
-		'database-browser'       => 'Database Browser',
-		'adminer'                => 'Adminer for WordPress',
+		'better-search-replace' => 'Better Search Replace',
+		'duplicate-page'        => 'Duplicate Page',
+		'wp-file-manager'       => 'WP File Manager',
+		'file-manager-advanced' => 'File Manager Advanced',
+		'string-locator'        => 'String Locator',
+		'database-browser'      => 'Database Browser',
+		'adminer'               => 'Adminer for WordPress',
 	);
 
 	/**
@@ -79,9 +79,9 @@ class GENISICH_Plugin_Integrity {
 		if ( ! empty( $found ) ) {
 			$names = array_column( $found, 'name' );
 			return array(
-				'status'   => 'attention',
-				'plugins'  => $found,
-				'message'  => sprintf(
+				'status'  => 'attention',
+				'plugins' => $found,
+				'message' => sprintf(
 					/* translators: 1: count of plugins, 2: list of names */
 					__( 'Found %1$d unwanted migration/management plugin(s) installed: %2$s. It is recommended to remove these after use.', 'genioussonu-site-checkup' ),
 					count( $found ),
@@ -181,12 +181,12 @@ class GENISICH_Plugin_Integrity {
 					wp_delete_file( $zip_file );
 					return false;
 				}
-				$expected++;
+				++$expected;
 			}
 		}
 
 		// The archive is only trusted as a restore point if every file was written.
-		$archived = $zip->numFiles;
+		$archived = $zip->numFiles; // phpcs:ignore WordPress.NamingConventions.ValidVariableName.UsedPropertyNotSnakeCase -- ZipArchive API property.
 		if ( true !== $zip->close() || $archived !== $expected || ! file_exists( $zip_file ) ) {
 			wp_delete_file( $zip_file );
 			return false;
@@ -261,11 +261,14 @@ class GENISICH_Plugin_Integrity {
 
 		// Store last backup path in option for undo.
 		update_option( 'genisich_latest_deleted_plugin_slug', $slug );
-		update_option( 'genisich_last_deleted_plugin_' . $slug, array(
-			'zip_path'    => $zip_path,
-			'plugin_path' => $clean_path,
-			'deleted_at'  => current_time( 'mysql' ),
-		) );
+		update_option(
+			'genisich_last_deleted_plugin_' . $slug,
+			array(
+				'zip_path'    => $zip_path,
+				'plugin_path' => $clean_path,
+				'deleted_at'  => current_time( 'mysql' ),
+			)
+		);
 
 		return array(
 			'success'  => true,
@@ -316,7 +319,7 @@ class GENISICH_Plugin_Integrity {
 		$zip = new ZipArchive();
 		if ( true === $zip->open( $data['zip_path'] ) ) {
 			// Zip Slip Protection: Inspect all entry paths before extraction.
-			for ( $i = 0; $i < $zip->numFiles; $i++ ) {
+			for ( $i = 0; $i < $zip->numFiles; $i++ ) { // phpcs:ignore WordPress.NamingConventions.ValidVariableName.UsedPropertyNotSnakeCase -- ZipArchive API property.
 				$entry_name = $zip->getNameIndex( $i );
 				if ( false !== strpos( $entry_name, '../' ) || false !== strpos( $entry_name, '..\\' ) || 0 === strpos( $entry_name, '/' ) || 0 === strpos( $entry_name, '\\' ) ) {
 					$zip->close();
@@ -327,12 +330,25 @@ class GENISICH_Plugin_Integrity {
 				}
 			}
 
-			if ( ! is_dir( $target_dir ) ) {
-				wp_mkdir_p( $target_dir );
+			// Never extract over a plugin folder that exists again (e.g. reinstalled since the delete).
+			if ( file_exists( $target_dir ) ) {
+				$zip->close();
+				return array(
+					'success' => false,
+					'message' => __( 'The plugin folder already exists, so the backup was not restored over it. Remove that folder first if you want to restore this backup.', 'genioussonu-site-checkup' ),
+				);
 			}
 
-			$zip->extractTo( $target_dir );
+			wp_mkdir_p( $target_dir );
+			$extracted = $zip->extractTo( $target_dir );
 			$zip->close();
+
+			if ( true !== $extracted ) {
+				return array(
+					'success' => false,
+					'message' => __( 'The backup zip could not be extracted. The backup file was kept.', 'genioussonu-site-checkup' ),
+				);
+			}
 
 			delete_option( 'genisich_last_deleted_plugin_' . $slug );
 
@@ -365,9 +381,9 @@ class GENISICH_Plugin_Integrity {
 		$options_table = genisich_get_table_name( 'options' );
 		if ( empty( $recent_slug ) && false !== $options_table ) {
 			$options_table = esc_sql( $options_table );
-			$like = $wpdb->esc_like( 'genisich_last_deleted_plugin_' ) . '%';
+			$like          = $wpdb->esc_like( 'genisich_last_deleted_plugin_' ) . '%';
 			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, PluginCheck.Security.DirectDB.UnescapedDBParameter, WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Table identifier is allowlisted and escaped; LIKE pattern is prepared.
-			$row  = $wpdb->get_row(
+			$row = $wpdb->get_row(
 				$wpdb->prepare(
 					// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Table identifier is allowlisted and escaped; LIKE pattern uses a placeholder.
 					"SELECT option_name FROM {$options_table} WHERE option_name LIKE %s ORDER BY option_id DESC LIMIT 1",
@@ -452,11 +468,14 @@ class GENISICH_Plugin_Integrity {
 				continue;
 			}
 
-			$total++;
-			$api = plugins_api( 'plugin_information', array(
-				'slug'   => $slug,
-				'fields' => array( 'sections' => false ),
-			) );
+			++$total;
+			$api = plugins_api(
+				'plugin_information',
+				array(
+					'slug'   => $slug,
+					'fields' => array( 'sections' => false ),
+				)
+			);
 
 			if ( is_wp_error( $api ) ) {
 				// If WP.org returns Plugin Not Found, it might be premium, custom, or closed!
@@ -476,12 +495,12 @@ class GENISICH_Plugin_Integrity {
 
 		$status = empty( $closed ) ? 'done' : 'attention';
 		$result = array(
-			'status'       => $status,
-			'total_scanned'=> $total,
-			'closed_count' => count( $closed ),
-			'closed_list'  => $closed,
-			'last_checked' => current_time( 'mysql' ),
-			'message'      => empty( $closed )
+			'status'        => $status,
+			'total_scanned' => $total,
+			'closed_count'  => count( $closed ),
+			'closed_list'   => $closed,
+			'last_checked'  => current_time( 'mysql' ),
+			'message'       => empty( $closed )
 				? sprintf(
 					/* translators: %d: count */
 					__( 'All %d installed public plugins are active and verified on WordPress.org.', 'genioussonu-site-checkup' ),

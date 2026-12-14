@@ -32,7 +32,10 @@ class GENISICH_Migration_Readiness {
 
 		if ( ! isset( $wpdb ) || ! is_object( $wpdb ) ) {
 			return array(
-				'summary'  => array( 'total_findings' => 0, 'risk_level' => 'low' ),
+				'summary'  => array(
+					'total_findings' => 0,
+					'risk_level'     => 'low',
+				),
 				'findings' => array(),
 				'guidance' => self::get_guidance(),
 			);
@@ -42,7 +45,10 @@ class GENISICH_Migration_Readiness {
 		$postmeta_table = genisich_get_table_name( 'postmeta' );
 		if ( false === $options_table || false === $postmeta_table ) {
 			return array(
-				'summary'  => array( 'total_findings' => 0, 'risk_level' => 'low' ),
+				'summary'  => array(
+					'total_findings' => 0,
+					'risk_level'     => 'low',
+				),
 				'findings' => array(),
 				'guidance' => self::get_guidance(),
 			);
@@ -65,18 +71,24 @@ class GENISICH_Migration_Readiness {
 		$findings       = array();
 		$options_count  = 0;
 		$postmeta_count = 0;
-		$http_like      = '%' . $wpdb->esc_like( 'http://' ) . '%';
-		$https_like     = '%' . $wpdb->esc_like( 'https://' ) . '%';
-		$query_limit    = 250;
+		// Filter in SQL (serialized prefix + this site's host) so the row limit only ever counts real candidates.
+		$host_like   = '%' . $wpdb->esc_like( ! empty( $site_host ) ? $site_host : '://' ) . '%';
+		$ser_array   = $wpdb->esc_like( 'a:' ) . '%';
+		$ser_object  = $wpdb->esc_like( 'O:' ) . '%';
+		$ser_string  = $wpdb->esc_like( 's:' ) . '%';
+		$query_limit = 250;
 
 		// 1. Scan wp_options (bounded limit 250)
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, PluginCheck.Security.DirectDB.UnescapedDBParameter -- Table identifier is allowlisted and escaped; LIKE values and limit are prepared.
 		$option_rows = $wpdb->get_results(
 			$wpdb->prepare(
 				// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Table name is strictly validated via regex and core schema.
-				"SELECT option_name, option_value FROM {$options_table} WHERE (option_value LIKE %s OR option_value LIKE %s) LIMIT %d",
-				$http_like,
-				$https_like,
+				"SELECT option_name, option_value FROM {$options_table} WHERE (option_value LIKE %s OR option_value LIKE %s OR option_value LIKE %s) AND option_value LIKE %s AND option_name NOT LIKE %s LIMIT %d",
+				$ser_array,
+				$ser_object,
+				$ser_string,
+				$host_like,
+				$wpdb->esc_like( '_transient_' ) . '%',
 				$query_limit
 			),
 			ARRAY_A
@@ -88,7 +100,7 @@ class GENISICH_Migration_Readiness {
 				if ( self::is_serialized_string( $val ) ) {
 					// Check if contains domain or URL protocol
 					if ( empty( $site_host ) || false !== stripos( $val, $site_host ) ) {
-						$options_count++;
+						++$options_count;
 						$findings[] = array(
 							'table'      => 'options',
 							'identifier' => sanitize_key( $row['option_name'] ),
@@ -105,9 +117,11 @@ class GENISICH_Migration_Readiness {
 		$postmeta_rows = $wpdb->get_results(
 			$wpdb->prepare(
 				// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Table name is strictly validated via regex and core schema.
-				"SELECT post_id, meta_key, meta_value FROM {$postmeta_table} WHERE (meta_value LIKE %s OR meta_value LIKE %s) LIMIT %d",
-				$http_like,
-				$https_like,
+				"SELECT post_id, meta_key, meta_value FROM {$postmeta_table} WHERE (meta_value LIKE %s OR meta_value LIKE %s OR meta_value LIKE %s) AND meta_value LIKE %s LIMIT %d",
+				$ser_array,
+				$ser_object,
+				$ser_string,
+				$host_like,
 				$query_limit
 			),
 			ARRAY_A
@@ -118,7 +132,7 @@ class GENISICH_Migration_Readiness {
 				$val = $row['meta_value'];
 				if ( self::is_serialized_string( $val ) ) {
 					if ( empty( $site_host ) || false !== stripos( $val, $site_host ) ) {
-						$postmeta_count++;
+						++$postmeta_count;
 						$findings[] = array(
 							'table'      => 'postmeta',
 							'identifier' => 'Post #' . absint( $row['post_id'] ) . ' (' . sanitize_key( $row['meta_key'] ) . ')',
@@ -133,16 +147,16 @@ class GENISICH_Migration_Readiness {
 		$total_findings = $options_count + $postmeta_count;
 
 		return array(
-			'summary' => array(
-				'total_findings'  => $total_findings,
-				'options_count'   => $options_count,
-				'postmeta_count'  => $postmeta_count,
-				'scanned_host'    => $site_host ? $site_host : 'Generic absolute URLs',
-				'risk_level'      => $total_findings > 0 ? 'attention' : 'done',
-				'is_ready'        => 0 === $total_findings,
+			'summary'    => array(
+				'total_findings' => $total_findings,
+				'options_count'  => $options_count,
+				'postmeta_count' => $postmeta_count,
+				'scanned_host'   => $site_host ? $site_host : 'Generic absolute URLs',
+				'risk_level'     => $total_findings > 0 ? 'attention' : 'done',
+				'is_ready'       => 0 === $total_findings,
 			),
-			'findings' => array_slice( $findings, 0, 50 ), // Cap return list at 50 to prevent huge payloads
-			'guidance' => self::get_guidance( $site_host ),
+			'findings'   => array_slice( $findings, 0, 50 ), // Cap return list at 50 to prevent huge payloads
+			'guidance'   => self::get_guidance( $site_host ),
 			'scanned_at' => current_time( 'mysql' ),
 		);
 	}
@@ -214,9 +228,9 @@ class GENISICH_Migration_Readiness {
 	public static function get_guidance( $site_host = '' ) {
 		$old_url = $site_host ? 'https://' . $site_host : 'https://oldsite.com';
 		return array(
-			'title'       => __( 'Why Serialized URLs Break Migrations', 'genioussonu-site-checkup' ),
-			'explanation' => __( 'PHP serialized strings encode exact character counts (e.g. s:21:"https://oldsite.com"). If you perform a standard SQL search-and-replace, the new domain length will mismatch the declared byte count, causing PHP unserialize() to fail silently. This corrupts widgets, page builders, and theme options.', 'genioussonu-site-checkup' ),
-			'cli_command' => sprintf( 'wp search-replace "%s" "https://newsite.com" --all-tables --precise', esc_attr( $old_url ) ),
+			'title'             => __( 'Why Serialized URLs Break Migrations', 'genioussonu-site-checkup' ),
+			'explanation'       => __( 'PHP serialized strings encode exact character counts (e.g. s:21:"https://oldsite.com"). If you perform a standard SQL search-and-replace, the new domain length will mismatch the declared byte count, causing PHP unserialize() to fail silently. This corrupts widgets, page builders, and theme options.', 'genioussonu-site-checkup' ),
+			'cli_command'       => sprintf( 'wp search-replace "%s" "https://newsite.com" --all-tables --precise', esc_attr( $old_url ) ),
 			'recommended_tools' => array(
 				'WP-CLI search-replace (Official CLI method with serialization recalculation)',
 				'Better Search Replace (WordPress plugin for browser-based safe replacement)',

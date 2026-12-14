@@ -74,15 +74,15 @@ class GENISICH_Rest_Auditor {
 				$risk_level      = self::calculate_risk_level( $methods, $auth_assessment['type'], $route_pattern );
 
 				if ( 'public' === $auth_assessment['type'] ) {
-					$public_count++;
+					++$public_count;
 				} elseif ( 'protected' === $auth_assessment['type'] ) {
-					$protected_count++;
+					++$protected_count;
 				} else {
-					$review_count++;
+					++$review_count;
 				}
 
 				if ( 'critical' === $risk_level || 'high' === $risk_level ) {
-					$critical_count++;
+					++$critical_count;
 				}
 
 				$audited_endpoints[] = array(
@@ -99,7 +99,7 @@ class GENISICH_Rest_Auditor {
 		}
 
 		return array(
-			'summary' => array(
+			'summary'    => array(
 				'total_routes'    => count( $routes ),
 				'total_endpoints' => count( $audited_endpoints ),
 				'public'          => $public_count,
@@ -107,7 +107,7 @@ class GENISICH_Rest_Auditor {
 				'needs_review'    => $review_count,
 				'high_risk'       => $critical_count,
 			),
-			'endpoints' => $audited_endpoints,
+			'endpoints'  => $audited_endpoints,
 			'audited_at' => current_time( 'mysql' ),
 		);
 	}
@@ -170,8 +170,8 @@ class GENISICH_Rest_Auditor {
 
 		// 2. Class Method or Array Callback
 		if ( is_array( $callback ) && 2 === count( $callback ) ) {
-			$target = $callback[0];
-			$method = $callback[1];
+			$target     = $callback[0];
+			$method     = $callback[1];
 			$class_name = is_object( $target ) ? get_class( $target ) : (string) $target;
 
 			// Check known permission check patterns
@@ -205,7 +205,7 @@ class GENISICH_Rest_Auditor {
 			// Use reflection if available
 			try {
 				if ( class_exists( $class_name ) && method_exists( $class_name, $method ) ) {
-					$ref = new ReflectionMethod( $class_name, $method );
+					$ref  = new ReflectionMethod( $class_name, $method );
 					$code = self::get_reflection_code( $ref );
 					if ( false !== stripos( $code, 'current_user_can' ) || false !== stripos( $code, 'user_can' ) || false !== stripos( $code, 'is_user_logged_in' ) ) {
 						return array(
@@ -215,7 +215,7 @@ class GENISICH_Rest_Auditor {
 						);
 					}
 				}
-			} catch ( Exception $e ) {
+			} catch ( Exception $e ) { // phpcs:ignore Generic.CodeAnalysis.EmptyStatement.DetectedCatch -- Unresolvable callbacks are reported as unknown source.
 				// Ignore reflection errors.
 			}
 
@@ -245,7 +245,7 @@ class GENISICH_Rest_Auditor {
 						'detail' => __( 'Closure unconditionally returning true', 'genioussonu-site-checkup' ),
 					);
 				}
-			} catch ( Exception $e ) {
+			} catch ( Exception $e ) { // phpcs:ignore Generic.CodeAnalysis.EmptyStatement.DetectedCatch -- Unresolvable callbacks are reported as unknown source.
 				// Ignore reflection errors.
 			}
 
@@ -273,12 +273,18 @@ class GENISICH_Rest_Auditor {
 	public static function resolve_source( $route, $endpoint ) {
 		// Core prefixes
 		if ( 0 === strpos( $route, '/wp/v2' ) || 0 === strpos( $route, '/wp/v1' ) || 0 === strpos( $route, '/oembed' ) || 0 === strpos( $route, '/wp-site-health' ) ) {
-			return array( 'source' => 'WordPress Core', 'type' => 'core' );
+			return array(
+				'source' => 'WordPress Core',
+				'type'   => 'core',
+			);
 		}
 
-		// GeniousSonu Site Checkup
+		// Site Checkup
 		if ( 0 === strpos( $route, '/genioussonu-site-checkup' ) ) {
-			return array( 'source' => 'GeniousSonu Site Checkup', 'type' => 'plugin' );
+			return array(
+				'source' => 'Site Checkup',
+				'type'   => 'plugin',
+			);
 		}
 
 		// Inspect callback file path via reflection
@@ -300,7 +306,10 @@ class GENISICH_Rest_Auditor {
 					if ( $rel !== $file ) {
 						$parts  = explode( '/', str_replace( '\\', '/', $rel ) );
 						$folder = ! empty( $parts[0] ) ? $parts[0] : '';
-						return array( 'source' => ucwords( str_replace( array( '-', '_' ), ' ', $folder ) ), 'type' => 'plugin' );
+						return array(
+							'source' => ucwords( str_replace( array( '-', '_' ), ' ', $folder ) ),
+							'type'   => 'plugin',
+						);
 					}
 					// Check themes directory
 					$theme_root = function_exists( 'get_theme_root' ) ? get_theme_root() : '';
@@ -308,10 +317,13 @@ class GENISICH_Rest_Auditor {
 						$rel_theme  = trim( str_replace( $theme_root, '', $file ), '/\\' );
 						$parts      = explode( DIRECTORY_SEPARATOR, $rel_theme );
 						$theme_slug = ! empty( $parts[0] ) ? $parts[0] : '';
-						return array( 'source' => ucwords( str_replace( array( '-', '_' ), ' ', $theme_slug ) ) . ' (Theme)', 'type' => 'theme' );
+						return array(
+							'source' => ucwords( str_replace( array( '-', '_' ), ' ', $theme_slug ) ) . ' (Theme)',
+							'type'   => 'theme',
+						);
 					}
 				}
-			} catch ( Exception $e ) {
+			} catch ( Exception $e ) { // phpcs:ignore Generic.CodeAnalysis.EmptyStatement.DetectedCatch -- Reflection failure falls back to namespace parsing below.
 				// Fallback to namespace extraction.
 			}
 		}

@@ -1,6 +1,6 @@
 <?php
 /**
- * Translation Template (POT) Generator for GeniousSonu Site Checkup
+ * Translation Template (POT) Generator for Site Checkup
  *
  * Scans all plugin PHP files for __(), _e(), esc_html__(), esc_attr__(), esc_html_e(),
  * and esc_attr_e() using text domain 'genioussonu-site-checkup' and compiles languages/genioussonu-site-checkup.pot.
@@ -75,7 +75,7 @@ $pot  = <<<POT
 # This file is distributed under the GPLv2 or later.
 msgid ""
 msgstr ""
-"Project-Id-Version: GeniousSonu Site Checkup 1.0.0\\n"
+"Project-Id-Version: Site Checkup 1.0.0\\n"
 "Report-Msgid-Bugs-To: https://github.com/GeniousSonu/Site-Checkup-Pro/issues\\n"
 "POT-Creation-Date: {$date}\\n"
 "MIME-Version: 1.0\\n"
@@ -84,7 +84,7 @@ msgstr ""
 "PO-Revision-Date: 2026-YEAR-MO-DA HO:MI+ZONE\\n"
 "Last-Translator: SK Sahinur Islam <https://www.genioussonu.me/>\\n"
 "Language-Team: English <support@genioussonu.me>\\n"
-"X-Generator: GeniousSonu Site Checkup POT Generator\\n"
+"X-Generator: Site Checkup POT Generator\\n"
 "X-Domain: genioussonu-site-checkup\\n"
 
 POT;

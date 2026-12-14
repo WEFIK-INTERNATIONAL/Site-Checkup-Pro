@@ -22,7 +22,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	<div class="genisich-modal genisich-modal-sm">
 		<div class="genisich-modal-header">
 			<h3 class="genisich-modal-title" id="genisich-reauth-modal-title">
-				<span class="dashicons dashicons-lock" aria-hidden="true" style="color: var(--genisich-accent-blue);"></span>
+				<span class="dashicons dashicons-lock" aria-hidden="true" ></span>
 				<?php esc_html_e( 'Confirm Administrator Password', 'genioussonu-site-checkup' ); ?>
 			</h3>
 			<button type="button" class="genisich-modal-close" data-close-modal aria-label="<?php esc_attr_e( 'Close', 'genioussonu-site-checkup' ); ?>">&times;</button>

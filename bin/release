@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # ==============================================================================
-# bin/release — GeniousSonu Site Checkup Release Tool
+# bin/release — Site Checkup Release Tool
 #
 # Automates the complete pre-release validation, four-point version bumping,
 # changelog/what's-new update, precheck gating, packaging, and tagging.
@@ -88,7 +88,7 @@ if [ "${SORTED_CHECK}" != "${LATEST_TAG}" ]; then
 fi
 
 echo "======================================================="
-echo " Releasing GeniousSonu Site Checkup: v${LATEST_TAG} -> v${NEW_VERSION}"
+echo " Releasing Site Checkup: v${LATEST_TAG} -> v${NEW_VERSION}"
 echo "======================================================="
 
 # 4. Bump Plugin Header Version & Constant in genioussonu-site-checkup.php

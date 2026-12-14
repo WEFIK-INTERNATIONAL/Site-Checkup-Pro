@@ -14,71 +14,65 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        php: [ '7.4', '8.0', '8.2' ]
+        php: [ '7.4', '8.0', '8.2', '8.3' ]
 
     steps:
       - name: Check out repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
 
       - name: Setup PHP Environment
-        uses: shivammathur/setup-php@v2
+        uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962
         with:
           php-version: ${{ matrix.php }}
-          extensions: mbstring, xml, ctype, json, zip, curl, openssl
-          tools: composer:v2, phpcs
+          extensions: mbstring, xml, ctype, json, zip, curl, openssl, sodium
+          tools: composer:v2
 
       - name: Setup Python
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@42375524e23c412d93fb67b49958b491fce71c38
         with:
-          python-version: '3.10'
+          python-version: '3.12'
 
-      - name: 1. Version Consistency Guard
-        run: php bin/check-version-consistency.php
-
-      - name: 2. Static Codebase & Bracket Balance Check
-        run: python3 tests/validate_codebase.py
-
-      - name: 3. Run Automated Security Test Suite
-        run: php tests/test-suite.php
-
-      - name: 4. Run Pre-Submission Gate Barrier
-        run: bash bin/precheck
-
-      - name: 5. Install PHPCS WordPress Standards
+      # Installed before the gate so bin/precheck runs the PHPCS gate for real (0 errors required).
+      - name: Install PHP_CodeSniffer with WordPress Coding Standards
         run: |
           composer global config --no-plugins allow-plugins.dealerdirect/phpcodesniffer-composer-installer true
-          composer global require --dev wp-coding-standards/wpcs dealerdirect/phpcodesniffer-composer-installer
-          phpcs -i
+          composer global require --dev -n -q "wp-coding-standards/wpcs:^3" "phpcompatibility/phpcompatibility-wp:*" dealerdirect/phpcodesniffer-composer-installer
+          echo "$(composer global config bin-dir --absolute -q)" >> "$GITHUB_PATH"
 
-      - name: 6. Run PHP_CodeSniffer (WordPress Security Standards)
-        run: |
-          phpcs -p -s \
-            --standard=WordPress-Extra \
-            --extensions=php \
-            --ignore=*/tests/*,*/bin/*,*/docs/*,*/vendor/*,*/build/* \
-            --runtime-set ignore_errors_on_exit 1 \
-            --runtime-set ignore_warnings_on_exit 1 \
-            .
+      - name: Version Consistency Guard
+        run: php bin/check-version-consistency.php
+
+      - name: Static Codebase & Bracket Balance Check
+        run: python3 tests/validate_codebase.py
+
+      - name: Automated Security Test Suite
+        run: php tests/test-suite.php
+
+      - name: Pre-Submission Gate (includes PHPCS)
+        run: bash bin/precheck
+
+      - name: PHP 7.4+ Compatibility (PHPCompatibilityWP)
+        run: phpcs -q --standard=PHPCompatibilityWP --runtime-set testVersion 7.4- --extensions=php --ignore=*/tests/*,*/bin/*,*/docs/*,*/vendor/*,*/node_modules/*,*/includes/plugin-update-checker/* .
 
   plugin-check:
-    name: WordPress Plugin Check CLI (Official)
+    name: WordPress Plugin Check (official)
     runs-on: ubuntu-latest
     steps:
       - name: Check out repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
 
-      - name: Setup PHP
-        uses: shivammathur/setup-php@v2
+      - name: Setup PHP Environment
+        uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962
         with:
           php-version: '8.2'
-          tools: wp-cli
 
-      - name: Run WordPress Plugin Check CLI
+      - name: Build the WordPress.org package
         run: |
-          # Verify plugin adheres to WordPress.org directory requirements
-          wp --allow-root package install wp-cli/plugin-check-command:dev-main || true
-          if wp --allow-root plugin-check --help >/dev/null 2>&1; then
-            wp --allow-root plugin-check . --exclude-checks=internationalization || true
-          else
-            echo "plugin-check-command installed or skipped in test runner."
-          fi
+          bash bin/build-release.sh
+          mkdir -p build/check
+          unzip -q genioussonu-site-checkup.zip -d build/check
+
+      - name: Run Plugin Check on the package that ships
+        uses: WordPress/plugin-check-action@10857da14b6c2246d15402b3e69f777edcf8c12e # v1.1.9
+        with:
+          build-dir: build/check/genioussonu-site-checkup

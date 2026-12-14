@@ -1,6 +1,6 @@
 # Standing Cross-Compatibility QA Matrix
 
-> **GeniousSonu Site Checkup** — Pre-Release Compatibility Testing Checklist
+> **Site Checkup** — Pre-Release Compatibility Testing Checklist
 > Author: **SK Sahinur Islam** (`https://www.genioussonu.me/`)
 
 Execute this matrix before every major release to verify zero regressions across WordPress themes, page builders, caching solutions, and hosting configurations.
@@ -21,7 +21,7 @@ Execute this matrix before every major release to verify zero regressions across
 
 ## 2. Page Builder Neutrality
 
-_Architecture Guarantee_: GeniousSonu Site Checkup registers zero front-end rendering filters (`the_content`, `template_include`).
+_Architecture Guarantee_: Site Checkup registers zero front-end rendering filters (`the_content`, `template_include`).
 
 | Builder                    | Test Environment    | Verification Step                                                   | Pass/Fail |
 | :------------------------- | :------------------ | :------------------------------------------------------------------ | :-------: |

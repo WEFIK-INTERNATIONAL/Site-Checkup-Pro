@@ -1,16 +1,22 @@
 /**
- * GeniousSonu Site Checkup Client Report Helper
+ * Site Checkup client report helper.
  *
  * @package GeniousSonu_Site_Checkup
- * @version 1.0.0
  */
 
 (function () {
 	'use strict';
 
 	document.addEventListener('DOMContentLoaded', function () {
-		// Auto print trigger if query param ?print=1
-		const urlParams = new URLSearchParams(window.location.search);
+		var printBtn = document.getElementById('genisich-btn-print-report');
+		if (printBtn) {
+			printBtn.addEventListener('click', function () {
+				window.print();
+			});
+		}
+
+		// Open the print dialog straight away when linked with ?print=1.
+		var urlParams = new URLSearchParams(window.location.search);
 		if (urlParams.get('print') === '1') {
 			setTimeout(function () {
 				window.print();

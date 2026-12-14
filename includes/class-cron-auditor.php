@@ -44,11 +44,13 @@ class GENISICH_Cron_Auditor {
 			if ( ! is_array( $hooks ) ) {
 				continue;
 			}
+			// A duplicate is the same hook with the same arguments scheduled more than once. The same hook
+			// with different arguments (one publish_future_post per post, Action Scheduler) is normal.
 			foreach ( $hooks as $hook => $event_instances ) {
-				if ( ! isset( $hook_counts[ $hook ] ) ) {
-					$hook_counts[ $hook ] = 0;
+				foreach ( (array) $event_instances as $sig => $unused ) {
+					$dup_key                 = $hook . '|' . $sig;
+					$hook_counts[ $dup_key ] = isset( $hook_counts[ $dup_key ] ) ? $hook_counts[ $dup_key ] + 1 : 1;
 				}
-				$hook_counts[ $hook ] += count( $event_instances );
 			}
 		}
 
@@ -74,13 +76,13 @@ class GENISICH_Cron_Auditor {
 					if ( $overdue_diff > 600 ) {
 						// Overdue if 10 mins past due, or past 20% of its interval
 						$is_overdue = true;
-						$overdue_count++;
+						++$overdue_count;
 					}
 
 					// Duplicate assessment
-					$is_duplicate = ( isset( $hook_counts[ $hook ] ) && $hook_counts[ $hook ] > 1 );
+					$is_duplicate = ( isset( $hook_counts[ $hook . '|' . $sig ] ) && $hook_counts[ $hook . '|' . $sig ] > 1 );
 					if ( $is_duplicate ) {
-						$duplicate_count++;
+						++$duplicate_count;
 					}
 
 					$source = self::resolve_hook_source( $hook );
@@ -105,21 +107,24 @@ class GENISICH_Cron_Auditor {
 		}
 
 		// Sort events by next_run timestamp ascending
-		usort( $events_list, function ( $a, $b ) {
-			return $a['next_run_ts'] - $b['next_run_ts'];
-		} );
+		usort(
+			$events_list,
+			function ( $a, $b ) {
+				return $a['next_run_ts'] - $b['next_run_ts'];
+			}
+		);
 
 		return array(
 			'summary' => array(
-				'total_jobs'        => count( $events_list ),
-				'unique_hooks'      => count( $hook_counts ),
-				'overdue_count'     => $overdue_count,
-				'duplicate_count'   => $duplicate_count,
-				'cron_disabled'     => defined( 'DISABLE_WP_CRON' ) && DISABLE_WP_CRON,
-				'alternate_cron'    => defined( 'ALTERNATE_WP_CRON' ) && ALTERNATE_WP_CRON,
-				'current_time_gmt'  => gmdate( 'Y-m-d H:i:s' ) . ' UTC',
+				'total_jobs'       => count( $events_list ),
+				'unique_hooks'     => count( $hook_counts ),
+				'overdue_count'    => $overdue_count,
+				'duplicate_count'  => $duplicate_count,
+				'cron_disabled'    => defined( 'DISABLE_WP_CRON' ) && DISABLE_WP_CRON,
+				'alternate_cron'   => defined( 'ALTERNATE_WP_CRON' ) && ALTERNATE_WP_CRON,
+				'current_time_gmt' => gmdate( 'Y-m-d H:i:s' ) . ' UTC',
 			),
-			'jobs' => $events_list,
+			'jobs'    => $events_list,
 		);
 	}
 
@@ -144,27 +149,42 @@ class GENISICH_Cron_Auditor {
 			'wp_split_shared_term_batch',
 		);
 		if ( in_array( $hook, $core_hooks, true ) || 0 === strpos( $hook, 'wp_' ) ) {
-			return array( 'name' => 'WordPress Core', 'type' => 'core' );
+			return array(
+				'name' => 'WordPress Core',
+				'type' => 'core',
+			);
 		}
 
-		// GeniousSonu Site Checkup
+		// Site Checkup
 		if ( 0 === strpos( $hook, 'genisich_' ) ) {
-			return array( 'name' => 'GeniousSonu Site Checkup', 'type' => 'plugin' );
+			return array(
+				'name' => 'Site Checkup',
+				'type' => 'plugin',
+			);
 		}
 
 		// WooCommerce / Action Scheduler
 		if ( 0 === strpos( $hook, 'action_scheduler_' ) || 0 === strpos( $hook, 'woocommerce_' ) ) {
-			return array( 'name' => 'WooCommerce / Action Scheduler', 'type' => 'plugin' );
+			return array(
+				'name' => 'WooCommerce / Action Scheduler',
+				'type' => 'plugin',
+			);
 		}
 
 		// Jetpack
 		if ( 0 === strpos( $hook, 'jetpack_' ) ) {
-			return array( 'name' => 'Jetpack', 'type' => 'plugin' );
+			return array(
+				'name' => 'Jetpack',
+				'type' => 'plugin',
+			);
 		}
 
 		// Yoast
 		if ( 0 === strpos( $hook, 'wpseo_' ) || 0 === strpos( $hook, 'yoast_' ) ) {
-			return array( 'name' => 'Yoast SEO', 'type' => 'plugin' );
+			return array(
+				'name' => 'Yoast SEO',
+				'type' => 'plugin',
+			);
 		}
 
 		// Inspect registered actions on the hook if available
@@ -190,10 +210,13 @@ class GENISICH_Cron_Auditor {
 									if ( $rel !== $file ) {
 										$parts  = explode( '/', str_replace( '\\', '/', $rel ) );
 										$folder = ! empty( $parts[0] ) ? $parts[0] : '';
-										return array( 'name' => ucwords( str_replace( array( '-', '_' ), ' ', $folder ) ), 'type' => 'plugin' );
+										return array(
+											'name' => ucwords( str_replace( array( '-', '_' ), ' ', $folder ) ),
+											'type' => 'plugin',
+										);
 									}
 								}
-							} catch ( Exception $e ) {
+							} catch ( Exception $e ) { // phpcs:ignore Generic.CodeAnalysis.EmptyStatement.DetectedCatch -- Unresolvable callbacks fall back to the generic source below.
 								// Fallback below
 							}
 						}
@@ -203,7 +226,7 @@ class GENISICH_Cron_Auditor {
 		}
 
 		// Fallback: hook prefix
-		$parts = explode( '_', $hook );
+		$parts  = explode( '_', $hook );
 		$prefix = ! empty( $parts[0] ) ? $parts[0] : 'Custom';
 		return array(
 			'name' => ucwords( str_replace( '-', ' ', $prefix ) ),

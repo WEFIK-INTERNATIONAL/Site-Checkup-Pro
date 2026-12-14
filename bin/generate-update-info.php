@@ -1,6 +1,6 @@
 <?php
 /**
- * Update Metadata JSON Generator for GeniousSonu Site Checkup
+ * Update Metadata JSON Generator for Site Checkup
  *
  * Automatically generates `update-info.json` from `readme.txt` and `genioussonu-site-checkup.php`.
  * Provides the single source of truth for self-hosted distribution updates and the
@@ -53,7 +53,7 @@ if ( preg_match( '/^[ \t]*Requires PHP:\s*([0-9.]+)/mi', $readme_content, $m ) )
 }
 
 // 3. Extract Short Description
-$short_desc = 'Complete security audit, site hardening checklist, and vulnerability scanner for WordPress. One-click safe hardening, login protection, and client reports.';
+$short_desc = 'Security hardening checklist, vulnerability scanner, and site audit for WordPress, with safe one-click fixes and client-ready reports.';
 if ( preg_match( '/=== Description ===\s*\n+(.*?)(?:\n\n|\n==)/s', $readme_content, $m ) ) {
 	$clean_desc = trim( strip_tags( $m[1] ) );
 	if ( ! empty( $clean_desc ) ) {
@@ -108,7 +108,7 @@ if ( empty( $changelog_html ) ) {
 
 // 5. Build Metadata Structure
 $metadata = array(
-	'name'           => 'GeniousSonu Site Checkup',
+	'name'           => 'Site Checkup',
 	'slug'           => 'genioussonu-site-checkup',
 	'version'        => $version,
 	'download_url'   => "https://github.com/GeniousSonu/Site-Checkup-Pro/releases/download/v{$version}/genioussonu-site-checkup-selfhosted.zip",

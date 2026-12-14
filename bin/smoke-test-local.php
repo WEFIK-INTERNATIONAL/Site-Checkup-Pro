@@ -1,6 +1,6 @@
 <?php
 /**
- * Smoke Test for GeniousSonu Site Checkup
+ * Smoke Test for Site Checkup
  */
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -11,7 +11,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 wp_set_current_user( 1 );
 
 echo "=======================================================\n";
-echo " GeniousSonu Site Checkup — Live Site Smoke Test\n";
+echo " Site Checkup — Live Site Smoke Test\n";
 echo "=======================================================\n\n";
 
 $results = array();

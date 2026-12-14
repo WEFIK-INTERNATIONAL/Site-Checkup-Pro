@@ -1,6 +1,6 @@
-# GeniousSonu Site Checkup — Comprehensive License & Asset Audit
+# Site Checkup — Comprehensive License & Asset Audit
 
-This document fulfills **WordPress.org Plugin Guideline 2** ("Your plugin must be compatible with the GNU General Public License") and records the license audit for every file, asset, and script distributed in GeniousSonu Site Checkup.
+This document fulfills **WordPress.org Plugin Guideline 2** ("Your plugin must be compatible with the GNU General Public License") and records the license audit for every file, asset, and script distributed in Site Checkup.
 
 ---
 
@@ -52,7 +52,6 @@ Per **WordPress.org Guideline 13**, plugins must use WordPress core's bundled li
 | `media/icon-safe.svg` | Shield safety icon | GPLv2 or later | SK Sahinur Islam | **YES** |
 | `media/icon.svg` | Main plugin icon | GPLv2 or later | SK Sahinur Islam | **YES** |
 | `media/logo.svg` | Header brand logo | GPLv2 or later | SK Sahinur Islam | **YES** |
-| `media/logo-white.svg` | Dark mode brand logo | GPLv2 or later | SK Sahinur Islam | **YES** |
 | `media/menu-icon.svg` | Admin menu sidebar icon | GPLv2 or later | SK Sahinur Islam | **YES** |
 
 *Note: High-resolution raster concept mockups (`media/*.png`) are excluded from release archives via `.distignore` to prevent distribution bloat.*

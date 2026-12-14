@@ -1,8 +1,5 @@
-=== GeniousSonu Site Checkup ===
+=== Site Checkup ===
 Contributors: genioussonu
-Author: SK Sahinur Islam
-Author URI: https://www.genioussonu.me/
-Plugin URI: https://www.genioussonu.me/plugin/genioussonu-site-checkup/
 Tags: security, hardening, vulnerability scanner, audit, login security
 Requires at least: 5.8
 Tested up to: 7.2
@@ -11,140 +8,165 @@ Stable tag: 1.3.5
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
-Strengthen your WordPress security with an automated hardening checklist, vulnerability scanner, one-click safe fixes, and client audit reports.
+Security hardening checklist, vulnerability scanner, and site audit for WordPress, with safe one-click fixes and client-ready reports.
 
 == Description ==
 
-Securing a WordPress site often means juggling complex server configurations, confusing checklist articles, and heavyweight security plugins that slow down your admin or break production sites without warning. When managing multiple client sites, knowing which hardening steps have been properly implemented—and proving it to stakeholders—is even harder.
+Site Checkup turns WordPress security hardening into a clear checklist. It checks your site, explains what each result means, fixes what can be fixed safely, and keeps a record you can hand to a client.
 
-GeniousSonu Site Checkup solves this by giving you a clear, structured WordPress security hardening checklist paired with automated diagnostic scanners and safe, reversible fixes. Instead of guessing, you get an actionable SOP dashboard that audits your installation, previews every configuration change before applying it, and generates professional client-ready reports.
+It is designed to sit next to your firewall and backup plugin, not to replace them. Nothing is changed until you click a fix, every change to a server file is previewed first, and every fix can be undone.
 
-Rather than competing with or replacing mature firewalls and backup tools, GeniousSonu Site Checkup audits your environment, detects vulnerabilities, and applies verified, reversible hardening fixes with zero bloat. Automate safe security tasks, guide complex configurations with seamless plugin bridges, track routine credential rotations, and generate print-ready executive client audit reports:
+= What it checks =
 
-* **Level A (Safe Automation & Scanners):** Disable XML-RPC, restrict unauthenticated REST user enumeration, hide PHP versions, enforce clickjacking protection (X-Frame-Options), MIME sniffing protection, HSTS, disable front-end `WP_DEBUG_DISPLAY`, audit file permissions (strict 640 baseline on `wp-config.php`), detect risky PHP `disable_functions` / `open_basedir`, check default `wp_` database prefix, external fingerprint scanner, and probe TLS protocols (`TLSv1.0` through `TLSv1.3`) and certificate chain depth.
-* **Level B (Guided Actions & Bridges):** Seamlessly detects and bridges to mature, audited plugins (WPS Hide Login, Wordfence, Two-Factor Authentication, and Backup plugins) with recommended setting checklists. Generates RFC 9116 `/.well-known/security.txt` responsible disclosure contact files.
-* **Level C (Manual Audits & Reminders):** Track 15-day credential rotations (cPanel, WordPress admin), quarterly (90-day) backup restore test rehearsals, staging site HTTP basic authentication, and 6-month Google Search Console URL removal reviews with automated dashboard reminder notices.
-* **Level D (Executive Client Reports):** Generate print-ready HTML and PDF audit summaries detailing completed hardening, SOP coverage percentage, emergency incident-response escalation sheets, and timestamped audit logs for client handoff.
+* **Site audit:** PHP, WordPress and server versions, new or changed administrator accounts, autoloaded options, must-use plugins, file permissions (including a strict baseline for wp-config.php), dangerous PHP functions, the database prefix, exposed backups and .env files, REST API routes without permission checks, WP-Cron health, database bloat and serialized URLs before a migration.
+* **Known vulnerabilities (opt-in):** installed plugins and themes are matched against the sources you enable: WordPress.org, Patchstack, WPScan, the GitHub Advisory Database, NIST NVD, OSV.dev and the CISA Known Exploited Vulnerabilities catalog.
+* **Integrity:** WordPress core file checksums, plugins closed on WordPress.org, and executable PHP files in the uploads folder.
 
-### Built with Enterprise Safeguards
+= What it can fix =
 
-* **Vulnerability Intelligence:** Queries the Patchstack vulnerability database API for installed plugins and themes with explicit confidence scoring (`high`, `medium`, `unverified/low`), ensuring custom or renamed plugins are never falsely reported as clean.
-* **Server Environment Aware:** Automatically detects Apache/LiteSpeed vs Nginx. If your site runs on Nginx, .htaccess tasks display copyable Nginx server directives rather than false positive checkmarks.
-* **Zero Secret Leakage:** Audit logs strictly redact passwords, auth keys, and database credentials. Constant changes log only boolean states; salt rotation logs zero key material.
-* **Scoped REST API:** Options updates are restricted to a hardcoded whitelist with strict per-field sanitizers, preventing mass-assignment vulnerabilities.
-* **Pre-Execution Diff Previews:** Inspect the exact marker-delimited configuration blocks before writing to `.htaccess` or `wp-config.php`.
-* **Staging-Safe Health Checks:** Automatic loopback tests detect staging HTTP Basic Auth walls and only roll back upon true 5xx server errors.
-* **Safe Plugin Deletion:** Unwanted migration tools are zipped to `wp-content/uploads/genioussonu-site-checkup/plugins/` before deletion, making Undo 100% genuine.
-* **Fail-Safe Emergency Lockout Recovery:** Custom login renamer contains zero query-string backdoors. Recovery is exclusively controlled via the `GENISICH_DISABLE_LOGIN_RENAME` constant in `wp-config.php`.
+* Disable XML-RPC, block user enumeration, hide version strings, and stop file editing in wp-admin (DISALLOW_FILE_EDIT).
+* Add security headers (X-Frame-Options, X-Content-Type-Options, HSTS, an optional Content-Security-Policy in report-only mode), turn off directory listing, protect sensitive files and block PHP in uploads.
+* Rotate the security salts in wp-config.php (saved API keys stay usable), and publish an RFC 9116 security.txt file.
+* Login protection: progressive lockouts per IP address and username, a honeypot, generic error messages, and an optional custom login URL.
+
+On Apache and LiteSpeed, fixes are written to clearly marked blocks in .htaccess and checked with a live request; if the site stops responding the change is rolled back automatically. On Nginx, Site Checkup shows copy-ready server snippets instead.
+
+= Maintenance and reports =
+
+* Reminders for password rotations, backup restore tests, domain and SSL expiry, and Search Console reviews.
+* Session and application password reviews, an environment badge (production, staging, development) and a sanitized diagnostic snapshot for support tickets.
+* A printable client report with the checks in place, open items and your incident contacts.
 
 == Third Party Services ==
 
-GeniousSonu Site Checkup connects to the following external third-party services to deliver security auditing and alerting functionality:
+Site Checkup only contacts outside services that you switch on in **Site Checkup > Settings**. Each one is off by default.
 
-1. **WordPress.org APIs (`https://api.wordpress.org`)**
-   - **Service & Purpose:** Used for core checksum validation (`/core/checksums/1.0/`) and verifying plugin directory status (`/plugins/info/1.0/`).
-   - **Data Sent:** Current WordPress version, plugin slugs, and locale. No personally identifiable information (PII) or credentials are transmitted.
-   - **Privacy Policy:** [WordPress.org Privacy Policy](https://wordpress.org/about/privacy/)
+1. **WordPress.org (api.wordpress.org)**
+   - Used for: core file checksums, plugin directory status (closed plugins) and plugin changelogs.
+   - Data sent: your WordPress version and locale, and the slugs and versions of installed plugins. These requests use WordPress's standard request headers, which include your site address (as WordPress's own update checks do).
+   - Privacy policy: https://wordpress.org/about/privacy/
 
-2. **Patchstack Vulnerability Database API (`https://patchstack.com`)**
-   - **Service & Purpose:** Checks installed plugin and theme versions against the Patchstack vulnerability intelligence database to identify known CVEs.
-   - **Explicit Consent Required:** Outbound queries to Patchstack require an explicit opt-in checkbox to be enabled in Plugin Settings per WordPress.org Guideline 7. If disabled, local plugin assessments are performed with zero outbound network calls.
-   - **Data Sent:** Plugin and theme software slugs and version numbers. If configured by an administrator, an optional API authentication key is transmitted over HTTPS. No site visitor data, user credentials, or database contents are sent.
-   - **Privacy Policy:** [Patchstack Privacy Policy](https://patchstack.com/privacy-policy/)
-   - **Terms of Service:** [Patchstack Terms of Service](https://patchstack.com/terms-and-conditions/)
+2. **Patchstack (patchstack.com)**
+   - Used for: known vulnerabilities in installed plugins and themes. Requires your own API key.
+   - Data sent: plugin and theme slugs and versions, and your API key.
+   - Privacy policy: https://patchstack.com/privacy-policy/ - Terms: https://patchstack.com/terms-and-conditions/
 
-3. **User-Configured Alert Webhooks (Optional)**
-   - **Service & Purpose:** When configured by an administrator, outbound security event notifications (e.g., brute-force lockouts, rogue admin detections) are dispatched to the customer's chosen webhook endpoint (e.g., Slack, Discord, or agency automation endpoint).
-   - **Explicit Consent Required:** Outbound alert dispatch requires an explicit opt-in checkbox to be enabled in Plugin Settings per WordPress.org Guideline 7.
-   - **Data Sent:** Factual incident event summaries (timestamp, alert type, sanitized technical message). Audit logs and webhook payloads strictly redact passwords, security salts, and authentication tokens.
-   - **Terms & Privacy:** Governed by the destination endpoint provider chosen by the site administrator.
+3. **WPScan (wpscan.com)**
+   - Used for: the WPScan WordPress vulnerability database. Requires your own API token. Results are never stored, as required by the WPScan terms.
+   - Data sent: plugin and theme slugs and versions, and your API token.
+   - Privacy policy: https://automattic.com/privacy/ - Terms: https://wpscan.com/terms/
 
-4. **GitHub Advisory Database (GHSA) (`https://api.github.com`)**
-   - **Service & Purpose:** Queries the GitHub Advisory Database GraphQL/REST API for known security advisories affecting installed WordPress plugins and themes.
-   - **Explicit Consent Required:** Disabled by default. Outbound requests require enabling the GHSA toggle in Settings per WordPress.org Guideline 7.
-   - **Data Sent:** Software component slugs and versions. If supplied, an encrypted GitHub Personal Access Token is sent in the Authorization header. No personal user data or site contents are sent.
-   - **Privacy Policy:** [GitHub Privacy Statement](https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement)
-   - **Terms of Service:** [GitHub Terms of Service](https://docs.github.com/en/site-policy/github-terms/github-terms-of-service)
+4. **GitHub Advisory Database (api.github.com)**
+   - Used for: security advisories published on GitHub. A token is optional.
+   - Data sent: plugin and theme slugs and versions, and your token if you set one.
+   - Privacy statement: https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement - Terms: https://docs.github.com/en/site-policy/github-terms/github-terms-of-service
 
-5. **Open Source Vulnerabilities (OSV) API (`https://api.osv.dev`)**
-   - **Service & Purpose:** Queries the Google OSV distributed vulnerability database for security advisories across open-source ecosystems.
-   - **Explicit Consent Required:** Disabled by default. Outbound requests require enabling the OSV toggle in Settings per WordPress.org Guideline 7.
-   - **Data Sent:** Software component names and version strings. No user or visitor personal data is transmitted.
-   - **Privacy Policy:** [Google Privacy Policy](https://policies.google.com/privacy)
-   - **Terms of Service:** [OSV Terms of Service](https://osv.dev/faq)
+5. **NIST National Vulnerability Database (services.nvd.nist.gov)**
+   - Used for: CVE records and CVSS scores. An API key is optional.
+   - Data sent: plugin and theme names and versions, and your API key if you set one.
+   - Privacy policy: https://www.nist.gov/privacy-policy
 
-6. **National Vulnerability Database (NVD) API (`https://services.nvd.nist.gov`)**
-   - **Service & Purpose:** Queries the NIST National Vulnerability Database for Common Vulnerabilities and Exposures (CVE) intelligence and CVSS scores.
-   - **Explicit Consent Required:** Disabled by default. Outbound requests require enabling the NVD toggle in Settings per WordPress.org Guideline 7.
-   - **Data Sent:** Software identifiers and version parameters. Optional encrypted NVD API key sent if configured. No personally identifiable information is sent.
-   - **Privacy Policy:** [NIST Privacy Policy](https://www.nist.gov/privacy-policy)
+6. **OSV.dev (api.osv.dev)**
+   - Used for: open-source vulnerability ranges matched to your installed versions.
+   - Data sent: plugin and theme names and versions.
+   - Privacy policy: https://policies.google.com/privacy - Terms: https://osv.dev/faq
 
-7. **CISA Known Exploited Vulnerabilities Catalog (KEV) (`https://www.cisa.gov`)**
-   - **Service & Purpose:** Cross-references installed software with the CISA Known Exploited Vulnerabilities catalog to alert administrators of actively weaponized zero-days and exploits.
-   - **Explicit Consent Required:** Disabled by default. Outbound requests require enabling the CISA KEV toggle in Settings per WordPress.org Guideline 7.
-   - **Data Sent:** No site or user data is transmitted. Only a standard GET request to fetch the public catalog JSON feed.
-   - **Privacy Policy:** [CISA Privacy Policy](https://www.cisa.gov/privacy-policy)
+7. **CISA Known Exploited Vulnerabilities catalog (www.cisa.gov)**
+   - Used for: flagging CVEs that are actively exploited.
+   - Data sent: nothing about your site; the public catalog is downloaded.
+   - Privacy policy: https://www.cisa.gov/privacy-policy
 
-8. **WPScan WordPress Vulnerability Database (`https://wpscan.com`)**
-   - **Service & Purpose:** Queries the WPScan vulnerability database for dedicated WordPress core, plugin, and theme security advisories.
-   - **Explicit Consent Required:** Disabled by default. Outbound requests require enabling the WPScan toggle and providing an API key in Settings per WordPress.org Guideline 7.
-   - **Data Sent:** Plugin and theme slugs and version numbers, along with the encrypted API token in request headers. No site content, visitor data, or user credentials are transmitted.
-   - **Data Handling Notice:** In strict compliance with WPScan Terms of Service and data licensing, vulnerability intelligence data retrieved from WPScan is never permanently stored or cached on disk.
-   - **Privacy Policy:** [Automattic Privacy Policy](https://automattic.com/privacy/)
-   - **Terms of Service:** [WPScan Terms of Service](https://wpscan.com/terms/)
+8. **Your own alert webhook (optional)**
+   - Used for: sending security alerts (lockouts, new administrators, PHP files in uploads) to an address you choose, such as Slack or Discord.
+   - Data sent: your site's name and address, the event type, time and a sanitized message. Passwords, salts and tokens are never included.
 
-== Source Code & Development ==
+Requests to services 2 to 7 never include your site's address, and no request includes visitor data or user credentials.
 
-The full, unminified source code for GeniousSonu Site Checkup is developed publicly on GitHub:
-https://github.com/GeniousSonu/Site-Checkup-Pro
+== Source Code ==
 
-All JavaScript and CSS distributed in this plugin are 100% human-readable, unminified, locally bundled, and licensed under the GNU General Public License v2 or later per WordPress.org Guidelines 2 and 4.
+All JavaScript and CSS in this plugin is shipped as readable, unminified source. Nothing is compiled or bundled, so the code in the plugin is the source code.
 
 == Installation ==
 
-1. Upload the `genioussonu-site-checkup` folder to your `/wp-content/plugins/` directory, or upload the `.zip` archive via **Plugins &rarr; Add New &rarr; Upload Plugin**.
-2. Activate the plugin through the **Plugins** menu in WordPress.
-3. Navigate to the new **Site Checkup** top-level menu in your admin dashboard.
-4. Review your initial SOP Coverage score and click **Run All Safe Tasks** to begin.
+1. In your dashboard go to **Plugins > Add New**, search for "Site Checkup", then install and activate it. You can also upload the zip under **Plugins > Add New > Upload Plugin**.
+2. Open **Site Checkup** in the admin menu.
+3. Click **Run read-only checks**. They only read your site and change nothing.
+4. Open any section to review results. Fixes that change settings or server files are applied one at a time with their own Run button.
+5. Optional: in **Settings**, enable the vulnerability sources you want and add your incident contact for client reports.
 
 == Frequently Asked Questions ==
 
 = Does it replace a firewall? =
-No. GeniousSonu Site Checkup is designed to complement existing web application firewalls (like Cloudflare, Wordfence, or server-level WAFs), not replace them. While firewalls inspect live traffic and block malicious requests in real time, GeniousSonu Site Checkup focuses on site hardening, vulnerability auditing, configuration hygiene, and reducing your site's attack surface so attacks cannot succeed in the first place.
+No. A firewall inspects live traffic. Site Checkup hardens your configuration, finds known weaknesses and keeps a record. Use both.
 
 = What does it change on my server? =
-The plugin only modifies configuration files if you explicitly choose to apply a safe fix. When enabled, it writes clearly marked blocks to your `.htaccess` (on Apache/LiteSpeed) or `wp-config.php` (such as disabling file editing or hiding XML-RPC). It never alters WordPress core files, and on Nginx servers, it never writes blind rewrite rules—instead, it displays copyable Nginx directives for your server block.
+Nothing until you click a fix. Fixes write clearly marked blocks to .htaccess (Apache and LiteSpeed) or wp-config.php, and never touch WordPress core files. You can preview a change before it is written and undo it afterwards.
 
 = How do I undo a change? =
-Every automated fix can be toggled off directly from the Site Checkup dashboard with a single click. The plugin strictly uses isolated, marker-delimited blocks (e.g., `# BEGIN GeniousSonu Site Checkup`), allowing it to cleanly remove its rules without disturbing existing directives. You can also preview the exact diff before any change is written or removed.
+Every fix has an Undo action in its row menu. Site Checkup only removes the block it wrote (marked "GeniousSonuSiteCheckup-"), so the rest of your .htaccess and wp-config.php is left as it is.
 
-= What happens if my server runs Nginx instead of Apache? =
-GeniousSonu Site Checkup detects Nginx server software (`$_SERVER['SERVER_SOFTWARE']`). Tasks that rely on `.htaccess` are marked as "Not Applicable on this Server" and feature a "View Nginx Snippet" button with 1-click copy for your server configuration.
+= My server runs Nginx. What happens? =
+Rules that need .htaccess are shown as copy-ready Nginx snippets for your server block, and Site Checkup verifies them with a live request once you have added them.
 
-= What if I get locked out using the custom login URL? =
-Emergency recovery strictly requires filesystem access. Open `wp-config.php` via FTP, SSH, or your hosting control panel and add:
+= I changed the login URL and can't log in. =
+Add this line to wp-config.php using FTP, SSH or your host's file manager:
 `define( 'GENISICH_DISABLE_LOGIN_RENAME', true );`
-This immediately deactivates the login renamer and restores access to the default `/wp-login.php`.
+The default wp-login.php works again immediately.
 
 = My site is behind Cloudflare or a load balancer. Will one attacker lock everyone out? =
-Login lockouts are counted per visitor IP address and username. Behind a reverse proxy every visitor can appear to come from the proxy's address, so tell the plugin which proxies to trust by adding this to `wp-config.php` (use your proxy's real addresses):
+Lockouts are counted per visitor IP address and username. Behind a reverse proxy every visitor can appear to come from the proxy's address, so tell Site Checkup which proxies to trust by adding this to wp-config.php (use your proxy's real addresses):
 `define( 'GENISICH_TRUSTED_PROXIES', '203.0.113.10, 203.0.113.11' );`
 Developers can also supply the list with the `genisich_trusted_proxies` filter.
 
-= Does GeniousSonu Site Checkup store my database password or salts in the audit log? =
-No. Our audit logging system features an automated secret scrubber. Edits to `wp-config.php` only log constant names and boolean flags (e.g. `{"DISALLOW_FILE_EDIT": true}`). Salt rotations only log `{"salts_rotated": true}` with zero key material.
+= Are my API keys and passwords stored safely? =
+API keys are stored encrypted and are never shown again after saving. The audit log never records passwords, salts or keys, and failed logins only record usernames that belong to real accounts.
 
-= Does this plugin work on WordPress Multisite? =
-Version 1.0 is optimized for single-site agency workflows. On Multisite installations, settings and actions are strictly restricted to Super Administrators (`is_super_admin()`).
+= What happens when I delete the plugin? =
+Its database tables, settings, scheduled events and backup folder are removed. Hardening rules you applied to .htaccess or wp-config.php are left in place so your site is not silently weakened; remove those marked blocks by hand if you want them gone.
+
+= Does it work on multisite? =
+Settings and actions require an administrator who can manage options. Each site keeps its own checklist, and uninstalling cleans up every site in the network.
 
 == Screenshots ==
 
-1. Global Security Check-up dashboard with KPI summary bar and SOP Coverage score.
-2. Accessible checklist table with colorblind-friendly SVG status badges and action triggers.
-3. Pre-execution diff preview modal before writing to server configuration.
-4. Client-facing executive SOP coverage report ready for PDF export with emergency incident response contacts.
+1. Overview: checklist coverage, items that need attention, and every section at a glance.
+2. A checklist section with each check's status, last result and Run or Undo actions.
+3. Settings: outside services (all off by default), alerts, password confirmation and incident contacts.
+4. The printable client report.
+
+== Upgrade Notice ==
+
+= 1.4.0 =
+Site Checkup has a new name and a redesigned, mobile-friendly dashboard, plus many reliability fixes. Your settings and history are kept.
+
+= 1.3.5 =
+Security release: login lockouts are now enforced, the custom login URL works again, and API keys are always stored encrypted. Update as soon as possible.
 
 == Changelog ==
+
+= 1.4.0 =
+Site Checkup is the new name for GeniousSonu Site Checkup. Your settings, checklist history and audit log are kept.
+
+* New: Redesigned dashboard that works on phones and tablets. Navigation becomes a scrollable tab strip, checklists become cards instead of sideways-scrolling tables, and overlays no longer hide under the admin bar.
+* New: One Settings screen with clear on/off switches for every outside service, including the previously missing WordPress.org switch that core checksums, closed-plugin detection and changelog checks depend on.
+* New: The "Ask for my password before destructive actions" setting can now be turned on from the Settings screen.
+* Improved: "Run read-only checks" now only runs checks that read your site. Fixes that change settings or files are applied one at a time.
+* Improved: Saved API keys keep working after salt rotation (they are re-encrypted for the new salts).
+* Improved: The client report no longer shows placeholder contacts, never prints administrator login names, and labels every status correctly.
+* Improved: Firewall, bad-bot and uploads rules are placed above the WordPress rewrite block so they actually run, use Apache 2.4 syntax, ignore wp-admin, and no longer block ordinary searches containing words like "insert into".
+* Improved: Uninstalling cleans up every site in a network and removes the plugin's backup folder. Hardening rules you applied stay in place.
+* Fix: Verification no longer reports user enumeration as blocked on an unprotected site, and the WP_DEBUG_DISPLAY check now reads the real value.
+* Fix: Plugins that are not hosted on WordPress.org (premium or custom) are no longer flagged as closed, and keyword-only NVD and OSV matches are shown as leads instead of confirmed vulnerabilities.
+* Fix: The security.txt task no longer writes "Contact: 1" and never overwrites or deletes a security.txt you created yourself.
+* Fix: The Login Throttling task now really switches login protection on and off.
+* Fix: A manual backup confirmation is accepted even when a backup plugin is installed, and backup ages are calculated in UTC.
+* Fix: The weekly changelog digest is scheduled on upgrade and removed on deactivation; reminders and rate limits use UTC.
+* Fix: The uploads scan no longer stops at 2,000 files, checks every executable extension, and only ignores genuine directory-guard files.
+* Fix: Duplicate cron detection no longer flags normal per-post events, the Audit Log menu opens the audit log, and the environment badge saves and only shows to administrators.
+* Fix: Restoring a deleted plugin never overwrites an existing plugin folder.
+* Removed: The hosting control panel bridge, which called an endpoint no control panel provides, and the OSV and CISA key fields, which those services never used.
+* Privacy: Vulnerability lookups no longer send the site address in their User-Agent.
+* Performance: Each check runs once per click instead of three times, and front-end requests read hardening status with one query.
 
 = 1.3.5 =
 Security and reliability release. All users should update.
@@ -241,7 +263,7 @@ Security and reliability release. All users should update.
 
 == Credits ==
 
-GeniousSonu Site Checkup is built and maintained by **[SK Sahinur Islam](https://www.genioussonu.me/)**.
+Site Checkup is built and maintained by **[SK Sahinur Islam](https://www.genioussonu.me/)**.
 * Author Website: [https://www.genioussonu.me/](https://www.genioussonu.me/)
 * GitHub: [https://github.com/GeniousSonu/](https://github.com/GeniousSonu/)
 * WordPress.org Profile: [https://profiles.wordpress.org/genioussonu/](https://profiles.wordpress.org/genioussonu/)

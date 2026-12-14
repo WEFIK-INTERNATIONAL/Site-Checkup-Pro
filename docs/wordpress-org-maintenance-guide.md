@@ -1,6 +1,6 @@
 # WordPress.org Plugin Directory Optimization (ASO) & Maintenance SOP
 
-> **GeniousSonu Site Checkup** — WordPress Plugin Directory Discoverability & Maintenance Manual
+> **Site Checkup** — WordPress Plugin Directory Discoverability & Maintenance Manual
 > Author: **SK Sahinur Islam** (`https://www.genioussonu.me/`)
 
 ---
@@ -48,12 +48,12 @@ Based on live WordPress.org directory analysis of top security solutions:
 | **All-In-One Security (AIOS)** | 1,000,000+      | `security`, `firewall`, `login security`, `two factor authentication`        | Broad security score & basic hardening                                                                                |
 | **Sucuri Security**            | 700,000+        | `security`, `firewall`, `malware`, `scan`, `spam`                            | Integrity monitoring & incident response                                                                              |
 | **Solid Security (iThemes)**   | 800,000+        | `security`, `brute force protection`, `malware`, `two factor authentication` | Access control, passkeys & user security                                                                              |
-| **GeniousSonu Site Checkup**   | _New Release_   | `security`, `hardening`, `security audit`, `login security`, `firewall`      | **SOP-driven security checklist orchestrator**, safe automated hardening, vulnerability intelligence & client reports |
+| **Site Checkup**   | _New Release_   | `security`, `hardening`, `security audit`, `login security`, `firewall`      | **SOP-driven security checklist orchestrator**, safe automated hardening, vulnerability intelligence & client reports |
 
 ### Naming & Title Strategy
 
-- **Distinctive Brand Name**: `GeniousSonu Site Checkup` (fully compliant with WP.org non-generic branding rules).
-- **Directory Search Headline** (`readme.txt`): `=== GeniousSonu Site Checkup – WordPress Security Audit & Site Hardening ===` (combines brand identity with high-volume search terms `Security Audit` and `Site Hardening`).
+- **Distinctive Brand Name**: `Site Checkup` (fully compliant with WP.org non-generic branding rules).
+- **Directory Search Headline** (`readme.txt`): `=== Site Checkup – WordPress Security Audit & Site Hardening ===` (combines brand identity with high-volume search terms `Security Audit` and `Site Hardening`).
 
 ---
 
@@ -84,9 +84,9 @@ To maintain high directory ranking and community trust, follow these standing op
 
 ### SOP 4: In-Plugin Review Prompt Etiquette
 
-- GeniousSonu Site Checkup includes a built-in review banner triggered **only after 3 successful security checks**.
+- Site Checkup includes a built-in review banner triggered **only after 3 successful security checks**.
 - **Rules Enforced**:
-  - Displayed exclusively inside the GeniousSonu Site Checkup admin screen (never across the broader WordPress dashboard).
+  - Displayed exclusively inside the Site Checkup admin screen (never across the broader WordPress dashboard).
   - Single, permanent dismiss button (`genisich_review_prompt_dismissed`).
   - No recurring nags, time-delayed re-prompts, or obstructive modals.
   - Transparent direct link to `https://wordpress.org/support/plugin/genioussonu-site-checkup/reviews/#new-post`.

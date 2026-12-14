@@ -16,10 +16,10 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 ?>
-<div class="genisich-modal-overlay" id="genisich-modal-delete-plugin" style="display: none;">
+<div class="genisich-modal-overlay" id="genisich-modal-delete-plugin" style="display: none;" role="dialog" aria-modal="true" aria-labelledby="genisich-modal-delete-plugin-title">
 	<div class="genisich-modal">
 		<div class="genisich-modal-header">
-			<h3 class="genisich-modal-title">
+			<h3 class="genisich-modal-title" id="genisich-modal-delete-plugin-title">
 				<img src="<?php echo esc_url( GENISICH_PLUGIN_URL . 'media/icon-backup.svg' ); ?>" width="20" height="20" alt="" />
 				<?php esc_html_e( 'Confirm Safe Plugin Removal', 'genioussonu-site-checkup' ); ?>
 			</h3>

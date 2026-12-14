@@ -71,6 +71,10 @@ class GENISICH_Scheduler {
 		if ( ! wp_next_scheduled( 'genisich_daily_integrity_scan' ) ) {
 			wp_schedule_event( time() + 10800, 'daily', 'genisich_daily_integrity_scan' );
 		}
+
+		if ( ! wp_next_scheduled( 'genisich_weekly_changelog_digest' ) ) {
+			wp_schedule_event( time() + DAY_IN_SECONDS, 'weekly', 'genisich_weekly_changelog_digest' );
+		}
 	}
 
 	/**
@@ -81,6 +85,7 @@ class GENISICH_Scheduler {
 		wp_clear_scheduled_hook( 'genisich_prune_audit_logs' );
 		wp_clear_scheduled_hook( 'genisich_prune_rate_limits' );
 		wp_clear_scheduled_hook( 'genisich_daily_integrity_scan' );
+		wp_clear_scheduled_hook( 'genisich_weekly_changelog_digest' );
 	}
 
 	/**
@@ -118,8 +123,13 @@ class GENISICH_Scheduler {
 	 * Daily automated integrity check.
 	 */
 	public function run_daily_integrity_scan() {
+		// Each check honours its own opt-in setting and dispatches its own alerts.
 		if ( class_exists( 'GENISICH_Plugin_Integrity' ) ) {
 			GENISICH_Plugin_Integrity::check_plugin_integrity( true );
+		}
+		if ( class_exists( 'GENISICH_Integrity_Monitor' ) ) {
+			GENISICH_Integrity_Monitor::check_core_checksums( true );
+			GENISICH_Integrity_Monitor::scan_uploads_for_executables();
 		}
 	}
 
@@ -137,7 +147,7 @@ class GENISICH_Scheduler {
 			return array();
 		}
 		$table_name = esc_sql( $table_name );
-		$now        = current_time( 'mysql' );
+		$now        = gmdate( 'Y-m-d H:i:s' ); // Reminders are stored in UTC.
 
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, PluginCheck.Security.DirectDB.UnescapedDBParameter, WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Table identifier is allowlisted and escaped; timestamp is prepared.
 		$results = $wpdb->get_results(
@@ -162,17 +172,19 @@ class GENISICH_Scheduler {
 			return;
 		}
 
-		$due_count = (int) get_transient( 'genisich_due_reminders_count' );
-		if ( 0 === $due_count ) {
-			$due_tasks = self::get_due_reminders();
-			$due_count = count( $due_tasks );
+		// Cache the count (including zero) so admin pages don't query the table on every load.
+		$due_count = get_transient( 'genisich_due_reminders_count' );
+		if ( false === $due_count ) {
+			$due_count = count( self::get_due_reminders() );
+			set_transient( 'genisich_due_reminders_count', $due_count, HOUR_IN_SECONDS );
 		}
+		$due_count = (int) $due_count;
 
 		if ( $due_count > 0 ) {
 			$url = admin_url( 'admin.php?page=genioussonu-site-checkup' );
 			printf(
 				'<div class="notice notice-warning is-dismissible"><p><strong>%1$s:</strong> %2$s <a href="%3$s">%4$s &rarr;</a></p></div>',
-				esc_html__( 'GeniousSonu Site Checkup Alert', 'genioussonu-site-checkup' ),
+				esc_html__( 'Site Checkup Alert', 'genioussonu-site-checkup' ),
 				esc_html(
 					sprintf(
 						/* translators: %d: count of due tasks */

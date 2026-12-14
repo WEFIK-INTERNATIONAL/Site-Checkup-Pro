@@ -1,6 +1,6 @@
-# Release Management Guide: GeniousSonu Site Checkup
+# Release Management Guide: Site Checkup
 
-This document outlines the end-to-end release pipeline, verification gates, failure modes, and rollback procedures for **Site Checkup Pro** (`genioussonu-site-checkup`) between GitHub and the official WordPress.org SVN repository.
+This document outlines the end-to-end release pipeline, verification gates, failure modes, and rollback procedures for **Site Checkup** (`genioussonu-site-checkup`) between GitHub and the official WordPress.org SVN repository.
 
 ---
 
@@ -47,7 +47,7 @@ bin/release 1.4.0
 2. **Version progression guard**: Ensures the new version is strictly greater than the latest git tag.
 3. **Four-point version bump**: Synchronizes `genioussonu-site-checkup.php`, `readme.txt`, and `update-info.json`.
 4. **Changelog verification**: Appends a changelog entry template in `readme.txt` if not present.
-5. **Quality gate (`bin/precheck`)**: Executes all 8 compliance gates (syntax, 76 unit tests, consent boundaries, forbidden patterns, salt security, zip packaging, PHPCS, Plugin Check).
+5. **Quality gate (`bin/precheck`)**: Executes all 8 compliance gates (version sync, syntax, unit tests, forbidden patterns, salt security, zip packaging, PHPCS, Plugin Check).
 6. **Dual build**: Generates both distribution packages.
 7. **Local commit & tag**: Commits as `"Release x.y.z"` and creates git tag `vx.y.z`.
 8. **Push command display**: Outputs the push command without executing it.
@@ -88,6 +88,24 @@ The GitHub Actions workflow triggers automatically on `v*` tags (or manual dispa
    - Downloads public release zip and performs a smoke install test on `wp-env`.
 
 ---
+
+### Running every gate locally
+
+`bin/precheck` runs the PHPCS and Plugin Check gates only when the tools are available, and reports them as SKIP otherwise (never as passed):
+
+```bash
+# PHPCS with WordPress Coding Standards (e.g. installed with composer global require wp-coding-standards/wpcs)
+PHPCS_BIN=/path/to/phpcs \
+# WP-CLI for a test site that has the plugin-check plugin active and this build installed
+PLUGIN_CHECK_WP="docker exec -u www-data my-test-site wp" \
+bin/precheck
+```
+
+### WordPress.org SVN credentials
+
+The deploy job reads the `SVN_USERNAME` and `SVN_PASSWORD` repository secrets. WordPress.org uses a dedicated **SVN password** (generate it on your WordPress.org profile under *Account & Security*); your account password will not work. If the deploy step fails with `E215004: Authentication failed`, update `SVN_PASSWORD` and re-run only the failed "Deploy to WordPress.org SVN" job. The GitHub release is published independently, after E2E, so it is not blocked by SVN problems.
+
+The deploy uses `10up/action-wordpress-plugin-deploy` 2.3.0 with `BUILD_DIR`, so only the stripped `build/wporg/` package (no self-hosted update checker, no `update-info.json`) reaches WordPress.org. A guard step fails the job if those files ever appear in the build.
 
 ## 3. Asset Updates (`wporg-assets.yml`)
 

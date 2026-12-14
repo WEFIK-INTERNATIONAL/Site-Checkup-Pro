@@ -252,6 +252,8 @@ jobs:
           v_str = os.environ.get('TARGET_VERSION', '')
           with open('readme.txt', 'r', encoding='utf-8') as f:
               text = f.read()
+          # Only look inside the Changelog section (the Upgrade Notice uses the same "= x.y.z =" headings).
+          text = text.split('== Changelog ==', 1)[-1]
           pattern = r'=\s*' + re.escape(v_str) + r'\s*=\s*\n(.*?)(?=\n=\s*[0-9]|\n==|$)'
           m = re.search(pattern, text, re.S)
           notes = m.group(1).strip() if m else 'Maintenance release.'

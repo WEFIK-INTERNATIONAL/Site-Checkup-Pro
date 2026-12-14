@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 320" role="img" aria-labelledby="title desc">
-  <title id="title">GeniousSonu Site Checkup logo</title>
-  <desc id="desc">A clean geometric verification mark with the GeniousSonu Site Checkup wordmark.</desc>
+  <title id="title">Site Checkup logo</title>
+  <desc id="desc">A clean geometric verification mark with the Site Checkup wordmark.</desc>
 
   <!-- Symbol -->
   <g transform="translate(40 40)">
@@ -38,14 +38,5 @@
       font-weight="600"
       letter-spacing="-2.4"
       fill="#111827">Site Checkup</text>
-
-    <text
-      x="690"
-      y="173"
-      font-family="Inter, Geist, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif"
-      font-size="82"
-      font-weight="500"
-      letter-spacing="-2.4"
-      fill="#64748B">Pro</text>
   </g>
 </svg>

@@ -84,6 +84,10 @@ class GENISICH_Plugin {
 				genisich_create_database_tables();
 			}
 			self::migrate_plaintext_secrets();
+			// Cron events added in newer versions must also be scheduled on sites that upgraded in place.
+			if ( class_exists( 'GENISICH_Scheduler' ) ) {
+				GENISICH_Scheduler::register_schedules();
+			}
 		}
 
 		// Initialize Task Registry.
@@ -97,11 +101,14 @@ class GENISICH_Plugin {
 		}
 
 		// Initialize REST API on rest_api_init and during components load if REST controller is available.
-		add_action( 'rest_api_init', function () {
-			if ( class_exists( 'GENISICH_Rest_Controller' ) ) {
-				GENISICH_Rest_Controller::get_instance();
+		add_action(
+			'rest_api_init',
+			function () {
+				if ( class_exists( 'GENISICH_Rest_Controller' ) ) {
+					GENISICH_Rest_Controller::get_instance();
+				}
 			}
-		} );
+		);
 
 		if ( class_exists( 'WP_REST_Controller' ) && class_exists( 'GENISICH_Rest_Controller' ) ) {
 			GENISICH_Rest_Controller::get_instance();
@@ -117,8 +124,8 @@ class GENISICH_Plugin {
 			GENISICH_Login_Renamer::get_instance();
 		}
 
-		// Initialize Login Guard.
-		if ( class_exists( 'GENISICH_Login_Guard' ) ) {
+		// Initialize Login Guard (on by default; the "Login Throttling" task can switch it off).
+		if ( class_exists( 'GENISICH_Login_Guard' ) && get_option( 'genisich_login_hardening', true ) ) {
 			GENISICH_Login_Guard::get_instance();
 		}
 
@@ -166,7 +173,18 @@ class GENISICH_Plugin {
 	 */
 	private static function migrate_plaintext_secrets() {
 		$settings = get_option( 'genisich_settings', array() );
-		if ( ! is_array( $settings ) || empty( $settings['patchstack_api_key'] ) || ! class_exists( 'GENISICH_Encryption' ) ) {
+		if ( ! is_array( $settings ) ) {
+			return;
+		}
+
+		// The hosting-panel bridge was removed in 1.4.0 (no panel exposes the endpoint it called).
+		$removed = array( 'hosting_panel_type', 'hosting_panel_url', 'hosting_panel_optin', 'hosting_panel_key_enc' );
+		if ( array_intersect( $removed, array_keys( $settings ) ) ) {
+			$settings = array_diff_key( $settings, array_flip( $removed ) );
+			update_option( 'genisich_settings', $settings );
+		}
+
+		if ( empty( $settings['patchstack_api_key'] ) || ! class_exists( 'GENISICH_Encryption' ) ) {
 			return;
 		}
 		$encrypted = GENISICH_Encryption::encrypt( trim( (string) $settings['patchstack_api_key'] ), GENISICH_Encryption::HKDF_INFO_PATCHSTACK );
@@ -247,65 +265,64 @@ class GENISICH_Plugin {
 	}
 
 	/**
+	 * Per-request cache of task statuses.
+	 *
+	 * @var array|null
+	 */
+	private static $task_statuses = null;
+
+	/**
+	 * Forget cached task statuses (called whenever a status is written).
+	 */
+	public static function flush_task_status_cache() {
+		self::$task_statuses = null;
+	}
+
+	/**
 	 * Check if a task status is currently 'done'.
+	 *
+	 * Statuses of the runtime-hardening tasks are read with one query per request.
 	 *
 	 * @param string $task_id Task identifier.
 	 * @return bool
 	 */
 	public function is_task_active( $task_id ) {
-		global $wpdb;
-		$table_name = genisich_get_table_name( 'task_status' );
-		if ( false === $table_name ) {
-			return false;
+		if ( null === self::$task_statuses ) {
+			$statuses = array();
+			global $wpdb;
+			$table_name = genisich_get_table_name( 'task_status' );
+			if ( false !== $table_name ) {
+				$table_name = esc_sql( $table_name );
+				// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, PluginCheck.Security.DirectDB.UnescapedDBParameter, WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Table identifier is allowlisted and escaped; values are prepared.
+				$rows = $wpdb->get_results(
+					$wpdb->prepare(
+						// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Table identifier is allowlisted and escaped.
+						"SELECT task_id, status FROM {$table_name} WHERE task_id IN (%s, %s, %s)",
+						'disable_xmlrpc',
+						'restrict_rest_api',
+						'toggle_auto_updates'
+					)
+				);
+				foreach ( (array) $rows as $row ) {
+					$statuses[ $row->task_id ] = $row->status;
+				}
+			}
+			self::$task_statuses = $statuses;
 		}
-		$table_name = esc_sql( $table_name );
+		$statuses = &self::$task_statuses;
 
-		// Quick cached check or DB lookup.
-		$cache_key = 'genisich_task_status_' . $task_id;
-		$status    = wp_cache_get( $cache_key, 'genioussonu-site-checkup' );
-
-		if ( false === $status ) {
+		if ( ! array_key_exists( $task_id, $statuses ) && ! in_array( $task_id, array( 'disable_xmlrpc', 'restrict_rest_api', 'toggle_auto_updates' ), true ) ) {
+			// Other tasks are looked up individually (rare: only admin screens).
+			global $wpdb;
+			$table_name = genisich_get_table_name( 'task_status' );
+			if ( false === $table_name ) {
+				return false;
+			}
+			$table_name = esc_sql( $table_name );
 			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, PluginCheck.Security.DirectDB.UnescapedDBParameter, WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Table identifier is allowlisted and escaped; task ID is prepared.
-			$status = $wpdb->get_var(
-				$wpdb->prepare(
-					// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Table identifier is allowlisted and escaped; task ID is prepared.
-					"SELECT status FROM {$table_name} WHERE task_id = %s LIMIT 1",
-					$task_id
-				)
-			);
-			wp_cache_set( $cache_key, $status, 'genioussonu-site-checkup', 300 );
+			$statuses[ $task_id ] = $wpdb->get_var( $wpdb->prepare( "SELECT status FROM {$table_name} WHERE task_id = %s LIMIT 1", $task_id ) );
 		}
 
-		return ( 'done' === $status );
-	}
-
-	/**
-	 * Filter update transient (delegates to GENISICH_Update_Checker if present).
-	 *
-	 * @param object|false $transient The update transient.
-	 * @return object|false
-	 */
-	public function filter_update_plugins_transient( $transient ) {
-		if ( class_exists( 'GENISICH_Update_Checker' ) ) {
-			return GENISICH_Update_Checker::filter_update_plugins_transient( $transient );
-		}
-		return $transient;
-	}
-
-	/**
-	 * Filter whether this plugin should be automatically updated in the background.
-	 * Respects WordPress's standard auto_update_plugins site option.
-	 *
-	 * @param bool|null $update Whether to update.
-	 * @param object    $item   The plugin update item.
-	 * @return bool|null
-	 */
-	public function filter_auto_update_plugin( $update, $item ) {
-		$basename = defined( 'GENISICH_BASENAME' ) ? GENISICH_BASENAME : 'genioussonu-site-checkup/genioussonu-site-checkup.php';
-		if ( isset( $item->plugin ) && $basename === $item->plugin ) {
-			$auto_updates = (array) get_site_option( 'auto_update_plugins', array() );
-			return in_array( $basename, $auto_updates, true );
-		}
-		return $update;
+		return isset( $statuses[ $task_id ] ) && 'done' === $statuses[ $task_id ];
 	}
 }

@@ -20,7 +20,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 <div class="genisich-modal-overlay" id="genisich-modal-confirm" style="display: none;" role="dialog" aria-modal="true" aria-labelledby="genisich-confirm-title">
 	<div class="genisich-modal genisich-modal-sm">
 		<div class="genisich-modal-header">
-			<h3 class="genisich-modal-title" id="genisich-confirm-title" style="display: flex; align-items: center; gap: 8px;">
+			<h3 class="genisich-modal-title" id="genisich-confirm-title">
 				<span class="dashicons dashicons-warning" id="genisich-confirm-icon" aria-hidden="true" style="color: var(--genisich-warning);"></span>
 				<span id="genisich-confirm-title-text"><?php esc_html_e( 'Confirm Action', 'genioussonu-site-checkup' ); ?></span>
 			</h3>

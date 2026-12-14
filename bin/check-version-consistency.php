@@ -1,6 +1,6 @@
 <?php
 /**
- * Version Consistency Guard for GeniousSonu Site Checkup
+ * Version Consistency Guard for Site Checkup
  *
  * Verifies that the version string is identical across:
  * 1. Plugin Header in genioussonu-site-checkup.php ('Version: X.Y.Z')
@@ -82,7 +82,7 @@ if ( ! empty( $expected_tag ) ) {
 }
 
 echo "=======================================================\n";
-echo " GeniousSonu Site Checkup — Version Consistency Guard\n";
+echo " Site Checkup — Version Consistency Guard\n";
 echo "=======================================================\n\n";
 
 $versions = array(

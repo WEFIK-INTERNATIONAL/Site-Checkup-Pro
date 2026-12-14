@@ -10,10 +10,10 @@
  *   - icon-128x128.png
  *   - banner-1544x500.png
  *   - banner-772x250.png
- *   - screenshot-1.png (Global Security Check-up dashboard with KPI summary bar and SOP Coverage score)
- *   - screenshot-2.png (Accessible checklist table with colorblind-friendly SVG status badges)
- *   - screenshot-3.png (Pre-execution diff preview modal before writing to server configuration)
- *   - screenshot-4.png (Client-facing executive SOP coverage report ready for PDF export)
+ *   - screenshot-1.png (Overview)
+ *   - screenshot-2.png (A checklist section)
+ *   - screenshot-3.png (Settings)
+ *   - screenshot-4.png (Client report)
  */
 
 import { chromium } from 'playwright';
@@ -25,6 +25,11 @@ const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 const ROOT_DIR = path.resolve(__dirname, '..');
 const OUTPUT_DIR = path.join(ROOT_DIR, '.wordpress-org');
+
+// Site to capture screenshots from: SC_WP_URL, SC_WP_USER, SC_WP_PASS (a local test site).
+const WP_URL = (process.env.SC_WP_URL || 'http://test111.local').replace(/\/$/, '');
+const WP_HOST = new URL(WP_URL).host;
+const CHROME = process.env.SC_CHROME || undefined;
 
 if (!fs.existsSync(OUTPUT_DIR)) {
     fs.mkdirSync(OUTPUT_DIR, { recursive: true });
@@ -297,35 +302,35 @@ function getBannerHtml(width, height) {
           <circle cx="224" cy="128" r="14" fill="#38BDF8"/>
         </svg>
       </div>
-      <h1 class="brand-title">Site Checkup<span class="pro-tag">Pro</span></h1>
+      <h1 class="brand-title">Site Checkup</h1>
     </div>
-    <p class="tagline">SOP-driven security checklist & hardening orchestrator for WordPress.</p>
+    <p class="tagline">Security hardening checklist and site audit for WordPress.</p>
     <div class="feature-pills">
-      <span class="pill"><span class="pill-dot"></span>76 Automated Core Checks</span>
-      <span class="pill"><span class="pill-dot"></span>Zero-Data-Leak Audits</span>
-      <span class="pill"><span class="pill-dot"></span>7 Honest Verification States</span>
-      <span class="pill"><span class="pill-dot"></span>Safe Pre-Execution Diffs</span>
+      <span class="pill"><span class="pill-dot"></span>63 security checks</span>
+      <span class="pill"><span class="pill-dot"></span>Safe fixes with undo</span>
+      <span class="pill"><span class="pill-dot"></span>Opt-in vulnerability lookups</span>
+      <span class="pill"><span class="pill-dot"></span>Client-ready reports</span>
     </div>
   </div>
 
   <div class="right-card">
-    <div class="card-label">SOP Coverage Score</div>
+    <div class="card-label">Checklist coverage</div>
     <div class="score-circle">
       <div class="score-val">88%</div>
       <div class="score-unit">Grade A</div>
     </div>
     <div class="card-stats">
       <div class="stat-col">
-        <div class="stat-num">76</div>
-        <div class="stat-lbl">Audits</div>
+        <div class="stat-num">63</div>
+        <div class="stat-lbl">Checks</div>
       </div>
       <div class="stat-col">
-        <div class="stat-num">0 ms</div>
-        <div class="stat-lbl">External Call</div>
+        <div class="stat-num">7</div>
+        <div class="stat-lbl">Vuln sources</div>
       </div>
       <div class="stat-col">
-        <div class="stat-num">100%</div>
-        <div class="stat-lbl">Local / Safe</div>
+        <div class="stat-num">1 click</div>
+        <div class="stat-lbl">Undo</div>
       </div>
     </div>
   </div>
@@ -342,8 +347,9 @@ async function main() {
 
     const browser = await chromium.launch({
         headless: true,
+        executablePath: CHROME,
         args: [
-            '--host-resolver-rules=MAP test111.local 127.0.0.1:10003',
+            ...(process.env.SC_HOST_RULES ? [`--host-resolver-rules=${process.env.SC_HOST_RULES}`] : []),
             '--no-sandbox',
             '--disable-gpu',
             '--disable-dev-shm-usage'
@@ -388,22 +394,22 @@ async function main() {
     // -------------------------------------------------------------------------
     // 3. Capture Sanitized Screenshots
     // -------------------------------------------------------------------------
-    console.log('Authenticating on LocalWP test instance (http://test111.local)...');
+    console.log(`Authenticating on test site ${WP_URL}...`);
     const page = await context.newPage();
     await page.setViewportSize({ width: 1440, height: 900 });
 
-    await page.goto('http://test111.local/wp-login.php', { waitUntil: 'domcontentloaded' });
+    await page.goto(`${WP_URL}/wp-login.php`, { waitUntil: 'domcontentloaded' });
     const userField = await page.$('#user_login');
     if (userField) {
-        await page.fill('#user_login', 'test');
-        await page.fill('#user_pass', 'admin123');
+        await page.fill('#user_login', process.env.SC_WP_USER || 'test');
+        await page.fill('#user_pass', process.env.SC_WP_PASS || '');
         await page.click('#wp-submit');
         await page.waitForNavigation({ waitUntil: 'networkidle' });
     }
 
     // Helper: Sanitize DOM of any test credentials, local domains, or usernames
     async function sanitizeDom() {
-        await page.evaluate(() => {
+        await page.evaluate((host) => {
             // Replace username in admin bar
             const myAccount = document.querySelector('#wp-admin-bar-my-account .display-name');
             if (myAccount) myAccount.textContent = 'Security Auditor';
@@ -414,71 +420,43 @@ async function main() {
 
             // Replace site title in admin bar
             const siteName = document.querySelector('#wp-admin-bar-site-name a.ab-item');
-            if (siteName) siteName.textContent = 'Security Audit Staging';
+            if (siteName) siteName.textContent = 'Example Site';
 
             // Sanitize any mentions of test111 or localhost
             document.querySelectorAll('*').forEach(el => {
                 if (el.children.length === 0 && el.textContent) {
-                    if (el.textContent.includes('test111.local')) {
-                        el.textContent = el.textContent.replace(/test111\.local/g, 'example.com');
-                    }
-                    if (el.textContent.includes('test111')) {
-                        el.textContent = el.textContent.replace(/test111/g, 'demo-site');
+                    if (el.textContent.includes(host)) {
+                        el.textContent = el.textContent.split(host).join('example.com');
                     }
                 }
             });
-        });
+        }, WP_HOST);
     }
 
     // Screenshot 1: Overview tab
     console.log('Capturing screenshot-1.png: Dashboard Overview...');
-    await page.goto('http://test111.local/wp-admin/admin.php?page=genioussonu-site-checkup', { waitUntil: 'networkidle' });
+    await page.goto(`${WP_URL}/wp-admin/admin.php?page=genioussonu-site-checkup`, { waitUntil: 'networkidle' });
     await page.waitForTimeout(1000);
     await sanitizeDom();
     await page.screenshot({ path: path.join(OUTPUT_DIR, 'screenshot-1.png') });
 
     // Screenshot 2: Accessible Checklist Table
     console.log('Capturing screenshot-2.png: Checklist Table...');
-    await page.click('[data-tab="all"]');
+    await page.click('[data-tab="hardening"]');
     await page.waitForTimeout(1000);
     await sanitizeDom();
     await page.screenshot({ path: path.join(OUTPUT_DIR, 'screenshot-2.png') });
 
-    // Screenshot 3: Pre-execution Diff Preview Modal
-    console.log('Capturing screenshot-3.png: Diff Preview Modal...');
-    await page.evaluate(() => {
-        const modal = document.getElementById('genisich-modal-diff');
-        const target = document.getElementById('genisich-diff-file-target');
-        const content = document.getElementById('genisich-diff-content');
-        if (modal && target && content) {
-            target.textContent = 'Target: .htaccess (Atomic Hardening Write)';
-            content.innerHTML = `<span style="color:#64748b"># Site Checkup Pro Hardening Rules</span>
-<span style="color:#ef4444">- # Disable directory browsing not applied</span>
-<span style="color:#10b981">+ Options -Indexes</span>
-<span style="color:#10b981">+ &lt;Files xmlrpc.php&gt;</span>
-<span style="color:#10b981">+   Order Deny,Allow</span>
-<span style="color:#10b981">+   Deny from all</span>
-<span style="color:#10b981">+ &lt;/Files&gt;</span>`;
-            modal.style.display = 'flex';
-            modal.classList.add('active');
-        }
-    });
-    await page.waitForTimeout(600);
+    // Screenshot 3: Settings
+    console.log('Capturing screenshot-3.png: Settings...');
+    await page.click('[data-tab="settings"]');
+    await page.waitForTimeout(1000);
     await sanitizeDom();
     await page.screenshot({ path: path.join(OUTPUT_DIR, 'screenshot-3.png') });
 
-    // Close diff modal
-    await page.evaluate(() => {
-        const modal = document.getElementById('genisich-modal-diff');
-        if (modal) {
-            modal.style.display = 'none';
-            modal.classList.remove('active');
-        }
-    });
-
     // Screenshot 4: Client-facing Executive SOP Coverage Report
     console.log('Capturing screenshot-4.png: Client Report...');
-    await page.goto('http://test111.local/wp-admin/admin.php?page=genioussonu-site-checkup-report', { waitUntil: 'networkidle' });
+    await page.goto(`${WP_URL}/wp-admin/admin.php?page=genioussonu-site-checkup-report`, { waitUntil: 'networkidle' });
     await page.waitForTimeout(1000);
     await sanitizeDom();
     await page.screenshot({ path: path.join(OUTPUT_DIR, 'screenshot-4.png') });

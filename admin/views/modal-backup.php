@@ -16,10 +16,10 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 ?>
-<div class="genisich-modal-overlay" id="genisich-modal-backup" style="display: none;">
+<div class="genisich-modal-overlay" id="genisich-modal-backup" style="display: none;" role="dialog" aria-modal="true" aria-labelledby="genisich-modal-backup-title">
 	<div class="genisich-modal">
 		<div class="genisich-modal-header">
-			<h3 class="genisich-modal-title">
+			<h3 class="genisich-modal-title" id="genisich-modal-backup-title">
 				<img src="<?php echo esc_url( GENISICH_PLUGIN_URL . 'media/icon-backup.svg' ); ?>" width="20" height="20" alt="" />
 				<?php esc_html_e( 'Recent Backup Verification Required', 'genioussonu-site-checkup' ); ?>
 			</h3>

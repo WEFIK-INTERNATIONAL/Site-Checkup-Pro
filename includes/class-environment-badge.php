@@ -61,8 +61,10 @@ class GENISICH_Environment_Badge {
 	 * @return string ('production', 'staging', 'development')
 	 */
 	public static function suggest_environment() {
-		// 1. Core wp_get_environment_type() if available (WP 5.5+)
-		if ( function_exists( 'wp_get_environment_type' ) ) {
+		// 1. Core wp_get_environment_type(), but only when the site actually declared it: core returns
+		// 'production' by default, which would otherwise hide the domain heuristics below.
+		$declared = defined( 'WP_ENVIRONMENT_TYPE' ) || false !== getenv( 'WP_ENVIRONMENT_TYPE' );
+		if ( $declared && function_exists( 'wp_get_environment_type' ) ) {
 			$core_env = wp_get_environment_type();
 			if ( 'local' === $core_env || 'development' === $core_env ) {
 				return 'development';
@@ -79,6 +81,7 @@ class GENISICH_Environment_Badge {
 		$host = '';
 		if ( isset( $_SERVER['HTTP_HOST'] ) && ! empty( $_SERVER['HTTP_HOST'] ) ) {
 			$host = strtolower( sanitize_text_field( wp_unslash( $_SERVER['HTTP_HOST'] ) ) );
+			$host = preg_replace( '/:\d+$/', '', $host ); // Drop the port.
 		} elseif ( function_exists( 'home_url' ) ) {
 			$parsed = wp_parse_url( home_url(), PHP_URL_HOST );
 			if ( $parsed ) {
@@ -152,7 +155,7 @@ class GENISICH_Environment_Badge {
 	 * @param WP_Admin_Bar $wp_admin_bar Admin bar object.
 	 */
 	public function add_admin_bar_badge( $wp_admin_bar ) {
-		if ( ! is_admin_bar_showing() ) {
+		if ( ! is_admin_bar_showing() || ! current_user_can( 'manage_options' ) ) {
 			return;
 		}
 
@@ -176,24 +179,26 @@ class GENISICH_Environment_Badge {
 			esc_attr( $env ),
 			esc_attr( $confirmed ? $confirmed_title : $unconfirmed_title ),
 			esc_html( $label ),
-			$confirmed ? '' : ' <span class="genisich-unconfirmed-mark">?</span>'
+			$confirmed ? '' : ' <span class="genisich-unconfirmed-mark" aria-hidden="true">?</span><span class="screen-reader-text">' . esc_html__( '(unconfirmed)', 'genioussonu-site-checkup' ) . '</span>'
 		);
 
-		$wp_admin_bar->add_node( array(
-			'id'    => 'genisich-env-badge',
-			'title' => $title,
-			'href'  => admin_url( 'admin.php?page=genioussonu-site-checkup#settings' ),
-			'meta'  => array(
-				'class' => 'genisich-env-badge-item',
-			),
-		) );
+		$wp_admin_bar->add_node(
+			array(
+				'id'    => 'genisich-env-badge',
+				'title' => $title,
+				'href'  => admin_url( 'admin.php?page=genioussonu-site-checkup#settings' ),
+				'meta'  => array(
+					'class' => 'genisich-env-badge-item',
+				),
+			)
+		);
 	}
 
 	/**
 	 * Output inline CSS styles for admin bar badge.
 	 */
 	public function enqueue_badge_styles() {
-		if ( ! is_admin_bar_showing() ) {
+		if ( ! is_admin_bar_showing() || ! current_user_can( 'manage_options' ) ) {
 			return;
 		}
 		$handle = 'genisich-environment-badge-styles';

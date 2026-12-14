@@ -1,4 +1,4 @@
-# Landing Page Specification: GeniousSonu Site Checkup
+# Landing Page Specification: Site Checkup
 
 > **Target URL**: `https://www.genioussonu.me/plugin/genioussonu-site-checkup/`
 > **Author**: SK Sahinur Islam  
@@ -8,7 +8,7 @@
 
 ## 1. Objectives & Distribution Strategy
 
-The landing page provides an immediate self-hosted distribution portal for **GeniousSonu Site Checkup v1.0.0** while WordPress.org directory review is underway, and functions as the ongoing canonical product homepage thereafter.
+The landing page provides an immediate self-hosted distribution portal for **Site Checkup v1.0.0** while WordPress.org directory review is underway, and functions as the ongoing canonical product homepage thereafter.
 
 ### Download Strategy: Explicit GitHub Releases Asset
 
@@ -28,7 +28,7 @@ All feature copy is strictly derived from the audited `readme.txt` description t
 
 ### A. Hero Section
 
-- **Headline**: `GeniousSonu Site Checkup – WordPress Security Audit & Site Hardening`
+- **Headline**: `Site Checkup – WordPress Security Audit & Site Hardening`
 - **Sub-headline**: `Complete security audit, site hardening checklist, and vulnerability scanner for WordPress. One-click safe hardening, login protection, and client reports.`
 - **Call to Action**: `Download v1.0.0 (.zip)` linking to the latest release asset.
 - **Secondary Action**: `View on GitHub` linking to `https://github.com/GeniousSonu/Site-Checkup-Pro`.

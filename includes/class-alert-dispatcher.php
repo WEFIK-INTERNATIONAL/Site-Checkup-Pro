@@ -42,7 +42,7 @@ class GENISICH_Alert_Dispatcher {
 		}
 		set_transient( $throttle_key, true, 900 );
 
-		$settings = get_option( 'genisich_alert_settings', array() );
+		$settings  = get_option( 'genisich_alert_settings', array() );
 		$site_name = get_bloginfo( 'name' );
 		$site_url  = home_url();
 
@@ -51,7 +51,7 @@ class GENISICH_Alert_Dispatcher {
 		// 1. Email notification via wp_mail
 		$subject = sprintf( '[%1$s Security Alert] %2$s', $site_name, sanitize_text_field( $event_type ) );
 		$body    = sprintf(
-			"GeniousSonu Site Checkup Security Alert\n" .
+			"Site Checkup Security Alert\n" .
 			"Website: %s (%s)\n" .
 			"Time: %s\n" .
 			"Event: %s\n\n" .
@@ -78,12 +78,12 @@ class GENISICH_Alert_Dispatcher {
 		if ( $webhook_optin && ! empty( $raw_webhook_url ) && class_exists( 'GENISICH_SSRF_Guard' ) ) {
 			$webhook_url = esc_url_raw( $raw_webhook_url );
 			$payload     = array(
-				'event'      => sanitize_key( $event_type ),
-				'site_name'  => $site_name,
-				'site_url'   => $site_url,
-				'timestamp'  => current_time( 'mysql' ),
-				'message'    => sanitize_text_field( $message ),
-				'context'    => $context,
+				'event'     => sanitize_key( $event_type ),
+				'site_name' => $site_name,
+				'site_url'  => $site_url,
+				'timestamp' => current_time( 'mysql' ),
+				'message'   => sanitize_text_field( $message ),
+				'context'   => $context,
 			);
 
 			GENISICH_SSRF_Guard::safe_remote_post(

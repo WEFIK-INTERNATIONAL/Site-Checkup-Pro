@@ -32,243 +32,262 @@ class GENISICH_Htaccess_Manager {
 	 * @return array
 	 */
 	public static function get_rule_registry() {
-		$upload_dir      = wp_upload_dir();
-		$upload_rel      = trim( (string) wp_parse_url( $upload_dir['baseurl'], PHP_URL_PATH ), '/' );
-		$upload_rel      = ! empty( $upload_rel ) ? $upload_rel : 'wp-content/uploads';
+		$upload_dir = wp_upload_dir();
+		$upload_rel = trim( (string) wp_parse_url( $upload_dir['baseurl'], PHP_URL_PATH ), '/' );
+		$upload_rel = ! empty( $upload_rel ) ? $upload_rel : 'wp-content/uploads';
+		// .htaccess rewrite patterns are relative to the directory holding .htaccess (the home path).
+		$home_rel = trim( (string) wp_parse_url( home_url(), PHP_URL_PATH ), '/' );
+		if ( '' !== $home_rel && 0 === strpos( $upload_rel . '/', $home_rel . '/' ) ) {
+			$upload_rel = ltrim( substr( $upload_rel, strlen( $home_rel ) ), '/' );
+		}
 		$csp_report_path = function_exists( 'rest_url' ) ? (string) wp_parse_url( rest_url( 'genioussonu-site-checkup/v1/csp-report' ), PHP_URL_PATH ) : '/wp-json/genioussonu-site-checkup/v1/csp-report';
 		$csp_report_path = ! empty( $csp_report_path ) ? $csp_report_path : '/wp-json/genioussonu-site-checkup/v1/csp-report';
 
 		return array(
 			// 1. Hide PHP Version Header
-			'HidePHPVersion' => array(
-				'title'       => __( 'Hide PHP Version (X-Powered-By)', 'genioussonu-site-checkup' ),
-				'marker'      => 'HidePHPVersion',
-				'rules'       => array(
+			'HidePHPVersion'           => array(
+				'title'  => __( 'Hide PHP Version (X-Powered-By)', 'genioussonu-site-checkup' ),
+				'marker' => 'HidePHPVersion',
+				'rules'  => array(
 					'<IfModule mod_headers.c>',
 					'  Header unset X-Powered-By',
 					'  Header always unset X-Powered-By',
 					'</IfModule>',
 				),
-				'nginx'       => "proxy_hide_header X-Powered-By;\nfastcgi_hide_header X-Powered-By;",
-				'opt_in'      => false,
+				'nginx'  => "proxy_hide_header X-Powered-By;\nfastcgi_hide_header X-Powered-By;",
+				'opt_in' => false,
 			),
 
 			// 2. Clickjacking (X-Frame-Options)
-			'Clickjacking' => array(
-				'title'       => __( 'Clickjacking Protection (X-Frame-Options: SAMEORIGIN)', 'genioussonu-site-checkup' ),
-				'marker'      => 'Clickjacking',
-				'rules'       => array(
+			'Clickjacking'             => array(
+				'title'  => __( 'Clickjacking Protection (X-Frame-Options: SAMEORIGIN)', 'genioussonu-site-checkup' ),
+				'marker' => 'Clickjacking',
+				'rules'  => array(
 					'<IfModule mod_headers.c>',
 					'  Header always set X-Frame-Options "SAMEORIGIN"',
 					'</IfModule>',
 				),
-				'nginx'       => 'add_header X-Frame-Options "SAMEORIGIN" always;',
-				'opt_in'      => false,
+				'nginx'  => 'add_header X-Frame-Options "SAMEORIGIN" always;',
+				'opt_in' => false,
 			),
 
 			// 3. MIME Sniffing (X-Content-Type-Options)
-			'MimeSniffing' => array(
-				'title'       => __( 'MIME-Type Sniffing Protection (nosniff)', 'genioussonu-site-checkup' ),
-				'marker'      => 'MimeSniffing',
-				'rules'       => array(
+			'MimeSniffing'             => array(
+				'title'  => __( 'MIME-Type Sniffing Protection (nosniff)', 'genioussonu-site-checkup' ),
+				'marker' => 'MimeSniffing',
+				'rules'  => array(
 					'<IfModule mod_headers.c>',
 					'  Header always set X-Content-Type-Options "nosniff"',
 					'</IfModule>',
 				),
-				'nginx'       => 'add_header X-Content-Type-Options "nosniff" always;',
-				'opt_in'      => false,
+				'nginx'  => 'add_header X-Content-Type-Options "nosniff" always;',
+				'opt_in' => false,
 			),
 
 			// 4. HSTS (Strict-Transport-Security) — Staged Rollout Pre-Flight (300s)
-			'HSTS' => array(
-				'title'       => __( 'HSTS Header Enforcement (Staged Pre-Flight: 300s)', 'genioussonu-site-checkup' ),
-				'marker'      => 'HSTS',
-				'rules'       => array(
+			'HSTS'                     => array(
+				'title'  => __( 'HSTS Header Enforcement (Staged Pre-Flight: 300s)', 'genioussonu-site-checkup' ),
+				'marker' => 'HSTS',
+				'rules'  => array(
 					'<IfModule mod_headers.c>',
 					'  Header always set Strict-Transport-Security "max-age=300; includeSubDomains"',
 					'</IfModule>',
 				),
-				'nginx'       => 'add_header Strict-Transport-Security "max-age=300; includeSubDomains" always;',
-				'opt_in'      => false,
+				'nginx'  => 'add_header Strict-Transport-Security "max-age=300; includeSubDomains" always;',
+				'opt_in' => false,
 			),
-			'HSTS_Production' => array(
-				'title'       => __( 'HSTS Header Enforcement (Production: 1-Year Preload)', 'genioussonu-site-checkup' ),
-				'marker'      => 'HSTS',
-				'rules'       => array(
+			'HSTS_Production'          => array(
+				'title'  => __( 'HSTS Header Enforcement (Production: 1-Year Preload)', 'genioussonu-site-checkup' ),
+				'marker' => 'HSTS',
+				'rules'  => array(
 					'<IfModule mod_headers.c>',
 					'  Header always set Strict-Transport-Security "max-age=31536000; includeSubDomains; preload"',
 					'</IfModule>',
 				),
-				'nginx'       => 'add_header Strict-Transport-Security "max-age=31536000; includeSubDomains; preload" always;',
-				'opt_in'      => false,
+				'nginx'  => 'add_header Strict-Transport-Security "max-age=31536000; includeSubDomains; preload" always;',
+				'opt_in' => false,
 			),
 
 			// 5. Disable Directory Browsing
-			'DisableIndexes' => array(
-				'title'       => __( 'Disable Directory Browsing (Options -Indexes)', 'genioussonu-site-checkup' ),
-				'marker'      => 'DisableIndexes',
-				'rules'       => array(
+			'DisableIndexes'           => array(
+				'title'  => __( 'Disable Directory Browsing (Options -Indexes)', 'genioussonu-site-checkup' ),
+				'marker' => 'DisableIndexes',
+				'rules'  => array(
 					'Options -Indexes',
 				),
-				'nginx'       => 'autoindex off;',
-				'opt_in'      => false,
+				'nginx'  => 'autoindex off;',
+				'opt_in' => false,
 			),
 
 			// 6. Protect System & Sensitive Files (readme, license, sample, htaccess, wp-config)
-			'ProtectSensitiveFiles' => array(
-				'title'       => __( 'Protect Sensitive & System Files', 'genioussonu-site-checkup' ),
-				'marker'      => 'ProtectSensitiveFiles',
-				'rules'       => array(
+			'ProtectSensitiveFiles'    => array(
+				'title'  => __( 'Protect Sensitive & System Files', 'genioussonu-site-checkup' ),
+				'marker' => 'ProtectSensitiveFiles',
+				'rules'  => array(
 					'<FilesMatch "^(readme\.html|license\.txt|wp-config-sample\.php|wp-config\.php|\.htaccess|\.env)">',
-					'  Order Allow,Deny',
-					'  Deny from all',
+					'  <IfModule mod_authz_core.c>',
+					'    Require all denied',
+					'  </IfModule>',
+					'  <IfModule !mod_authz_core.c>',
+					'    Order Allow,Deny',
+					'    Deny from all',
+					'  </IfModule>',
 					'</FilesMatch>',
 				),
-				'nginx'       => 'location ~* ^/(readme\.html|license\.txt|wp-config-sample\.php|wp-config\.php|\.htaccess|\.env) { deny all; }',
-				'opt_in'      => false,
+				'nginx'  => 'location ~* ^/(readme\.html|license\.txt|wp-config-sample\.php|wp-config\.php|\.htaccess|\.env) { deny all; }',
+				'opt_in' => false,
 			),
 
 			// 7. Block Direct XML-RPC via .htaccess
-			'BlockXMLRPC' => array(
-				'title'       => __( 'Block XML-RPC Access via Web Server', 'genioussonu-site-checkup' ),
-				'marker'      => 'BlockXMLRPC',
-				'rules'       => array(
+			'BlockXMLRPC'              => array(
+				'title'  => __( 'Block XML-RPC Access via Web Server', 'genioussonu-site-checkup' ),
+				'marker' => 'BlockXMLRPC',
+				'rules'  => array(
 					'<Files xmlrpc.php>',
-					'  Order Allow,Deny',
-					'  Deny from all',
+					'  <IfModule mod_authz_core.c>',
+					'    Require all denied',
+					'  </IfModule>',
+					'  <IfModule !mod_authz_core.c>',
+					'    Order Allow,Deny',
+					'    Deny from all',
+					'  </IfModule>',
 					'</Files>',
 				),
-				'nginx'       => 'location = /xmlrpc.php { deny all; }',
-				'opt_in'      => false,
+				'nginx'  => 'location = /xmlrpc.php { deny all; }',
+				'opt_in' => false,
 			),
 
 			// 8. Block PHP Execution in Uploads Directory
-			'deny_uploads_php' => array(
-				'title'       => __( 'Block PHP Execution in Uploads Directory', 'genioussonu-site-checkup' ),
-				'marker'      => 'DenyUploadsPHP',
-				'rules'       => array(
+			'deny_uploads_php'         => array(
+				'title'              => __( 'Block PHP Execution in Uploads Directory', 'genioussonu-site-checkup' ),
+				'marker'             => 'DenyUploadsPHP',
+				'rules'              => array(
 					'<IfModule mod_rewrite.c>',
 					'  RewriteEngine On',
 					'  RewriteRule ^' . preg_quote( $upload_rel, '#' ) . '/.*\.php$ - [F,L]',
 					'</IfModule>',
 				),
-				'nginx'       => 'location ~* ^/' . $upload_rel . '/.*\.php$ { deny all; }',
-				'opt_in'      => true,
+				'nginx'              => 'location ~* ^/' . $upload_rel . '/.*\.php$ { deny all; }',
+				'opt_in'             => true,
 				'requires_preflight' => true,
 			),
 
 			// 9. Basic Firewall: SQL Injection Pattern
-			'basic_firewall_sqli' => array(
-				'title'       => __( 'Lightweight Firewall: Block SQL Injection Signatures', 'genioussonu-site-checkup' ),
-				'marker'      => 'FirewallSQLi',
-				'rules'       => array(
+			'basic_firewall_sqli'      => array(
+				'title'  => __( 'Lightweight Firewall: Block SQL Injection Signatures', 'genioussonu-site-checkup' ),
+				'marker' => 'FirewallSQLi',
+				'rules'  => array(
 					'<IfModule mod_rewrite.c>',
 					'  RewriteEngine On',
-					'  RewriteCond %{QUERY_STRING} (union.*select|insert.*into|drop.*table) [NC]',
+					'  RewriteCond %{REQUEST_URI} !/wp-admin/',
+					'  RewriteCond %{QUERY_STRING} (union(\\s|%20|\\+)+(all(\\s|%20|\\+)+)?select|insert(\\s|%20|\\+)+into|drop(\\s|%20|\\+)+table) [NC]',
 					'  RewriteRule ^ - [F,L]',
 					'</IfModule>',
 				),
-				'nginx'       => 'if ($query_string ~* "(union.*select|insert.*into|drop.*table)") { return 403; }',
-				'opt_in'      => true,
+				'nginx'  => 'if ($query_string ~* "(union.*select|insert.*into|drop.*table)") { return 403; }',
+				'opt_in' => true,
 			),
 
 			// 10. Basic Firewall: XSS Pattern
-			'basic_firewall_xss' => array(
-				'title'       => __( 'Lightweight Firewall: Block Script Injection Signatures', 'genioussonu-site-checkup' ),
-				'marker'      => 'FirewallXSS',
-				'rules'       => array(
+			'basic_firewall_xss'       => array(
+				'title'  => __( 'Lightweight Firewall: Block Script Injection Signatures', 'genioussonu-site-checkup' ),
+				'marker' => 'FirewallXSS',
+				'rules'  => array(
 					'<IfModule mod_rewrite.c>',
 					'  RewriteEngine On',
+					'  RewriteCond %{REQUEST_URI} !/wp-admin/',
 					'  RewriteCond %{QUERY_STRING} (<script|%3Cscript|javascript:) [NC]',
 					'  RewriteRule ^ - [F,L]',
 					'</IfModule>',
 				),
-				'nginx'       => 'if ($query_string ~* "(<script|%3Cscript|javascript:)") { return 403; }',
-				'opt_in'      => true,
+				'nginx'  => 'if ($query_string ~* "(<script|%3Cscript|javascript:)") { return 403; }',
+				'opt_in' => true,
 			),
 
 			// 11. Basic Firewall: Path Traversal
 			'basic_firewall_traversal' => array(
-				'title'       => __( 'Lightweight Firewall: Block Path Traversal (../)', 'genioussonu-site-checkup' ),
-				'marker'      => 'FirewallTraversal',
-				'rules'       => array(
+				'title'  => __( 'Lightweight Firewall: Block Path Traversal (../)', 'genioussonu-site-checkup' ),
+				'marker' => 'FirewallTraversal',
+				'rules'  => array(
 					'<IfModule mod_rewrite.c>',
 					'  RewriteEngine On',
+					'  RewriteCond %{REQUEST_URI} !/wp-admin/',
 					'  RewriteCond %{QUERY_STRING} (\.\./|\.\.\\) [NC]',
 					'  RewriteRule ^ - [F,L]',
 					'</IfModule>',
 				),
-				'nginx'       => 'if ($query_string ~* "(\\.\\./|\\.\\.\\\\)") { return 403; }',
-				'opt_in'      => true,
+				'nginx'  => 'if ($query_string ~* "(\\.\\./|\\.\\.\\\\)") { return 403; }',
+				'opt_in' => true,
 			),
 
 			// 12. Basic Firewall: Remote Code Execution / Eval Signatures
-			'basic_firewall_rce' => array(
-				'title'       => __( 'Lightweight Firewall: Block RCE Signatures', 'genioussonu-site-checkup' ),
-				'marker'      => 'FirewallRCE',
-				'rules'       => array(
+			'basic_firewall_rce'       => array(
+				'title'  => __( 'Lightweight Firewall: Block RCE Signatures', 'genioussonu-site-checkup' ),
+				'marker' => 'FirewallRCE',
+				'rules'  => array(
 					'<IfModule mod_rewrite.c>',
 					'  RewriteEngine On',
+					'  RewriteCond %{REQUEST_URI} !/wp-admin/',
 					'  RewriteCond %{QUERY_STRING} (base64_decode|eval\(|system\() [NC]',
 					'  RewriteRule ^ - [F,L]',
 					'</IfModule>',
 				),
-				'nginx'       => 'if ($query_string ~* "(base64_decode|eval\\(|system\\()") { return 403; }',
-				'opt_in'      => true,
+				'nginx'  => 'if ($query_string ~* "(base64_decode|eval\\(|system\\()") { return 403; }',
+				'opt_in' => true,
 			),
 
 			// 13. Bad Bot Scanners (Explicitly labeled as Noise Reduction)
-			'bad_bots' => array(
-				'title'       => __( 'Noise Reduction: Block Known Automated Scanners User-Agents', 'genioussonu-site-checkup' ),
-				'marker'      => 'BadBotsNoiseReduction',
-				'rules'       => array(
+			'bad_bots'                 => array(
+				'title'  => __( 'Noise Reduction: Block Known Automated Scanners User-Agents', 'genioussonu-site-checkup' ),
+				'marker' => 'BadBotsNoiseReduction',
+				'rules'  => array(
 					'<IfModule mod_rewrite.c>',
 					'  RewriteEngine On',
 					'  RewriteCond %{HTTP_USER_AGENT} (sqlmap|nikto|wpscan|dirbuster|havij|acunetix) [NC]',
 					'  RewriteRule ^ - [F,L]',
 					'</IfModule>',
 				),
-				'nginx'       => 'if ($http_user_agent ~* "(sqlmap|nikto|wpscan|dirbuster|havij|acunetix)") { return 403; }',
-				'opt_in'      => true,
+				'nginx'  => 'if ($http_user_agent ~* "(sqlmap|nikto|wpscan|dirbuster|havij|acunetix)") { return 403; }',
+				'opt_in' => true,
 			),
 
 			// 14. Content-Security-Policy (Report-Only Mode First)
-			'csp_report_only' => array(
-				'title'       => __( 'Content-Security-Policy (Report-Only Mode)', 'genioussonu-site-checkup' ),
-				'marker'      => 'CSPReportOnly',
-				'rules'       => array(
+			'csp_report_only'          => array(
+				'title'  => __( 'Content-Security-Policy (Report-Only Mode)', 'genioussonu-site-checkup' ),
+				'marker' => 'CSPReportOnly',
+				'rules'  => array(
 					'<IfModule mod_headers.c>',
 					'  Header always set Content-Security-Policy-Report-Only "default-src \'self\'; script-src \'self\' \'unsafe-inline\' \'unsafe-eval\'; style-src \'self\' \'unsafe-inline\'; img-src \'self\' data: https:; font-src \'self\' data:; connect-src \'self\'; report-uri ' . $csp_report_path . '"',
 					'</IfModule>',
 				),
-				'nginx'       => 'add_header Content-Security-Policy-Report-Only "default-src \'self\'; script-src \'self\' \'unsafe-inline\' \'unsafe-eval\'; style-src \'self\' \'unsafe-inline\'; img-src \'self\' data: https:; font-src \'self\' data:; connect-src \'self\'; report-uri ' . $csp_report_path . '" always;',
-				'opt_in'      => true,
+				'nginx'  => 'add_header Content-Security-Policy-Report-Only "default-src \'self\'; script-src \'self\' \'unsafe-inline\' \'unsafe-eval\'; style-src \'self\' \'unsafe-inline\'; img-src \'self\' data: https:; font-src \'self\' data:; connect-src \'self\'; report-uri ' . $csp_report_path . '" always;',
+				'opt_in' => true,
 			),
 
 			// 15. Referrer-Policy
-			'referrer_policy' => array(
-				'title'       => __( 'Referrer-Policy: strict-origin-when-cross-origin', 'genioussonu-site-checkup' ),
-				'marker'      => 'ReferrerPolicy',
-				'rules'       => array(
+			'referrer_policy'          => array(
+				'title'  => __( 'Referrer-Policy: strict-origin-when-cross-origin', 'genioussonu-site-checkup' ),
+				'marker' => 'ReferrerPolicy',
+				'rules'  => array(
 					'<IfModule mod_headers.c>',
 					'  Header always set Referrer-Policy "strict-origin-when-cross-origin"',
 					'</IfModule>',
 				),
-				'nginx'       => 'add_header Referrer-Policy "strict-origin-when-cross-origin" always;',
-				'opt_in'      => false,
+				'nginx'  => 'add_header Referrer-Policy "strict-origin-when-cross-origin" always;',
+				'opt_in' => false,
 			),
 
 			// 16. Permissions-Policy
-			'permissions_policy' => array(
-				'title'       => __( 'Permissions-Policy Header', 'genioussonu-site-checkup' ),
-				'marker'      => 'PermissionsPolicy',
-				'rules'       => array(
+			'permissions_policy'       => array(
+				'title'  => __( 'Permissions-Policy Header', 'genioussonu-site-checkup' ),
+				'marker' => 'PermissionsPolicy',
+				'rules'  => array(
 					'<IfModule mod_headers.c>',
 					'  Header always set Permissions-Policy "geolocation=(), camera=(), microphone=()"',
 					'</IfModule>',
 				),
-				'nginx'       => 'add_header Permissions-Policy "geolocation=(), camera=(), microphone=()" always;',
-				'opt_in'      => false,
+				'nginx'  => 'add_header Permissions-Policy "geolocation=(), camera=(), microphone=()" always;',
+				'opt_in' => false,
 			),
 		);
 	}
@@ -311,15 +330,6 @@ class GENISICH_Htaccess_Manager {
 	public static function supports_htaccess() {
 		$server = self::get_server_type();
 		return ( 'apache' === $server || 'litespeed' === $server );
-	}
-
-	/**
-	 * Check if Tier 1 (Hosting Panel API) is active and configured.
-	 *
-	 * @return bool
-	 */
-	public static function has_nginx_tier1() {
-		return class_exists( 'GENISICH_Hosting_Panel_Bridge' ) && GENISICH_Hosting_Panel_Bridge::is_configured();
 	}
 
 	/**
@@ -397,11 +407,6 @@ class GENISICH_Htaccess_Manager {
 
 		$directive = $registry[ $rule_key ]['nginx'];
 
-		// Tier 1: Hosting Panel API
-		if ( self::has_nginx_tier1() ) {
-			return GENISICH_Hosting_Panel_Bridge::apply_directive( $rule_key, $directive );
-		}
-
 		// Tier 2: Companion Directory with atomic staging + test-before-live
 		if ( self::has_nginx_tier2() && class_exists( 'GENISICH_Nginx_Tier2' ) ) {
 			return GENISICH_Nginx_Tier2::apply_rule( $rule_key, $directive );
@@ -420,10 +425,6 @@ class GENISICH_Htaccess_Manager {
 	 * @return array
 	 */
 	public static function remove_nginx_named_rule( $rule_key ) {
-		if ( self::has_nginx_tier1() ) {
-			return GENISICH_Hosting_Panel_Bridge::remove_directive( $rule_key );
-		}
-
 		if ( self::has_nginx_tier2() && class_exists( 'GENISICH_Nginx_Tier2' ) ) {
 			return GENISICH_Nginx_Tier2::remove_rule( $rule_key );
 		}
@@ -542,16 +543,16 @@ class GENISICH_Htaccess_Manager {
 			$preflight = self::check_uploads_php_preflight();
 			if ( ! $preflight['safe'] ) {
 				return array(
-					'success'           => false,
-					'requires_warning'  => true,
-					'warning_message'   => $preflight['message'],
-					'message'           => $preflight['message'],
+					'success'          => false,
+					'requires_warning' => true,
+					'warning_message'  => $preflight['message'],
+					'message'          => $preflight['message'],
 				);
 			}
 		}
 
 		if ( ! self::supports_htaccess() ) {
-			if ( self::has_nginx_tier1() || self::has_nginx_tier2() ) {
+			if ( self::has_nginx_tier2() ) {
 				return self::apply_nginx_named_rule( $rule_key );
 			}
 			return array(
@@ -581,7 +582,7 @@ class GENISICH_Htaccess_Manager {
 		}
 
 		if ( ! self::supports_htaccess() ) {
-			if ( self::has_nginx_tier1() || self::has_nginx_tier2() ) {
+			if ( self::has_nginx_tier2() ) {
 				return self::remove_nginx_named_rule( $rule_key );
 			}
 			return array(
@@ -621,7 +622,11 @@ class GENISICH_Htaccess_Manager {
 	public static function get_named_rule_diff( $rule_key ) {
 		$registry = self::get_rule_registry();
 		if ( ! isset( $registry[ $rule_key ] ) ) {
-			return array( 'file' => '.htaccess', 'current' => '', 'insert_block' => '' );
+			return array(
+				'file'         => '.htaccess',
+				'current'      => '',
+				'insert_block' => '',
+			);
 		}
 
 		return self::get_diff( $registry[ $rule_key ]['marker'], $registry[ $rule_key ]['rules'] );
@@ -636,7 +641,11 @@ class GENISICH_Htaccess_Manager {
 		$uploads     = wp_upload_dir();
 		$uploads_dir = $uploads['basedir'];
 		if ( ! is_dir( $uploads_dir ) ) {
-			return array( 'safe' => true, 'found' => array(), 'message' => '' );
+			return array(
+				'safe'    => true,
+				'found'   => array(),
+				'message' => '',
+			);
 		}
 
 		$found = array();
@@ -665,7 +674,7 @@ class GENISICH_Htaccess_Manager {
 					}
 				}
 			}
-		} catch ( Exception $e ) {
+		} catch ( Exception $e ) { // phpcs:ignore Generic.CodeAnalysis.EmptyStatement.DetectedCatch -- An unreadable folder only shortens the preflight; it never blocks writes.
 			// Ignore directory read errors gracefully.
 		}
 
@@ -731,8 +740,12 @@ class GENISICH_Htaccess_Manager {
 			flock( $lock_fp, LOCK_EX );
 		}
 
+		$existed_before = file_exists( $htaccess_file );
 		try {
 			$written = insert_with_markers( $htaccess_file, $full_marker, $rules );
+			if ( $written ) {
+				self::move_block_before_wordpress( $htaccess_file, $full_marker );
+			}
 		} finally {
 			if ( $lock_fp ) {
 				flock( $lock_fp, LOCK_UN );
@@ -754,6 +767,8 @@ class GENISICH_Htaccess_Manager {
 			// Rollback immediately!
 			if ( $backup_path && file_exists( $backup_path ) ) {
 				copy( $backup_path, $htaccess_file );
+			} elseif ( ! $existed_before ) {
+				wp_delete_file( $htaccess_file );
 			}
 			return array(
 				'success' => false,
@@ -769,6 +784,34 @@ class GENISICH_Htaccess_Manager {
 			'success' => true,
 			'message' => __( 'Rule applied and verified successfully.', 'genioussonu-site-checkup' ),
 		);
+	}
+
+	/**
+	 * Move one of our marker blocks above "# BEGIN WordPress".
+	 *
+	 * insert_with_markers() appends new blocks to the end of the file, after WordPress' catch-all
+	 * rewrite to index.php, where rewrite-based rules (firewall, uploads PHP block) never run.
+	 *
+	 * @param string $htaccess_file Path to .htaccess.
+	 * @param string $full_marker   Marker name including prefix.
+	 */
+	private static function move_block_before_wordpress( $htaccess_file, $full_marker ) {
+		$content = file_get_contents( $htaccess_file ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents
+		if ( false === $content ) {
+			return;
+		}
+		$wp_pos = strpos( $content, '# BEGIN WordPress' );
+		if ( ! preg_match( '/#\s*BEGIN\s+' . preg_quote( $full_marker, '/' ) . '\R.*?#\s*END\s+' . preg_quote( $full_marker, '/' ) . '\R?/s', $content, $m, PREG_OFFSET_CAPTURE ) ) {
+			return;
+		}
+		if ( false === $wp_pos || $m[0][1] < $wp_pos ) {
+			return; // No WordPress block, or already above it.
+		}
+		$block   = rtrim( $m[0][0] ) . "\n\n";
+		$without = substr_replace( $content, '', $m[0][1], strlen( $m[0][0] ) );
+		$wp_pos  = strpos( $without, '# BEGIN WordPress' );
+		$updated = substr_replace( $without, $block, $wp_pos, 0 );
+		file_put_contents( $htaccess_file, $updated ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_file_put_contents
 	}
 
 	/**
@@ -802,10 +845,11 @@ class GENISICH_Htaccess_Manager {
 
 		try {
 			$removed = insert_with_markers( $htaccess_file, $full_marker, array() );
-			// Also excise any remaining empty marker block completely to keep .htaccess clean.
+			// Also excise the emptied marker block, and any legacy block for the same rule, to keep .htaccess clean.
 			if ( $removed && file_exists( $htaccess_file ) ) {
 				$c       = file_get_contents( $htaccess_file );
-				$pattern = '/\s*#\s*BEGIN\s+' . preg_quote( $full_marker, '/' ) . '.*?#\s*END\s+' . preg_quote( $full_marker, '/' ) . '\s*/s';
+				$markers = preg_quote( $full_marker, '/' ) . '|' . preg_quote( 'SiteCheckupPro-' . $marker, '/' );
+				$pattern = '/\s*#\s*BEGIN\s+(' . $markers . ')\s.*?#\s*END\s+\1\s*/s';
 				$cleaned = preg_replace( $pattern, "\n", $c );
 				if ( null !== $cleaned && $cleaned !== $c ) {
 					file_put_contents( $htaccess_file, $cleaned );

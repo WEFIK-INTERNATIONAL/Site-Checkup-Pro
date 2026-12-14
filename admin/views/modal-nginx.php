@@ -16,10 +16,10 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 ?>
-<div class="genisich-modal-overlay" id="genisich-modal-nginx" style="display: none;">
+<div class="genisich-modal-overlay" id="genisich-modal-nginx" style="display: none;" role="dialog" aria-modal="true" aria-labelledby="genisich-modal-nginx-title">
 	<div class="genisich-modal">
 		<div class="genisich-modal-header">
-			<h3 class="genisich-modal-title">
+			<h3 class="genisich-modal-title" id="genisich-modal-nginx-title">
 				<span class="dashicons dashicons-networking" aria-hidden="true"></span>
 				<?php esc_html_e( 'Nginx Directive Equivalent', 'genioussonu-site-checkup' ); ?>
 			</h3>

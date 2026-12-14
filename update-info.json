@@ -1,5 +1,5 @@
 {
-    "name": "GeniousSonu Site Checkup",
+    "name": "Site Checkup",
     "slug": "genioussonu-site-checkup",
     "version": "1.3.5",
     "download_url": "https://github.com/GeniousSonu/Site-Checkup-Pro/releases/download/v1.3.5/genioussonu-site-checkup-selfhosted.zip",
@@ -9,7 +9,7 @@
     "requires": "5.8",
     "tested": "7.2",
     "requires_php": "7.4",
-    "last_updated": "2026-12-14 10:39:19",
+    "last_updated": "2026-12-14 11:06:24",
     "upgrade_notice": "Recommended update with security fixes and reliability improvements.",
     "sections": {
         "description": "<p>Complete security audit, site hardening checklist, and vulnerability scanner for WordPress. One-click safe hardening, login protection, and client reports.</p>",

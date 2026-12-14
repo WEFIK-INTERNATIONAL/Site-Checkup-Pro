@@ -1,6 +1,6 @@
 # Support & Help
 
-We provide support for **GeniousSonu Site Checkup** to ensure smooth deployment across your WordPress sites.
+We provide support for **Site Checkup** to ensure smooth deployment across your WordPress sites.
 
 ## How to Get Help
 

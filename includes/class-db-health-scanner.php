@@ -39,7 +39,10 @@ class GENISICH_Db_Health_Scanner {
 
 		if ( ! isset( $wpdb ) || ! is_object( $wpdb ) ) {
 			return array(
-				'summary' => array( 'total_items' => 0, 'estimated_savings_kb' => 0 ),
+				'summary' => array(
+					'total_items'          => 0,
+					'estimated_savings_kb' => 0,
+				),
 				'details' => array(),
 			);
 		}
@@ -53,7 +56,10 @@ class GENISICH_Db_Health_Scanner {
 		$options_table  = genisich_get_table_name( 'options' );
 		if ( false === $posts_table || false === $postmeta_table || false === $usermeta_table || false === $users_table || false === $options_table ) {
 			return array(
-				'summary' => array( 'total_items' => 0, 'estimated_savings_kb' => 0 ),
+				'summary' => array(
+					'total_items'          => 0,
+					'estimated_savings_kb' => 0,
+				),
 				'details' => array(),
 			);
 		}
@@ -119,13 +125,13 @@ class GENISICH_Db_Health_Scanner {
 		$total_savings_kb = round( $est_postmeta_kb + $est_usermeta_kb + $est_transients_kb + $est_revisions_kb, 2 );
 
 		return array(
-			'summary' => array(
+			'summary'    => array(
 				'total_bloat_items'    => $total_items,
 				'estimated_savings_kb' => $total_savings_kb,
 				'estimated_savings_mb' => round( $total_savings_kb / 1024, 2 ),
 				'has_bloat'            => $total_items > 0,
 			),
-			'details' => array(
+			'details'    => array(
 				'orphaned_postmeta'  => array(
 					'label'        => __( 'Orphaned Post Metadata', 'genioussonu-site-checkup' ),
 					'count'        => $orphaned_postmeta,
@@ -173,7 +179,10 @@ class GENISICH_Db_Health_Scanner {
 
 		// 1. Authorization check
 		if ( ! current_user_can( 'manage_options' ) ) {
-			return array( 'success' => false, 'message' => __( 'Insufficient permissions to perform database cleanup.', 'genioussonu-site-checkup' ) );
+			return array(
+				'success' => false,
+				'message' => __( 'Insufficient permissions to perform database cleanup.', 'genioussonu-site-checkup' ),
+			);
 		}
 
 		// 2. Re-authentication verification
@@ -222,7 +231,7 @@ class GENISICH_Db_Health_Scanner {
 		// Cleanup orphaned postmeta
 		if ( 'all' === $type || 'orphaned_postmeta' === $type ) {
 			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, PluginCheck.Security.DirectDB.UnescapedDBParameter, WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Identifiers come from the fixed table allowlist and are escaped.
-			$deleted = $wpdb->query(
+			$deleted                             = $wpdb->query(
 				"DELETE pm FROM {$postmeta_table} pm LEFT JOIN {$posts_table} p ON pm.post_id = p.ID WHERE p.ID IS NULL"
 			);
 			$deleted_counts['orphaned_postmeta'] = false !== $deleted ? (int) $deleted : 0;
@@ -231,7 +240,7 @@ class GENISICH_Db_Health_Scanner {
 		// Cleanup orphaned usermeta
 		if ( 'all' === $type || 'orphaned_usermeta' === $type ) {
 			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, PluginCheck.Security.DirectDB.UnescapedDBParameter, WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Identifiers come from the fixed table allowlist and are escaped.
-			$deleted = $wpdb->query(
+			$deleted                             = $wpdb->query(
 				"DELETE um FROM {$usermeta_table} um LEFT JOIN {$users_table} u ON um.user_id = u.ID WHERE u.ID IS NULL"
 			);
 			$deleted_counts['orphaned_usermeta'] = false !== $deleted ? (int) $deleted : 0;
@@ -264,7 +273,7 @@ class GENISICH_Db_Health_Scanner {
 							$transient_key
 						)
 					);
-					$transient_deleted++;
+					++$transient_deleted;
 				}
 			}
 			$deleted_counts['expired_transients'] = $transient_deleted;
@@ -286,7 +295,7 @@ class GENISICH_Db_Health_Scanner {
 			);
 			$rev_deleted = 0;
 			if ( ! empty( $old_revisions ) ) {
-				$revision_ids = array_values( array_map( 'absint', $old_revisions ) );
+				$revision_ids    = array_values( array_map( 'absint', $old_revisions ) );
 				$id_placeholders = implode( ', ', array_fill( 0, count( $revision_ids ), '%d' ) );
 				// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, PluginCheck.Security.DirectDB.UnescapedDBParameter, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare -- Table is allowlisted; placeholder count matches the absint ID array passed variadically.
 				$wpdb->query(

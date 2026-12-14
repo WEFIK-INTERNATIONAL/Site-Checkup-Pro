@@ -199,11 +199,14 @@ class GENISICH_Task {
 		if ( is_callable( $this->status_callback ) ) {
 			try {
 				$res = call_user_func( $this->status_callback, $force_refresh );
-				return is_array( $res ) ? $res : array( 'status' => 'pending', 'message' => '' );
+				return is_array( $res ) ? $res : array(
+					'status'  => 'pending',
+					'message' => '',
+				);
 			} catch ( \Throwable $e ) {
 				if ( defined( 'WP_DEBUG' ) && WP_DEBUG ) {
 					// phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_error_log -- This call is reachable only when WP_DEBUG is enabled.
-					error_log( sprintf( '[GeniousSonu Site Checkup] Error evaluating live status for task "%s": %s in %s:%d', $this->id, $e->getMessage(), $e->getFile(), $e->getLine() ) );
+					error_log( sprintf( '[Site Checkup] Error evaluating live status for task "%s": %s in %s:%d', $this->id, $e->getMessage(), $e->getFile(), $e->getLine() ) );
 				}
 				return array(
 					'status'  => 'attention',
@@ -255,13 +258,12 @@ class GENISICH_Task {
 		$is_na            = isset( $live['is_na'] ) ? (bool) $live['is_na'] : false;
 
 		$supports_htaccess = class_exists( 'GENISICH_Htaccess_Manager' ) ? GENISICH_Htaccess_Manager::supports_htaccess() : true;
-		$has_nginx_tier1   = class_exists( 'GENISICH_Htaccess_Manager' ) ? GENISICH_Htaccess_Manager::has_nginx_tier1() : false;
 		$has_nginx_tier2   = class_exists( 'GENISICH_Htaccess_Manager' ) ? GENISICH_Htaccess_Manager::has_nginx_tier2() : false;
 
-		$is_level_a = ( 'A' === $this->automation_level && is_callable( $this->run_callback ) );
+		$is_level_a          = ( 'A' === $this->automation_level && is_callable( $this->run_callback ) );
 		$can_apply_automated = $is_level_a;
 		if ( ! $supports_htaccess && ! empty( $this->nginx_snippet ) ) {
-			if ( $has_nginx_tier1 || $has_nginx_tier2 ) {
+			if ( $has_nginx_tier2 ) {
 				$can_apply_automated = $is_level_a;
 				$is_na               = false;
 			} else {
@@ -296,44 +298,42 @@ class GENISICH_Task {
 		if ( $is_na || 'not_applicable' === $status ) {
 			$honest_status     = 'not_applicable';
 			$status_label      = __( 'Not Applicable in this environment', 'genioussonu-site-checkup' );
-			$plugin_capability = __( 'What the plugin can do: Not applicable in this environment (.local, localhost, or non-HTTPS).', 'genioussonu-site-checkup' );
+			$plugin_capability = __( 'Not applicable in this environment (.local, localhost, or non-HTTPS).', 'genioussonu-site-checkup' );
 		} elseif ( 'failed' === $status || ( $db_obj && 'failed' === $db_obj->status && 'done' !== $status ) ) {
 			$honest_status     = 'failed';
 			$status_label      = __( 'Failed', 'genioussonu-site-checkup' );
-			$plugin_capability = __( 'What the plugin can do: Review the error details, resolve system permissions or host restrictions, and retry.', 'genioussonu-site-checkup' );
+			$plugin_capability = __( 'Review the error details, resolve system permissions or host restrictions, and retry.', 'genioussonu-site-checkup' );
 		} elseif ( 'done' === $status ) {
 			$honest_status     = 'done';
 			$status_label      = __( 'Done & Verified', 'genioussonu-site-checkup' );
-			$plugin_capability = __( 'What the plugin can do: Active and verified; plugin continuously verifies live status.', 'genioussonu-site-checkup' );
+			$plugin_capability = __( 'Active and verified; plugin continuously verifies live status.', 'genioussonu-site-checkup' );
 		} elseif ( 'applied_unverified' === $status ) {
 			$honest_status     = 'applied_unverified';
 			$status_label      = __( 'Applied, Not Verified', 'genioussonu-site-checkup' );
-			$plugin_capability = __( 'What the plugin can do: Directive applied; click Check Now to verify live HTTP response.', 'genioussonu-site-checkup' );
+			$plugin_capability = __( 'Directive applied; click Check Now to verify live HTTP response.', 'genioussonu-site-checkup' );
 		} elseif ( 'informational' === $status || 'D' === $this->automation_level || 'report' === $this->sub_type || ! empty( $live['is_info_only'] ) ) {
 			$honest_status     = 'informational';
 			$status_label      = __( 'Informational', 'genioussonu-site-checkup' );
-			$plugin_capability = __( 'What the plugin can do: Informational audit report providing visibility without modifying site files.', 'genioussonu-site-checkup' );
+			$plugin_capability = __( 'Informational audit report providing visibility without modifying site files.', 'genioussonu-site-checkup' );
 		} elseif ( $can_apply_automated ) {
 			$honest_status     = 'needs_action';
 			$status_label      = __( 'Needs Action (auto-fix available)', 'genioussonu-site-checkup' );
-			$plugin_capability = __( 'What the plugin can do: Automated fix available — click Run to apply and verify safely.', 'genioussonu-site-checkup' );
+			$plugin_capability = __( 'Can be fixed automatically: click Run to apply and verify.', 'genioussonu-site-checkup' );
 		} else {
-			$honest_status     = 'needs_host_or_manual';
-			$status_label      = __( 'Needs Host or Manual', 'genioussonu-site-checkup' );
-			if ( ! $supports_htaccess && ! empty( $this->nginx_snippet ) && ! $has_nginx_tier1 && ! $has_nginx_tier2 ) {
-				$plugin_capability = __( 'What the plugin can do: Provides copy-ready Nginx server block snippet and live HTTP verification.', 'genioussonu-site-checkup' );
+			$honest_status = 'needs_host_or_manual';
+			$status_label  = __( 'Needs Host or Manual', 'genioussonu-site-checkup' );
+			if ( ! $supports_htaccess && ! empty( $this->nginx_snippet ) && ! $has_nginx_tier2 ) {
+				$plugin_capability = __( 'Provides copy-ready Nginx server block snippet and live HTTP verification.', 'genioussonu-site-checkup' );
 			} elseif ( 'B' === $this->automation_level ) {
-				$plugin_capability = __( 'What the plugin can do: Provides guided step-by-step procedure and deep-links; plugin validates configuration status.', 'genioussonu-site-checkup' );
+				$plugin_capability = __( 'Provides guided step-by-step procedure and deep-links; plugin validates configuration status.', 'genioussonu-site-checkup' );
 			} else {
-				$plugin_capability = __( 'What the plugin can do: Manual SOP checklist tracking with audit notes and reminder alerts.', 'genioussonu-site-checkup' );
+				$plugin_capability = __( 'Manual SOP checklist tracking with audit notes and reminder alerts.', 'genioussonu-site-checkup' );
 			}
 		}
 
-		if ( ! empty( $live_message ) ) {
-			if ( false === stripos( $live_message, 'what the plugin can do' ) ) {
-				$live_message = rtrim( $live_message, '.' ) . '. ' . $plugin_capability;
-			}
-		} else {
+		// The capability hint is returned separately (shown in the details drawer); it only stands in
+		// for the live message when the check had nothing specific to say.
+		if ( empty( $live_message ) ) {
 			$live_message = $plugin_capability;
 		}
 
@@ -343,6 +343,7 @@ class GENISICH_Task {
 
 		return array(
 			'id'                  => $this->id,
+			'plugin_capability'   => $plugin_capability,
 			'section'             => $this->section,
 			'title'               => $this->title,
 			'description'         => $this->description,
@@ -365,7 +366,6 @@ class GENISICH_Task {
 			'can_verify'          => $can_verify,
 			'can_apply_automated' => $can_apply_automated,
 			'supports_htaccess'   => $supports_htaccess,
-			'has_nginx_tier1'     => $has_nginx_tier1,
 			'has_nginx_tier2'     => $has_nginx_tier2,
 		);
 	}

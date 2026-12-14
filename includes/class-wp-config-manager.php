@@ -106,6 +106,11 @@ class GENISICH_Wp_Config_Manager {
 			wp_delete_file( $temp_path );
 		}
 
+		// Make the next request (and the live verification probe) read the new file, not an opcache copy.
+		if ( function_exists( 'opcache_invalidate' ) ) {
+			opcache_invalidate( $config_path, true );
+		}
+
 		return true;
 	}
 
@@ -156,7 +161,7 @@ class GENISICH_Wp_Config_Manager {
 			'/\/\* BEGIN SiteCheckupPro-Config \*\/.*?\/\* END SiteCheckupPro-Config \*\/\r?\n?/s',
 			'/' . preg_quote( trim( self::MARKER_BEGIN ), '/' ) . '.*?' . preg_quote( trim( self::MARKER_END ), '/' ) . '\r?\n?/s',
 		);
-		$managed = array();
+		$managed        = array();
 		foreach ( $block_patterns as $block_pattern ) {
 			if ( preg_match_all( $block_pattern, $content, $blocks ) ) {
 				foreach ( $blocks[0] as $existing_block ) {
@@ -259,17 +264,25 @@ class GENISICH_Wp_Config_Manager {
 		);
 
 		// Generate cryptographically secure salts locally without quoting or backreference flaws.
-		$rotated = 0;
+		$rotated   = 0;
+		$new_salts = array();
 		foreach ( $salts as $salt_key ) {
 			// Generate 64 characters of random characters locally.
-			$new_salt = wp_generate_password( 64, true, false );
+			$new_salt               = wp_generate_password( 64, true, false );
+			$new_salts[ $salt_key ] = $new_salt;
 
 			// Replace the define statement on its own line. Tolerates CRLF line endings and a trailing // comment.
-			$regex   = '/^[ \t]*define\s*\(\s*[\'"]' . preg_quote( $salt_key, '/' ) . '[\'"].*?\);[ \t]*(?:\/\/[^\r\n]*)?(\r?)$/m';
-			$count   = 0;
-			$content = preg_replace_callback( $regex, function ( $m ) use ( $salt_key, $new_salt ) {
-				return "define( '{$salt_key}', '" . addcslashes( $new_salt, "'\\" ) . "' );" . $m[1];
-			}, $content, 1, $count );
+			$regex    = '/^[ \t]*define\s*\(\s*[\'"]' . preg_quote( $salt_key, '/' ) . '[\'"].*?\);[ \t]*(?:\/\/[^\r\n]*)?(\r?)$/m';
+			$count    = 0;
+			$content  = preg_replace_callback(
+				$regex,
+				function ( $m ) use ( $salt_key, $new_salt ) {
+					return "define( '{$salt_key}', '" . addcslashes( $new_salt, "'\\" ) . "' );" . $m[1];
+				},
+				$content,
+				1,
+				$count
+			);
 			$rotated += $count;
 		}
 
@@ -285,11 +298,33 @@ class GENISICH_Wp_Config_Manager {
 			);
 		}
 
+		// Stored API keys are encrypted with a key derived from AUTH_KEY + AUTH_SALT (wp_salt( 'auth' )).
+		// Re-encrypt them for the new salts now, or every saved key would stop decrypting.
+		$settings         = get_option( 'genisich_settings', array() );
+		$updated_settings = is_array( $settings ) ? $settings : array();
+		if ( class_exists( 'GENISICH_Encryption' ) ) {
+			$new_master = $new_salts['AUTH_KEY'] . $new_salts['AUTH_SALT'];
+			foreach ( GENISICH_Encryption::stored_secret_contexts() as $setting_key => $info ) {
+				if ( empty( $updated_settings[ $setting_key ] ) ) {
+					continue;
+				}
+				$plain = GENISICH_Encryption::decrypt( $updated_settings[ $setting_key ], $info );
+				$re    = '' !== $plain ? GENISICH_Encryption::encrypt( $plain, $info, $new_master ) : '';
+				if ( '' !== $re ) {
+					$updated_settings[ $setting_key ] = $re;
+				}
+			}
+		}
+
 		if ( ! self::write_atomically( $config_path, $content, $original_content ) ) {
 			return array(
 				'success' => false,
 				'message' => __( 'Failed to write updated salts. Restored from memory.', 'genioussonu-site-checkup' ),
 			);
+		}
+
+		if ( $updated_settings !== $settings ) {
+			update_option( 'genisich_settings', $updated_settings );
 		}
 
 		// Record rotation timestamp only. Never log or return old or new key material.

@@ -16,10 +16,10 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 ?>
-<div class="genisich-modal-overlay" id="genisich-modal-diff" style="display: none;">
+<div class="genisich-modal-overlay" id="genisich-modal-diff" style="display: none;" role="dialog" aria-modal="true" aria-labelledby="genisich-modal-diff-title">
 	<div class="genisich-modal genisich-modal-lg">
 		<div class="genisich-modal-header">
-			<h3 class="genisich-modal-title">
+			<h3 class="genisich-modal-title" id="genisich-modal-diff-title">
 				<img src="<?php echo esc_url( GENISICH_PLUGIN_URL . 'media/icon-diff.svg' ); ?>" width="20" height="20" alt="" />
 				<?php esc_html_e( 'Pre-Execution Diff Preview', 'genioussonu-site-checkup' ); ?>
 			</h3>

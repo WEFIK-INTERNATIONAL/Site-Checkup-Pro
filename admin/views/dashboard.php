@@ -1,9 +1,9 @@
 <?php
 /**
- * Main Check-up Dashboard View — v2.0
+ * Site Checkup dashboard view.
  *
- * Professional sidebar + content panel layout modeled after top WordPress plugins
- * (WooCommerce, Yoast SEO, WP Rocket, Solid Security).
+ * Sidebar navigation plus content panels. Panels are switched client-side by admin.js; every
+ * count rendered here comes from the task registry, so the page is correct before JS runs.
  *
  * @package GeniousSonu_Site_Checkup
  * @author  SK Sahinur Islam <https://www.genioussonu.me/>
@@ -16,118 +16,119 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-$genisich_registry      = GENISICH_Task_Registry::get_instance();
-$genisich_sections      = GENISICH_Task_Registry::$sections;
-$genisich_server_type   = GENISICH_Htaccess_Manager::get_server_type();
-$genisich_has_htaccess  = GENISICH_Htaccess_Manager::supports_htaccess();
-$genisich_backup_status = GENISICH_Backup_Guard::get_backup_status();
-$genisich_login_slug    = GENISICH_Login_Renamer::get_login_slug();
+$genisich_registry       = GENISICH_Task_Registry::get_instance();
+$genisich_sections       = GENISICH_Task_Registry::get_sections();
+$genisich_section_counts = $genisich_registry->get_section_counts();
+$genisich_server_type    = GENISICH_Htaccess_Manager::get_server_type();
+$genisich_has_htaccess   = GENISICH_Htaccess_Manager::supports_htaccess();
+$genisich_backup_status  = GENISICH_Backup_Guard::get_backup_status();
+$genisich_login_slug     = GENISICH_Login_Renamer::get_login_slug();
+$genisich_env_type       = class_exists( 'GENISICH_Environment_Badge' ) ? GENISICH_Environment_Badge::get_environment_type() : 'production';
+$genisich_env_labels     = array(
+	'production'  => __( 'Production', 'genioussonu-site-checkup' ),
+	'staging'     => __( 'Staging', 'genioussonu-site-checkup' ),
+	'development' => __( 'Development', 'genioussonu-site-checkup' ),
+);
+$genisich_server_label   = strtoupper( $genisich_server_type ) . ' · PHP ' . PHP_MAJOR_VERSION . '.' . PHP_MINOR_VERSION;
+
+// Sidebar badge element IDs (kept stable for admin.js).
+$genisich_nav_badges = array(
+	'security_update'     => 'genisich-badge-sec-update',
+	'general_check'       => 'genisich-badge-gen-check',
+	'hardening'           => 'genisich-badge-hardening',
+	'advanced_protection' => 'genisich-badge-adv-prot',
+	'regular_checks'      => 'genisich-badge-reg-checks',
+	'seo_sop'             => 'genisich-badge-seo',
+);
 ?>
 
 <div class="wrap genisich-wrap" id="genisich-app">
 
-	<!-- Top Product Header -->
+	<!-- WordPress places admin notices after the first heading; this keeps them above the app. -->
+	<h1 class="screen-reader-text"><?php esc_html_e( 'Site Checkup', 'genioussonu-site-checkup' ); ?></h1>
+
 	<header class="genisich-page-header">
 		<div class="genisich-header-title-area">
-			<img src="<?php echo esc_url( GENISICH_PLUGIN_URL . 'media/genioussonu-site-checkup-icon.svg' ); ?>" alt="GeniousSonu Site Checkup" width="38" height="38" class="genisich-brand-icon-img" />
+			<img src="<?php echo esc_url( GENISICH_PLUGIN_URL . 'media/genioussonu-site-checkup-icon.svg' ); ?>" alt="" width="40" height="40" class="genisich-brand-icon-img" />
 			<div class="genisich-header-titles">
 				<div class="genisich-header-headline-row">
-					<h1>
-						<?php esc_html_e( 'GeniousSonu Site Checkup', 'genioussonu-site-checkup' ); ?>
-						<span class="genisich-version-tag">v<?php echo esc_html( GENISICH_VERSION ); ?></span>
-					</h1>
-					<?php
-					$genisich_env_type = class_exists( 'GENISICH_Environment_Badge' ) ? GENISICH_Environment_Badge::get_environment_type() : 'production';
-					?>
-					<span class="genisich-header-env-badge genisich-env-<?php echo esc_attr( $genisich_env_type ); ?>" id="genisich-header-env-badge" title="<?php esc_attr_e( 'Current Server Environment Tag', 'genioussonu-site-checkup' ); ?>">
+					<p class="genisich-header-name"><?php esc_html_e( 'Site Checkup', 'genioussonu-site-checkup' ); ?> <span class="genisich-version-tag">v<?php echo esc_html( GENISICH_VERSION ); ?></span></p>
+					<span class="genisich-header-env-badge genisich-env-<?php echo esc_attr( $genisich_env_type ); ?>" id="genisich-header-env-badge" title="<?php esc_attr_e( 'Environment tag (change it in Developer Toolkit)', 'genioussonu-site-checkup' ); ?>">
 						<span class="genisich-status-dot" aria-hidden="true"></span>
-						<span id="genisich-header-env-label"><?php echo esc_html( ucfirst( $genisich_env_type ) ); ?></span>
+						<span id="genisich-header-env-label"><?php echo esc_html( isset( $genisich_env_labels[ $genisich_env_type ] ) ? $genisich_env_labels[ $genisich_env_type ] : ucfirst( $genisich_env_type ) ); ?></span>
 					</span>
-					<div class="genisich-header-score-pill" id="genisich-header-score-pill" title="<?php esc_attr_e( 'Current SOP Security Hardening Coverage', 'genioussonu-site-checkup' ); ?>" role="status">
+					<span class="genisich-header-score-pill" id="genisich-header-score-pill" role="status">
 						<span class="dashicons dashicons-shield-alt" aria-hidden="true"></span>
 						<span class="genisich-header-score-pct" id="genisich-header-score-pct">0%</span>
-						<span class="genisich-header-score-grade" id="genisich-header-score-grade"><?php esc_html_e( 'Coverage', 'genioussonu-site-checkup' ); ?></span>
-					</div>
+						<span class="genisich-header-score-grade" id="genisich-header-score-grade"><?php esc_html_e( 'coverage', 'genioussonu-site-checkup' ); ?></span>
+					</span>
 				</div>
-				<p><?php esc_html_e( 'SOP Security Hardening & Audit Orchestrator', 'genioussonu-site-checkup' ); ?></p>
+				<p class="genisich-header-tagline"><?php esc_html_e( 'Security hardening checklist and site audit', 'genioussonu-site-checkup' ); ?></p>
 			</div>
 		</div>
 
 		<div class="genisich-header-actions">
-			<button type="button" class="genisich-btn genisich-btn-secondary" id="genisich-btn-confirm-backup" title="<?php esc_attr_e( 'Confirm that a host/cPanel backup was verified within 48h', 'genioussonu-site-checkup' ); ?>">
-				<span class="dashicons dashicons-cloud" aria-hidden="true"></span> <?php esc_html_e( 'Confirm Backup', 'genioussonu-site-checkup' ); ?>
+			<button type="button" class="genisich-btn genisich-btn-secondary" id="genisich-btn-confirm-backup" title="<?php esc_attr_e( 'Record that a host or cPanel backup was taken in the last 48 hours', 'genioussonu-site-checkup' ); ?>">
+				<span class="dashicons dashicons-cloud-saved" aria-hidden="true"></span> <span class="genisich-btn-label"><?php esc_html_e( 'Confirm Backup', 'genioussonu-site-checkup' ); ?></span>
 			</button>
-			<button type="button" class="genisich-btn genisich-btn-secondary" id="genisich-btn-update-baseline" title="<?php esc_attr_e( 'Update trusted administrator and database baseline', 'genioussonu-site-checkup' ); ?>">
-				<span class="dashicons dashicons-saved" aria-hidden="true"></span> <?php esc_html_e( 'Trust Baseline', 'genioussonu-site-checkup' ); ?>
+			<button type="button" class="genisich-btn genisich-btn-secondary" id="genisich-btn-update-baseline" title="<?php esc_attr_e( 'Trust the current administrators, options and mu-plugins as the known-good baseline', 'genioussonu-site-checkup' ); ?>">
+				<span class="dashicons dashicons-saved" aria-hidden="true"></span> <span class="genisich-btn-label"><?php esc_html_e( 'Trust Baseline', 'genioussonu-site-checkup' ); ?></span>
 			</button>
-			<button type="button" class="genisich-btn genisich-btn-secondary" id="genisich-btn-open-settings" title="<?php esc_attr_e( 'Configure API keys and incident response contacts', 'genioussonu-site-checkup' ); ?>">
-				<span class="dashicons dashicons-admin-generic" aria-hidden="true"></span> <?php esc_html_e( 'Settings', 'genioussonu-site-checkup' ); ?>
+			<button type="button" class="genisich-btn genisich-btn-secondary" id="genisich-btn-open-settings">
+				<span class="dashicons dashicons-admin-generic" aria-hidden="true"></span> <span class="genisich-btn-label"><?php esc_html_e( 'Settings', 'genioussonu-site-checkup' ); ?></span>
 			</button>
 		</div>
 	</header>
 
-	<!-- Live Batch Execution Progress Strip (Hidden by default) -->
-	<div class="genisich-batch-banner" id="genisich-batch-banner" style="display: none;">
+	<!-- Batch progress strip (shown while read-only checks run) -->
+	<div class="genisich-batch-banner" id="genisich-batch-banner" style="display: none;" role="status">
 		<div class="genisich-batch-info">
 			<span class="genisich-spinner" aria-hidden="true"></span>
-			<span id="genisich-batch-text"><?php esc_html_e( 'Processing safe verification tasks...', 'genioussonu-site-checkup' ); ?></span>
+			<span id="genisich-batch-text"><?php esc_html_e( 'Running read-only checks…', 'genioussonu-site-checkup' ); ?></span>
 			<span class="genisich-batch-count" id="genisich-batch-count">0 / 0</span>
 		</div>
-		<div class="genisich-batch-progress-bar">
-			<div class="genisich-batch-progress-fill" id="genisich-batch-progress" style="width: 0%;"></div>
+		<div class="genisich-batch-progress-bar" aria-hidden="true">
+			<div class="genisich-batch-progress-fill" id="genisich-batch-progress"></div>
 		</div>
 		<button type="button" class="genisich-btn genisich-btn-sm genisich-btn-subtle" id="genisich-batch-cancel"><?php esc_html_e( 'Stop', 'genioussonu-site-checkup' ); ?></button>
 	</div>
 
-	<!-- In-Plugin Milestone Review Prompt -->
 	<?php
 	$genisich_review_dismissed = get_option( 'genisich_review_prompt_dismissed', false );
 	$genisich_tasks_done       = (int) get_option( 'genisich_completed_tasks_count', 0 );
 	if ( ! $genisich_review_dismissed && $genisich_tasks_done >= 3 ) :
-	?>
-	<div class="genisich-review-prompt" id="genisich-review-prompt" style="margin: 0 0 20px 0; padding: 16px 20px; background: var(--genisich-surface); border: 1px solid var(--genisich-brand); border-left: 4px solid var(--genisich-brand); border-radius: var(--genisich-radius-md); display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px;">
-		<div style="display: flex; align-items: center; gap: 14px;">
-			<span class="dashicons dashicons-star-filled" style="font-size: 26px; width: 26px; height: 26px; color: #f59e0b;" aria-hidden="true"></span>
-			<div>
-				<h3 style="margin: 0 0 4px; font-size: 14px; font-weight: 600; color: var(--genisich-text-primary);">
-					<?php esc_html_e( 'Loving GeniousSonu Site Checkup? Help us grow with a 5-star review!', 'genioussonu-site-checkup' ); ?>
-				</h3>
-				<p style="margin: 0; font-size: 13px; color: var(--genisich-text-secondary);">
+		?>
+		<div class="genisich-review-prompt" id="genisich-review-prompt">
+			<span class="dashicons dashicons-star-filled genisich-review-star" aria-hidden="true"></span>
+			<div class="genisich-review-text">
+				<h3><?php esc_html_e( 'Is Site Checkup helping?', 'genioussonu-site-checkup' ); ?></h3>
+				<p>
 					<?php
 					echo esc_html(
 						sprintf(
-							/* translators: %d: number of completed security tasks */
-							__( 'You have successfully run %d security hardening and audit checks. Leaving a quick review helps us immensely!', 'genioussonu-site-checkup' ),
+							/* translators: %d: number of completed checks */
+							_n( 'You have completed %d check. A short review on WordPress.org helps other site owners find the plugin.', 'You have completed %d checks. A short review on WordPress.org helps other site owners find the plugin.', $genisich_tasks_done, 'genioussonu-site-checkup' ),
 							$genisich_tasks_done
 						)
 					);
 					?>
 				</p>
 			</div>
+			<div class="genisich-review-actions">
+				<a href="https://wordpress.org/support/plugin/genioussonu-site-checkup/reviews/#new-post" target="_blank" rel="noopener noreferrer" class="genisich-btn genisich-btn-primary" id="genisich-btn-review-now">
+					<?php esc_html_e( 'Write a review', 'genioussonu-site-checkup' ); ?> <span class="screen-reader-text"><?php esc_html_e( '(opens in a new tab)', 'genioussonu-site-checkup' ); ?></span>
+				</a>
+				<button type="button" class="genisich-btn genisich-btn-secondary" id="genisich-btn-review-already"><?php esc_html_e( 'I already did', 'genioussonu-site-checkup' ); ?></button>
+				<button type="button" class="genisich-btn genisich-btn-subtle" id="genisich-btn-review-dismiss"><?php esc_html_e( "Don't ask again", 'genioussonu-site-checkup' ); ?></button>
+			</div>
 		</div>
-		<div style="display: flex; align-items: center; gap: 10px; flex-shrink: 0;">
-			<a href="https://wordpress.org/support/plugin/genioussonu-site-checkup/reviews/#new-post" target="_blank" rel="noopener noreferrer" class="genisich-btn genisich-btn-primary" id="genisich-btn-review-now">
-				<span class="dashicons dashicons-external"></span> <?php esc_html_e( 'Leave a 5-Star Review', 'genioussonu-site-checkup' ); ?>
-			</a>
-			<button type="button" class="genisich-btn genisich-btn-secondary" id="genisich-btn-review-already">
-				<?php esc_html_e( 'I Already Did', 'genioussonu-site-checkup' ); ?>
-			</button>
-			<button type="button" class="genisich-btn genisich-btn-subtle" id="genisich-btn-review-dismiss" title="<?php esc_attr_e( 'Dismiss permanently', 'genioussonu-site-checkup' ); ?>">
-				<?php esc_html_e( 'Maybe Later', 'genioussonu-site-checkup' ); ?>
-			</button>
-		</div>
-	</div>
 	<?php endif; ?>
 
-	<!-- Main App Layout: Sidebar Navigation + Content Area -->
 	<div class="genisich-app-layout">
 
-		<!-- Left Sidebar Navigation -->
-		<aside class="genisich-sidebar" aria-label="<?php esc_attr_e( 'GeniousSonu Site Checkup Navigation', 'genioussonu-site-checkup' ); ?>">
-			
+		<nav class="genisich-sidebar" aria-label="<?php esc_attr_e( 'Site Checkup sections', 'genioussonu-site-checkup' ); ?>">
 			<div class="genisich-sidebar-group">
-				<div class="genisich-sidebar-heading"><?php esc_html_e( 'Dashboard', 'genioussonu-site-checkup' ); ?></div>
-				<button type="button" class="genisich-sidebar-item genisich-tab active" data-tab="overview">
+				<button type="button" class="genisich-sidebar-item genisich-tab active" data-tab="overview" aria-current="page">
 					<span class="dashicons dashicons-dashboard" aria-hidden="true"></span>
 					<span class="genisich-sidebar-label"><?php esc_html_e( 'Overview', 'genioussonu-site-checkup' ); ?></span>
 					<span class="genisich-sidebar-badge" id="genisich-badge-overview-pct">0%</span>
@@ -135,202 +136,134 @@ $genisich_login_slug    = GENISICH_Login_Renamer::get_login_slug();
 			</div>
 
 			<div class="genisich-sidebar-group">
-				<div class="genisich-sidebar-heading"><?php esc_html_e( 'Checkup Tasks', 'genioussonu-site-checkup' ); ?></div>
-				
-				<button type="button" class="genisich-sidebar-item genisich-tab" data-tab="security_update">
-					<span class="dashicons dashicons-shield" aria-hidden="true"></span>
-					<span class="genisich-sidebar-label"><?php esc_html_e( 'Security Update', 'genioussonu-site-checkup' ); ?></span>
-					<span class="genisich-sidebar-badge" id="genisich-badge-sec-update">5</span>
-				</button>
-
-				<button type="button" class="genisich-sidebar-item genisich-tab" data-tab="general_check">
-					<span class="dashicons dashicons-visibility" aria-hidden="true"></span>
-					<span class="genisich-sidebar-label"><?php esc_html_e( 'Site Audit', 'genioussonu-site-checkup' ); ?></span>
-					<span class="genisich-sidebar-badge" id="genisich-badge-gen-check">13</span>
-				</button>
-
-				<button type="button" class="genisich-sidebar-item genisich-tab" data-tab="hardening">
-					<span class="dashicons dashicons-lock" aria-hidden="true"></span>
-					<span class="genisich-sidebar-label"><?php esc_html_e( 'Hardening', 'genioussonu-site-checkup' ); ?></span>
-					<span class="genisich-sidebar-badge" id="genisich-badge-hardening">14</span>
-				</button>
-
-				<button type="button" class="genisich-sidebar-item genisich-tab" data-tab="advanced_protection">
-					<span class="dashicons dashicons-shield-alt" aria-hidden="true"></span>
-					<span class="genisich-sidebar-label"><?php esc_html_e( 'Advanced', 'genioussonu-site-checkup' ); ?></span>
-					<span class="genisich-sidebar-badge" id="genisich-badge-adv-prot">13</span>
-				</button>
-
-				<button type="button" class="genisich-sidebar-item genisich-tab" data-tab="regular_checks">
-					<span class="dashicons dashicons-calendar-alt" aria-hidden="true"></span>
-					<span class="genisich-sidebar-label"><?php esc_html_e( 'Maintenance', 'genioussonu-site-checkup' ); ?></span>
-					<span class="genisich-sidebar-badge" id="genisich-badge-reg-checks">7</span>
-				</button>
-
-				<button type="button" class="genisich-sidebar-item genisich-tab" data-tab="seo_sop">
-					<span class="dashicons dashicons-search" aria-hidden="true"></span>
-					<span class="genisich-sidebar-label"><?php esc_html_e( 'SEO SOP', 'genioussonu-site-checkup' ); ?></span>
-					<span class="genisich-sidebar-badge" id="genisich-badge-seo">3</span>
-				</button>
-
+				<div class="genisich-sidebar-heading"><?php esc_html_e( 'Checks', 'genioussonu-site-checkup' ); ?></div>
+				<?php foreach ( $genisich_nav_badges as $genisich_key => $genisich_badge_id ) : ?>
+					<button type="button" class="genisich-sidebar-item genisich-tab" data-tab="<?php echo esc_attr( $genisich_key ); ?>">
+						<span class="dashicons <?php echo esc_attr( $genisich_sections[ $genisich_key ]['icon'] ); ?>" aria-hidden="true"></span>
+						<span class="genisich-sidebar-label"><?php echo esc_html( 'advanced_protection' === $genisich_key ? __( 'Advanced', 'genioussonu-site-checkup' ) : $genisich_sections[ $genisich_key ]['label'] ); ?></span>
+						<span class="genisich-sidebar-badge" id="<?php echo esc_attr( $genisich_badge_id ); ?>">0/<?php echo esc_html( isset( $genisich_section_counts[ $genisich_key ] ) ? $genisich_section_counts[ $genisich_key ] : 0 ); ?></span>
+					</button>
+				<?php endforeach; ?>
 				<button type="button" class="genisich-sidebar-item genisich-tab" data-tab="all">
 					<span class="dashicons dashicons-list-view" aria-hidden="true"></span>
 					<span class="genisich-sidebar-label"><?php esc_html_e( 'All Checks', 'genioussonu-site-checkup' ); ?></span>
-					<span class="genisich-sidebar-badge" id="genisich-badge-all">55</span>
+					<span class="genisich-sidebar-badge" id="genisich-badge-all">0/<?php echo esc_html( $genisich_section_counts['all'] ); ?></span>
 				</button>
 			</div>
 
 			<div class="genisich-sidebar-group">
-				<div class="genisich-sidebar-heading"><?php esc_html_e( 'Tools & Records', 'genioussonu-site-checkup' ); ?></div>
-				
+				<div class="genisich-sidebar-heading"><?php esc_html_e( 'Tools', 'genioussonu-site-checkup' ); ?></div>
 				<button type="button" class="genisich-sidebar-item genisich-tab" data-tab="features">
 					<span class="dashicons dashicons-admin-tools" aria-hidden="true"></span>
-					<span class="genisich-sidebar-label"><?php esc_html_e( 'Security Features', 'genioussonu-site-checkup' ); ?></span>
+					<span class="genisich-sidebar-label"><?php esc_html_e( 'Security Tools', 'genioussonu-site-checkup' ); ?></span>
 				</button>
-
 				<button type="button" class="genisich-sidebar-item genisich-tab" data-tab="audit_trail">
-					<span class="dashicons dashicons-format-aside" aria-hidden="true"></span>
-					<span class="genisich-sidebar-label"><?php esc_html_e( 'Audit Trail', 'genioussonu-site-checkup' ); ?></span>
+					<span class="dashicons dashicons-backup" aria-hidden="true"></span>
+					<span class="genisich-sidebar-label"><?php esc_html_e( 'Audit Log', 'genioussonu-site-checkup' ); ?></span>
 				</button>
-
 				<button type="button" class="genisich-sidebar-item genisich-tab" data-tab="rest_api">
 					<span class="dashicons dashicons-rest-api" aria-hidden="true"></span>
-					<span class="genisich-sidebar-label"><?php esc_html_e( 'REST API', 'genioussonu-site-checkup' ); ?></span>
+					<span class="genisich-sidebar-label"><?php esc_html_e( 'REST API Audit', 'genioussonu-site-checkup' ); ?></span>
 				</button>
-
 				<button type="button" class="genisich-sidebar-item genisich-tab" data-tab="dev_toolkit">
 					<span class="dashicons dashicons-code-standards" aria-hidden="true"></span>
 					<span class="genisich-sidebar-label"><?php esc_html_e( 'Developer Toolkit', 'genioussonu-site-checkup' ); ?></span>
 				</button>
-
 				<a href="<?php echo esc_url( admin_url( 'admin.php?page=genioussonu-site-checkup-report' ) ); ?>" class="genisich-sidebar-item genisich-sidebar-link">
 					<span class="dashicons dashicons-media-document" aria-hidden="true"></span>
 					<span class="genisich-sidebar-label"><?php esc_html_e( 'Client Report', 'genioussonu-site-checkup' ); ?></span>
-					<span class="dashicons dashicons-external" style="font-size: 13px; margin-left: auto;"></span>
 				</a>
-
 				<button type="button" class="genisich-sidebar-item genisich-tab" data-tab="settings">
 					<span class="dashicons dashicons-admin-generic" aria-hidden="true"></span>
 					<span class="genisich-sidebar-label"><?php esc_html_e( 'Settings', 'genioussonu-site-checkup' ); ?></span>
 				</button>
 			</div>
 
-			<!-- Sidebar Footer Info -->
 			<div class="genisich-sidebar-info">
-				<div class="genisich-sidebar-env-badge">
-					<span class="genisich-status-dot" style="background: var(--genisich-success);"></span>
-					<span><?php echo esc_html( strtoupper( $genisich_server_type ) ); ?> &bull; PHP <?php echo esc_html( PHP_MAJOR_VERSION . '.' . PHP_MINOR_VERSION ); ?></span>
-				</div>
+				<span class="genisich-status-dot genisich-status-dot-ok" aria-hidden="true"></span>
+				<span><?php echo esc_html( $genisich_server_label ); ?></span>
 			</div>
+		</nav>
 
-		</aside>
-
-		<!-- Right Content Panels Area -->
 		<div class="genisich-main-content">
 
-			<!-- PANEL 1: OVERVIEW (Executive Command Center) -->
-			<section class="genisich-panel" id="genisich-panel-overview">
+			<!-- PANEL: Overview -->
+			<section class="genisich-panel" id="genisich-panel-overview" aria-labelledby="genisich-overview-heading">
 
-				<!-- Executive Security Posture Hero Banner -->
-				<div class="genisich-posture-hero">
+				<div class="genisich-posture-hero genisich-card">
 					<div class="genisich-posture-gauge-col">
 						<div class="genisich-gauge-wrapper">
-							<svg class="genisich-gauge-svg" viewBox="0 0 120 120">
+							<svg class="genisich-gauge-svg" viewBox="0 0 120 120" aria-hidden="true" focusable="false">
 								<circle class="genisich-gauge-bg" cx="60" cy="60" r="50" />
 								<circle class="genisich-gauge-progress" id="genisich-gauge-circle" cx="60" cy="60" r="50" stroke-dasharray="314.159" stroke-dashoffset="314.159" />
 							</svg>
 							<div class="genisich-gauge-center">
 								<span class="genisich-gauge-score" id="genisich-posture-pct">0%</span>
-								<span class="genisich-gauge-grade" id="genisich-posture-grade">Grade --</span>
+								<span class="genisich-gauge-grade" id="genisich-posture-grade">&nbsp;</span>
 							</div>
 						</div>
 					</div>
 					<div class="genisich-posture-info-col">
-						<div class="genisich-posture-badge-row">
-							<span class="genisich-pulse-badge">
-								<span class="genisich-pulse-dot"></span>
-								<?php esc_html_e( 'Real-Time Protection Active', 'genioussonu-site-checkup' ); ?>
-							</span>
-							<span class="genisich-posture-env-pill">
-								<?php echo esc_html( strtoupper( $genisich_server_type ) ); ?> &bull; PHP <?php echo esc_html( PHP_MAJOR_VERSION . '.' . PHP_MINOR_VERSION ); ?>
-							</span>
-						</div>
-						<h2 class="genisich-posture-title"><?php esc_html_e( 'Site Security Hardening & Posture', 'genioussonu-site-checkup' ); ?></h2>
-						<p class="genisich-posture-desc" id="genisich-posture-stats-text">
-							<?php esc_html_e( 'Calculating verified standard operating procedures across all 6 hardening domains...', 'genioussonu-site-checkup' ); ?>
-						</p>
+						<span class="genisich-posture-env-pill"><?php echo esc_html( $genisich_server_label ); ?></span>
+						<h2 class="genisich-posture-title" id="genisich-overview-heading"><?php esc_html_e( 'Security checklist coverage', 'genioussonu-site-checkup' ); ?></h2>
+						<p class="genisich-posture-desc" id="genisich-posture-stats-text"><?php esc_html_e( 'Loading your checklist…', 'genioussonu-site-checkup' ); ?></p>
 						<div class="genisich-posture-actions">
-							<button type="button" class="genisich-btn genisich-btn-primary genisich-btn-hero" id="genisich-btn-hero-run-safe">
-								<span class="dashicons dashicons-controls-play"></span> <?php esc_html_e( 'Run Safe Verification Tasks', 'genioussonu-site-checkup' ); ?>
+							<button type="button" class="genisich-btn genisich-btn-primary" id="genisich-btn-hero-run-safe">
+								<span class="dashicons dashicons-controls-play" aria-hidden="true"></span> <?php esc_html_e( 'Run read-only checks', 'genioussonu-site-checkup' ); ?>
 							</button>
 							<button type="button" class="genisich-btn genisich-btn-secondary" id="genisich-btn-hero-view-all">
-								<span class="dashicons dashicons-list-view"></span> <?php esc_html_e( 'Inspect All Checks', 'genioussonu-site-checkup' ); ?>
+								<span class="dashicons dashicons-list-view" aria-hidden="true"></span> <?php esc_html_e( 'View all checks', 'genioussonu-site-checkup' ); ?>
 							</button>
 						</div>
+						<p class="genisich-posture-note"><?php esc_html_e( 'Read-only checks never change your site. Fixes that edit settings or server files are applied one at a time, with a preview and an undo.', 'genioussonu-site-checkup' ); ?></p>
 					</div>
 				</div>
 
-				<!-- Priority Action Needed Queue (Rendered conditionally via JS) -->
 				<div class="genisich-attention-block" id="genisich-overview-attention" style="display: none;">
 					<div class="genisich-attention-header">
 						<div class="genisich-attention-title-area">
-							<span class="dashicons dashicons-warning genisich-attention-icon"></span>
+							<span class="dashicons dashicons-warning genisich-attention-icon" aria-hidden="true"></span>
 							<div>
-								<h3><?php esc_html_e( 'Priority Action Required', 'genioussonu-site-checkup' ); ?></h3>
-								<p><?php esc_html_e( 'These items have failed verification or require immediate administrator attention.', 'genioussonu-site-checkup' ); ?></p>
+								<h3><?php esc_html_e( 'Needs your attention', 'genioussonu-site-checkup' ); ?></h3>
+								<p><?php esc_html_e( 'Checks that failed or found something to fix.', 'genioussonu-site-checkup' ); ?></p>
 							</div>
 						</div>
-						<span class="genisich-attention-badge" id="genisich-attention-count">0 items</span>
+						<span class="genisich-attention-badge" id="genisich-attention-count">0</span>
 					</div>
-					<div class="genisich-attention-list" id="genisich-attention-items">
-						<!-- Populated via admin.js -->
-					</div>
+					<div class="genisich-attention-list" id="genisich-attention-items"></div>
 				</div>
 
-				<!-- 4 High-Impact KPI Metric Cards -->
-				<!-- 4 High-Impact KPI Metric Cards -->
-				<div class="genisich-kpi-grid" aria-label="<?php esc_attr_e( 'System Status Overview', 'genioussonu-site-checkup' ); ?>">
-					
-					<!-- KPI 1: SOP Coverage -->
-					<div class="genisich-kpi-card" role="button" tabindex="0" data-kpi-target="all" aria-label="<?php esc_attr_e( 'View all SOP Checklist checks', 'genioussonu-site-checkup' ); ?>">
+				<div class="genisich-kpi-grid">
+					<div class="genisich-kpi-card" role="button" tabindex="0" data-kpi-target="all">
 						<div class="genisich-kpi-card-header">
-							<span class="genisich-kpi-card-title"><?php esc_html_e( 'SOP Checklist Coverage', 'genioussonu-site-checkup' ); ?></span>
-							<div class="genisich-kpi-icon-wrap genisich-icon-brand">
-								<span class="dashicons dashicons-chart-pie" aria-hidden="true"></span>
-							</div>
+							<span class="genisich-kpi-card-title"><?php esc_html_e( 'Checklist coverage', 'genioussonu-site-checkup' ); ?></span>
+							<span class="genisich-kpi-icon-wrap genisich-icon-brand"><span class="dashicons dashicons-chart-pie" aria-hidden="true"></span></span>
 						</div>
 						<div class="genisich-kpi-card-body">
 							<div class="genisich-kpi-card-metric" id="genisich-kpi-coverage">0%</div>
-							<p class="genisich-kpi-card-meta" id="genisich-kpi-fraction"><?php esc_html_e( '0 of 0 tasks active', 'genioussonu-site-checkup' ); ?></p>
-							<div class="genisich-kpi-progress-track" aria-hidden="true">
-								<div class="genisich-kpi-progress-fill" id="genisich-coverage-bar" style="width: 0%;"></div>
-							</div>
+							<p class="genisich-kpi-card-meta" id="genisich-kpi-fraction">
+								<?php
+								/* translators: %d: total number of checks */
+								echo esc_html( sprintf( __( '0 of %d checks done', 'genioussonu-site-checkup' ), $genisich_section_counts['all'] ) );
+								?>
+							</p>
+							<div class="genisich-kpi-progress-track" aria-hidden="true"><div class="genisich-kpi-progress-fill" id="genisich-coverage-bar"></div></div>
 						</div>
-						<div class="genisich-kpi-card-footer">
-							<span class="genisich-kpi-footnote"><?php esc_html_e( 'Factual SOP verification', 'genioussonu-site-checkup' ); ?></span>
-							<span class="dashicons dashicons-arrow-right-alt2 genisich-kpi-arrow" aria-hidden="true"></span>
-						</div>
+						<div class="genisich-kpi-card-footer"><span class="genisich-kpi-footnote"><?php esc_html_e( 'View all checks', 'genioussonu-site-checkup' ); ?></span><span class="dashicons dashicons-arrow-right-alt2 genisich-kpi-arrow" aria-hidden="true"></span></div>
 					</div>
 
-					<!-- KPI 2: Server Environment & Directives -->
-					<div class="genisich-kpi-card" role="button" tabindex="0" data-kpi-target="hardening" aria-label="<?php esc_attr_e( 'View Server Hardening checks', 'genioussonu-site-checkup' ); ?>">
+					<div class="genisich-kpi-card" role="button" tabindex="0" data-kpi-target="hardening">
 						<div class="genisich-kpi-card-header">
-							<span class="genisich-kpi-card-title"><?php esc_html_e( 'Web Server Architecture', 'genioussonu-site-checkup' ); ?></span>
-							<div class="genisich-kpi-icon-wrap genisich-icon-server">
-								<span class="dashicons dashicons-networking" aria-hidden="true"></span>
-							</div>
+							<span class="genisich-kpi-card-title"><?php esc_html_e( 'Web server', 'genioussonu-site-checkup' ); ?></span>
+							<span class="genisich-kpi-icon-wrap genisich-icon-server"><span class="dashicons dashicons-networking" aria-hidden="true"></span></span>
 						</div>
 						<div class="genisich-kpi-card-body">
 							<div class="genisich-kpi-card-metric" id="genisich-kpi-server"><?php echo esc_html( strtoupper( $genisich_server_type ) ); ?></div>
 							<p class="genisich-kpi-card-meta">
 								<?php if ( $genisich_has_htaccess ) : ?>
-									<span class="genisich-status-indicator genisich-status-done">
-										<span class="genisich-status-dot" aria-hidden="true"></span> <?php esc_html_e( '.htaccess rules supported', 'genioussonu-site-checkup' ); ?>
-									</span>
+									<span class="genisich-status-indicator genisich-status-done"><span class="genisich-status-dot" aria-hidden="true"></span> <?php esc_html_e( '.htaccess fixes can be applied', 'genioussonu-site-checkup' ); ?></span>
 								<?php else : ?>
-									<span class="genisich-status-indicator genisich-status-attention" id="genisich-kpi-nginx-tier-indicator">
-										<span class="genisich-status-dot" aria-hidden="true"></span> <?php esc_html_e( 'Nginx Directives Mode', 'genioussonu-site-checkup' ); ?>
-									</span>
+									<span class="genisich-status-indicator genisich-status-attention"><span class="genisich-status-dot" aria-hidden="true"></span> <?php esc_html_e( 'Server rules are copy-and-paste', 'genioussonu-site-checkup' ); ?></span>
 								<?php endif; ?>
 							</p>
 						</div>
@@ -338,250 +271,110 @@ $genisich_login_slug    = GENISICH_Login_Renamer::get_login_slug();
 							<span class="genisich-kpi-footnote">
 								<?php
 								/* translators: %s: PHP version */
-								printf( esc_html__( 'PHP %s engine', 'genioussonu-site-checkup' ), esc_html( PHP_VERSION ) );
+								echo esc_html( sprintf( __( 'PHP %s', 'genioussonu-site-checkup' ), PHP_VERSION ) );
 								?>
 							</span>
 							<span class="dashicons dashicons-arrow-right-alt2 genisich-kpi-arrow" aria-hidden="true"></span>
 						</div>
 					</div>
 
-					<!-- KPI 3: Backup Safety Gate -->
-					<div class="genisich-kpi-card" role="button" tabindex="0" data-kpi-target="modal-backup" aria-label="<?php esc_attr_e( 'Inspect Backup Safety Gate status', 'genioussonu-site-checkup' ); ?>">
+					<div class="genisich-kpi-card" role="button" tabindex="0" data-kpi-target="modal-backup">
 						<div class="genisich-kpi-card-header">
-							<span class="genisich-kpi-card-title"><?php esc_html_e( 'Backup Safety Gate', 'genioussonu-site-checkup' ); ?></span>
-							<div class="genisich-kpi-icon-wrap genisich-icon-backup">
-								<span class="dashicons dashicons-backup" aria-hidden="true"></span>
-							</div>
+							<span class="genisich-kpi-card-title"><?php esc_html_e( 'Backup', 'genioussonu-site-checkup' ); ?></span>
+							<span class="genisich-kpi-icon-wrap genisich-icon-backup"><span class="dashicons dashicons-backup" aria-hidden="true"></span></span>
 						</div>
 						<div class="genisich-kpi-card-body">
-							<div class="genisich-kpi-card-metric" id="genisich-kpi-backup-name">
-								<?php echo ! empty( $genisich_backup_status['plugin_name'] ) ? esc_html( $genisich_backup_status['plugin_name'] ) : esc_html__( 'Unverified', 'genioussonu-site-checkup' ); ?>
+							<div class="genisich-kpi-card-metric genisich-kpi-card-metric-text" id="genisich-kpi-backup-name">
+								<?php echo ! empty( $genisich_backup_status['is_recent'] ) ? esc_html__( 'Recent', 'genioussonu-site-checkup' ) : esc_html__( 'Not confirmed', 'genioussonu-site-checkup' ); ?>
 							</div>
 							<p class="genisich-kpi-card-meta">
 								<?php if ( ! empty( $genisich_backup_status['is_recent'] ) ) : ?>
-									<span class="genisich-status-indicator genisich-status-done">
-										<span class="genisich-status-dot" aria-hidden="true"></span>
+									<span class="genisich-status-indicator genisich-status-done"><span class="genisich-status-dot" aria-hidden="true"></span>
 										<?php
-										/* translators: %s: backup age in hours */
-										printf( esc_html__( 'Verified (%s hrs ago)', 'genioussonu-site-checkup' ), esc_html( $genisich_backup_status['age_hours'] ) );
+										/* translators: 1: backup source, 2: human-readable age such as "20 mins" */
+										echo esc_html( sprintf( __( '%1$s, %2$s ago', 'genioussonu-site-checkup' ), empty( $genisich_backup_status['has_backup_plugin'] ) ? __( 'Confirmed manually', 'genioussonu-site-checkup' ) : $genisich_backup_status['plugin_name'], human_time_diff( (int) $genisich_backup_status['last_backup_time'] ) ) );
 										?>
 									</span>
 								<?php else : ?>
-									<span class="genisich-status-indicator genisich-status-attention">
-										<span class="genisich-status-dot" aria-hidden="true"></span> <?php esc_html_e( 'Backup > 48h required', 'genioussonu-site-checkup' ); ?>
-									</span>
+									<span class="genisich-status-indicator genisich-status-attention"><span class="genisich-status-dot" aria-hidden="true"></span> <?php esc_html_e( 'None in the last 48 hours', 'genioussonu-site-checkup' ); ?></span>
 								<?php endif; ?>
 							</p>
 						</div>
-						<div class="genisich-kpi-card-footer">
-							<span class="genisich-kpi-footnote"><?php esc_html_e( 'Protects all file-writing tasks', 'genioussonu-site-checkup' ); ?></span>
-							<span class="dashicons dashicons-arrow-right-alt2 genisich-kpi-arrow" aria-hidden="true"></span>
-						</div>
+						<div class="genisich-kpi-card-footer"><span class="genisich-kpi-footnote"><?php esc_html_e( 'Required before fixes that edit files', 'genioussonu-site-checkup' ); ?></span><span class="dashicons dashicons-arrow-right-alt2 genisich-kpi-arrow" aria-hidden="true"></span></div>
 					</div>
 
-					<!-- KPI 4: Active Defenses & Reminders -->
-					<div class="genisich-kpi-card" role="button" tabindex="0" data-kpi-target="features" aria-label="<?php esc_attr_e( 'View Active Defensive Features', 'genioussonu-site-checkup' ); ?>">
+					<div class="genisich-kpi-card" role="button" tabindex="0" data-kpi-target="regular_checks">
 						<div class="genisich-kpi-card-header">
-							<span class="genisich-kpi-card-title"><?php esc_html_e( 'Cadence & Defense', 'genioussonu-site-checkup' ); ?></span>
-							<div class="genisich-kpi-icon-wrap genisich-icon-clock">
-								<span class="dashicons dashicons-shield" aria-hidden="true"></span>
-							</div>
+							<span class="genisich-kpi-card-title"><?php esc_html_e( 'Reminders due', 'genioussonu-site-checkup' ); ?></span>
+							<span class="genisich-kpi-icon-wrap genisich-icon-clock"><span class="dashicons dashicons-calendar-alt" aria-hidden="true"></span></span>
 						</div>
 						<div class="genisich-kpi-card-body">
 							<div class="genisich-kpi-card-metric" id="genisich-kpi-reminders">0</div>
 							<p class="genisich-kpi-card-meta">
 								<?php if ( ! empty( $genisich_login_slug ) ) : ?>
-									<span class="genisich-status-indicator genisich-status-done">
-										<span class="genisich-status-dot" aria-hidden="true"></span>
+									<span class="genisich-status-indicator genisich-status-done"><span class="genisich-status-dot" aria-hidden="true"></span>
 										<?php
 										/* translators: %s: custom login slug */
-										printf( esc_html__( 'Custom Login (/%s/)', 'genioussonu-site-checkup' ), esc_html( $genisich_login_slug ) );
+										echo esc_html( sprintf( __( 'Login URL: /%s/', 'genioussonu-site-checkup' ), $genisich_login_slug ) );
 										?>
 									</span>
 								<?php else : ?>
-									<span class="genisich-status-indicator genisich-status-attention">
-										<span class="genisich-status-dot" aria-hidden="true"></span> <?php esc_html_e( 'Default Login Active', 'genioussonu-site-checkup' ); ?>
-									</span>
+									<span class="genisich-status-indicator genisich-status-attention"><span class="genisich-status-dot" aria-hidden="true"></span> <?php esc_html_e( 'Default login URL', 'genioussonu-site-checkup' ); ?></span>
 								<?php endif; ?>
 							</p>
 						</div>
-						<div class="genisich-kpi-card-footer">
-							<span class="genisich-kpi-footnote"><?php esc_html_e( '15-day reviews & lockouts active', 'genioussonu-site-checkup' ); ?></span>
-							<span class="dashicons dashicons-arrow-right-alt2 genisich-kpi-arrow" aria-hidden="true"></span>
-						</div>
+						<div class="genisich-kpi-card-footer"><span class="genisich-kpi-footnote"><?php esc_html_e( 'Password rotations, restore tests', 'genioussonu-site-checkup' ); ?></span><span class="dashicons dashicons-arrow-right-alt2 genisich-kpi-arrow" aria-hidden="true"></span></div>
 					</div>
-
 				</div>
 
-				<!-- Section Cards Grid: Clear, organized category navigation -->
 				<div class="genisich-section-header-block">
-					<div>
-						<h2 class="genisich-section-heading"><?php esc_html_e( 'Checkup Categories', 'genioussonu-site-checkup' ); ?></h2>
-						<p class="genisich-section-subheading"><?php esc_html_e( 'Standard Operating Procedures structured by domain for complete site hardening.', 'genioussonu-site-checkup' ); ?></p>
-					</div>
+					<h2 class="genisich-section-heading"><?php esc_html_e( 'Checklist sections', 'genioussonu-site-checkup' ); ?></h2>
 				</div>
 
 				<div class="genisich-category-grid">
-					
-					<!-- Card 1: Security Update -->
-					<div class="genisich-category-card" data-section-target="security_update">
-						<div class="genisich-cat-card-header">
-							<div class="genisich-cat-icon genisich-cat-icon-shield">
-								<span class="dashicons dashicons-shield"></span>
+					<?php
+					foreach ( $genisich_nav_badges as $genisich_key => $genisich_unused ) :
+						$genisich_count = isset( $genisich_section_counts[ $genisich_key ] ) ? $genisich_section_counts[ $genisich_key ] : 0;
+						?>
+						<div class="genisich-category-card" data-section-target="<?php echo esc_attr( $genisich_key ); ?>">
+							<div class="genisich-cat-card-header">
+								<span class="genisich-cat-icon genisich-cat-icon-<?php echo esc_attr( str_replace( '_', '-', $genisich_key ) ); ?>"><span class="dashicons <?php echo esc_attr( $genisich_sections[ $genisich_key ]['icon'] ); ?>" aria-hidden="true"></span></span>
+								<div class="genisich-cat-titles">
+									<h3><?php echo esc_html( $genisich_sections[ $genisich_key ]['label'] ); ?></h3>
+									<span class="genisich-cat-badge" id="genisich-cat-stat-<?php echo esc_attr( $genisich_key ); ?>">
+										<?php
+										/* translators: %d: number of checks */
+										echo esc_html( sprintf( _n( '%d check', '%d checks', $genisich_count, 'genioussonu-site-checkup' ), $genisich_count ) );
+										?>
+									</span>
+								</div>
 							</div>
-							<div class="genisich-cat-titles">
-								<h3><?php esc_html_e( 'Security Update', 'genioussonu-site-checkup' ); ?></h3>
-								<span class="genisich-cat-badge" id="genisich-cat-stat-security_update">5 checks</span>
-							</div>
-						</div>
-						<p class="genisich-cat-desc"><?php esc_html_e( 'Core security patches, automatic update policies, and foundational protection.', 'genioussonu-site-checkup' ); ?></p>
-						<div class="genisich-cat-progress">
-							<div class="genisich-cat-progress-fill" id="genisich-cat-bar-security_update" style="width: 0%;"></div>
-						</div>
-						<div class="genisich-cat-footer">
-							<span class="genisich-cat-status-text" id="genisich-cat-txt-security_update">0 / 5 Completed</span>
-							<button type="button" class="genisich-btn genisich-btn-sm genisich-btn-secondary genisich-cat-open-btn" data-open-tab="security_update">
-								<?php esc_html_e( 'View Checks &rarr;', 'genioussonu-site-checkup' ); ?>
-							</button>
-						</div>
-					</div>
-
-					<!-- Card 2: General Check / Site Audit -->
-					<div class="genisich-category-card" data-section-target="general_check">
-						<div class="genisich-cat-card-header">
-							<div class="genisich-cat-icon genisich-cat-icon-audit">
-								<span class="dashicons dashicons-visibility"></span>
-							</div>
-							<div class="genisich-cat-titles">
-								<h3><?php esc_html_e( 'Site Audit', 'genioussonu-site-checkup' ); ?></h3>
-								<span class="genisich-cat-badge" id="genisich-cat-stat-general_check">13 checks</span>
+							<p class="genisich-cat-desc"><?php echo esc_html( $genisich_sections[ $genisich_key ]['desc'] ); ?></p>
+							<div class="genisich-cat-progress" aria-hidden="true"><div class="genisich-cat-progress-fill" id="genisich-cat-bar-<?php echo esc_attr( $genisich_key ); ?>"></div></div>
+							<div class="genisich-cat-footer">
+								<span class="genisich-cat-status-text" id="genisich-cat-txt-<?php echo esc_attr( $genisich_key ); ?>">0 / <?php echo esc_html( $genisich_count ); ?></span>
+								<button type="button" class="genisich-btn genisich-btn-sm genisich-btn-secondary genisich-cat-open-btn" data-open-tab="<?php echo esc_attr( $genisich_key ); ?>">
+									<?php esc_html_e( 'Open', 'genioussonu-site-checkup' ); ?> <span class="screen-reader-text"><?php echo esc_html( $genisich_sections[ $genisich_key ]['label'] ); ?></span>
+								</button>
 							</div>
 						</div>
-						<p class="genisich-cat-desc"><?php esc_html_e( 'Environment audit, rogue admin detection, database integrity, and file scans.', 'genioussonu-site-checkup' ); ?></p>
-						<div class="genisich-cat-progress">
-							<div class="genisich-cat-progress-fill" id="genisich-cat-bar-general_check" style="width: 0%;"></div>
-						</div>
-						<div class="genisich-cat-footer">
-							<span class="genisich-cat-status-text" id="genisich-cat-txt-general_check">0 / 13 Completed</span>
-							<button type="button" class="genisich-btn genisich-btn-sm genisich-btn-secondary genisich-cat-open-btn" data-open-tab="general_check">
-								<?php esc_html_e( 'View Checks &rarr;', 'genioussonu-site-checkup' ); ?>
-							</button>
-						</div>
-					</div>
-
-					<!-- Card 3: Hardening -->
-					<div class="genisich-category-card" data-section-target="hardening">
-						<div class="genisich-cat-card-header">
-							<div class="genisich-cat-icon genisich-cat-icon-lock">
-								<span class="dashicons dashicons-lock"></span>
-							</div>
-							<div class="genisich-cat-titles">
-								<h3><?php esc_html_e( 'Hardening', 'genioussonu-site-checkup' ); ?></h3>
-								<span class="genisich-cat-badge" id="genisich-cat-stat-hardening">14 checks</span>
-							</div>
-						</div>
-						<p class="genisich-cat-desc"><?php esc_html_e( 'Server security headers, .htaccess protection, wp-config restrictions, and login security.', 'genioussonu-site-checkup' ); ?></p>
-						<div class="genisich-cat-progress">
-							<div class="genisich-cat-progress-fill" id="genisich-cat-bar-hardening" style="width: 0%;"></div>
-						</div>
-						<div class="genisich-cat-footer">
-							<span class="genisich-cat-status-text" id="genisich-cat-txt-hardening">0 / 14 Completed</span>
-							<button type="button" class="genisich-btn genisich-btn-sm genisich-btn-secondary genisich-cat-open-btn" data-open-tab="hardening">
-								<?php esc_html_e( 'View Checks &rarr;', 'genioussonu-site-checkup' ); ?>
-							</button>
-						</div>
-					</div>
-
-					<!-- Card 4: Advanced Protection -->
-					<div class="genisich-category-card" data-section-target="advanced_protection">
-						<div class="genisich-cat-card-header">
-							<div class="genisich-cat-icon genisich-cat-icon-adv">
-								<span class="dashicons dashicons-shield-alt"></span>
-							</div>
-							<div class="genisich-cat-titles">
-								<h3><?php esc_html_e( 'Advanced Protection', 'genioussonu-site-checkup' ); ?></h3>
-								<span class="genisich-cat-badge" id="genisich-cat-stat-advanced_protection">13 checks</span>
-							</div>
-						</div>
-						<p class="genisich-cat-desc"><?php esc_html_e( 'Login throttling, user enumeration defense, session security, and runtime hardening.', 'genioussonu-site-checkup' ); ?></p>
-						<div class="genisich-cat-progress">
-							<div class="genisich-cat-progress-fill" id="genisich-cat-bar-advanced_protection" style="width: 0%;"></div>
-						</div>
-						<div class="genisich-cat-footer">
-							<span class="genisich-cat-status-text" id="genisich-cat-txt-advanced_protection">0 / 13 Completed</span>
-							<button type="button" class="genisich-btn genisich-btn-sm genisich-btn-secondary genisich-cat-open-btn" data-open-tab="advanced_protection">
-								<?php esc_html_e( 'View Checks &rarr;', 'genioussonu-site-checkup' ); ?>
-							</button>
-						</div>
-					</div>
-
-					<!-- Card 5: Maintenance / Regular Checks -->
-					<div class="genisich-category-card" data-section-target="regular_checks">
-						<div class="genisich-cat-card-header">
-							<div class="genisich-cat-icon genisich-cat-icon-cal">
-								<span class="dashicons dashicons-calendar-alt"></span>
-							</div>
-							<div class="genisich-cat-titles">
-								<h3><?php esc_html_e( 'Maintenance', 'genioussonu-site-checkup' ); ?></h3>
-								<span class="genisich-cat-badge" id="genisich-cat-stat-regular_checks">7 checks</span>
-							</div>
-						</div>
-						<p class="genisich-cat-desc"><?php esc_html_e( 'Recurring 15-day credential rotations, vault tracking, and staging site protection.', 'genioussonu-site-checkup' ); ?></p>
-						<div class="genisich-cat-progress">
-							<div class="genisich-cat-progress-fill" id="genisich-cat-bar-regular_checks" style="width: 0%;"></div>
-						</div>
-						<div class="genisich-cat-footer">
-							<span class="genisich-cat-status-text" id="genisich-cat-txt-regular_checks">0 / 7 Completed</span>
-							<button type="button" class="genisich-btn genisich-btn-sm genisich-btn-secondary genisich-cat-open-btn" data-open-tab="regular_checks">
-								<?php esc_html_e( 'View Checks &rarr;', 'genioussonu-site-checkup' ); ?>
-							</button>
-						</div>
-					</div>
-
-					<!-- Card 6: SEO SOP -->
-					<div class="genisich-category-card" data-section-target="seo_sop">
-						<div class="genisich-cat-card-header">
-							<div class="genisich-cat-icon genisich-cat-icon-seo">
-								<span class="dashicons dashicons-search"></span>
-							</div>
-							<div class="genisich-cat-titles">
-								<h3><?php esc_html_e( 'SEO SOP', 'genioussonu-site-checkup' ); ?></h3>
-								<span class="genisich-cat-badge" id="genisich-cat-stat-seo_sop">3 checks</span>
-							</div>
-						</div>
-						<p class="genisich-cat-desc"><?php esc_html_e( 'Search console indexing integrity, robots.txt audit, and URL removal tracking.', 'genioussonu-site-checkup' ); ?></p>
-						<div class="genisich-cat-progress">
-							<div class="genisich-cat-progress-fill" id="genisich-cat-bar-seo_sop" style="width: 0%;"></div>
-						</div>
-						<div class="genisich-cat-footer">
-							<span class="genisich-cat-status-text" id="genisich-cat-txt-seo_sop">0 / 3 Completed</span>
-							<button type="button" class="genisich-btn genisich-btn-sm genisich-btn-secondary genisich-cat-open-btn" data-open-tab="seo_sop">
-								<?php esc_html_e( 'View Checks &rarr;', 'genioussonu-site-checkup' ); ?>
-							</button>
-						</div>
-					</div>
-
+					<?php endforeach; ?>
 				</div>
 
-				<!-- Quick Security Tools Strip -->
-				<div class="genisich-section-header-block" style="margin-top: 32px;">
-					<div>
-						<h2 class="genisich-section-heading"><?php esc_html_e( 'Integrated Security Tools', 'genioussonu-site-checkup' ); ?></h2>
-						<p class="genisich-section-subheading"><?php esc_html_e( 'Key defensive mechanisms built directly into GeniousSonu Site Checkup.', 'genioussonu-site-checkup' ); ?></p>
-					</div>
+				<div class="genisich-section-header-block">
+					<h2 class="genisich-section-heading"><?php esc_html_e( 'Quick tools', 'genioussonu-site-checkup' ); ?></h2>
 				</div>
 
 				<div class="genisich-tools-preview-grid">
-					
 					<div class="genisich-tool-preview-card">
-						<div class="genisich-tool-preview-icon"><span class="dashicons dashicons-admin-network"></span></div>
+						<span class="genisich-tool-preview-icon"><span class="dashicons dashicons-admin-network" aria-hidden="true"></span></span>
 						<div class="genisich-tool-preview-body">
-							<h4><?php esc_html_e( 'Custom Login URL', 'genioussonu-site-checkup' ); ?></h4>
+							<h4><?php esc_html_e( 'Custom login URL', 'genioussonu-site-checkup' ); ?></h4>
 							<p>
 								<?php if ( ! empty( $genisich_login_slug ) ) : ?>
-									<span class="genisich-status-indicator genisich-status-done"><span class="genisich-status-dot"></span> <?php /* translators: %s: custom login slug */ printf( esc_html__( 'Active (/%s/)', 'genioussonu-site-checkup' ), esc_html( $genisich_login_slug ) ); ?></span>
+									<span class="genisich-status-indicator genisich-status-done"><span class="genisich-status-dot" aria-hidden="true"></span> <?php echo esc_html( '/' . $genisich_login_slug . '/' ); ?></span>
 								<?php else : ?>
-									<span class="genisich-status-indicator genisich-status-attention"><span class="genisich-status-dot"></span> <?php esc_html_e( 'Default /wp-login.php', 'genioussonu-site-checkup' ); ?></span>
+									<span class="genisich-status-indicator genisich-status-attention"><span class="genisich-status-dot" aria-hidden="true"></span> /wp-login.php</span>
 								<?php endif; ?>
 							</p>
 						</div>
@@ -589,27 +382,25 @@ $genisich_login_slug    = GENISICH_Login_Renamer::get_login_slug();
 					</div>
 
 					<div class="genisich-tool-preview-card">
-						<div class="genisich-tool-preview-icon"><span class="dashicons dashicons-groups"></span></div>
+						<span class="genisich-tool-preview-icon"><span class="dashicons dashicons-groups" aria-hidden="true"></span></span>
 						<div class="genisich-tool-preview-body">
-							<h4><?php esc_html_e( 'User Sessions', 'genioussonu-site-checkup' ); ?></h4>
-							<p><?php esc_html_e( 'Audit and destroy compromised user sessions across devices.', 'genioussonu-site-checkup' ); ?></p>
+							<h4><?php esc_html_e( 'Logged-in sessions', 'genioussonu-site-checkup' ); ?></h4>
+							<p><?php esc_html_e( 'See where users are signed in and sign out devices.', 'genioussonu-site-checkup' ); ?></p>
 						</div>
 						<button type="button" class="genisich-btn genisich-btn-sm genisich-btn-secondary" id="genisich-btn-quick-sessions"><?php esc_html_e( 'Manage', 'genioussonu-site-checkup' ); ?></button>
 					</div>
 
 					<div class="genisich-tool-preview-card">
-						<div class="genisich-tool-preview-icon"><span class="dashicons dashicons-media-document"></span></div>
+						<span class="genisich-tool-preview-icon"><span class="dashicons dashicons-media-document" aria-hidden="true"></span></span>
 						<div class="genisich-tool-preview-body">
-							<h4><?php esc_html_e( 'Client Security Report', 'genioussonu-site-checkup' ); ?></h4>
-							<p><?php esc_html_e( 'Generate white-labeled executive PDF reports for clients.', 'genioussonu-site-checkup' ); ?></p>
+							<h4><?php esc_html_e( 'Client report', 'genioussonu-site-checkup' ); ?></h4>
+							<p><?php esc_html_e( 'A printable summary for clients and stakeholders.', 'genioussonu-site-checkup' ); ?></p>
 						</div>
-						<a href="<?php echo esc_url( admin_url( 'admin.php?page=genioussonu-site-checkup-report' ) ); ?>" class="genisich-btn genisich-btn-sm genisich-btn-secondary"><?php esc_html_e( 'View Report', 'genioussonu-site-checkup' ); ?></a>
+						<a href="<?php echo esc_url( admin_url( 'admin.php?page=genioussonu-site-checkup-report' ) ); ?>" class="genisich-btn genisich-btn-sm genisich-btn-secondary"><?php esc_html_e( 'Open', 'genioussonu-site-checkup' ); ?></a>
 					</div>
-
 				</div>
 
 			</section>
-
 			<!-- PANEL 2: TASK CHECKS (Shared by security_update, general_check, hardening, advanced_protection, regular_checks, seo_sop, and all) -->
 			<section class="genisich-panel" id="genisich-panel-tasks" style="display: none;">
 				
@@ -629,7 +420,7 @@ $genisich_login_slug    = GENISICH_Login_Renamer::get_login_slug();
 					</div>
 					<div class="genisich-section-banner-actions">
 						<button type="button" class="genisich-btn genisich-btn-primary" id="genisich-btn-run-section">
-							<span class="dashicons dashicons-controls-play"></span> <?php esc_html_e( 'Run Safe Checks in Section', 'genioussonu-site-checkup' ); ?>
+							<span class="dashicons dashicons-controls-play"></span> <?php esc_html_e( 'Run read-only checks', 'genioussonu-site-checkup' ); ?>
 						</button>
 					</div>
 				</div>
@@ -807,14 +598,14 @@ $genisich_login_slug    = GENISICH_Login_Renamer::get_login_slug();
 							</div>
 						</div>
 						<div class="genisich-feature-card-body">
-							<p style="margin: 0 0 14px; font-size: 13px; color: var(--genisich-text-secondary);">
+							<p class="genisich-feature-text">
 								<?php esc_html_e( 'Review active sessions across multiple devices and instantly terminate unauthorized sessions if suspicious activity is detected.', 'genioussonu-site-checkup' ); ?>
 							</p>
-							<div style="display: flex; gap: 10px; flex-wrap: wrap;">
+							<div class="genisich-inline-actions">
 								<button type="button" class="genisich-btn genisich-btn-secondary" id="genisich-btn-feat-view-sessions">
 									<span class="dashicons dashicons-visibility"></span> <?php esc_html_e( 'Inspect Active Sessions', 'genioussonu-site-checkup' ); ?>
 								</button>
-								<button type="button" class="genisich-btn genisich-btn-subtle" id="genisich-btn-feat-destroy-sessions" style="color: var(--genisich-critical);">
+								<button type="button" class="genisich-btn genisich-btn-subtle" id="genisich-btn-feat-destroy-sessions">
 									<span class="dashicons dashicons-no-alt"></span> <?php esc_html_e( 'Log Out All Other Sessions', 'genioussonu-site-checkup' ); ?>
 								</button>
 							</div>
@@ -831,7 +622,7 @@ $genisich_login_slug    = GENISICH_Login_Renamer::get_login_slug();
 							</div>
 						</div>
 						<div class="genisich-feature-card-body">
-							<div style="display: flex; gap: 10px; align-items: center;">
+							<div class="genisich-inline-actions">
 								<button type="button" class="genisich-btn genisich-btn-secondary" id="genisich-btn-feat-app-passwords">
 									<span class="dashicons dashicons-admin-generic"></span> <?php esc_html_e( 'Manage Application Passwords', 'genioussonu-site-checkup' ); ?>
 								</button>
@@ -886,7 +677,7 @@ $genisich_login_slug    = GENISICH_Login_Renamer::get_login_slug();
 						<div>
 							<div class="genisich-section-banner-title-row">
 								<h2><?php esc_html_e( 'Security Audit Trail', 'genioussonu-site-checkup' ); ?></h2>
-								<span class="genisich-section-banner-badge"><?php esc_html_e( 'Immutable Log', 'genioussonu-site-checkup' ); ?></span>
+								<span class="genisich-section-banner-badge"><?php esc_html_e( 'Kept for 12 months', 'genioussonu-site-checkup' ); ?></span>
 							</div>
 							<p><?php esc_html_e( 'Chronological record of automated hardening procedures, configuration changes, and check executions.', 'genioussonu-site-checkup' ); ?></p>
 						</div>
@@ -930,14 +721,14 @@ $genisich_login_slug    = GENISICH_Login_Renamer::get_login_slug();
 					</div>
 					<div class="genisich-section-banner-actions">
 						<button type="button" class="genisich-btn genisich-btn-primary" id="genisich-btn-refresh-rest-audit">
-							<span class="dashicons dashicons-update" style="font-size: 14px; width: 14px; height: 14px; margin-right: 4px;"></span>
+							<span class="dashicons dashicons-update"></span>
 							<?php esc_html_e( 'Re-scan REST Routes', 'genioussonu-site-checkup' ); ?>
 						</button>
 					</div>
 				</div>
 
 				<!-- REST Stats Summary -->
-				<div class="genisich-overview-grid" style="margin-bottom: 20px;">
+				<div class="genisich-overview-grid">
 					<div class="genisich-category-card">
 						<div class="genisich-category-header">
 							<div>
@@ -953,7 +744,7 @@ $genisich_login_slug    = GENISICH_Login_Renamer::get_login_slug();
 								<div class="genisich-category-title"><?php esc_html_e( 'Protected Endpoints', 'genioussonu-site-checkup' ); ?></div>
 								<div class="genisich-category-subtitle"><?php esc_html_e( 'Capability gated', 'genioussonu-site-checkup' ); ?></div>
 							</div>
-							<div class="genisich-category-stat" style="color: var(--genisich-success);" id="genisich-rest-stat-protected">0</div>
+							<div class="genisich-category-stat" id="genisich-rest-stat-protected">0</div>
 						</div>
 					</div>
 					<div class="genisich-category-card">
@@ -962,7 +753,7 @@ $genisich_login_slug    = GENISICH_Login_Renamer::get_login_slug();
 								<div class="genisich-category-title"><?php esc_html_e( 'Publicly Accessible', 'genioussonu-site-checkup' ); ?></div>
 								<div class="genisich-category-subtitle"><?php esc_html_e( 'Open to unauthenticated visitors', 'genioussonu-site-checkup' ); ?></div>
 							</div>
-							<div class="genisich-category-stat" style="color: var(--genisich-warning);" id="genisich-rest-stat-public">0</div>
+							<div class="genisich-category-stat" id="genisich-rest-stat-public">0</div>
 						</div>
 					</div>
 					<div class="genisich-category-card">
@@ -971,21 +762,21 @@ $genisich_login_slug    = GENISICH_Login_Renamer::get_login_slug();
 								<div class="genisich-category-title"><?php esc_html_e( 'High Risk Write Endpoints', 'genioussonu-site-checkup' ); ?></div>
 								<div class="genisich-category-subtitle"><?php esc_html_e( 'Public POST/PUT/DELETE', 'genioussonu-site-checkup' ); ?></div>
 							</div>
-							<div class="genisich-category-stat" style="color: var(--genisich-danger);" id="genisich-rest-stat-high">0</div>
+							<div class="genisich-category-stat" id="genisich-rest-stat-high">0</div>
 						</div>
 					</div>
 				</div>
 
 				<!-- REST Filter Controls -->
-				<div class="genisich-filter-bar" style="margin-bottom: 16px; display: flex; gap: 12px; align-items: center; justify-content: space-between;">
-					<div class="genisich-filter-group" style="display: flex; gap: 6px;">
+				<div class="genisich-filter-bar">
+					<div class="genisich-filter-group">
 						<button type="button" class="genisich-filter-btn active" data-rest-filter="all"><?php esc_html_e( 'All', 'genioussonu-site-checkup' ); ?></button>
 						<button type="button" class="genisich-filter-btn" data-rest-filter="public"><?php esc_html_e( 'Public', 'genioussonu-site-checkup' ); ?></button>
 						<button type="button" class="genisich-filter-btn" data-rest-filter="protected"><?php esc_html_e( 'Protected', 'genioussonu-site-checkup' ); ?></button>
 						<button type="button" class="genisich-filter-btn" data-rest-filter="needs_review"><?php esc_html_e( 'Needs Review', 'genioussonu-site-checkup' ); ?></button>
 						<button type="button" class="genisich-filter-btn" data-rest-filter="critical"><?php esc_html_e( 'High Risk', 'genioussonu-site-checkup' ); ?></button>
 					</div>
-					<div class="genisich-search-box" style="max-width: 280px; width: 100%;">
+					<div class="genisich-search-box">
 						<input type="search" id="genisich-rest-search" class="genisich-input" placeholder="<?php esc_attr_e( 'Search routes or plugins...', 'genioussonu-site-checkup' ); ?>">
 					</div>
 				</div>
@@ -1018,19 +809,18 @@ $genisich_login_slug    = GENISICH_Login_Renamer::get_login_slug();
 						<div>
 							<div class="genisich-section-banner-title-row">
 								<h2><?php esc_html_e( 'Developer Toolkit & Diagnostics', 'genioussonu-site-checkup' ); ?></h2>
-								<span class="genisich-section-banner-badge"><?php esc_html_e( 'v1.2 Tools', 'genioussonu-site-checkup' ); ?></span>
 							</div>
 							<p><?php esc_html_e( 'Professional tools for WordPress engineers: environment tagging, sanitized system diagnostic snapshots, WP-Cron inspection, database bloat cleanup, and migration verification.', 'genioussonu-site-checkup' ); ?></p>
 						</div>
 					</div>
 				</div>
 
-				<div class="genisich-overview-grid" style="margin-bottom: 24px;">
+				<div class="genisich-overview-grid">
 					
 					<!-- Toolkit 1: Environment Tag & Admin Bar -->
 					<div class="genisich-settings-card">
 						<div class="genisich-settings-card-header">
-							<div class="genisich-settings-card-icon" style="background: rgba(16, 185, 129, 0.1); color: var(--genisich-success);">
+							<div class="genisich-settings-card-icon" data-tone="green">
 								<span class="dashicons dashicons-tag"></span>
 							</div>
 							<div>
@@ -1038,9 +828,9 @@ $genisich_login_slug    = GENISICH_Login_Renamer::get_login_slug();
 								<p class="genisich-settings-card-desc"><?php esc_html_e( 'Active top admin bar safety badge indicating server environment.', 'genioussonu-site-checkup' ); ?></p>
 							</div>
 						</div>
-						<div class="genisich-settings-card-body" style="padding-top: 14px;">
-							<div style="display: flex; gap: 10px; align-items: center; margin-bottom: 12px;">
-								<select id="genisich-dev-env-select" class="genisich-select" style="max-width: 200px;">
+						<div class="genisich-settings-card-body">
+							<div class="genisich-inline-actions">
+								<select id="genisich-dev-env-select" class="genisich-select">
 									<option value="production"><?php esc_html_e( 'Production (Red)', 'genioussonu-site-checkup' ); ?></option>
 									<option value="staging"><?php esc_html_e( 'Staging (Amber)', 'genioussonu-site-checkup' ); ?></option>
 									<option value="development"><?php esc_html_e( 'Development (Gray)', 'genioussonu-site-checkup' ); ?></option>
@@ -1054,7 +844,7 @@ $genisich_login_slug    = GENISICH_Login_Renamer::get_login_slug();
 					<!-- Toolkit 2: Diagnostic Snapshot -->
 					<div class="genisich-settings-card">
 						<div class="genisich-settings-card-header">
-							<div class="genisich-settings-card-icon" style="background: rgba(59, 130, 246, 0.1); color: var(--genisich-primary);">
+							<div class="genisich-settings-card-icon" data-tone="blue">
 								<span class="dashicons dashicons-clipboard"></span>
 							</div>
 							<div>
@@ -1062,10 +852,10 @@ $genisich_login_slug    = GENISICH_Login_Renamer::get_login_slug();
 								<p class="genisich-settings-card-desc"><?php esc_html_e( 'Sanitized Markdown report ready for GitHub issues and tickets.', 'genioussonu-site-checkup' ); ?></p>
 							</div>
 						</div>
-						<div class="genisich-settings-card-body" style="padding-top: 14px;">
-							<div style="display: flex; gap: 8px; margin-bottom: 10px;">
+						<div class="genisich-settings-card-body">
+							<div class="genisich-inline-actions">
 								<button type="button" class="genisich-btn genisich-btn-sm genisich-btn-primary" id="genisich-btn-copy-diagnostic">
-									<span class="dashicons dashicons-admin-page" style="font-size: 14px; width: 14px; height: 14px; margin-right: 4px;"></span>
+									<span class="dashicons dashicons-admin-page"></span>
 									<?php esc_html_e( 'Copy Markdown to Clipboard', 'genioussonu-site-checkup' ); ?>
 								</button>
 								<button type="button" class="genisich-btn genisich-btn-sm genisich-btn-secondary" id="genisich-btn-view-diagnostic"><?php esc_html_e( 'View Snapshot', 'genioussonu-site-checkup' ); ?></button>
@@ -1077,7 +867,7 @@ $genisich_login_slug    = GENISICH_Login_Renamer::get_login_slug();
 					<!-- Toolkit 3: WP-Cron Scheduled Events -->
 					<div class="genisich-settings-card">
 						<div class="genisich-settings-card-header">
-							<div class="genisich-settings-card-icon" style="background: rgba(245, 158, 11, 0.1); color: var(--genisich-warning);">
+							<div class="genisich-settings-card-icon" data-tone="amber">
 								<span class="dashicons dashicons-calendar-alt"></span>
 							</div>
 							<div>
@@ -1085,8 +875,8 @@ $genisich_login_slug    = GENISICH_Login_Renamer::get_login_slug();
 								<p class="genisich-settings-card-desc"><?php esc_html_e( 'Detects overdue background tasks and duplicate hooks.', 'genioussonu-site-checkup' ); ?></p>
 							</div>
 						</div>
-						<div class="genisich-settings-card-body" style="padding-top: 14px;">
-							<div id="genisich-dev-cron-summary" style="font-size: 13px; color: var(--genisich-text-secondary); margin-bottom: 10px;">
+						<div class="genisich-settings-card-body">
+							<div id="genisich-dev-cron-summary" class="genisich-toolkit-summary">
 								<?php esc_html_e( 'Loading scheduled cron events...', 'genioussonu-site-checkup' ); ?>
 							</div>
 							<button type="button" class="genisich-btn genisich-btn-sm genisich-btn-secondary" id="genisich-btn-refresh-cron"><?php esc_html_e( 'Audit Cron Jobs', 'genioussonu-site-checkup' ); ?></button>
@@ -1096,7 +886,7 @@ $genisich_login_slug    = GENISICH_Login_Renamer::get_login_slug();
 					<!-- Toolkit 4: Database Health & Bloat -->
 					<div class="genisich-settings-card">
 						<div class="genisich-settings-card-header">
-							<div class="genisich-settings-card-icon" style="background: rgba(239, 68, 68, 0.1); color: var(--genisich-danger);">
+							<div class="genisich-settings-card-icon" data-tone="red">
 								<span class="dashicons dashicons-database"></span>
 							</div>
 							<div>
@@ -1104,8 +894,8 @@ $genisich_login_slug    = GENISICH_Login_Renamer::get_login_slug();
 								<p class="genisich-settings-card-desc"><?php esc_html_e( 'Orphaned meta, expired transients, and excess revisions.', 'genioussonu-site-checkup' ); ?></p>
 							</div>
 						</div>
-						<div class="genisich-settings-card-body" style="padding-top: 14px;">
-							<div id="genisich-dev-db-summary" style="font-size: 13px; color: var(--genisich-text-secondary); margin-bottom: 10px;">
+						<div class="genisich-settings-card-body">
+							<div id="genisich-dev-db-summary" class="genisich-toolkit-summary">
 								<?php esc_html_e( 'Loading database health metrics...', 'genioussonu-site-checkup' ); ?>
 							</div>
 							<button type="button" class="genisich-btn genisich-btn-sm genisich-btn-danger" id="genisich-btn-clean-db"><?php esc_html_e( 'Clean Up Bloat (Level B)', 'genioussonu-site-checkup' ); ?></button>
@@ -1115,7 +905,7 @@ $genisich_login_slug    = GENISICH_Login_Renamer::get_login_slug();
 					<!-- Toolkit 5: Migration Readiness -->
 					<div class="genisich-settings-card">
 						<div class="genisich-settings-card-header">
-							<div class="genisich-settings-card-icon" style="background: rgba(139, 92, 246, 0.1); color: #8b5cf6;">
+							<div class="genisich-settings-card-icon" data-tone="violet">
 								<span class="dashicons dashicons-migrate"></span>
 							</div>
 							<div>
@@ -1123,8 +913,8 @@ $genisich_login_slug    = GENISICH_Login_Renamer::get_login_slug();
 								<p class="genisich-settings-card-desc"><?php esc_html_e( 'Detects absolute URLs inside serialized PHP objects.', 'genioussonu-site-checkup' ); ?></p>
 							</div>
 						</div>
-						<div class="genisich-settings-card-body" style="padding-top: 14px;">
-							<div id="genisich-dev-migration-summary" style="font-size: 13px; color: var(--genisich-text-secondary); margin-bottom: 10px;">
+						<div class="genisich-settings-card-body">
+							<div id="genisich-dev-migration-summary" class="genisich-toolkit-summary">
 								<?php esc_html_e( 'Scanning for serialized URL hazards...', 'genioussonu-site-checkup' ); ?>
 							</div>
 							<button type="button" class="genisich-btn genisich-btn-sm genisich-btn-secondary" id="genisich-btn-check-migration"><?php esc_html_e( 'Re-scan Migration Risk', 'genioussonu-site-checkup' ); ?></button>
@@ -1134,7 +924,7 @@ $genisich_login_slug    = GENISICH_Login_Renamer::get_login_slug();
 					<!-- Toolkit 6: Weekly Changelog Digest -->
 					<div class="genisich-settings-card">
 						<div class="genisich-settings-card-header">
-							<div class="genisich-settings-card-icon" style="background: rgba(14, 165, 233, 0.1); color: #0ea5e9;">
+							<div class="genisich-settings-card-icon" data-tone="sky">
 								<span class="dashicons dashicons-rss"></span>
 							</div>
 							<div>
@@ -1142,8 +932,8 @@ $genisich_login_slug    = GENISICH_Login_Renamer::get_login_slug();
 								<p class="genisich-settings-card-desc"><?php esc_html_e( 'Intelligence summaries for available updates.', 'genioussonu-site-checkup' ); ?></p>
 							</div>
 						</div>
-						<div class="genisich-settings-card-body" style="padding-top: 14px;">
-							<div id="genisich-dev-changelog-summary" style="font-size: 13px; color: var(--genisich-text-secondary); margin-bottom: 10px;">
+						<div class="genisich-settings-card-body">
+							<div id="genisich-dev-changelog-summary" class="genisich-toolkit-summary">
 								<?php esc_html_e( 'Aggregating update transients...', 'genioussonu-site-checkup' ); ?>
 							</div>
 							<button type="button" class="genisich-btn genisich-btn-sm genisich-btn-secondary" id="genisich-btn-refresh-digest"><?php esc_html_e( 'Refresh Digest', 'genioussonu-site-checkup' ); ?></button>
@@ -1154,269 +944,173 @@ $genisich_login_slug    = GENISICH_Login_Renamer::get_login_slug();
 			</section>
 
 			<!-- PANEL 5: SETTINGS -->
-			<section class="genisich-panel" id="genisich-panel-settings" style="display: none;">
-				
+			<section class="genisich-panel" id="genisich-panel-settings" style="display: none;" aria-labelledby="genisich-settings-heading">
+
 				<div class="genisich-section-banner">
 					<div class="genisich-section-banner-content">
 						<div class="genisich-section-banner-icon-wrap">
-							<span class="dashicons dashicons-admin-generic"></span>
+							<span class="dashicons dashicons-admin-generic" aria-hidden="true"></span>
 						</div>
 						<div>
 							<div class="genisich-section-banner-title-row">
-								<h2><?php esc_html_e( 'Plugin Settings & Alert Channels', 'genioussonu-site-checkup' ); ?></h2>
+								<h2 id="genisich-settings-heading"><?php esc_html_e( 'Settings', 'genioussonu-site-checkup' ); ?></h2>
 							</div>
-							<p><?php esc_html_e( 'Configure security incident notifications, third-party intelligence API keys, and audit retention.', 'genioussonu-site-checkup' ); ?></p>
+							<p><?php esc_html_e( 'Choose which outside services Site Checkup may contact, where alerts go, and what appears on client reports.', 'genioussonu-site-checkup' ); ?></p>
 						</div>
 					</div>
 				</div>
 
-				<div class="genisich-settings-inpage-container">
-					<form id="genisich-inpage-settings-form" onsubmit="return false;">
-						
-						<!-- Section 1: Patchstack API -->
-						<!-- Section 1: Vulnerability Intelligence Sources -->
-						<div class="genisich-settings-card">
-							<div class="genisich-settings-card-header">
-								<div class="genisich-settings-icon genisich-icon-brand"><span class="dashicons dashicons-shield"></span></div>
-								<div>
-									<h3><?php esc_html_e( 'Multi-Source Vulnerability Intelligence', 'genioussonu-site-checkup' ); ?></h3>
-									<p><?php esc_html_e( 'Continuous cross-referencing against public security advisories with multi-source evidence chains.', 'genioussonu-site-checkup' ); ?></p>
-								</div>
-							</div>
-							<div class="genisich-settings-card-body">
-								<!-- GitHub Security Advisories -->
-								<div style="margin-bottom: 16px; padding: 12px; background: var(--genisich-bg); border: 1px solid var(--genisich-border); border-radius: 6px;">
-									<label class="genisich-checkbox-label" style="margin-bottom: 8px;">
-										<input type="checkbox" id="genisich-page-setting-ghsa-optin" />
-										<span>
-											<strong><?php esc_html_e( 'GitHub Security Advisories (GHSA)', 'genioussonu-site-checkup' ); ?></strong><br />
-											<span class="genisich-consent-desc">
-												<?php esc_html_e( 'Per WordPress.org Guideline 7, outbound queries require explicit consent. Checks api.github.com for WordPress advisory records.', 'genioussonu-site-checkup' ); ?>
-											</span>
-										</span>
-									</label>
-									<div class="genisich-input-group" style="padding-left: 24px;">
-										<label for="genisich-page-setting-ghsa-key"><?php esc_html_e( 'GitHub Personal Access Token (Optional)', 'genioussonu-site-checkup' ); ?></label>
-										<input type="password" id="genisich-page-setting-ghsa-key" class="genisich-input" placeholder="<?php esc_attr_e( 'Paste token (stored encrypted with HKDF)', 'genioussonu-site-checkup' ); ?>" autocomplete="off" />
-										<p id="genisich-page-ghsa-masked-status" class="genisich-input-hint"></p>
-									</div>
-								</div>
+				<form class="genisich-settings-form" id="genisich-settings-form" novalidate>
 
-								<!-- OSV -->
-								<div style="margin-bottom: 16px; padding: 12px; background: var(--genisich-bg); border: 1px solid var(--genisich-border); border-radius: 6px;">
-									<label class="genisich-checkbox-label" style="margin-bottom: 8px;">
-										<input type="checkbox" id="genisich-page-setting-osv-optin" />
-										<span>
-											<strong><?php esc_html_e( 'OSV.dev (Open Source Vulnerabilities)', 'genioussonu-site-checkup' ); ?></strong><br />
-											<span class="genisich-consent-desc">
-												<?php esc_html_e( 'Queries Google OSV database (api.osv.dev) for precise semantic version range correlation.', 'genioussonu-site-checkup' ); ?>
-											</span>
-										</span>
-									</label>
-									<div class="genisich-input-group" style="padding-left: 24px;">
-										<label for="genisich-page-setting-osv-key"><?php esc_html_e( 'OSV API Key / Token (Optional)', 'genioussonu-site-checkup' ); ?></label>
-										<input type="password" id="genisich-page-setting-osv-key" class="genisich-input" placeholder="<?php esc_attr_e( 'Paste key or leave blank for default query', 'genioussonu-site-checkup' ); ?>" autocomplete="off" />
-										<p id="genisich-page-osv-masked-status" class="genisich-input-hint"></p>
-									</div>
-								</div>
-
-								<!-- NVD -->
-								<div style="margin-bottom: 16px; padding: 12px; background: var(--genisich-bg); border: 1px solid var(--genisich-border); border-radius: 6px;">
-									<label class="genisich-checkbox-label" style="margin-bottom: 8px;">
-										<input type="checkbox" id="genisich-page-setting-nvd-optin" />
-										<span>
-											<strong><?php esc_html_e( 'NVD (National Vulnerability Database - NIST)', 'genioussonu-site-checkup' ); ?></strong><br />
-											<span class="genisich-consent-desc">
-												<?php esc_html_e( 'Queries NIST NVD 2.0 API (services.nvd.nist.gov) for authoritative CVE records.', 'genioussonu-site-checkup' ); ?>
-											</span>
-										</span>
-									</label>
-									<div class="genisich-input-group" style="padding-left: 24px;">
-										<label for="genisich-page-setting-nvd-key"><?php esc_html_e( 'NVD 2.0 API Key (Optional)', 'genioussonu-site-checkup' ); ?></label>
-										<input type="password" id="genisich-page-setting-nvd-key" class="genisich-input" placeholder="<?php esc_attr_e( 'Paste NIST NVD API key (stored encrypted with HKDF)', 'genioussonu-site-checkup' ); ?>" autocomplete="off" />
-										<p id="genisich-page-nvd-masked-status" class="genisich-input-hint"></p>
-									</div>
-								</div>
-
-								<!-- CISA KEV -->
-								<div style="margin-bottom: 16px; padding: 12px; background: var(--genisich-bg); border: 1px solid var(--genisich-border); border-radius: 6px;">
-									<label class="genisich-checkbox-label" style="margin-bottom: 8px;">
-										<input type="checkbox" id="genisich-page-setting-cisa-kev-optin" />
-										<span>
-											<strong><?php esc_html_e( 'CISA KEV Catalog (Actively Exploited)', 'genioussonu-site-checkup' ); ?></strong><br />
-											<span class="genisich-consent-desc">
-												<?php esc_html_e( 'Cross-references detected CVEs against the CISA Known Exploited Vulnerabilities catalog (cisa.gov).', 'genioussonu-site-checkup' ); ?>
-											</span>
-										</span>
-									</label>
-									<div class="genisich-input-group" style="padding-left: 24px;">
-										<label for="genisich-page-setting-cisa-kev-key"><?php esc_html_e( 'CISA Access / Proxy Token (Optional)', 'genioussonu-site-checkup' ); ?></label>
-										<input type="password" id="genisich-page-setting-cisa-kev-key" class="genisich-input" placeholder="<?php esc_attr_e( 'Paste token or leave blank for default feed', 'genioussonu-site-checkup' ); ?>" autocomplete="off" />
-										<p id="genisich-page-cisa-kev-masked-status" class="genisich-input-hint"></p>
-									</div>
-								</div>
-
-								<!-- WPScan -->
-								<div style="margin-bottom: 16px; padding: 12px; background: var(--genisich-bg); border: 1px solid var(--genisich-border); border-radius: 6px;">
-									<label class="genisich-checkbox-label" style="margin-bottom: 8px;">
-										<input type="checkbox" id="genisich-page-setting-wpscan-optin" />
-										<span>
-											<strong><?php esc_html_e( 'WPScan Vulnerability Database API', 'genioussonu-site-checkup' ); ?></strong><br />
-											<span class="genisich-consent-desc">
-												<?php esc_html_e( 'Queries Automattic WPScan database (wpscan.com/api/v3). Note: Per WPScan terms, vulnerability data from this source is strictly non-cached and never permanently stored.', 'genioussonu-site-checkup' ); ?>
-											</span>
-										</span>
-									</label>
-									<div class="genisich-input-group" style="padding-left: 24px;">
-										<label for="genisich-page-setting-wpscan-token"><?php esc_html_e( 'WPScan API Token', 'genioussonu-site-checkup' ); ?></label>
-										<input type="password" id="genisich-page-setting-wpscan-token" class="genisich-input" placeholder="<?php esc_attr_e( 'Paste WPScan token (stored encrypted with HKDF)', 'genioussonu-site-checkup' ); ?>" autocomplete="off" />
-										<p id="genisich-page-wpscan-masked-status" class="genisich-input-hint"></p>
-									</div>
-								</div>
-
-								<!-- Patchstack -->
-								<div style="padding: 12px; background: var(--genisich-bg); border: 1px solid var(--genisich-border); border-radius: 6px;">
-									<label class="genisich-checkbox-label" style="margin-bottom: 8px;">
-										<input type="checkbox" id="genisich-page-setting-patchstack-optin" />
-										<span>
-											<strong><?php esc_html_e( 'Patchstack Vulnerability Intelligence API', 'genioussonu-site-checkup' ); ?></strong><br />
-											<span class="genisich-consent-desc">
-												<?php esc_html_e( 'Cross-reference plugins and themes against Patchstack database (patchstack.com/database/api/v2).', 'genioussonu-site-checkup' ); ?>
-											</span>
-										</span>
-									</label>
-									<div class="genisich-input-group" style="padding-left: 24px;">
-										<label for="genisich-page-setting-patchstack-key"><?php esc_html_e( 'Patchstack API Token', 'genioussonu-site-checkup' ); ?></label>
-										<input type="password" id="genisich-page-setting-patchstack-key" class="genisich-input" placeholder="<?php esc_attr_e( 'Paste API key or leave blank for default local advisories', 'genioussonu-site-checkup' ); ?>" autocomplete="off" />
-										<p id="genisich-page-patchstack-masked-status" class="genisich-input-hint"></p>
-									</div>
-								</div>
-							</div>
+					<div class="genisich-card genisich-settings-section">
+						<div class="genisich-settings-section-head">
+							<h3><?php esc_html_e( 'Outside services', 'genioussonu-site-checkup' ); ?></h3>
+							<p><?php esc_html_e( 'Everything is off until you switch it on. Only plugin and theme slugs, version numbers and your own API key (if any) are sent. Keys are stored encrypted and never shown again.', 'genioussonu-site-checkup' ); ?></p>
 						</div>
 
-						<!-- Section 2: Hosting Control Panel Bridge (Nginx Tier 1) -->
-						<div class="genisich-settings-card">
-							<div class="genisich-settings-card-header">
-								<div class="genisich-settings-icon genisich-icon-server"><span class="dashicons dashicons-networking"></span></div>
-								<div>
-									<h3><?php esc_html_e( 'Hosting Control Panel Bridge (Nginx Tier 1 Directives)', 'genioussonu-site-checkup' ); ?></h3>
-									<p><?php esc_html_e( 'For sites running on Nginx, route directive applications through your hosting panel official API.', 'genioussonu-site-checkup' ); ?></p>
-								</div>
+						<?php
+						$genisich_services = array(
+							array(
+								'optin' => 'wporg_api_optin',
+								'name'  => __( 'WordPress.org', 'genioussonu-site-checkup' ),
+								'desc'  => __( 'Core file checksums, closed-plugin detection and security notes in plugin changelogs (api.wordpress.org).', 'genioussonu-site-checkup' ),
+							),
+							array(
+								'optin'  => 'patchstack_optin',
+								'name'   => __( 'Patchstack', 'genioussonu-site-checkup' ),
+								'desc'   => __( 'Known vulnerabilities in installed plugins and themes (patchstack.com). Requires an API key.', 'genioussonu-site-checkup' ),
+								'secret' => 'patchstack_api_key',
+								'has'    => 'has_patchstack_key',
+								'label'  => __( 'Patchstack API key', 'genioussonu-site-checkup' ),
+							),
+							array(
+								'optin'  => 'wpscan_optin',
+								'name'   => __( 'WPScan', 'genioussonu-site-checkup' ),
+								'desc'   => __( 'WordPress vulnerability database (wpscan.com). Requires an API token. Results are never cached, per WPScan terms.', 'genioussonu-site-checkup' ),
+								'secret' => 'wpscan_token',
+								'has'    => 'has_wpscan_key',
+								'label'  => __( 'WPScan API token', 'genioussonu-site-checkup' ),
+							),
+							array(
+								'optin'  => 'ghsa_optin',
+								'name'   => __( 'GitHub Advisory Database', 'genioussonu-site-checkup' ),
+								'desc'   => __( 'Security advisories published on GitHub (api.github.com). A token is optional and raises rate limits.', 'genioussonu-site-checkup' ),
+								'secret' => 'ghsa_api_key',
+								'has'    => 'has_ghsa_key',
+								'label'  => __( 'GitHub token (optional)', 'genioussonu-site-checkup' ),
+							),
+							array(
+								'optin'  => 'nvd_optin',
+								'name'   => __( 'NIST National Vulnerability Database', 'genioussonu-site-checkup' ),
+								'desc'   => __( 'CVE records and CVSS scores (services.nvd.nist.gov). Keyword matches are shown as leads, not confirmed findings.', 'genioussonu-site-checkup' ),
+								'secret' => 'nvd_api_key',
+								'has'    => 'has_nvd_key',
+								'label'  => __( 'NVD API key (optional)', 'genioussonu-site-checkup' ),
+							),
+							array(
+								'optin' => 'osv_optin',
+								'name'  => __( 'OSV.dev', 'genioussonu-site-checkup' ),
+								'desc'  => __( 'Open-source vulnerability ranges matched to your installed versions (api.osv.dev). No key needed.', 'genioussonu-site-checkup' ),
+							),
+							array(
+								'optin' => 'cisa_kev_optin',
+								'name'  => __( 'CISA Known Exploited Vulnerabilities', 'genioussonu-site-checkup' ),
+								'desc'  => __( 'Flags CVEs that are being exploited in the wild (cisa.gov public catalog). No key needed, no site data sent.', 'genioussonu-site-checkup' ),
+							),
+						);
+						foreach ( $genisich_services as $genisich_service ) :
+							$genisich_field_id = 'genisich-setting-' . str_replace( '_', '-', $genisich_service['optin'] );
+							?>
+							<div class="genisich-service-row">
+								<label class="genisich-switch" for="<?php echo esc_attr( $genisich_field_id ); ?>">
+									<input type="checkbox" id="<?php echo esc_attr( $genisich_field_id ); ?>" data-setting="<?php echo esc_attr( $genisich_service['optin'] ); ?>" />
+									<span class="genisich-switch-track" aria-hidden="true"></span>
+									<span class="genisich-service-text">
+										<strong><?php echo esc_html( $genisich_service['name'] ); ?></strong>
+										<span><?php echo esc_html( $genisich_service['desc'] ); ?></span>
+									</span>
+								</label>
+								<?php if ( ! empty( $genisich_service['secret'] ) ) : ?>
+									<div class="genisich-service-secret">
+										<label for="<?php echo esc_attr( $genisich_field_id . '-key' ); ?>"><?php echo esc_html( $genisich_service['label'] ); ?></label>
+										<input type="password" class="genisich-input" id="<?php echo esc_attr( $genisich_field_id . '-key' ); ?>" data-secret="<?php echo esc_attr( $genisich_service['secret'] ); ?>" data-has="<?php echo esc_attr( $genisich_service['has'] ); ?>" autocomplete="off" spellcheck="false" />
+										<p class="genisich-input-hint" data-secret-status="<?php echo esc_attr( $genisich_service['secret'] ); ?>"></p>
+									</div>
+								<?php endif; ?>
 							</div>
-							<div class="genisich-settings-card-body">
-								<div id="genisich-page-panel-detection-info" class="genisich-detection-pill" style="display: none;"></div>
-								<div class="genisich-form-grid-2">
-									<div class="genisich-input-group">
-										<label for="genisich-page-setting-panel-type"><?php esc_html_e( 'Control Panel Type', 'genioussonu-site-checkup' ); ?></label>
-										<select id="genisich-page-setting-panel-type" class="genisich-select">
-											<option value=""><?php esc_html_e( 'None / Not Applicable', 'genioussonu-site-checkup' ); ?></option>
-											<option value="cpanel"><?php esc_html_e( 'cPanel (UAPI)', 'genioussonu-site-checkup' ); ?></option>
-											<option value="plesk"><?php esc_html_e( 'Plesk (REST API)', 'genioussonu-site-checkup' ); ?></option>
-											<option value="cloudpanel"><?php esc_html_e( 'CloudPanel (v2 API)', 'genioussonu-site-checkup' ); ?></option>
-											<option value="runcloud"><?php esc_html_e( 'RunCloud (API)', 'genioussonu-site-checkup' ); ?></option>
-											<option value="cyberpanel"><?php esc_html_e( 'CyberPanel (REST API)', 'genioussonu-site-checkup' ); ?></option>
-										</select>
-									</div>
-									<div class="genisich-input-group">
-										<label for="genisich-page-setting-panel-url"><?php esc_html_e( 'Panel URL / Port', 'genioussonu-site-checkup' ); ?></label>
-										<input type="url" id="genisich-page-setting-panel-url" class="genisich-input" placeholder="https://cp.server.com:8443" />
-									</div>
-								</div>
-								<div class="genisich-input-group">
-									<label for="genisich-page-setting-panel-token"><?php esc_html_e( 'API Token / Secret Key (Stored Encrypted)', 'genioussonu-site-checkup' ); ?></label>
-									<input type="password" id="genisich-page-setting-panel-token" class="genisich-input" placeholder="<?php esc_attr_e( 'Paste panel API token (stored encrypted with HKDF + AES-256-GCM)', 'genioussonu-site-checkup' ); ?>" autocomplete="off" />
-									<p id="genisich-page-panel-masked-status" class="genisich-input-hint"></p>
-								</div>
-								<div class="genisich-consent-box">
-									<label class="genisich-checkbox-label">
-										<input type="checkbox" id="genisich-page-setting-panel-optin" />
-										<span>
-											<strong><?php esc_html_e( 'Authorize API Directive Application (Explicit Consent)', 'genioussonu-site-checkup' ); ?></strong><br />
-											<span class="genisich-consent-desc">
-												<?php esc_html_e( 'Authorizes GeniousSonu Site Checkup to transmit authenticated Nginx directive configurations to the specified control panel API endpoint. Token is never logged or exported.', 'genioussonu-site-checkup' ); ?>
-											</span>
-										</span>
-									</label>
-								</div>
+						<?php endforeach; ?>
+					</div>
+
+					<div class="genisich-card genisich-settings-section">
+						<div class="genisich-settings-section-head">
+							<h3><?php esc_html_e( 'Security alerts', 'genioussonu-site-checkup' ); ?></h3>
+							<p><?php esc_html_e( 'Send a short message (event type, time, sanitized details) to Slack, Discord or any webhook when a lockout, new administrator or PHP file in uploads is detected.', 'genioussonu-site-checkup' ); ?></p>
+						</div>
+						<div class="genisich-field">
+							<label for="genisich-setting-webhook-url"><?php esc_html_e( 'Webhook URL', 'genioussonu-site-checkup' ); ?></label>
+							<input type="url" class="genisich-input" id="genisich-setting-webhook-url" data-setting="webhook_url" placeholder="https://hooks.slack.com/services/…" inputmode="url" />
+						</div>
+						<label class="genisich-switch" for="genisich-setting-webhook-optin">
+							<input type="checkbox" id="genisich-setting-webhook-optin" data-setting="webhook_optin" />
+							<span class="genisich-switch-track" aria-hidden="true"></span>
+							<span class="genisich-service-text">
+								<strong><?php esc_html_e( 'Send alerts to this webhook', 'genioussonu-site-checkup' ); ?></strong>
+								<span><?php esc_html_e( 'Requests are checked against private and internal addresses before sending.', 'genioussonu-site-checkup' ); ?></span>
+							</span>
+						</label>
+					</div>
+
+					<div class="genisich-card genisich-settings-section">
+						<div class="genisich-settings-section-head">
+							<h3><?php esc_html_e( 'Safety', 'genioussonu-site-checkup' ); ?></h3>
+						</div>
+						<label class="genisich-switch" for="genisich-setting-require-password-confirmation">
+							<input type="checkbox" id="genisich-setting-require-password-confirmation" data-setting="require_password_confirmation" />
+							<span class="genisich-switch-track" aria-hidden="true"></span>
+							<span class="genisich-service-text">
+								<strong><?php esc_html_e( 'Ask for my password before destructive actions', 'genioussonu-site-checkup' ); ?></strong>
+								<span><?php esc_html_e( 'Deleting plugins, rotating salts, changing the login URL and editing server files will ask for your password (remembered for 30 minutes).', 'genioussonu-site-checkup' ); ?></span>
+							</span>
+						</label>
+					</div>
+
+					<div class="genisich-card genisich-settings-section">
+						<div class="genisich-settings-section-head">
+							<h3><?php esc_html_e( 'Incident contact & client reports', 'genioussonu-site-checkup' ); ?></h3>
+							<p><?php esc_html_e( 'Shown on the client report so the right people are called when something goes wrong.', 'genioussonu-site-checkup' ); ?></p>
+						</div>
+						<div class="genisich-field-grid">
+							<div class="genisich-field">
+								<label for="genisich-setting-incident-name"><?php esc_html_e( 'Emergency contact', 'genioussonu-site-checkup' ); ?></label>
+								<input type="text" class="genisich-input" id="genisich-setting-incident-name" data-setting="incident_contact_name" autocomplete="name" />
+							</div>
+							<div class="genisich-field">
+								<label for="genisich-setting-incident-email"><?php esc_html_e( 'Emergency email', 'genioussonu-site-checkup' ); ?></label>
+								<input type="email" class="genisich-input" id="genisich-setting-incident-email" data-setting="incident_contact_email" autocomplete="email" />
+							</div>
+							<div class="genisich-field">
+								<label for="genisich-setting-incident-phone"><?php esc_html_e( 'Emergency phone', 'genioussonu-site-checkup' ); ?></label>
+								<input type="tel" class="genisich-input" id="genisich-setting-incident-phone" data-setting="incident_contact_phone" autocomplete="tel" />
+							</div>
+							<div class="genisich-field">
+								<label for="genisich-setting-agency-name"><?php esc_html_e( 'Prepared by (agency or team)', 'genioussonu-site-checkup' ); ?></label>
+								<input type="text" class="genisich-input" id="genisich-setting-agency-name" data-setting="agency_name" autocomplete="organization" />
 							</div>
 						</div>
-
-						<!-- Section 3: Security Alert Webhooks -->
-						<div class="genisich-settings-card">
-							<div class="genisich-settings-card-header">
-								<div class="genisich-settings-icon genisich-icon-clock"><span class="dashicons dashicons-bell"></span></div>
-								<div>
-									<h3><?php esc_html_e( 'Security Alert Webhooks', 'genioussonu-site-checkup' ); ?></h3>
-									<p><?php esc_html_e( 'Forward real-time security alerts (rogue admin creation, login spikes, PHP uploads execution) to Slack or Discord.', 'genioussonu-site-checkup' ); ?></p>
-								</div>
-							</div>
-							<div class="genisich-settings-card-body">
-								<div class="genisich-input-group">
-									<label for="genisich-page-setting-webhook-url"><?php esc_html_e( 'Webhook Endpoint URL', 'genioussonu-site-checkup' ); ?></label>
-									<input type="url" id="genisich-page-setting-webhook-url" class="genisich-input" placeholder="https://hooks.slack.com/services/..." />
-								</div>
-								<div class="genisich-consent-box">
-									<label class="genisich-checkbox-label">
-										<input type="checkbox" id="genisich-page-setting-webhook-optin" />
-										<span>
-											<strong><?php esc_html_e( 'Allow outbound alert dispatch to this webhook (Explicit Consent)', 'genioussonu-site-checkup' ); ?></strong><br />
-											<span class="genisich-consent-desc">
-												<?php esc_html_e( 'Transmits event summaries, timestamp, and site URL to the specified endpoint. Outbound requests are strictly verified through SSRF guards.', 'genioussonu-site-checkup' ); ?>
-											</span>
-										</span>
-									</label>
-								</div>
-							</div>
+						<div class="genisich-field">
+							<label for="genisich-setting-incident-notes"><?php esc_html_e( 'Incident procedure', 'genioussonu-site-checkup' ); ?></label>
+							<textarea class="genisich-input" id="genisich-setting-incident-notes" data-setting="incident_contact_notes" rows="3"></textarea>
+							<p class="genisich-input-hint"><?php esc_html_e( 'For example: who to call first and where credentials are kept. Do not paste passwords here.', 'genioussonu-site-checkup' ); ?></p>
 						</div>
+					</div>
 
-						<!-- Section 4: Emergency Incident Contacts & Agency -->
-						<div class="genisich-settings-card">
-							<div class="genisich-settings-card-header">
-								<div class="genisich-settings-icon genisich-icon-backup"><span class="dashicons dashicons-groups"></span></div>
-								<div>
-									<h3><?php esc_html_e( 'Incident Escalation & Agency Information', 'genioussonu-site-checkup' ); ?></h3>
-									<p><?php esc_html_e( 'Designate emergency contacts for after-hours breaches and configure agency white-labeling.', 'genioussonu-site-checkup' ); ?></p>
-								</div>
-							</div>
-							<div class="genisich-settings-card-body">
-								<div class="genisich-form-grid-2">
-									<div class="genisich-input-group">
-										<label for="genisich-page-setting-incident-name"><?php esc_html_e( 'Emergency Contact Person / Role', 'genioussonu-site-checkup' ); ?></label>
-										<input type="text" id="genisich-page-setting-incident-name" class="genisich-input" placeholder="e.g. Lead SecOps Engineer" />
-									</div>
-									<div class="genisich-input-group">
-										<label for="genisich-page-setting-incident-email"><?php esc_html_e( 'Emergency Email', 'genioussonu-site-checkup' ); ?></label>
-										<input type="email" id="genisich-page-setting-incident-email" class="genisich-input" placeholder="e.g. security@clientsite.com" />
-									</div>
-								</div>
-								<div class="genisich-form-grid-2">
-									<div class="genisich-input-group">
-										<label for="genisich-page-setting-incident-phone"><?php esc_html_e( 'Emergency Phone / Pager', 'genioussonu-site-checkup' ); ?></label>
-										<input type="text" id="genisich-page-setting-incident-phone" class="genisich-input" placeholder="e.g. +1 (555) 019-2831" />
-									</div>
-									<div class="genisich-input-group">
-										<label for="genisich-page-setting-agency-name"><?php esc_html_e( 'Agency / Preparer Name (Client Reports)', 'genioussonu-site-checkup' ); ?></label>
-										<input type="text" id="genisich-page-setting-agency-name" class="genisich-input" placeholder="e.g. Acme Security Services" />
-									</div>
-								</div>
-								<div class="genisich-input-group">
-									<label for="genisich-page-setting-incident-notes"><?php esc_html_e( 'Incident Protocol & Vault Reference', 'genioussonu-site-checkup' ); ?></label>
-									<textarea id="genisich-page-setting-incident-notes" class="genisich-textarea" rows="2" placeholder="<?php esc_attr_e( 'e.g. Contact 24/7 hosting desk, access 1Password Emergency Vault for root credentials.', 'genioussonu-site-checkup' ); ?>"></textarea>
-								</div>
-							</div>
-						</div>
-
-						<!-- Settings Actions Bar -->
-						<div class="genisich-settings-footer-bar">
-							<span id="genisich-page-settings-save-status" class="genisich-save-status"></span>
-							<button type="button" class="genisich-btn genisich-btn-primary genisich-btn-lg" id="genisich-btn-page-save-settings">
-								<span class="dashicons dashicons-saved"></span> <?php esc_html_e( 'Save All Settings', 'genioussonu-site-checkup' ); ?>
-							</button>
-						</div>
-
-					</form>
-				</div>
-
+					<div class="genisich-settings-actions">
+						<span id="genisich-page-settings-save-status" class="genisich-save-status" role="status" aria-live="polite"></span>
+						<button type="submit" class="genisich-btn genisich-btn-primary" id="genisich-btn-page-save-settings">
+							<span class="dashicons dashicons-saved" aria-hidden="true"></span> <?php esc_html_e( 'Save settings', 'genioussonu-site-checkup' ); ?>
+						</button>
+					</div>
+				</form>
 			</section>
 
 		</div><!-- /.genisich-main-content -->
@@ -1424,19 +1118,18 @@ $genisich_login_slug    = GENISICH_Login_Renamer::get_login_slug();
 	</div><!-- /.genisich-app-layout -->
 
 	<!-- Modal Dialogs (Preserved exactly for full backward compatibility) -->
-	<?php include GENISICH_PLUGIN_DIR . 'admin/views/modal-diff.php'; ?>
-	<?php include GENISICH_PLUGIN_DIR . 'admin/views/modal-nginx.php'; ?>
-	<?php include GENISICH_PLUGIN_DIR . 'admin/views/modal-backup.php'; ?>
-	<?php include GENISICH_PLUGIN_DIR . 'admin/views/modal-note.php'; ?>
-	<?php include GENISICH_PLUGIN_DIR . 'admin/views/modal-login-rename.php'; ?>
-	<?php include GENISICH_PLUGIN_DIR . 'admin/views/modal-delete-plugin.php'; ?>
-	<?php include GENISICH_PLUGIN_DIR . 'admin/views/modal-reauth.php'; ?>
-	<?php include GENISICH_PLUGIN_DIR . 'admin/views/modal-sessions.php'; ?>
-	<?php include GENISICH_PLUGIN_DIR . 'admin/views/modal-app-passwords.php'; ?>
-	<?php include GENISICH_PLUGIN_DIR . 'admin/views/modal-csp-reports.php'; ?>
-	<?php include GENISICH_PLUGIN_DIR . 'admin/views/modal-settings.php'; ?>
-	<?php include GENISICH_PLUGIN_DIR . 'admin/views/modal-confirm.php'; ?>
-	<?php include GENISICH_PLUGIN_DIR . 'admin/views/modal-diagnostic.php'; ?>
+	<?php require GENISICH_PLUGIN_DIR . 'admin/views/modal-diff.php'; ?>
+	<?php require GENISICH_PLUGIN_DIR . 'admin/views/modal-nginx.php'; ?>
+	<?php require GENISICH_PLUGIN_DIR . 'admin/views/modal-backup.php'; ?>
+	<?php require GENISICH_PLUGIN_DIR . 'admin/views/modal-note.php'; ?>
+	<?php require GENISICH_PLUGIN_DIR . 'admin/views/modal-login-rename.php'; ?>
+	<?php require GENISICH_PLUGIN_DIR . 'admin/views/modal-delete-plugin.php'; ?>
+	<?php require GENISICH_PLUGIN_DIR . 'admin/views/modal-reauth.php'; ?>
+	<?php require GENISICH_PLUGIN_DIR . 'admin/views/modal-sessions.php'; ?>
+	<?php require GENISICH_PLUGIN_DIR . 'admin/views/modal-app-passwords.php'; ?>
+	<?php require GENISICH_PLUGIN_DIR . 'admin/views/modal-csp-reports.php'; ?>
+	<?php require GENISICH_PLUGIN_DIR . 'admin/views/modal-confirm.php'; ?>
+	<?php require GENISICH_PLUGIN_DIR . 'admin/views/modal-diagnostic.php'; ?>
 	<!-- Side Drawer for Findings, SOP Rationale, and Evidence Trail -->
 	<div class="genisich-drawer-backdrop" id="genisich-drawer-backdrop" aria-hidden="true" style="display: none;"></div>
 	<aside class="genisich-drawer" id="genisich-drawer" role="dialog" aria-modal="true" aria-labelledby="genisich-drawer-title" aria-hidden="true" style="display: none;">
@@ -1465,8 +1158,8 @@ $genisich_login_slug    = GENISICH_Login_Renamer::get_login_slug();
 					<span class="dashicons dashicons-shield-alt" aria-hidden="true"></span>
 				</div>
 				<div>
-					<strong id="genisich-sticky-bulk-title"><?php esc_html_e( 'Run All Safe Tasks', 'genioussonu-site-checkup' ); ?></strong>
-					<span id="genisich-sticky-bulk-desc" class="genisich-sticky-bulk-meta"><?php esc_html_e( 'Execute non-destructive verification procedures in sequence.', 'genioussonu-site-checkup' ); ?></span>
+					<strong id="genisich-sticky-bulk-title"><?php esc_html_e( 'Run read-only checks', 'genioussonu-site-checkup' ); ?></strong>
+					<span id="genisich-sticky-bulk-desc" class="genisich-sticky-bulk-meta"><?php esc_html_e( 'These checks only read your site and change nothing.', 'genioussonu-site-checkup' ); ?></span>
 				</div>
 			</div>
 			<div class="genisich-sticky-bulk-progress-wrap" id="genisich-sticky-progress-wrap" style="display: none;">
@@ -1475,13 +1168,13 @@ $genisich_login_slug    = GENISICH_Login_Renamer::get_login_slug();
 					<span id="genisich-sticky-progress-count">0 / 0</span>
 				</div>
 				<div class="genisich-sticky-progress-track" aria-hidden="true">
-					<div class="genisich-sticky-progress-fill" id="genisich-sticky-progress-fill" style="width: 0%;"></div>
+					<div class="genisich-sticky-progress-fill" id="genisich-sticky-progress-fill"></div>
 				</div>
 			</div>
 			<div class="genisich-sticky-bulk-actions">
 				<button type="button" class="genisich-btn genisich-btn-primary" id="genisich-btn-sticky-batch-run">
 					<span class="dashicons dashicons-controls-play" aria-hidden="true"></span>
-					<span id="genisich-sticky-run-text"><?php esc_html_e( 'Run All Safe Tasks', 'genioussonu-site-checkup' ); ?></span>
+					<span id="genisich-sticky-run-text"><?php esc_html_e( 'Run read-only checks', 'genioussonu-site-checkup' ); ?></span>
 				</button>
 				<button type="button" class="genisich-btn genisich-btn-subtle" id="genisich-btn-sticky-batch-cancel" style="display: none;">
 					<span class="dashicons dashicons-controls-pause" aria-hidden="true"></span>
@@ -1494,26 +1187,17 @@ $genisich_login_slug    = GENISICH_Login_Renamer::get_login_slug();
 	<!-- Toast Notifications Container -->
 	<div class="genisich-toast-container" id="genisich-toast-container" aria-live="polite" aria-atomic="true"></div>
 
-	<!-- Settings Screen Footer / Resource Block -->
-	<footer class="genisich-dashboard-footer" style="margin-top: 32px; padding: 18px 24px; background: var(--genisich-surface); border: 1px solid var(--genisich-border); border-radius: var(--genisich-radius-md); display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 16px; font-size: 13px;">
-		<div class="genisich-footer-attribution" style="color: var(--genisich-text-secondary);">
-			<span><?php esc_html_e( 'Developed by', 'genioussonu-site-checkup' ); ?> <strong><a href="https://www.genioussonu.me/" target="_blank" rel="noopener noreferrer" style="color: var(--genisich-brand); text-decoration: none;">SK Sahinur Islam</a></strong></span>
-			<span style="margin: 0 8px; color: var(--genisich-border);">&bull;</span>
-			<span class="genisich-footer-version">GeniousSonu Site Checkup v<?php echo esc_html( GENISICH_VERSION ); ?></span>
+	<footer class="genisich-dashboard-footer">
+		<div class="genisich-footer-attribution">
+			<span><?php esc_html_e( 'Site Checkup', 'genioussonu-site-checkup' ); ?> v<?php echo esc_html( GENISICH_VERSION ); ?></span>
+			<span aria-hidden="true">&middot;</span>
+			<span><?php esc_html_e( 'by', 'genioussonu-site-checkup' ); ?> <a href="https://www.genioussonu.me/" target="_blank" rel="noopener noreferrer">SK Sahinur Islam</a></span>
 		</div>
-		<nav class="genisich-footer-links" style="display: flex; gap: 16px;" aria-label="<?php esc_attr_e( 'Help and documentation links', 'genioussonu-site-checkup' ); ?>">
-			<a href="https://www.genioussonu.me/plugin/genioussonu-site-checkup/docs/" target="_blank" rel="noopener noreferrer" style="color: var(--genisich-text-secondary); text-decoration: none;">
-				<span class="dashicons dashicons-book" style="font-size: 16px; vertical-align: text-bottom;"></span> <?php esc_html_e( 'Docs', 'genioussonu-site-checkup' ); ?>
-			</a>
-			<a href="https://www.genioussonu.me/plugin/genioussonu-site-checkup/support/" target="_blank" rel="noopener noreferrer" style="color: var(--genisich-text-secondary); text-decoration: none;">
-				<span class="dashicons dashicons-sos" style="font-size: 16px; vertical-align: text-bottom;"></span> <?php esc_html_e( 'Support', 'genioussonu-site-checkup' ); ?>
-			</a>
-			<a href="https://www.genioussonu.me/plugin/genioussonu-site-checkup/changelog/" target="_blank" rel="noopener noreferrer" style="color: var(--genisich-text-secondary); text-decoration: none;">
-				<span class="dashicons dashicons-backup" style="font-size: 16px; vertical-align: text-bottom;"></span> <?php esc_html_e( 'Changelog', 'genioussonu-site-checkup' ); ?>
-			</a>
-			<a href="https://www.genioussonu.me/plugin/genioussonu-site-checkup/privacy-policy/" target="_blank" rel="noopener noreferrer" style="color: var(--genisich-text-secondary); text-decoration: none;">
-				<span class="dashicons dashicons-shield" style="font-size: 16px; vertical-align: text-bottom;"></span> <?php esc_html_e( 'Privacy Policy', 'genioussonu-site-checkup' ); ?>
-			</a>
+		<nav class="genisich-footer-links" aria-label="<?php esc_attr_e( 'Help and documentation', 'genioussonu-site-checkup' ); ?>">
+			<a href="https://www.genioussonu.me/plugin/genioussonu-site-checkup/docs/" target="_blank" rel="noopener noreferrer"><span class="dashicons dashicons-book" aria-hidden="true"></span> <?php esc_html_e( 'Docs', 'genioussonu-site-checkup' ); ?></a>
+			<a href="https://wordpress.org/support/plugin/genioussonu-site-checkup/" target="_blank" rel="noopener noreferrer"><span class="dashicons dashicons-sos" aria-hidden="true"></span> <?php esc_html_e( 'Support', 'genioussonu-site-checkup' ); ?></a>
+			<a href="https://wordpress.org/plugins/genioussonu-site-checkup/#developers" target="_blank" rel="noopener noreferrer"><span class="dashicons dashicons-backup" aria-hidden="true"></span> <?php esc_html_e( 'Changelog', 'genioussonu-site-checkup' ); ?></a>
+			<a href="https://www.genioussonu.me/plugin/genioussonu-site-checkup/privacy-policy/" target="_blank" rel="noopener noreferrer"><span class="dashicons dashicons-shield" aria-hidden="true"></span> <?php esc_html_e( 'Privacy', 'genioussonu-site-checkup' ); ?></a>
 		</nav>
 	</footer>
 

@@ -1,6 +1,6 @@
 # Pre-Launch QA Gate (Hard Go/No-Go Checklist)
 
-> **GeniousSonu Site Checkup v1.0.0** — Release Verification & Quality Gate
+> **Site Checkup v1.0.0** — Release Verification & Quality Gate
 > Maintainer: **SK Sahinur Islam** (`https://www.genioussonu.me/`)
 
 This checklist is a **hard gate** that must be executed and 100% passed before either publishing the self-hosted download on `genioussonu.me` or submitting to WordPress.org.

@@ -55,14 +55,14 @@ class GENISICH_External_Fingerprint {
 			'redirection' => 0, // Do not follow redirects to login/homepage
 			'sslverify'   => true,
 			'headers'     => array(
-				'User-Agent'                  => 'GeniousSonuSiteCheckup-FingerprintScanner/' . ( defined( 'GENISICH_VERSION' ) ? GENISICH_VERSION : '1.3.1' ),
-				'X-GENISICH-Self-Verification'    => '1',
-				'Accept'                      => '*/*',
+				'User-Agent' => 'GeniousSonuSiteCheckup-FingerprintScanner/' . ( defined( 'GENISICH_VERSION' ) ? GENISICH_VERSION : '1.3.1' ),
+				'Accept'     => '*/*',
 			),
 		);
 
+		$answered = 0;
 		foreach ( $probes as $id => $probe ) {
-			$scanned++;
+			++$scanned;
 			$target_url = ! empty( $probe['url'] ) ? $probe['url'] : rtrim( $base_url, '/' ) . '/' . ltrim( $probe['path'], '/' );
 
 			// SSRF protection: strictly confine to home_url() host
@@ -76,6 +76,7 @@ class GENISICH_External_Fingerprint {
 			if ( is_wp_error( $response ) ) {
 				continue;
 			}
+			++$answered;
 
 			$code = wp_remote_retrieve_response_code( $response );
 			$body = wp_remote_retrieve_body( $response );
@@ -105,7 +106,20 @@ class GENISICH_External_Fingerprint {
 			}
 		}
 
-		$status = empty( $exposed ) ? 'clean' : 'attention';
+		// If the site could not be reached at all, nothing was checked: report that, and don't cache it.
+		if ( 0 === $answered ) {
+			return array(
+				'success'       => false,
+				'status'        => 'pending',
+				'total_probed'  => 0,
+				'exposed_count' => 0,
+				'exposed_items' => array(),
+				'message'       => __( 'The site could not reach its own public URL (loopback request failed), so no paths were checked. Try again later or check that loopback requests are allowed on this server.', 'genioussonu-site-checkup' ),
+				'scanned_at'    => current_time( 'mysql' ),
+			);
+		}
+
+		$status  = empty( $exposed ) ? 'clean' : 'attention';
 		$message = empty( $exposed )
 			? sprintf(
 				/* translators: %d: count */
@@ -140,7 +154,7 @@ class GENISICH_External_Fingerprint {
 	 */
 	public static function get_probe_definitions() {
 		return array(
-			'git_head' => array(
+			'git_head'         => array(
 				'path'        => '.git/HEAD',
 				'title'       => __( 'Exposed Git Repository Metadata', 'genioussonu-site-checkup' ),
 				'severity'    => 'critical',
@@ -148,7 +162,7 @@ class GENISICH_External_Fingerprint {
 				'description' => __( 'The .git repository directory is publicly accessible, allowing complete source code and history extraction.', 'genioussonu-site-checkup' ),
 				'remediation' => __( 'Block access to .git directories via server rules or remove .git from public document root.', 'genioussonu-site-checkup' ),
 			),
-			'env_file' => array(
+			'env_file'         => array(
 				'path'        => '.env',
 				'title'       => __( 'Exposed Environment File (.env)', 'genioussonu-site-checkup' ),
 				'severity'    => 'critical',
@@ -164,7 +178,7 @@ class GENISICH_External_Fingerprint {
 				'description' => __( 'A text editor backup of wp-config.php is publicly served without PHP interpretation.', 'genioussonu-site-checkup' ),
 				'remediation' => __( 'Delete editor backup files (e.g. wp-config.php~, wp-config.old, wp-config.php.bak) from the server.', 'genioussonu-site-checkup' ),
 			),
-			'debug_log' => array(
+			'debug_log'        => array(
 				'url'         => function_exists( 'content_url' ) ? content_url( 'debug.log' ) : '',
 				'path'        => 'debug.log',
 				'title'       => __( 'Publicly Accessible WordPress Debug Log', 'genioussonu-site-checkup' ),
@@ -173,7 +187,7 @@ class GENISICH_External_Fingerprint {
 				'description' => __( 'The WordPress debug.log file is publicly readable, exposing internal paths, queries, or error states.', 'genioussonu-site-checkup' ),
 				'remediation' => __( 'Disable WP_DEBUG_LOG or block direct web requests to *.log files.', 'genioussonu-site-checkup' ),
 			),
-			'readme_version' => array(
+			'readme_version'   => array(
 				'path'        => 'readme.html',
 				'title'       => __( 'WordPress Version Leak via readme.html', 'genioussonu-site-checkup' ),
 				'severity'    => 'medium',
@@ -181,7 +195,7 @@ class GENISICH_External_Fingerprint {
 				'description' => __( 'Default WordPress readme.html file reveals the exact core version installed.', 'genioussonu-site-checkup' ),
 				'remediation' => __( 'Delete readme.html from the WordPress root directory.', 'genioussonu-site-checkup' ),
 			),
-			'license_txt' => array(
+			'license_txt'      => array(
 				'path'        => 'license.txt',
 				'title'       => __( 'Exposed license.txt File', 'genioussonu-site-checkup' ),
 				'severity'    => 'low',

@@ -170,7 +170,7 @@ class GENISICH_Nginx_Tier2 {
 		$live_file    = $conf_dir . $safe_key . '.conf';
 
 		// 1. Write rule to staging file.
-		$header  = "# GeniousSonu Site Checkup Rule: {$safe_key}\n# Generated: " . gmdate( 'Y-m-d H:i:s' ) . " UTC\n";
+		$header  = "# Site Checkup Rule: {$safe_key}\n# Generated: " . gmdate( 'Y-m-d H:i:s' ) . " UTC\n";
 		$content = $header . trim( $directive ) . "\n";
 
 		if ( false === @file_put_contents( $staging_file, $content ) ) {

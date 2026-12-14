@@ -31,9 +31,9 @@ class GENISICH_Diagnostic_Snapshot {
 		global $wpdb;
 
 		// 1. WordPress details
-		$theme = function_exists( 'wp_get_theme' ) ? wp_get_theme() : null;
-		$theme_name = $theme ? $theme->get( 'Name' ) : 'Unknown';
-		$theme_ver  = $theme ? $theme->get( 'Version' ) : '';
+		$theme        = function_exists( 'wp_get_theme' ) ? wp_get_theme() : null;
+		$theme_name   = $theme ? $theme->get( 'Name' ) : 'Unknown';
+		$theme_ver    = $theme ? $theme->get( 'Version' ) : '';
 		$parent_theme = ( $theme && $theme->parent() ) ? $theme->parent()->get( 'Name' ) : null;
 
 		$wp_data = array(
@@ -54,7 +54,7 @@ class GENISICH_Diagnostic_Snapshot {
 			}
 		}
 
-		$key_extensions = array( 'curl', 'openssl', 'mbstring', 'json', 'mysqli', 'gd', 'imagick', 'zip', 'xml' );
+		$key_extensions    = array( 'curl', 'openssl', 'mbstring', 'json', 'mysqli', 'gd', 'imagick', 'zip', 'xml' );
 		$loaded_ext_status = array();
 		foreach ( $key_extensions as $ext ) {
 			$loaded_ext_status[ $ext ] = extension_loaded( $ext );
@@ -74,7 +74,7 @@ class GENISICH_Diagnostic_Snapshot {
 		// 3. Active Plugins
 		$active_plugins = array();
 		if ( function_exists( 'get_plugins' ) ) {
-			$all_plugins = get_plugins();
+			$all_plugins  = get_plugins();
 			$active_slugs = (array) get_option( 'active_plugins', array() );
 			foreach ( $active_slugs as $slug ) {
 				if ( isset( $all_plugins[ $slug ] ) ) {
@@ -147,16 +147,16 @@ class GENISICH_Diagnostic_Snapshot {
 	 * @return string
 	 */
 	public static function format_markdown( array $data ) {
-		$md  = "### GeniousSonu Site Checkup — Developer Diagnostic Snapshot\n";
+		$md  = "### Site Checkup — Developer Diagnostic Snapshot\n";
 		$md .= '**Generated:** `' . esc_html( $data['generated_at'] ) . "`\n\n";
 
 		// WordPress
 		$md .= "#### WordPress Environment\n";
-		$md .= "- **WordPress Version:** `{$data['wordpress']['version']}`\n";
-		$md .= "- **Multisite:** `{$data['wordpress']['multisite']}`\n";
-		$md .= "- **Site URL:** `{$data['wordpress']['site_url']}`\n";
-		$md .= "- **Active Theme:** `{$data['wordpress']['active_theme']}`" . ( ! empty( $data['wordpress']['parent_theme'] ) ? " (Parent: {$data['wordpress']['parent_theme']})" : '' ) . "\n";
-		$md .= "- **Locale:** `{$data['wordpress']['locale']}`\n\n";
+		$md .= "- **WordPress Version:** `{$data['WordPress']['version']}`\n";
+		$md .= "- **Multisite:** `{$data['WordPress']['multisite']}`\n";
+		$md .= "- **Site URL:** `{$data['WordPress']['site_url']}`\n";
+		$md .= "- **Active Theme:** `{$data['WordPress']['active_theme']}`" . ( ! empty( $data['wordpress']['parent_theme'] ) ? " (Parent: {$data['WordPress']['parent_theme']})" : '' ) . "\n";
+		$md .= "- **Locale:** `{$data['WordPress']['locale']}`\n\n";
 
 		// Server
 		$md .= "#### Server & Database\n";
@@ -177,7 +177,7 @@ class GENISICH_Diagnostic_Snapshot {
 
 		// Plugins
 		$count = count( $data['plugins'] );
-		$md .= "#### Active Plugins ({$count})\n";
+		$md   .= "#### Active Plugins ({$count})\n";
 		if ( empty( $data['plugins'] ) ) {
 			$md .= "_No active third-party plugins detected._\n";
 		} else {
