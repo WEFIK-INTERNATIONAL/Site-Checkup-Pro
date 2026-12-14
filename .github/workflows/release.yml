@@ -37,6 +37,9 @@ jobs:
     steps:
       - name: Check out repository
         uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          # Always build and ship the tagged code, also for manual (workflow_dispatch) re-runs.
+          ref: ${{ github.event.inputs.tag || github.ref }}
 
       - name: Resolve Target Tag & Version
         id: resolve_tag
@@ -88,6 +91,9 @@ jobs:
     steps:
       - name: Check out repository
         uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          # Always build and ship the tagged code, also for manual (workflow_dispatch) re-runs.
+          ref: ${{ needs.verify.outputs.tag }}
 
       - name: Setup PHP Environment
         uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962
@@ -127,6 +133,9 @@ jobs:
     steps:
       - name: Check out repository
         uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          # Always build and ship the tagged code, also for manual (workflow_dispatch) re-runs.
+          ref: ${{ needs.build.outputs.tag }}
 
       - name: Download Built Packages
         uses: actions/download-artifact@fa0a91b85d4f404e444e00e005971372dc801d16
@@ -182,15 +191,29 @@ jobs:
     steps:
       - name: Check out repository
         uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          # Always build and ship the tagged code, also for manual (workflow_dispatch) re-runs.
+          ref: ${{ needs.build.outputs.tag }}
 
       - name: Download Built Packages
         uses: actions/download-artifact@fa0a91b85d4f404e444e00e005971372dc801d16
         with:
           name: release-packages
 
+      - name: "Guard: WordPress.org build contains no self-update or server-command code"
+        run: |
+          BUILD=build/wporg/genioussonu-site-checkup
+          test -f "$BUILD/genioussonu-site-checkup.php"
+          for f in includes/class-update-checker.php includes/plugin-update-checker update-info.json includes/class-nginx-tier2.php; do
+            if [ -e "$BUILD/$f" ]; then echo "::error::$f must not be shipped to WordPress.org (Guideline 8)"; exit 1; fi
+          done
+
+      # 2.3.0 is the first release that deploys BUILD_DIR. The previously pinned commit ignored it and
+      # published the whole repository (including the self-hosted update checker).
       - name: Deploy to WordPress.org Plugin Repository
-        if: ${{ github.event.inputs.dry_run != 'true' && github.event.inputs.dry_run != true }}
-        uses: 10up/action-wordpress-plugin-deploy@e6a227995083578a04f0d9b15a6e806b7155e344
+        uses: 10up/action-wordpress-plugin-deploy@54bd289b8525fd23a5c365ec369185f2966529c2 # 2.3.0
+        with:
+          dry-run: ${{ github.event.inputs.dry_run == 'true' }}
         env:
           SVN_USERNAME: ${{ secrets.SVN_USERNAME }}
           SVN_PASSWORD: ${{ secrets.SVN_PASSWORD }}
@@ -199,33 +222,20 @@ jobs:
           ASSETS_DIR: .wordpress-org
           VERSION: ${{ needs.build.outputs.version }}
 
-      - name: Dry Run SVN Staging Verification
-        if: ${{ github.event.inputs.dry_run == 'true' || github.event.inputs.dry_run == true }}
-        run: |
-          echo "Executing Dry Run: Verifying SVN staging without committing..."
-          which svn || (sudo apt-get update -qq && sudo apt-get install -y -qq subversion)
-          svn checkout --depth immediates "https://plugins.svn.wordpress.org/genioussonu-site-checkup" svn-dry-run
-          cd svn-dry-run
-          svn update --set-depth infinity trunk
-          svn update --set-depth infinity assets
-          rsync -rc "$GITHUB_WORKSPACE/build/wporg/genioussonu-site-checkup/" trunk/ --delete
-          rsync -rc "$GITHUB_WORKSPACE/.wordpress-org/" assets/ --delete
-          svn add . --force > /dev/null
-          echo "=== SVN STATUS (Dry Run Staging Verification) ==="
-          svn status | head -n 40
-          echo "Dry run successful: SVN staging verified, live commit skipped."
-
   # ============================================================================
   # 5. GITHUB-RELEASE: Publish GitHub Release with Changelog & Assets
   # ============================================================================
   github-release:
     name: Publish GitHub Release
-    needs: [ build, deploy-wporg ]
+    needs: [ build, e2e ]
     runs-on: ubuntu-latest
     if: ${{ github.event.inputs.dry_run != 'true' && github.event.inputs.dry_run != true }}
     steps:
       - name: Check out repository
         uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          # Always build and ship the tagged code, also for manual (workflow_dispatch) re-runs.
+          ref: ${{ needs.build.outputs.tag }}
 
       - name: Download Built Packages
         uses: actions/download-artifact@fa0a91b85d4f404e444e00e005971372dc801d16
@@ -275,6 +285,9 @@ jobs:
     steps:
       - name: Check out repository
         uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          # Always build and ship the tagged code, also for manual (workflow_dispatch) re-runs.
+          ref: ${{ needs.build.outputs.tag }}
 
       - name: Setup Node.js
         uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020

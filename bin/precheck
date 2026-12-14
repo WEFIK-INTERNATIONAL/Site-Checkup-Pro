@@ -24,6 +24,7 @@ ZIP_FILE="${ROOT_DIR}/genioussonu-site-checkup.zip"
 
 PASSED_GATES=0
 FAILED_GATES=0
+SKIPPED_GATES=0
 ERRORS=()
 
 log_pass() {
@@ -251,22 +252,18 @@ fi
 # ------------------------------------------------------------------------------
 echo ""
 echo "--- [7/8] PHP_CodeSniffer (WordPress Security & Quality) ---"
-if command -v phpcs >/dev/null 2>&1; then
-    PHPCS_OUT=$(phpcs -s --standard=.phpcs.xml.dist --report=summary 2>&1 || true)
-    if echo "${PHPCS_OUT}" | grep -q "A TOTAL OF 0 ERRORS"; then
-        log_pass "PHPCS: 0 errors detected against .phpcs.xml.dist"
+PHPCS_BIN="${PHPCS_BIN:-phpcs}"
+if command -v "${PHPCS_BIN}" >/dev/null 2>&1 && "${PHPCS_BIN}" -i 2>/dev/null | grep -q "WordPress-Extra"; then
+    PHPCS_OUT=$("${PHPCS_BIN}" -s --standard=.phpcs.xml.dist --report=summary --no-colors 2>&1 || true)
+    SUMMARY_LINE=$(echo "${PHPCS_OUT}" | grep -E "A TOTAL OF [0-9]+ ERRORS" || true)
+    if [ -z "${SUMMARY_LINE}" ] || echo "${SUMMARY_LINE}" | grep -q "A TOTAL OF 0 ERRORS"; then
+        log_pass "PHPCS: 0 errors against .phpcs.xml.dist${SUMMARY_LINE:+ (${SUMMARY_LINE})}"
     else
-        # Extract summary lines
-        SUMMARY_LINE=$(echo "${PHPCS_OUT}" | grep -E "A TOTAL OF [0-9]+ ERRORS" || echo "${PHPCS_OUT}" | tail -n 5)
         log_fail "PHPCS Gate" "${SUMMARY_LINE}"
     fi
 else
-    # Verify .phpcs.xml.dist is valid XML
-    if php -r "simplexml_load_file('.phpcs.xml.dist') or exit(1);" >/dev/null 2>&1; then
-        log_pass "PHPCS configuration (.phpcs.xml.dist) verified syntactically valid (phpcs not in PATH locally, runs in CI)"
-    else
-        log_fail "PHPCS Gate" ".phpcs.xml.dist contains malformed XML."
-    fi
+    echo "  [SKIP] PHPCS with WordPress Coding Standards is not installed (set PHPCS_BIN); it runs in CI (test.yml)."
+    SKIPPED_GATES=$((SKIPPED_GATES + 1))
 fi
 
 # ------------------------------------------------------------------------------
@@ -279,7 +276,6 @@ fi
 # Without it the gate is reported as SKIPPED (never as passed).
 echo ""
 echo "--- [8/8] WordPress Plugin Check (official) ---"
-SKIPPED_GATES=0
 if [ -n "${PLUGIN_CHECK_WP:-}" ]; then
     PCP_OUT=$(${PLUGIN_CHECK_WP} plugin check "${SLUG}" --format=csv --fields=type,code,file,line 2>&1 || true)
     PCP_ERRORS=$(echo "${PCP_OUT}" | grep -c "^ERROR," || true)
@@ -292,7 +288,7 @@ if [ -n "${PLUGIN_CHECK_WP:-}" ]; then
     fi
 else
     echo "  [SKIP] PLUGIN_CHECK_WP not set; Plugin Check runs in CI (test.yml) and must be run before upload."
-    SKIPPED_GATES=1
+    SKIPPED_GATES=$((SKIPPED_GATES + 1))
 fi
 
 # ------------------------------------------------------------------------------
