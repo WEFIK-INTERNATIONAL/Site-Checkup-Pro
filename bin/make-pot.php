@@ -24,20 +24,6 @@ if ( ! is_dir( $lang_dir ) ) {
 	mkdir( $lang_dir, 0755, true );
 }
 
-// Prefer WP-CLI's extractor: it reads PHP and JavaScript and understands plurals, contexts and
-// translator comments. The regex scanner below is only a fallback for machines without WP-CLI.
-$wp_cli = trim( (string) shell_exec( 'command -v wp 2>/dev/null' ) );
-if ( '' !== $wp_cli && ! in_array( '--fallback', $argv, true ) ) {
-	$cmd = escapeshellarg( $wp_cli ) . ' i18n make-pot ' . escapeshellarg( $root_dir ) . ' ' . escapeshellarg( $output_pot )
-		. ' --slug=genioussonu-site-checkup --domain=genioussonu-site-checkup --package-name="Site Checkup"'
-		. ' --exclude=tests,bin,docs,node_modules,build,includes/plugin-update-checker --allow-root 2>&1';
-	$out  = array();
-	$code = 0;
-	exec( $cmd, $out, $code );
-	echo implode( "\n", $out ) . "\n";
-	exit( $code );
-}
-
 $files_to_scan = array();
 $iterator      = new RecursiveIteratorIterator( new RecursiveDirectoryIterator( $root_dir ) );
 
@@ -47,10 +33,10 @@ foreach ( $iterator as $file ) {
 	}
 	$path = $file->getPathname();
 	// Exclude vendor, tests, .git, docs, bin
-	if ( preg_match( '/\/(tests|\.git|docs|bin|node_modules|languages|plugin-update-checker)\//', $path ) ) {
+	if ( preg_match( '/\/(tests|\.git|docs|bin|node_modules|languages)\//', $path ) ) {
 		continue;
 	}
-	if ( substr( $path, -4 ) === '.php' || substr( $path, -3 ) === '.js' ) {
+	if ( substr( $path, -4 ) === '.php' ) {
 		$files_to_scan[] = $path;
 	}
 }
