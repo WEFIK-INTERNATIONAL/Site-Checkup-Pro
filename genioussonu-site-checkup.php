@@ -3,7 +3,7 @@
  * Plugin Name:       Site Checkup
  * Plugin URI:        https://www.genioussonu.me/plugin/genioussonu-site-checkup/
  * Description:       Security hardening checklist, vulnerability scanner, and site audit for WordPress, with safe one-click fixes and client-ready reports.
- * Version:           1.4.1
+ * Version:           1.5.0
  * Requires at least: 5.8
  * Requires PHP:      7.4
  * Author:            SK Sahinur Islam
@@ -25,7 +25,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 // Plugin Constants.
-define( 'GENISICH_VERSION', '1.4.1' );
+define( 'GENISICH_VERSION', '1.5.0' );
 define( 'GENISICH_PLUGIN_FILE', __FILE__ );
 define( 'GENISICH_PLUGIN_DIR', plugin_dir_path( __FILE__ ) );
 define( 'GENISICH_PLUGIN_URL', plugin_dir_url( __FILE__ ) );
