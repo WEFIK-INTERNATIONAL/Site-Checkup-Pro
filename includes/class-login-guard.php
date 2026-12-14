@@ -46,8 +46,9 @@ class GENISICH_Login_Guard {
 	 * Constructor.
 	 */
 	private function __construct() {
-		// 1. Pre-flight lockout enforcement: priority 5 (before password validation runs).
-		add_filter( 'authenticate', array( $this, 'preflight_lockout_check' ), 5, 3 );
+		// 1. Lockout enforcement. Must run after core's username/password check (priority 20):
+		// core ignores an incoming WP_Error and would authenticate a locked-out login anyway.
+		add_filter( 'authenticate', array( $this, 'preflight_lockout_check' ), 100, 3 );
 
 		// 2. Failure counter: strictly on wp_login_failed hook.
 		add_action( 'wp_login_failed', array( $this, 'on_login_failed' ), 10, 2 );
@@ -130,8 +131,8 @@ class GENISICH_Login_Guard {
 	}
 
 	/**
-	 * Pre-flight lockout enforcement on authenticate filter.
-	 * Runs at priority 5 to abort before WordPress does password hashing/auth work.
+	 * Lockout enforcement on the authenticate filter (priority 100, after core authentication),
+	 * so a locked-out IP/username pair is refused even when the password is correct.
 	 *
 	 * @param WP_User|WP_Error|null $user     User object.
 	 * @param string                $username Username.

@@ -66,11 +66,12 @@ class GENISICH_Login_Renamer {
 			return;
 		}
 
-		// Register rewrites and interceptors.
-		// Priority 0: block /wp-admin early, before WP's own redirect to wp-login.php fires.
-		add_action( 'init', array( $this, 'block_wp_admin_redirect' ), 0 );
+		// Register rewrites and interceptors. This constructor runs on init (priority 5), so request
+		// handlers hook wp_loaded: init callbacks at a lower priority would never fire on this request.
+		// Both still run before wp-admin/admin.php calls auth_redirect() and before front-end routing.
+		add_action( 'wp_loaded', array( $this, 'block_wp_admin_redirect' ), 0 );
 		add_action( 'auth_redirect', array( $this, 'handle_auth_redirect' ), 0 );
-		add_action( 'init', array( $this, 'intercept_custom_login' ), 1 );
+		add_action( 'wp_loaded', array( $this, 'intercept_custom_login' ), 1 );
 		add_action( 'login_init', array( $this, 'block_default_wp_login' ), 1 );
 		add_filter( 'site_url', array( $this, 'filter_login_url' ), 10, 3 );
 		add_filter( 'network_site_url', array( $this, 'filter_login_url' ), 10, 3 );
@@ -297,7 +298,8 @@ class GENISICH_Login_Renamer {
 		}
 
 		if ( $request_uri === $slug ) {
-			// Require WordPress core login logic cleanly.
+			// wp-login.php expects these as globals (it normally runs in the global scope).
+			global $error, $interim_login, $action, $user_login;
 			status_header( 200 );
 			require_once ABSPATH . 'wp-login.php';
 			exit;

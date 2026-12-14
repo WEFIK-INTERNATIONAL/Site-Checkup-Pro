@@ -149,6 +149,7 @@ Version 1.0 is optimized for single-site agency workflows. On Multisite installa
 = 1.3.5 =
 Security and reliability release. All users should update.
 
+* Security: Login lockouts are now actually enforced. Previously WordPress' own password check ran after the lockout check and let a correct password through during a lockout.
 * Security: Login lockouts no longer extend themselves while you wait, expire after a 15-minute window, reset after a successful login, and show the real "too many attempts" message instead of a generic error.
 * Security: Removed the global per-username lock that let anyone lock an administrator out by guessing their username from many addresses. Distributed attacks still trigger an alert.
 * Security: Trusted reverse proxies can now be configured with the GENISICH_TRUSTED_PROXIES constant or the genisich_trusted_proxies filter, so sites behind Cloudflare or a load balancer no longer share one lockout counter.
@@ -164,7 +165,7 @@ Security and reliability release. All users should update.
 * Fix: Salt rotation works on wp-config.php files with Windows line endings or trailing comments, and never reports success unless all eight salts were replaced.
 * Fix: The Vulnerability Database check no longer reports "Done & Verified" when no vulnerability source is enabled.
 * Fix: The mu-plugins check now flags mu-plugins whose contents changed since the trusted baseline, not only new files.
-* Fix: Saving a custom login URL no longer fails with a fatal error, and the custom login URL works on sites installed in a subdirectory.
+* Security: The custom login URL now works. Previously its request handlers never ran, so once a slug was saved both the new URL and wp-login.php returned 404 and administrators were locked out (recovery via GENISICH_DISABLE_LOGIN_RENAME). Saving a slug no longer fails with a fatal error, and the URL also works on sites installed in a subdirectory.
 * Compatibility: Tested with WordPress 7.2.
 
 = 1.3.4 =
