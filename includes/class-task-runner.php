@@ -109,6 +109,7 @@ class GENISICH_Task_Runner {
 					delete_transient( $cache_transients[ $task_id ] );
 				}
 				wp_cache_delete( 'genisich_task_status_' . $task_id, 'genioussonu-site-checkup' );
+				delete_transient( $task->status_cache_key() );
 			}
 
 			// 6. Execute task callback (Perform).

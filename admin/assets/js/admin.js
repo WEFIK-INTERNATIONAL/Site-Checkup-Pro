@@ -51,6 +51,7 @@
 		diagnosticMarkdown: '',
 		diagnosticLoading: false,
 		previouslyFocusedElement: null,
+		modalReturnFocus: null,
 	};
 
 	// DOM Elements Cache
@@ -741,7 +742,12 @@
 				const menu = overflowBtn.closest('.genisich-overflow-menu');
 				const wasOpen = menu.classList.contains('open');
 				closeAllOverflowMenus();
-				if (!wasOpen) menu.classList.add('open');
+				if (!wasOpen) {
+					menu.classList.add('open');
+					overflowBtn.setAttribute('aria-expanded', 'true');
+					const firstItem = menu.querySelector('[role="menuitem"]');
+					if (firstItem) firstItem.focus();
+				}
 				return;
 			}
 
@@ -798,10 +804,23 @@
 				e.preventDefault();
 				card.click();
 			}
+			const menuItem = e.target && e.target.closest ? e.target.closest('.genisich-overflow-menu.open [role="menuitem"]') : null;
+			if (menuItem && (e.key === 'ArrowDown' || e.key === 'ArrowUp')) {
+				e.preventDefault();
+				const items = Array.from(menuItem.parentElement.querySelectorAll('[role="menuitem"]'));
+				const step = e.key === 'ArrowDown' ? 1 : items.length - 1;
+				items[(items.indexOf(menuItem) + step) % items.length].focus();
+			}
 		});
 
 		window.addEventListener('keydown', (e) => {
 			if (e.key === 'Escape') {
+				const openMenu = document.activeElement && document.activeElement.closest ? document.activeElement.closest('.genisich-overflow-menu.open') : null;
+				if (openMenu) {
+					closeAllOverflowMenus();
+					openMenu.querySelector('.genisich-btn-overflow').focus();
+					return;
+				}
 				closeAllModals();
 				closeTaskDrawer();
 				closeAllOverflowMenus();
@@ -2029,7 +2048,7 @@
 		// Notes and reminders are stored for manual (Level C) checklist items only.
 		if (task.automation_level === 'C') {
 			secondaryActions.push(`
-				<button type="button" class="genisich-overflow-item genisich-btn-open-note" data-id="${escapeHtml(task.id)}" role="menuitem">
+				<button type="button" class="genisich-overflow-item genisich-btn-open-note" data-id="${escapeHtml(task.id)}">
 					<span class="dashicons dashicons-edit" aria-hidden="true"></span> ${ task.note ? __( 'Edit Notes &amp; Reminders', 'genioussonu-site-checkup' ) : __( 'Add Note / Reminder', 'genioussonu-site-checkup' ) }
 				</button>
 			`);
@@ -2050,11 +2069,11 @@
 			const moreActionsLabel = sprintf( __( 'More actions for %s', 'genioussonu-site-checkup' ), task.title );
 			overflowMenuHtml = `
 				<div class="genisich-overflow-menu">
-				<button type="button" class="genisich-btn-overflow" aria-label="${ escapeHtml(moreActionsLabel) }" title="${ __( 'More actions', 'genioussonu-site-checkup' ) }">
+				<button type="button" class="genisich-btn-overflow" aria-haspopup="menu" aria-expanded="false" aria-label="${ escapeHtml(moreActionsLabel) }" title="${ __( 'More actions', 'genioussonu-site-checkup' ) }">
 						<span class="dashicons dashicons-ellipsis" aria-hidden="true"></span>
 					</button>
 					<div class="genisich-overflow-dropdown" role="menu">
-						${secondaryActions.join('')}
+						${secondaryActions.join('').replace(/<button type="button" class="genisich-overflow-item/g, '<button type="button" role="menuitem" class="genisich-overflow-item')}
 					</div>
 				</div>
 			`;
@@ -2168,7 +2187,11 @@
 	 * Close all open overflow menus
 	 */
 	function closeAllOverflowMenus() {
-		document.querySelectorAll('.genisich-overflow-menu.open').forEach(m => m.classList.remove('open'));
+		document.querySelectorAll('.genisich-overflow-menu.open').forEach(m => {
+			m.classList.remove('open');
+			const btn = m.querySelector('.genisich-btn-overflow');
+			if (btn) btn.setAttribute('aria-expanded', 'false');
+		});
 	}
 
 	/**
@@ -3607,7 +3630,7 @@
 				dom.devDbSummary.innerHTML = `<span style="color: var(--genisich-success); font-weight: 600;">&bull; ${ __( 'Clean:', 'genioussonu-site-checkup' ) }</span> ${ __( '0 bloat records found. Database tables are lean and optimized.', 'genioussonu-site-checkup' ) }`;
 				if (dom.btnCleanDb) dom.btnCleanDb.disabled = true;
 			} else {
-				dom.devDbSummary.innerHTML = `<span style="color: var(--genisich-danger); font-weight: 600;">&bull; ${ /* translators: %d: total number of database bloat items */ sprintf( __( '%d bloat items detected:', 'genioussonu-site-checkup' ), bloat ) }</span> ${ /* translators: 1: total bloat items, 2: orphaned postmeta count, 3: orphaned usermeta count, 4: expired transients count, 5: excess revisions count */ sprintf( __( '%1$d orphaned postmeta, %2$d orphaned usermeta, %3$d expired transients, %4$d excess revisions.', 'genioussonu-site-checkup' ), postmeta, usermeta, transients, revisions ) }`;
+				dom.devDbSummary.innerHTML = `<span style="color: var(--genisich-danger); font-weight: 600;">&bull; ${ /* translators: %d: total number of database bloat items */ sprintf( __( '%d bloat items detected:', 'genioussonu-site-checkup' ), bloat ) }</span> ${ /* translators: 1: orphaned postmeta count, 2: orphaned usermeta count, 3: expired transients count, 4: excess revisions count */ sprintf( __( '%1$d orphaned postmeta, %2$d orphaned usermeta, %3$d expired transients, %4$d excess revisions.', 'genioussonu-site-checkup' ), postmeta, usermeta, transients, revisions ) }`;
 				if (dom.btnCleanDb) dom.btnCleanDb.disabled = false;
 			}
 		} catch (err) {
@@ -3718,7 +3741,9 @@
 	 */
 	function openModal(modal) {
 		if (!modal) return;
-		state.previouslyFocusedElement = document.activeElement;
+		// Remember where focus was before the first dialog; a dialog opened on top of another keeps that target.
+		const anyOpen = Array.from(document.querySelectorAll('.genisich-modal-overlay, .genisich-modal-backdrop')).some(m => m.style.display === 'flex');
+		if (!anyOpen) state.modalReturnFocus = document.activeElement;
 		modal.style.display = 'flex';
 		const focusable = modal.querySelector('button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex="0"]');
 		if (focusable) {
@@ -3736,9 +3761,10 @@
 		state.pendingActionTask = null;
 		if (dom.inputLoginConfirm) dom.inputLoginConfirm.value = '';
 		if (dom.btnConfirmLoginRename) dom.btnConfirmLoginRename.disabled = true;
-		if (state.previouslyFocusedElement && typeof state.previouslyFocusedElement.focus === 'function') {
-			state.previouslyFocusedElement.focus();
-			state.previouslyFocusedElement = null;
+		const returnTo = state.modalReturnFocus;
+		state.modalReturnFocus = null;
+		if (returnTo && document.contains(returnTo) && returnTo.offsetParent !== null) {
+			returnTo.focus();
 		}
 	}
 

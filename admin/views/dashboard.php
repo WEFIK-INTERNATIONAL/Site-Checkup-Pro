@@ -1044,7 +1044,17 @@ $genisich_nav_badges = array(
 					<div class="genisich-card genisich-settings-section">
 						<div class="genisich-settings-section-head">
 							<h3><?php esc_html_e( 'Security alerts', 'genioussonu-site-checkup' ); ?></h3>
-							<p><?php esc_html_e( 'Send a short message (event type, time, sanitized details) to Slack, Discord or any webhook when a lockout, new administrator or PHP file in uploads is detected.', 'genioussonu-site-checkup' ); ?></p>
+							<p><?php esc_html_e( 'When a lockout, new administrator or PHP file in uploads is detected, Site Checkup emails a short alert (event type, time, sanitized details) and can also send it to Slack, Discord or any webhook.', 'genioussonu-site-checkup' ); ?></p>
+						</div>
+						<div class="genisich-field">
+							<label for="genisich-setting-alert-email"><?php esc_html_e( 'Alert email', 'genioussonu-site-checkup' ); ?></label>
+							<input type="email" class="genisich-input" id="genisich-setting-alert-email" data-setting="alert_email" autocomplete="email" placeholder="<?php echo esc_attr( get_option( 'admin_email' ) ); ?>" />
+							<p class="genisich-input-hint">
+								<?php
+								/* translators: %s: the site's administration email address */
+								echo esc_html( sprintf( __( 'Leave empty to use the site administration email, %s.', 'genioussonu-site-checkup' ), get_option( 'admin_email' ) ) );
+								?>
+							</p>
 						</div>
 						<div class="genisich-field">
 							<label for="genisich-setting-webhook-url"><?php esc_html_e( 'Webhook URL', 'genioussonu-site-checkup' ); ?></label>

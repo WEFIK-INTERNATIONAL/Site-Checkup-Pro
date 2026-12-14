@@ -177,6 +177,29 @@ class GENISICH_Wp_Config_Manager {
 			$content = preg_replace( $block_pattern, '', $content );
 		}
 
+		// The block only defines constants that are not defined yet, so a define() of the site's own earlier
+		// in the file wins. Refuse instead of reporting a change that would not take effect.
+		$conflicts = array();
+		foreach ( $clean as $k => $v ) {
+			if ( preg_match( "/^\\s*define\\s*\\(\\s*['\"]{$k}['\"]\\s*,\\s*([^)]+?)\\s*\\)/mi", $content, $own ) ) {
+				$own_value = strtolower( $own[1] );
+				$own_bool  = in_array( $own_value, array( 'true', '1' ), true ) ? true : ( in_array( $own_value, array( 'false', '0' ), true ) ? false : null );
+				if ( $own_bool !== $v ) {
+					$conflicts[] = $k;
+				}
+			}
+		}
+		if ( ! empty( $conflicts ) ) {
+			return array(
+				'success' => false,
+				'message' => sprintf(
+					/* translators: %s: constant names */
+					__( 'wp-config.php already sets %s on its own line, and that line takes priority. Change or remove that line in wp-config.php, then run this task again.', 'genioussonu-site-checkup' ),
+					implode( ', ', $conflicts )
+				),
+			);
+		}
+
 		// A value equal to the WordPress default means "no longer managed": drop it from the block.
 		$wp_defaults = array(
 			'DISALLOW_FILE_EDIT' => false,

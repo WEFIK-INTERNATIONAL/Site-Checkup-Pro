@@ -169,22 +169,23 @@ class GENISICH_Task_Registry {
 				array(
 					'id'               => 'toggle_auto_updates',
 					'section'          => 'security_update',
-					'title'            => __( 'Disable Automatic Updates', 'genioussonu-site-checkup' ),
-					'description'      => __( 'Prevents unverified background core, plugin, and theme updates from breaking client customizations. Agency manages updates manually.', 'genioussonu-site-checkup' ),
+					'title'            => __( 'Pause Automatic Updates (Optional)', 'genioussonu-site-checkup' ),
+					'description'      => __( 'For sites where someone tests and applies updates by hand: pauses automatic plugin, theme and major WordPress updates. WordPress security releases and translations still install automatically.', 'genioussonu-site-checkup' ),
 					'automation_level' => 'A',
 					'sub_type'         => 'instant',
 					'has_undo'         => true,
 					'status_callback'  => function () {
 						$active = GENISICH_Plugin::get_instance()->is_task_active( 'toggle_auto_updates' );
+						// Leaving automatic updates on is the safe default, so it is not an open to-do.
 						return array(
-							'status'  => $active ? 'done' : 'pending',
-							'message' => $active ? __( 'Automatic updates are blocked via runtime filters.', 'genioussonu-site-checkup' ) : __( 'Automatic updates are currently allowed.', 'genioussonu-site-checkup' ),
+							'status'  => $active ? 'done' : 'informational',
+							'message' => $active ? __( 'Automatic plugin, theme and major WordPress updates are paused. Security releases still install automatically.', 'genioussonu-site-checkup' ) : __( 'Automatic updates are allowed. Keep it that way unless someone updates this site by hand at least weekly.', 'genioussonu-site-checkup' ),
 						);
 					},
 					'run_callback'     => function () {
 						return array(
 							'success' => true,
-							'message' => __( 'Automatic updates disabled.', 'genioussonu-site-checkup' ),
+							'message' => __( 'Automatic plugin, theme and major WordPress updates paused. Security releases still install automatically.', 'genioussonu-site-checkup' ),
 						);
 					},
 					'undo_callback'    => function () {
@@ -267,6 +268,7 @@ class GENISICH_Task_Registry {
 					'description'      => __( 'Audits PHP version (>= 8.1), WordPress core release, and SSL certificate expiration window.', 'genioussonu-site-checkup' ),
 					'automation_level' => 'A',
 					'sub_type'         => 'instant',
+					'status_cache_ttl' => 6 * HOUR_IN_SECONDS, // Slow check: refreshed when you click Run.
 					'status_callback'  => array( 'GENISICH_Scanner', 'check_system_environment' ),
 					'run_callback'     => array( 'GENISICH_Scanner', 'check_system_environment' ),
 				)
@@ -493,6 +495,7 @@ class GENISICH_Task_Registry {
 					'description'      => __( 'Enumerates all registered WordPress REST API endpoints, inspects permission callbacks, maps source plugins/themes, and identifies unauthenticated exposure risks.', 'genioussonu-site-checkup' ),
 					'automation_level' => 'A',
 					'sub_type'         => 'instant',
+					'status_cache_ttl' => 6 * HOUR_IN_SECONDS, // Slow check: refreshed when you click Run.
 					'status_callback'  => function () {
 						if ( ! class_exists( 'GENISICH_Rest_Auditor' ) ) {
 							return array(
@@ -753,6 +756,7 @@ class GENISICH_Task_Registry {
 					'description'      => __( 'Detects orphaned postmeta, orphaned usermeta, expired transients, and excess post revisions with storage impact metrics and protected Level-B cleanup.', 'genioussonu-site-checkup' ),
 					'automation_level' => 'A',
 					'sub_type'         => 'instant',
+					'status_cache_ttl' => 6 * HOUR_IN_SECONDS, // Slow check: refreshed when you click Run.
 					'status_callback'  => function () {
 						if ( ! class_exists( 'GENISICH_Db_Health_Scanner' ) ) {
 							return array(
@@ -819,6 +823,7 @@ class GENISICH_Task_Registry {
 					'description'      => __( 'Scans the database for hardcoded absolute URLs embedded inside PHP serialized strings that break during domain migrations, providing safe WP-CLI guidance.', 'genioussonu-site-checkup' ),
 					'automation_level' => 'A',
 					'sub_type'         => 'instant',
+					'status_cache_ttl' => 6 * HOUR_IN_SECONDS, // Slow check: refreshed when you click Run.
 					'status_callback'  => function () {
 						if ( ! class_exists( 'GENISICH_Migration_Readiness' ) ) {
 							return array(
@@ -1545,6 +1550,13 @@ class GENISICH_Task_Registry {
 						$last_rotated = get_option( 'genisich_salts_last_rotated' );
 						if ( ! empty( $last_rotated ) ) {
 							$days = round( ( time() - $last_rotated ) / 86400, 1 );
+							if ( $days > 180 ) {
+								return array(
+									'status'  => 'attention',
+									/* translators: %s: number of days */
+									'message' => sprintf( __( 'Salts were last rotated %s days ago. Rotate them about every six months, and right away after any suspected break-in.', 'genioussonu-site-checkup' ), number_format_i18n( $days ) ),
+								);
+							}
 							return array(
 								'status'  => 'done',
 								/* translators: %s: number of days */

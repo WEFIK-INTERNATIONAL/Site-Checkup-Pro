@@ -213,12 +213,11 @@ class GENISICH_Plugin {
 			add_filter( 'rest_authentication_errors', array( $this, 'restrict_rest_user_enumeration' ) );
 		}
 
-		// 3. Runtime Auto-Update Disabling.
+		// 3. Pause automatic updates, but never WordPress security (minor) releases or translations.
 		if ( $this->is_task_active( 'toggle_auto_updates' ) ) {
 			add_filter( 'auto_update_plugin', '__return_false' );
 			add_filter( 'auto_update_theme', '__return_false' );
-			add_filter( 'auto_update_core', '__return_false' );
-			add_filter( 'auto_update_translation', '__return_false' );
+			add_filter( 'allow_major_auto_core_updates', '__return_false' );
 		}
 	}
 

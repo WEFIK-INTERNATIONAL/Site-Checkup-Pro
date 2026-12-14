@@ -42,11 +42,12 @@ class GENISICH_Alert_Dispatcher {
 		}
 		set_transient( $throttle_key, true, 900 );
 
-		$settings  = get_option( 'genisich_alert_settings', array() );
-		$site_name = get_bloginfo( 'name' );
-		$site_url  = home_url();
+		$settings        = get_option( 'genisich_alert_settings', array() ); // Pre-1.5 location of the webhook settings.
+		$plugin_settings = get_option( 'genisich_settings', array() );
+		$site_name       = get_bloginfo( 'name' );
+		$site_url        = home_url();
 
-		$email_recipient = ! empty( $settings['alert_email'] ) ? sanitize_email( $settings['alert_email'] ) : get_option( 'admin_email' );
+		$email_recipient = ! empty( $plugin_settings['alert_email'] ) ? sanitize_email( $plugin_settings['alert_email'] ) : get_option( 'admin_email' );
 
 		// 1. Email notification via wp_mail
 		$subject = sprintf( '[%1$s Security Alert] %2$s', $site_name, sanitize_text_field( $event_type ) );
@@ -71,7 +72,6 @@ class GENISICH_Alert_Dispatcher {
 		}
 
 		// 2. Webhook notification (SSRF-protected & WP.org Guideline 7 consent-gated)
-		$plugin_settings = get_option( 'genisich_settings', array() );
 		$webhook_optin   = ! empty( $plugin_settings['webhook_optin'] ) || ! empty( $settings['webhook_optin'] );
 		$raw_webhook_url = ! empty( $plugin_settings['webhook_url'] ) ? $plugin_settings['webhook_url'] : ( ! empty( $settings['webhook_url'] ) ? $settings['webhook_url'] : '' );
 

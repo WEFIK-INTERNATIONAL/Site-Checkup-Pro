@@ -300,7 +300,8 @@ jobs:
         run: |
           TARGET_VERSION="${{ needs.build.outputs.version }}"
           SLUG="genioussonu-site-checkup"
-          API_URL="https://api.wordpress.org/plugins/info/1.2/?action=plugin_information&request[slug]=${SLUG}"
+          # Brackets are URL-encoded: curl would otherwise read them as a glob and send no request.
+          API_URL="https://api.wordpress.org/plugins/info/1.2/?action=plugin_information&request%5Bslug%5D=${SLUG}"
           PUBLIC_URL="https://wordpress.org/plugins/${SLUG}/"
 
           echo "Starting verification loop for live WordPress.org release v${TARGET_VERSION}..."
@@ -331,7 +332,17 @@ jobs:
           done
 
           if [ $SUCCESS -ne 1 ]; then
-            echo "[WARNING] WordPress.org API cache did not fully reflect v${TARGET_VERSION} within 30 minutes."
+            echo "::warning::WordPress.org API did not report v${TARGET_VERSION} within 30 minutes."
+          fi
+
+          # Existing sites learn about releases from the update-check API, which can lag behind the info API.
+          UPDATE_RESP=$(curl -s -A "WordPress/6.9; https://example.org/" -X POST https://api.wordpress.org/plugins/update-check/1.1/ \
+            --data-urlencode "plugins={\"plugins\":{\"${SLUG}/${SLUG}.php\":{\"Name\":\"Site Checkup\",\"Version\":\"1.0.0\"}},\"active\":[]}" \
+            --data-urlencode 'translations=[]' --data-urlencode 'locale=[]' || true)
+          OFFERED=$(echo "${UPDATE_RESP}" | grep -o '"new_version":"[^"]*"' | head -n1 | cut -d'"' -f4 || true)
+          echo "Update-check API offers: ${OFFERED:-nothing}"
+          if [ "${OFFERED}" != "${TARGET_VERSION}" ]; then
+            echo "::warning::The WordPress.org update-check API offers '${OFFERED:-nothing}', not v${TARGET_VERSION}. Existing sites will not see the update until it catches up."
           fi
 
       - name: Verify Live Assets & Smoke Install

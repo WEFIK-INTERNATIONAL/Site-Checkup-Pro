@@ -794,6 +794,15 @@ run_test( "Baseline Scanner: Accurately detects new unapproved admin created aft
 	return ( 'done' === $scan3['status'] && empty( $scan3['rogue_admins'] ) );
 } );
 
+run_test( "Security: A missing admin baseline is reported, not silently re-created", function () {
+	require_once ABSPATH . 'includes/class-scanner.php';
+	delete_option( GENISICH_Scanner::BASELINE_OPTION );
+	$scan = GENISICH_Scanner::scan_rogue_admins();
+	$ok   = 'attention' === $scan['status'] && ! empty( $scan['rogue_admins'] ) && false === get_option( GENISICH_Scanner::BASELINE_OPTION );
+	GENISICH_Scanner::update_baseline();
+	return $ok;
+} );
+
 // TEST 12: Zip Slip & Malicious Path Traversal Protection
 run_test( "Security: Zip Slip path traversal attempts are detected and rejected", function () {
 	// Create a zip with a malicious relative path entry
@@ -2760,6 +2769,20 @@ run_test( 'wp-config Manager: changing one constant keeps the others and the ori
 		GENISICH_Wp_Config_Manager::update_constants( array( 'WP_DEBUG_DISPLAY' => true ) );
 		clearstatcache();
 		return $ok && false === strpos( file_get_contents( $path ), 'GeniousSonuSiteCheckup-Config' );
+	} finally {
+		@unlink( $path );
+	}
+} );
+
+run_test( 'wp-config Manager: refuses when the site defines the constant itself on an earlier line', function () {
+	$path = ABSPATH . 'wp-config.php';
+	$base = "<?php\n" . str_repeat( "// filler line so the size sanity check passes\n", 4 ) . "define( 'WP_DEBUG_DISPLAY', true );\n/* That's all, stop editing! Happy publishing. */\n";
+	file_put_contents( $path, $base );
+	try {
+		$res = GENISICH_Wp_Config_Manager::update_constants( array( 'WP_DEBUG_DISPLAY' => false ) );
+		$same = GENISICH_Wp_Config_Manager::update_constants( array( 'DISALLOW_FILE_EDIT' => true ) );
+		return empty( $res['success'] ) && false !== strpos( $res['message'], 'WP_DEBUG_DISPLAY' )
+			&& ! empty( $same['success'] ) && false === strpos( file_get_contents( $path ), "define( 'WP_DEBUG_DISPLAY', false )" );
 	} finally {
 		@unlink( $path );
 	}

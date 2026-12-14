@@ -73,10 +73,69 @@ class GENISICH_2fa_Bridge {
 	 *
 	 * @return array
 	 */
+	/**
+	 * Count administrators who have not set up two-factor login, for providers that expose this.
+	 *
+	 * @param string $provider Provider name from get_active_2fa_plugin().
+	 * @return int|null Number of administrators without 2FA, or null when the provider cannot be asked.
+	 */
+	public static function count_admins_without_2fa( $provider ) {
+		if ( 'Two-Factor (WordPress Core Team)' === $provider && is_callable( array( 'Two_Factor_Core', 'is_user_using_two_factor' ) ) ) {
+			$uses_2fa = array( 'Two_Factor_Core', 'is_user_using_two_factor' );
+		} elseif ( 'WP 2FA' === $provider && is_callable( array( '\WP2FA\Admin\Helpers\User_Helper', 'get_enabled_method_for_user' ) ) ) {
+			$uses_2fa = function ( $user_id ) {
+				return ! empty( \WP2FA\Admin\Helpers\User_Helper::get_enabled_method_for_user( get_user_by( 'id', $user_id ) ) );
+			};
+		} else {
+			return null;
+		}
+
+		$missing = 0;
+		foreach ( get_users(
+			array(
+				'role'   => 'administrator',
+				'fields' => 'ID',
+			)
+		) as $admin_id ) {
+			if ( ! call_user_func( $uses_2fa, (int) $admin_id ) ) {
+				++$missing;
+			}
+		}
+		return $missing;
+	}
+
 	public static function get_status() {
 		$active_provider = self::get_active_2fa_plugin();
 
 		if ( $active_provider ) {
+			$missing = self::count_admins_without_2fa( $active_provider['name'] );
+			if ( $missing ) {
+				return array(
+					'status'     => 'attention',
+					'has_2fa'    => true,
+					'provider'   => $active_provider['name'],
+					'config_url' => $active_provider['link'],
+					'message'    => sprintf(
+						/* translators: 1: number of administrators, 2: provider name */
+						_n( '%1$d administrator has not set up two-factor login in %2$s yet.', '%1$d administrators have not set up two-factor login in %2$s yet.', $missing, 'genioussonu-site-checkup' ),
+						$missing,
+						$active_provider['name']
+					),
+				);
+			}
+			if ( null === $missing ) {
+				return array(
+					'status'     => 'done',
+					'has_2fa'    => true,
+					'provider'   => $active_provider['name'],
+					'config_url' => $active_provider['link'],
+					'message'    => sprintf(
+						/* translators: %s: provider name */
+						__( 'Two-factor login is available via %s. Check in its settings that every administrator has enrolled; Site Checkup cannot see that for this plugin.', 'genioussonu-site-checkup' ),
+						$active_provider['name']
+					),
+				);
+			}
 			return array(
 				'status'     => 'done',
 				'has_2fa'    => true,
@@ -84,7 +143,7 @@ class GENISICH_2fa_Bridge {
 				'config_url' => $active_provider['link'],
 				'message'    => sprintf(
 					/* translators: %s: provider name */
-					__( 'Two-Factor Authentication is active via %s.', 'genioussonu-site-checkup' ),
+					__( 'Two-factor login is active via %s and every administrator has set it up.', 'genioussonu-site-checkup' ),
 					$active_provider['name']
 				),
 			);

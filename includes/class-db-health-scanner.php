@@ -40,7 +40,7 @@ class GENISICH_Db_Health_Scanner {
 		if ( ! isset( $wpdb ) || ! is_object( $wpdb ) ) {
 			return array(
 				'summary' => array(
-					'total_items'          => 0,
+					'total_bloat_items'    => 0,
 					'estimated_savings_kb' => 0,
 				),
 				'details' => array(),
@@ -57,7 +57,7 @@ class GENISICH_Db_Health_Scanner {
 		if ( false === $posts_table || false === $postmeta_table || false === $usermeta_table || false === $users_table || false === $options_table ) {
 			return array(
 				'summary' => array(
-					'total_items'          => 0,
+					'total_bloat_items'    => 0,
 					'estimated_savings_kb' => 0,
 				),
 				'details' => array(),
@@ -101,18 +101,17 @@ class GENISICH_Db_Health_Scanner {
 			)
 		);
 
-		// Count posts having revisions
-		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, PluginCheck.Security.DirectDB.UnescapedDBParameter, WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Table identifier is allowlisted and escaped; post type is prepared.
-		$posts_with_revisions = (int) $wpdb->get_var(
+		// Revisions beyond the newest $threshold of each post.
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, PluginCheck.Security.DirectDB.UnescapedDBParameter, WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Table identifier is allowlisted and escaped; values are prepared.
+		$excess_revisions = (int) $wpdb->get_var(
 			$wpdb->prepare(
-				// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Table identifier is allowlisted and escaped; post type uses a placeholder.
-				"SELECT COUNT(DISTINCT post_parent) FROM {$posts_table} WHERE post_type = %s AND post_parent > 0",
-				'revision'
+				// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Table identifier is allowlisted and escaped; values use placeholders.
+				"SELECT COALESCE( SUM( cnt - %d ), 0 ) FROM ( SELECT COUNT(*) AS cnt FROM {$posts_table} WHERE post_type = %s AND post_parent > 0 GROUP BY post_parent HAVING COUNT(*) > %d ) AS per_post",
+				$threshold,
+				'revision',
+				$threshold
 			)
 		);
-
-		$allowed_revisions = $posts_with_revisions * $threshold;
-		$excess_revisions  = max( 0, $total_revisions - $allowed_revisions );
 
 		// Estimate storage size
 		// Approx: postmeta: 350B, usermeta: 300B, transient: 800B, revision: 3.5KB
@@ -186,26 +185,22 @@ class GENISICH_Db_Health_Scanner {
 		}
 
 		// 2. Re-authentication verification
-		if ( class_exists( 'GENISICH_Session_Manager' ) ) {
-			if ( ! GENISICH_Session_Manager::validate_reauth_token( $reauth_token ) ) {
-				return array(
-					'success'      => false,
-					'needs_reauth' => true,
-					'message'      => __( 'Database cleanup requires fresh administrator password verification.', 'genioussonu-site-checkup' ),
-				);
-			}
+		if ( ! class_exists( 'GENISICH_Session_Manager' ) || ! GENISICH_Session_Manager::validate_reauth_token( $reauth_token ) ) {
+			return array(
+				'success'      => false,
+				'needs_reauth' => true,
+				'message'      => __( 'Database cleanup requires fresh administrator password verification.', 'genioussonu-site-checkup' ),
+			);
 		}
 
 		// 3. Backup guard verification
-		if ( class_exists( 'GENISICH_Backup_Guard' ) ) {
-			$backup_status = GENISICH_Backup_Guard::get_backup_status();
-			if ( empty( $backup_status['is_recent'] ) ) {
-				return array(
-					'success'      => false,
-					'needs_backup' => true,
-					'message'      => __( 'Database cleanup blocked: No verified backup within 48 hours. Please verify or take a backup first.', 'genioussonu-site-checkup' ),
-				);
-			}
+		$backup_status = class_exists( 'GENISICH_Backup_Guard' ) ? GENISICH_Backup_Guard::get_backup_status() : array();
+		if ( empty( $backup_status['is_recent'] ) ) {
+			return array(
+				'success'      => false,
+				'needs_backup' => true,
+				'message'      => __( 'Database cleanup blocked: No verified backup within 48 hours. Please verify or take a backup first.', 'genioussonu-site-checkup' ),
+			);
 		}
 
 		$deleted_counts = array();
@@ -281,44 +276,42 @@ class GENISICH_Db_Health_Scanner {
 
 		// Cleanup excess revisions
 		if ( 'all' === $type || 'excess_revisions' === $type ) {
-			// Delete revisions keeping latest 5
-			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, PluginCheck.Security.DirectDB.UnescapedDBParameter, WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Table identifier is allowlisted and escaped; query contains fixed SQL only.
-			$old_revisions = $wpdb->get_col(
+			$keep = self::DEFAULT_REVISION_THRESHOLD;
+			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, PluginCheck.Security.DirectDB.UnescapedDBParameter, WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Table identifier is allowlisted and escaped; values are prepared.
+			$parent_ids  = $wpdb->get_col(
 				$wpdb->prepare(
-					// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Table identifier is allowlisted and escaped; this query has no runtime values.
-					"SELECT ID FROM {$posts_table} WHERE post_type = 'revision' AND ID NOT IN (
-						SELECT ID FROM (
-							SELECT ID FROM {$posts_table} WHERE post_type = 'revision' ORDER BY ID DESC LIMIT 500
-						) as recent
-					) LIMIT 200"
+					// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Table identifier is allowlisted and escaped; values use placeholders.
+					"SELECT post_parent FROM {$posts_table} WHERE post_type = %s AND post_parent > 0 GROUP BY post_parent HAVING COUNT(*) > %d LIMIT 200",
+					'revision',
+					$keep
 				)
 			);
 			$rev_deleted = 0;
-			if ( ! empty( $old_revisions ) ) {
-				$revision_ids    = array_values( array_map( 'absint', $old_revisions ) );
-				$id_placeholders = implode( ', ', array_fill( 0, count( $revision_ids ), '%d' ) );
-				// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, PluginCheck.Security.DirectDB.UnescapedDBParameter, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare -- Table is allowlisted; placeholder count matches the absint ID array passed variadically.
-				$wpdb->query(
-					$wpdb->prepare(
-						// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare -- Table is allowlisted; placeholders exactly match the absint ID array.
-						"DELETE FROM {$posts_table} WHERE ID IN ({$id_placeholders})",
-						...$revision_ids
+			foreach ( (array) $parent_ids as $parent_id ) {
+				// Newest first. wp_delete_post_revision() also removes each revision's meta and term links.
+				$revision_ids = wp_get_post_revisions(
+					(int) $parent_id,
+					array(
+						'fields'        => 'ids',
+						'order'         => 'DESC',
+						'orderby'       => 'date ID',
+						'check_enabled' => false,
 					)
 				);
-				// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, PluginCheck.Security.DirectDB.UnescapedDBParameter, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare -- Table is allowlisted; placeholder count matches the absint ID array passed variadically.
-				$wpdb->query(
-					$wpdb->prepare(
-						// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare -- Table is allowlisted; placeholders exactly match the absint ID array.
-						"DELETE FROM {$postmeta_table} WHERE post_id IN ({$id_placeholders})",
-						...$revision_ids
-					)
-				);
-				$rev_deleted = count( $old_revisions );
+				foreach ( array_slice( array_values( $revision_ids ), $keep ) as $revision_id ) {
+					if ( $rev_deleted >= 500 ) {
+						break 2; // The next run continues where this one stopped.
+					}
+					if ( wp_delete_post_revision( $revision_id ) ) {
+						++$rev_deleted;
+					}
+				}
 			}
 			$deleted_counts['excess_revisions'] = $rev_deleted;
 		}
 
 		$total_deleted = array_sum( $deleted_counts );
+		delete_transient( 'genisich_status_db_health_scanner' ); // The dashboard's cached result is now stale.
 
 		// 4. Log to audit trail
 		if ( class_exists( 'GENISICH_Audit_Logger' ) ) {

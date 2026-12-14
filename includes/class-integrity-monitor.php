@@ -63,21 +63,18 @@ class GENISICH_Integrity_Monitor {
 			$response = wp_remote_get( $api_url, array( 'timeout' => 15 ) );
 		}
 
-		if ( is_wp_error( $response ) ) {
-			return array(
-				'status'  => 'attention',
-				'message' => __( 'Could not connect to WordPress.org checksums API.', 'genioussonu-site-checkup' ),
-				'details' => array(),
-			);
-		}
-
-		$body = json_decode( wp_remote_retrieve_body( $response ), true );
+		$body = is_wp_error( $response ) ? null : json_decode( wp_remote_retrieve_body( $response ), true );
 		if ( empty( $body['checksums'] ) || ! is_array( $body['checksums'] ) ) {
-			return array(
+			$failure = array(
 				'status'  => 'attention',
-				'message' => __( 'Invalid checksum data received from WordPress.org.', 'genioussonu-site-checkup' ),
+				'message' => is_wp_error( $response )
+					? __( 'Could not connect to WordPress.org checksums API.', 'genioussonu-site-checkup' )
+					: __( 'Invalid checksum data received from WordPress.org.', 'genioussonu-site-checkup' ),
 				'details' => array(),
 			);
+			// Remember the failure briefly so an unreachable API does not slow every dashboard load.
+			set_transient( self::CHECKSUM_CACHE, $failure, 900 );
+			return $failure;
 		}
 
 		$checksums = $body['checksums'];

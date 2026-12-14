@@ -105,21 +105,25 @@ class GENISICH_Scanner {
 		$baseline = self::get_baseline();
 		$current  = self::get_current_admins();
 
-		if ( empty( $baseline['admins'] ) ) {
-			// If no baseline recorded yet, initialize now.
-			self::update_baseline();
+		if ( ! isset( $baseline['admins'] ) ) {
+			// The baseline is taken on activation, so a missing one was deleted or damaged. Re-creating it
+			// silently would approve whoever is an administrator now, so ask the site owner to review instead.
+			$unreviewed = array();
+			foreach ( $current as $admin_data ) {
+				$unreviewed[] = array_merge( $admin_data, array( 'reason' => __( 'No trusted baseline to compare against', 'genioussonu-site-checkup' ) ) );
+			}
 			return array(
-				'status'       => 'done',
-				'rogue_admins' => array(),
+				'status'       => 'attention',
+				'rogue_admins' => $unreviewed,
 				'message'      => sprintf(
 					/* translators: %d: count of admins */
-					__( 'Baseline initialized with %d recognized administrator(s).', 'genioussonu-site-checkup' ),
+					__( 'The trusted administrator baseline is missing. Review the %d administrator account(s) and accept them as the new baseline if they are all yours.', 'genioussonu-site-checkup' ),
 					count( $current )
 				),
 			);
 		}
 
-		$trusted_admins = $baseline['admins'];
+		$trusted_admins = (array) $baseline['admins'];
 		$rogue_admins   = array();
 
 		foreach ( $current as $user_id => $admin_data ) {
@@ -377,14 +381,43 @@ class GENISICH_Scanner {
 			}
 		}
 
-		if ( ! empty( $found ) ) {
+		// A file on disk is only exposed if the web server hands it out, so ask over HTTP.
+		// Anything that does not answer with a clear refusal is treated as exposed.
+		$exposed = array();
+		foreach ( $found as $name ) {
+			$is_git = '.git' === $name;
+			$res    = class_exists( 'GENISICH_HTTP_Verifier' )
+				? GENISICH_HTTP_Verifier::fetch_loopback( home_url( '/' . ( $is_git ? '.git/HEAD' : rawurlencode( $name ) ) ), $is_git ? 'GET' : 'HEAD', array(), true )
+				: null;
+			$code   = is_array( $res ) ? (int) $res['code'] : 0;
+			$served = 200 === $code && ( ! $is_git || 0 === strpos( ltrim( (string) $res['body'] ), 'ref:' ) );
+			if ( $served || ! is_array( $res ) || ( $code >= 500 ) ) {
+				$exposed[] = $name;
+			}
+		}
+
+		if ( ! empty( $exposed ) ) {
 			return array(
 				'status'  => 'failed',
 				'found'   => $found,
+				'exposed' => $exposed,
 				'message' => sprintf(
 					/* translators: 1: count of exposed files, 2: list of exposed files */
-					__( 'Critical: %1$d exposed backup/sensitive file(s) found in webroot: %2$s', 'genioussonu-site-checkup' ),
-					count( $found ),
+					__( 'Critical: %1$d backup/sensitive file(s) in the webroot can be downloaded (or could not be confirmed blocked): %2$s', 'genioussonu-site-checkup' ),
+					count( $exposed ),
+					implode( ', ', $exposed )
+				),
+			);
+		}
+
+		if ( ! empty( $found ) ) {
+			return array(
+				'status'  => 'attention',
+				'found'   => $found,
+				'exposed' => array(),
+				'message' => sprintf(
+					/* translators: %s: list of files */
+					__( 'These files sit in the webroot but the web server refuses to serve them: %s. Consider moving them out of the webroot.', 'genioussonu-site-checkup' ),
 					implode( ', ', $found )
 				),
 			);

@@ -136,6 +136,9 @@ Settings and actions require an administrator who can manage options. Each site 
 
 == Upgrade Notice ==
 
+= 1.5.0 =
+The dashboard can now be translated, loads faster, and several checks are more accurate. Database cleanup now keeps the newest five revisions of every post.
+
 = 1.4.1 =
 Security release: protected dashboard actions now always require their security token, and the self-check signature can no longer be replayed. Update as soon as possible.
 
@@ -146,6 +149,21 @@ Site Checkup has a new name and a redesigned, mobile-friendly dashboard, plus ma
 Security release: login lockouts are now enforced, the custom login URL works again, and API keys are always stored encrypted. Update as soon as possible.
 
 == Changelog ==
+
+= 1.5.0 =
+* New: The whole dashboard can be translated. Its JavaScript text now uses WordPress' translation system, so language packs from translate.wordpress.org cover every screen.
+* New: An Alert email setting chooses where security alerts are emailed. Left empty, alerts go to the site administration email as before.
+* Improved: The two-factor check counts administrators who have not set up two-factor login when Two-Factor or WP 2FA is used. For other two-factor plugins it says it cannot see who has enrolled instead of reporting the check as done.
+* Improved: Slow checks (environment and SSL, REST API audit, database health, migration readiness) are kept for six hours and refreshed whenever you click Run, so the dashboard opens faster. Failed WordPress.org lookups are retried after 15 minutes instead of on every page load.
+* Improved: Salt rotation is flagged again six months after the last rotation.
+* Changed: "Disable Automatic Updates" is now "Pause Automatic Updates (Optional)". It no longer blocks WordPress security releases or translations, and leaving automatic updates on is no longer shown as an open task.
+* Fix: Database cleanup keeps the newest five revisions of every post. It previously kept the newest 500 revisions across the whole site, so older posts could lose their entire history. Revisions are now deleted through WordPress so their metadata is removed too, and excess revisions are counted per post.
+* Fix: Database cleanup refuses to run if its password or backup check is unavailable.
+* Fix: Closed plugins are recognised from WordPress.org's own "closed" answer, and plugins whose lookup failed are reported as not checked instead of verified.
+* Fix: A missing administrator baseline is reported for review instead of being re-created silently, which would have approved any administrator added in the meantime.
+* Fix: Sensitive files in the webroot (.env, .git, SQL dumps, backups) are reported as exposed only when the web server actually serves them. Files the server refuses are listed as a lower-priority finding.
+* Fix: When wp-config.php already sets a constant on its own line, the task now explains that this line takes priority instead of reporting a change that had no effect.
+* Accessibility: Task action menus are announced as menus, open with Enter, move with the arrow keys and close with Escape back to their button. Closing dialogs that were opened on top of each other returns focus to where you were.
 
 = 1.4.1 =
 Security release. All users should update.

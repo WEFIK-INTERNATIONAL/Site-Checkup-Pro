@@ -133,6 +133,13 @@ class GENISICH_Task {
 	public $nginx_snippet = '';
 
 	/**
+	 * Seconds to reuse a computed status for, for checks too slow to run on every page load (0 = never cache).
+	 *
+	 * @var int
+	 */
+	public $status_cache_ttl = 0;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param array $args Task arguments.
@@ -154,6 +161,16 @@ class GENISICH_Task {
 		$this->diff_callback    = isset( $args['diff_callback'] ) ? $args['diff_callback'] : null;
 		$this->guide_data       = isset( $args['guide_data'] ) ? $args['guide_data'] : array();
 		$this->nginx_snippet    = isset( $args['nginx_snippet'] ) ? $args['nginx_snippet'] : '';
+		$this->status_cache_ttl = isset( $args['status_cache_ttl'] ) ? absint( $args['status_cache_ttl'] ) : 0;
+	}
+
+	/**
+	 * Transient key holding this task's cached status (see $status_cache_ttl).
+	 *
+	 * @return string
+	 */
+	public function status_cache_key() {
+		return 'genisich_status_' . $this->id;
 	}
 
 	/**
@@ -197,12 +214,24 @@ class GENISICH_Task {
 	 */
 	public function get_live_status( $force_refresh = false ) {
 		if ( is_callable( $this->status_callback ) ) {
+			if ( $this->status_cache_ttl && ! $force_refresh ) {
+				$cached = get_transient( $this->status_cache_key() );
+				if ( is_array( $cached ) ) {
+					return $cached;
+				}
+			}
 			try {
 				$res = call_user_func( $this->status_callback, $force_refresh );
-				return is_array( $res ) ? $res : array(
-					'status'  => 'pending',
-					'message' => '',
-				);
+				if ( ! is_array( $res ) ) {
+					return array(
+						'status'  => 'pending',
+						'message' => '',
+					);
+				}
+				if ( $this->status_cache_ttl ) {
+					set_transient( $this->status_cache_key(), $res, $this->status_cache_ttl );
+				}
+				return $res;
 			} catch ( \Throwable $e ) {
 				if ( defined( 'WP_DEBUG' ) && WP_DEBUG ) {
 					// phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_error_log -- This call is reachable only when WP_DEBUG is enabled.

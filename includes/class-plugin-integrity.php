@@ -461,6 +461,7 @@ class GENISICH_Plugin_Integrity {
 		$all_plugins = function_exists( 'get_plugins' ) ? get_plugins() : array();
 		$closed      = array();
 		$total       = 0;
+		$failed      = 0;
 
 		foreach ( $all_plugins as $plugin_file => $data ) {
 			$slug = dirname( $plugin_file );
@@ -477,44 +478,61 @@ class GENISICH_Plugin_Integrity {
 				)
 			);
 
-			if ( is_wp_error( $api ) ) {
-				// If WP.org returns Plugin Not Found, it might be premium, custom, or closed!
-				if ( false !== strpos( $api->get_error_message(), 'Plugin not found' ) ) {
-					// Check if plugin URI contains wordpress.org
-					if ( ! empty( $data['PluginURI'] ) && false !== strpos( $data['PluginURI'], 'wordpress.org' ) ) {
-						$closed[] = array(
-							'slug'    => $slug,
-							'name'    => $data['Name'],
-							'version' => $data['Version'],
-							'reason'  => __( 'Removed or closed on WordPress.org', 'genioussonu-site-checkup' ),
-						);
-					}
-				}
+			if ( ! is_wp_error( $api ) ) {
+				continue;
+			}
+			$error = $api->get_error_message();
+			// WordPress.org answers "closed" for closed plugins and "Plugin not found." for slugs it never hosted
+			// (premium or custom plugins), so "not found" only counts when the plugin says it came from WordPress.org.
+			$is_closed  = 'closed' === $error;
+			$is_removed = 0 === strpos( $error, 'Plugin not found' ) && ! empty( $data['PluginURI'] ) && false !== strpos( $data['PluginURI'], 'wordpress.org' );
+			if ( $is_closed || $is_removed ) {
+				$closed[] = array(
+					'slug'    => $slug,
+					'name'    => $data['Name'],
+					'version' => $data['Version'],
+					'reason'  => __( 'Removed or closed on WordPress.org', 'genioussonu-site-checkup' ),
+				);
+			} elseif ( 0 !== strpos( $error, 'Plugin not found' ) ) {
+				++$failed; // Network or API error: this plugin was not checked.
 			}
 		}
 
-		$status = empty( $closed ) ? 'done' : 'attention';
+		if ( ! empty( $closed ) ) {
+			$status  = 'attention';
+			$message = sprintf(
+				/* translators: %d: count */
+				__( 'Warning: %d plugin(s) appear to be removed or closed on WordPress.org.', 'genioussonu-site-checkup' ),
+				count( $closed )
+			);
+		} elseif ( $failed > 0 ) {
+			$status  = 'attention';
+			$message = sprintf(
+				/* translators: 1: plugins that could not be checked, 2: plugins scanned */
+				__( 'Could not reach WordPress.org for %1$d of %2$d plugins. Run the check again later.', 'genioussonu-site-checkup' ),
+				$failed,
+				$total
+			);
+		} else {
+			$status  = 'done';
+			$message = sprintf(
+				/* translators: %d: count */
+				__( 'All %d installed public plugins are active and verified on WordPress.org.', 'genioussonu-site-checkup' ),
+				$total
+			);
+		}
 		$result = array(
 			'status'        => $status,
 			'total_scanned' => $total,
+			'failed_count'  => $failed,
 			'closed_count'  => count( $closed ),
 			'closed_list'   => $closed,
 			'last_checked'  => current_time( 'mysql' ),
-			'message'       => empty( $closed )
-				? sprintf(
-					/* translators: %d: count */
-					__( 'All %d installed public plugins are active and verified on WordPress.org.', 'genioussonu-site-checkup' ),
-					$total
-				)
-				: sprintf(
-					/* translators: %d: count */
-					__( 'Warning: %d plugin(s) appear to be removed or closed on WordPress.org.', 'genioussonu-site-checkup' ),
-					count( $closed )
-				),
+			'message'       => $message,
 		);
 
-		// Cache for 24 hours.
-		set_transient( self::CACHE_KEY, $result, self::CACHE_TTL );
+		// Cache a complete answer for 24 hours; retry an incomplete one after 15 minutes.
+		set_transient( self::CACHE_KEY, $result, $failed > 0 ? 900 : self::CACHE_TTL );
 
 		return $result;
 	}

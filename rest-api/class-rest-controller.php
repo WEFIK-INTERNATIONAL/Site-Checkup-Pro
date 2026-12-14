@@ -1557,6 +1557,7 @@ class GENISICH_Rest_Controller extends WP_REST_Controller {
 					'has_wpscan_key'                => ! empty( $settings['wpscan_api_key_enc'] ),
 					'wpscan_has_token'              => ! empty( $settings['wpscan_api_key_enc'] ),
 					'wpscan_key_masked'             => ! empty( $settings['wpscan_api_key_enc'] ) ? '••••••••' : '',
+					'alert_email'                   => isset( $settings['alert_email'] ) ? $settings['alert_email'] : '',
 					'webhook_url'                   => isset( $settings['webhook_url'] ) ? $settings['webhook_url'] : '',
 					'webhook_optin'                 => ! empty( $settings['webhook_optin'] ),
 					'incident_contact_name'         => isset( $settings['incident_contact_name'] ) ? $settings['incident_contact_name'] : '',
@@ -1595,6 +1596,8 @@ class GENISICH_Rest_Controller extends WP_REST_Controller {
 				return ! empty( $v ) ? 1 : 0; },
 			'wpscan_optin'                  => function ( $v ) {
 				return ! empty( $v ) ? 1 : 0; },
+			'alert_email'                   => function ( $v ) {
+				return sanitize_email( trim( (string) $v ) ); },
 			'webhook_url'                   => function ( $v ) {
 				return esc_url_raw( trim( (string) $v ) ); },
 			'webhook_optin'                 => function ( $v ) {
