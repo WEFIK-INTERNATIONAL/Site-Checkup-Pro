@@ -84,6 +84,12 @@ class GENISICH_Wp_Config_Manager {
 			return false;
 		}
 
+		// Keep the original permissions: a fresh temp file is usually 0644, which would expose DB credentials.
+		$original_perms = @fileperms( $config_path ); // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged
+		if ( false !== $original_perms ) {
+			@chmod( $temp_path, $original_perms & 0777 ); // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged, WordPress.WP.AlternativeFunctions.file_system_operations_chmod
+		}
+
 		// Perform atomic rename.
 		// phpcs:ignore WordPress.WP.AlternativeFunctions.rename_rename -- Atomic rename on same filesystem prevents corrupt half-written wp-config.php.
 		if ( ! @rename( $temp_path, $config_path ) ) {
@@ -145,24 +151,59 @@ class GENISICH_Wp_Config_Manager {
 
 		$content = $original_content;
 
-		// Remove existing marker blocks if present (both current and legacy).
-		$legacy_pattern = '/\/\* BEGIN SiteCheckupPro-Config \*\/.*?\/\* END SiteCheckupPro-Config \*\/\n?/s';
-		$content        = preg_replace( $legacy_pattern, '', $content );
-		$pattern        = '/' . preg_quote( self::MARKER_BEGIN, '/' ) . '.*?' . preg_quote( self::MARKER_END, '/' ) . '/s';
-		$content        = preg_replace( $pattern, '', $content );
-
-		// Build new block.
-		$block = self::MARKER_BEGIN;
-		foreach ( $clean as $k => $v ) {
-			$val_str = $v ? 'true' : 'false';
-			$block  .= "if ( ! defined( '{$k}' ) ) { define( '{$k}', {$val_str} ); }\n";
+		// Merge with constants already managed in our block(s), so changing one never drops another.
+		$block_patterns = array(
+			'/\/\* BEGIN SiteCheckupPro-Config \*\/.*?\/\* END SiteCheckupPro-Config \*\/\r?\n?/s',
+			'/' . preg_quote( trim( self::MARKER_BEGIN ), '/' ) . '.*?' . preg_quote( trim( self::MARKER_END ), '/' ) . '\r?\n?/s',
+		);
+		$managed = array();
+		foreach ( $block_patterns as $block_pattern ) {
+			if ( preg_match_all( $block_pattern, $content, $blocks ) ) {
+				foreach ( $blocks[0] as $existing_block ) {
+					if ( preg_match_all( "/define\(\s*'([A-Z_]+)'\s*,\s*(true|false)\s*\)/", $existing_block, $defs, PREG_SET_ORDER ) ) {
+						foreach ( $defs as $def ) {
+							if ( in_array( $def[1], $allowed, true ) ) {
+								$managed[ $def[1] ] = ( 'true' === $def[2] );
+							}
+						}
+					}
+				}
+			}
+			$content = preg_replace( $block_pattern, '', $content );
 		}
-		$block .= self::MARKER_END;
+
+		// A value equal to the WordPress default means "no longer managed": drop it from the block.
+		$wp_defaults = array(
+			'DISALLOW_FILE_EDIT' => false,
+			'DISALLOW_FILE_MODS' => false,
+			'WP_DEBUG_DISPLAY'   => true,
+		);
+		foreach ( $clean as $k => $v ) {
+			if ( $wp_defaults[ $k ] === $v ) {
+				unset( $managed[ $k ] );
+			} else {
+				$managed[ $k ] = $v;
+			}
+		}
+
+		// Build new block (omitted entirely when nothing is managed).
+		$block = '';
+		if ( ! empty( $managed ) ) {
+			$block = self::MARKER_BEGIN;
+			foreach ( $managed as $k => $v ) {
+				$val_str = $v ? 'true' : 'false';
+				$block  .= "if ( ! defined( '{$k}' ) ) { define( '{$k}', {$val_str} ); }\n";
+			}
+			$block .= self::MARKER_END;
+		}
 
 		// Insert immediately before /* That's all, stop editing! Happy publishing. */
 		$stop_editing_needle = "/* That's all, stop editing!";
-		if ( false !== strpos( $content, $stop_editing_needle ) ) {
-			$new_content = str_replace( $stop_editing_needle, $block . $stop_editing_needle, $content );
+		if ( '' === $block ) {
+			$new_content = $content;
+		} elseif ( false !== strpos( $content, $stop_editing_needle ) ) {
+			$needle_pos  = strpos( $content, $stop_editing_needle );
+			$new_content = substr_replace( $content, $block, $needle_pos, 0 );
 		} else {
 			// Fallback: insert after <?php
 			$new_content = preg_replace( '/^<\?php\s+/m', "<?php\n" . $block, $content, 1 );
@@ -218,17 +259,30 @@ class GENISICH_Wp_Config_Manager {
 		);
 
 		// Generate cryptographically secure salts locally without quoting or backreference flaws.
+		$rotated = 0;
 		foreach ( $salts as $salt_key ) {
 			// Generate 64 characters of random characters locally.
 			$new_salt = wp_generate_password( 64, true, false );
 
-			// Replace existing define statement on its own line safely without preg backreference issues.
-			$regex = '/^[ \t]*define\s*\(\s*[\'"]' . preg_quote( $salt_key, '/' ) . '[\'"].*?\);[ \t]*$/m';
-			if ( preg_match( $regex, $content ) ) {
-				$content = preg_replace_callback( $regex, function () use ( $salt_key, $new_salt ) {
-					return "define( '{$salt_key}', '" . addcslashes( $new_salt, "'\\" ) . "' );";
-				}, $content );
-			}
+			// Replace the define statement on its own line. Tolerates CRLF line endings and a trailing // comment.
+			$regex   = '/^[ \t]*define\s*\(\s*[\'"]' . preg_quote( $salt_key, '/' ) . '[\'"].*?\);[ \t]*(?:\/\/[^\r\n]*)?(\r?)$/m';
+			$count   = 0;
+			$content = preg_replace_callback( $regex, function ( $m ) use ( $salt_key, $new_salt ) {
+				return "define( '{$salt_key}', '" . addcslashes( $new_salt, "'\\" ) . "' );" . $m[1];
+			}, $content, 1, $count );
+			$rotated += $count;
+		}
+
+		if ( count( $salts ) !== $rotated ) {
+			return array(
+				'success' => false,
+				'message' => sprintf(
+					/* translators: 1: number of salts found, 2: number expected */
+					__( 'Salts were not rotated: only %1$d of %2$d salt definitions could be located in wp-config.php. No changes were written. Generate new salts at https://api.wordpress.org/secret-key/1.1/salt/ and replace them manually.', 'genioussonu-site-checkup' ),
+					$rotated,
+					count( $salts )
+				),
+			);
 		}
 
 		if ( ! self::write_atomically( $config_path, $content, $original_content ) ) {

@@ -111,7 +111,7 @@ class GENISICH_Login_Renamer {
 
 		// Strip subdirectory prefix if WordPress is installed in a subfolder.
 		$site_path = trim( (string) wp_parse_url( site_url(), PHP_URL_PATH ), '/' );
-		if ( ! empty( $site_path ) && 0 === strpos( $path, $site_path ) ) {
+		if ( ! empty( $site_path ) && 0 === strpos( $path . '/', $site_path . '/' ) ) {
 			$path = trim( (string) substr( $path, strlen( $site_path ) ), '/' );
 		}
 
@@ -288,7 +288,13 @@ class GENISICH_Login_Renamer {
 		}
 
 		$request_uri = isset( $_SERVER['REQUEST_URI'] ) ? sanitize_text_field( wp_unslash( $_SERVER['REQUEST_URI'] ) ) : '';
-		$request_uri = trim( wp_parse_url( $request_uri, PHP_URL_PATH ), '/' );
+		$request_uri = trim( (string) wp_parse_url( $request_uri, PHP_URL_PATH ), '/' );
+
+		// Strip the home path so the slug also matches on sites installed in a subdirectory.
+		$home_path = trim( (string) wp_parse_url( home_url(), PHP_URL_PATH ), '/' );
+		if ( '' !== $home_path && 0 === strpos( $request_uri . '/', $home_path . '/' ) ) {
+			$request_uri = trim( (string) substr( $request_uri, strlen( $home_path ) ), '/' );
+		}
 
 		if ( $request_uri === $slug ) {
 			// Require WordPress core login logic cleanly.

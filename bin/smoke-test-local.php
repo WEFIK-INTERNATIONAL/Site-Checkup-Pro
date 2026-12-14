@@ -44,7 +44,7 @@ try {
 		$menu->render_dashboard();
 	}
 	$dash_html = ob_get_clean();
-	$dash_ok = ( false !== strpos( $dash_html, 'genisich-dashboard' ) && false !== strpos( $dash_html, 'GeniousSonu Site Checkup' ) );
+	$dash_ok = ( false !== strpos( $dash_html, 'genisich-app' ) );
 } catch ( Throwable $e ) {
 	ob_end_clean();
 	$dash_ok = false;

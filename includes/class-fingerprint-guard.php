@@ -120,6 +120,13 @@ class GENISICH_Fingerprint_Guard {
 			$reports = array();
 		}
 
+		// Reports arrive from an unauthenticated endpoint: accept string fields only.
+		foreach ( array( 'document-uri', 'blocked-uri', 'violated-directive', 'original-policy' ) as $field ) {
+			if ( isset( $violation[ $field ] ) && ! is_string( $violation[ $field ] ) ) {
+				$violation[ $field ] = '';
+			}
+		}
+
 		$clean_entry = array(
 			'timestamp'          => current_time( 'mysql' ),
 			'document_uri'       => ! empty( $violation['document-uri'] ) ? esc_url_raw( $violation['document-uri'] ) : '',

@@ -1,15 +1,15 @@
 #!/usr/bin/env bash
 # ==============================================================================
-# GeniousSonu Site Checkup — Dual Distribution Release Builder
+# Site Checkup — Dual Distribution Release Builder
 #
 # Builds two distinct release packages:
 # 1. Self-Hosted (genioussonu.me / GitHub Releases):
 #    - Includes in-dashboard update checker (class-update-checker.php).
-#    - Output: genioussonu-site-checkup.zip & genioussonu-site-checkup-selfhosted.zip
+#    - Output: genioussonu-site-checkup-selfhosted.zip (attached to GitHub Releases)
 #
 # 2. WordPress.org Directory Release:
 #    - Complies with Guideline 8: completely strips class-update-checker.php.
-#    - Output: genioussonu-site-checkup-wporg.zip & directory build/wporg/genioussonu-site-checkup/
+#    - Output: genioussonu-site-checkup.zip (the official WordPress.org package)
 # ==============================================================================
 
 set -e
@@ -18,28 +18,22 @@ if [ -n "${1:-}" ]; then
     VERSION="$1"
 else
     VERSION=$(grep "Version:" genioussonu-site-checkup.php | head -n1 | awk '{print $NF}' | tr -d '\r')
-    VERSION="${VERSION:-1.3.3}"
 fi
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 
 echo "======================================================="
-echo " Building GeniousSonu Site Checkup v${VERSION}"
+echo " Building Site Checkup v${VERSION}"
 echo "======================================================="
 
 cd "${ROOT_DIR}"
 
 # 1. Auto-generate update-info.json and verify version consistency before building
-if command -v php >/dev/null 2>&1; then
-    php bin/generate-update-info.php
-    php bin/check-version-consistency.php --tag="v${VERSION}"
-elif [ -f "/home/dayshift/.config/Local/lightning-services/php-8.2.29+0/bin/linux/bin/php" ]; then
-    LD_LIBRARY_PATH=/home/dayshift/.config/Local/lightning-services/php-8.2.29+0/bin/linux/shared-libs /home/dayshift/.config/Local/lightning-services/php-8.2.29+0/bin/linux/bin/php bin/generate-update-info.php
-    LD_LIBRARY_PATH=/home/dayshift/.config/Local/lightning-services/php-8.2.29+0/bin/linux/shared-libs /home/dayshift/.config/Local/lightning-services/php-8.2.29+0/bin/linux/bin/php bin/check-version-consistency.php --tag="v${VERSION}"
-fi
+php bin/generate-update-info.php
+php bin/check-version-consistency.php --tag="v${VERSION}"
 
 # Clean previous build artifacts and old root zip variants
 rm -rf build/
-rm -f genioussonu-site-checkup*.zip site-checkup-pro*.zip genioussonu-site-checkup*.zip
+rm -f genioussonu-site-checkup*.zip
 mkdir -p build/self-hosted/genioussonu-site-checkup
 mkdir -p build/wporg/genioussonu-site-checkup
 
@@ -84,11 +78,13 @@ zip -r ../genioussonu-site-checkup-wporg.zip genioussonu-site-checkup -x "*.DS_S
 # Copy the single official package for WordPress.org publication
 cp ../genioussonu-site-checkup-wporg.zip "${ROOT_DIR}/genioussonu-site-checkup.zip"
 cd "${ROOT_DIR}"
+# Keep the self-hosted package (referenced by update-info.json download_url) next to the official zip.
+cp build/genioussonu-site-checkup-selfhosted.zip "${ROOT_DIR}/genioussonu-site-checkup-selfhosted.zip"
 rm -rf build/
 
 echo ""
 echo "======================================================="
 echo " Build Complete:"
 echo " Official Package for Publish: genioussonu-site-checkup.zip ($(du -h genioussonu-site-checkup.zip | cut -f1)) [WP.org Compliant, Latest]"
-echo " WP.org Build Dir:             build/wporg/genioussonu-site-checkup/"
+echo " Self-hosted Package:          genioussonu-site-checkup-selfhosted.zip"
 echo "======================================================="

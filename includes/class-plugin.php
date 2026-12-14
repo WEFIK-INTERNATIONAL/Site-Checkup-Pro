@@ -83,6 +83,7 @@ class GENISICH_Plugin {
 			if ( function_exists( 'genisich_create_database_tables' ) ) {
 				genisich_create_database_tables();
 			}
+			self::migrate_plaintext_secrets();
 		}
 
 		// Initialize Task Registry.
@@ -158,6 +159,23 @@ class GENISICH_Plugin {
 				new GENISICH_Update_Checker( GENISICH_PLUGIN_FILE, GENISICH_VERSION );
 			}
 		}
+	}
+
+	/**
+	 * Move a Patchstack API key saved in plaintext (before 1.3.5) into encrypted storage.
+	 */
+	private static function migrate_plaintext_secrets() {
+		$settings = get_option( 'genisich_settings', array() );
+		if ( ! is_array( $settings ) || empty( $settings['patchstack_api_key'] ) || ! class_exists( 'GENISICH_Encryption' ) ) {
+			return;
+		}
+		$encrypted = GENISICH_Encryption::encrypt( trim( (string) $settings['patchstack_api_key'] ), GENISICH_Encryption::HKDF_INFO_PATCHSTACK );
+		if ( '' === $encrypted ) {
+			return; // Keep the working key rather than lose it.
+		}
+		$settings['patchstack_api_key_enc'] = $encrypted;
+		unset( $settings['patchstack_api_key'] );
+		update_option( 'genisich_settings', $settings );
 	}
 
 	/**

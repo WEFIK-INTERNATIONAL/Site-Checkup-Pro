@@ -5,7 +5,7 @@ Author URI: https://www.genioussonu.me/
 Plugin URI: https://www.genioussonu.me/plugin/genioussonu-site-checkup/
 Tags: security, hardening, vulnerability scanner, audit, login security
 Requires at least: 5.8
-Tested up to: 7.1
+Tested up to: 7.2
 Requires PHP: 7.4
 Stable tag: 1.3.4
 License: GPLv2 or later
@@ -126,6 +126,11 @@ Emergency recovery strictly requires filesystem access. Open `wp-config.php` via
 `define( 'GENISICH_DISABLE_LOGIN_RENAME', true );`
 This immediately deactivates the login renamer and restores access to the default `/wp-login.php`.
 
+= My site is behind Cloudflare or a load balancer. Will one attacker lock everyone out? =
+Login lockouts are counted per visitor IP address and username. Behind a reverse proxy every visitor can appear to come from the proxy's address, so tell the plugin which proxies to trust by adding this to `wp-config.php` (use your proxy's real addresses):
+`define( 'GENISICH_TRUSTED_PROXIES', '203.0.113.10, 203.0.113.11' );`
+Developers can also supply the list with the `genisich_trusted_proxies` filter.
+
 = Does GeniousSonu Site Checkup store my database password or salts in the audit log? =
 No. Our audit logging system features an automated secret scrubber. Edits to `wp-config.php` only log constant names and boolean flags (e.g. `{"DISALLOW_FILE_EDIT": true}`). Salt rotations only log `{"salts_rotated": true}` with zero key material.
 
@@ -140,6 +145,27 @@ Version 1.0 is optimized for single-site agency workflows. On Multisite installa
 4. Client-facing executive SOP coverage report ready for PDF export with emergency incident response contacts.
 
 == Changelog ==
+
+= 1.3.5 =
+Security and reliability release. All users should update.
+
+* Security: Login lockouts no longer extend themselves while you wait, expire after a 15-minute window, reset after a successful login, and show the real "too many attempts" message instead of a generic error.
+* Security: Removed the global per-username lock that let anyone lock an administrator out by guessing their username from many addresses. Distributed attacks still trigger an alert.
+* Security: Trusted reverse proxies can now be configured with the GENISICH_TRUSTED_PROXIES constant or the genisich_trusted_proxies filter, so sites behind Cloudflare or a load balancer no longer share one lockout counter.
+* Security: Rate limits now use UTC timestamps, fixing limits that never applied (sites behind UTC) or blocked admins for hours (sites ahead of UTC).
+* Security: Turning off password confirmation for destructive actions now itself requires password confirmation.
+* Security: The Patchstack API key is now stored encrypted like every other key (existing keys are migrated automatically) and is never echoed back partially. A key that cannot be encrypted is no longer saved as blank.
+* Security: Deleting a plugin through the Unwanted Plugins tool now requires the delete_plugins capability, only works for plugins on the risky-plugin list, verifies the zip backup is complete before deleting, and reports failure when WordPress could not delete the files.
+* Security: Restoring a plugin requires the install_plugins capability; revoking an application password requires permission to edit that user (multisite).
+* Security: Writing wp-config.php now keeps its original file permissions instead of leaving a world-readable copy.
+* Security: Failed-login records no longer store unknown usernames verbatim (people often paste a password into that box), and unknown-user attempts no longer flood the audit log.
+* Security: The public CSP report endpoint no longer throws a fatal error on malformed reports. The audit log API caps page size at 500 rows.
+* Fix: Enabling one wp-config.php protection no longer silently removes another (for example DISALLOW_FILE_EDIT). Undo removes only that constant.
+* Fix: Salt rotation works on wp-config.php files with Windows line endings or trailing comments, and never reports success unless all eight salts were replaced.
+* Fix: The Vulnerability Database check no longer reports "Done & Verified" when no vulnerability source is enabled.
+* Fix: The mu-plugins check now flags mu-plugins whose contents changed since the trusted baseline, not only new files.
+* Fix: Saving a custom login URL no longer fails with a fatal error, and the custom login URL works on sites installed in a subdirectory.
+* Compatibility: Tested with WordPress 7.2.
 
 = 1.3.4 =
 * Docs: Optimize WordPress.org search visibility with natural keywords, verified search tags, and real-world FAQs.

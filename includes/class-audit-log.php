@@ -168,7 +168,7 @@ class GENISICH_Audit_Log {
 		}
 		$table_name  = esc_sql( $table_name );
 		$users_table = esc_sql( $users_table );
-		$limit      = absint( $limit );
+		$limit      = min( 500, max( 1, absint( $limit ) ) );
 		$offset     = absint( $offset );
 
 		$allowed_orderby = array(

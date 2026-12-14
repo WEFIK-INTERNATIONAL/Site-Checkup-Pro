@@ -119,19 +119,19 @@ $metadata = array(
 	'tested'         => $tested,
 	'requires_php'   => $requires_php,
 	'last_updated'   => gmdate( 'Y-m-d H:i:s' ),
-	'upgrade_notice' => 'Recommended update for security audit improvements and bug fixes.',
+	'upgrade_notice' => 'Recommended update with security fixes and reliability improvements.',
 	'sections'       => array(
 		'description'  => '<p>' . htmlspecialchars( $short_desc, ENT_QUOTES, 'UTF-8' ) . '</p>',
 		'installation' => '<p>Upload the ZIP file through the WordPress admin (Plugins &rarr; Add New &rarr; Upload Plugin), or extract to <code>wp-content/plugins/genioussonu-site-checkup</code>.</p>',
 		'changelog'    => $changelog_html,
 	),
 	'icons'          => array(
-		'svg' => 'https://raw.githubusercontent.com/GeniousSonu/Site-Checkup-Pro/main/media/icon.svg',
-		'1x'  => 'https://raw.githubusercontent.com/GeniousSonu/Site-Checkup-Pro/main/media/icon.svg',
+		'1x' => 'https://raw.githubusercontent.com/GeniousSonu/Site-Checkup-Pro/main/.wordpress-org/icon-128x128.png',
+		'2x' => 'https://raw.githubusercontent.com/GeniousSonu/Site-Checkup-Pro/main/.wordpress-org/icon-256x256.png',
 	),
 	'banners'        => array(
-		'low'  => 'https://raw.githubusercontent.com/GeniousSonu/Site-Checkup-Pro/main/media/genioussonu-site-checkup-logo.svg',
-		'high' => 'https://raw.githubusercontent.com/GeniousSonu/Site-Checkup-Pro/main/media/genioussonu-site-checkup-logo.svg',
+		'low'  => 'https://raw.githubusercontent.com/GeniousSonu/Site-Checkup-Pro/main/.wordpress-org/banner-772x250.png',
+		'high' => 'https://raw.githubusercontent.com/GeniousSonu/Site-Checkup-Pro/main/.wordpress-org/banner-1544x500.png',
 	),
 );
 

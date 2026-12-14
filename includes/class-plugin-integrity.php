@@ -149,7 +149,7 @@ class GENISICH_Plugin_Integrity {
 		// Verify plugin dir is strictly within plugins root directory.
 		$real_plugin_dir = realpath( $plugin_dir );
 		$real_wp_plugins = realpath( $plugins_root );
-		if ( ! $real_plugin_dir || ! $real_wp_plugins || 0 !== strpos( $real_plugin_dir, $real_wp_plugins ) ) {
+		if ( ! $real_plugin_dir || ! $real_wp_plugins || 0 !== strpos( $real_plugin_dir . '/', $real_wp_plugins . '/' ) ) {
 			return false;
 		}
 
@@ -171,17 +171,28 @@ class GENISICH_Plugin_Integrity {
 			RecursiveIteratorIterator::LEAVES_ONLY
 		);
 
+		$expected = 0;
 		foreach ( $files as $file ) {
 			if ( ! $file->isDir() ) {
 				$file_path     = $file->getRealPath();
 				$relative_path = substr( $file_path, strlen( $real_plugin_dir ) + 1 );
-				$zip->addFile( $file_path, $relative_path );
+				if ( ! $zip->addFile( $file_path, $relative_path ) ) {
+					$zip->close();
+					wp_delete_file( $zip_file );
+					return false;
+				}
+				$expected++;
 			}
 		}
 
-		$zip->close();
+		// The archive is only trusted as a restore point if every file was written.
+		$archived = $zip->numFiles;
+		if ( true !== $zip->close() || $archived !== $expected || ! file_exists( $zip_file ) ) {
+			wp_delete_file( $zip_file );
+			return false;
+		}
 
-		return file_exists( $zip_file ) ? $zip_file : false;
+		return $zip_file;
 	}
 
 	/**
@@ -203,13 +214,21 @@ class GENISICH_Plugin_Integrity {
 		}
 		$slug = sanitize_file_name( basename( $slug ) );
 
+		// Only plugins on the known risky-plugin list may be removed through this tool.
+		if ( ! array_key_exists( $slug, self::$unwanted_slugs ) ) {
+			return array(
+				'success' => false,
+				'message' => __( 'Only plugins flagged by the Unwanted Plugins check can be removed here. Use the Plugins screen for anything else.', 'genioussonu-site-checkup' ),
+			);
+		}
+
 		// Validate that the target plugin file is strictly within plugins root.
 		$plugins_root       = self::get_plugins_dir();
 		$full_plugin_file   = $plugins_root . '/' . $clean_path;
 		$real_plugin_parent = realpath( dirname( $full_plugin_file ) );
 		$real_wp_plugins    = realpath( $plugins_root );
 
-		if ( ! $real_plugin_parent || ! $real_wp_plugins || 0 !== strpos( $real_plugin_parent, $real_wp_plugins ) ) {
+		if ( ! $real_plugin_parent || ! $real_wp_plugins || 0 !== strpos( $real_plugin_parent . '/', $real_wp_plugins . '/' ) ) {
 			return array(
 				'success' => false,
 				'message' => __( 'Security error: Invalid plugin file path.', 'genioussonu-site-checkup' ),
@@ -233,10 +252,10 @@ class GENISICH_Plugin_Integrity {
 		// 3. Delete plugin directory.
 		$result = delete_plugins( array( $clean_path ) );
 
-		if ( is_wp_error( $result ) ) {
+		if ( true !== $result ) {
 			return array(
 				'success' => false,
-				'message' => $result->get_error_message(),
+				'message' => is_wp_error( $result ) ? $result->get_error_message() : __( 'WordPress could not delete the plugin files (filesystem credentials may be required). The plugin was deactivated and a zip backup was kept.', 'genioussonu-site-checkup' ),
 			);
 		}
 

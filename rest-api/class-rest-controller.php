@@ -901,6 +901,10 @@ class GENISICH_Rest_Controller extends WP_REST_Controller {
 			}
 		}
 
+		if ( ! current_user_can( 'delete_plugins' ) ) {
+			return new WP_Error( 'genisich_forbidden', __( 'You are not allowed to delete plugins on this site.', 'genioussonu-site-checkup' ), array( 'status' => 403 ) );
+		}
+
 		$slug        = $request->get_param( 'slug' );
 		$plugin_path = $request->get_param( 'plugin_path' );
 
@@ -948,6 +952,10 @@ class GENISICH_Rest_Controller extends WP_REST_Controller {
 			return $nonce_check;
 		}
 
+		if ( ! current_user_can( 'install_plugins' ) ) {
+			return new WP_Error( 'genisich_forbidden', __( 'You are not allowed to install plugins on this site.', 'genioussonu-site-checkup' ), array( 'status' => 403 ) );
+		}
+
 		$slug   = $request->get_param( 'slug' );
 		$result = GENISICH_Plugin_Integrity::restore_plugin( $slug );
 
@@ -961,7 +969,7 @@ class GENISICH_Rest_Controller extends WP_REST_Controller {
 	 * @return WP_REST_Response
 	 */
 	public function get_audit_log( $request ) {
-		$limit  = $request->get_param( 'limit' ) ? absint( $request->get_param( 'limit' ) ) : 50;
+		$limit  = $request->get_param( 'limit' ) ? min( 500, absint( $request->get_param( 'limit' ) ) ) : 50;
 		$offset = $request->get_param( 'offset' ) ? absint( $request->get_param( 'offset' ) ) : 0;
 
 		$logs = GENISICH_Audit_Log::get_logs( $limit, $offset );
@@ -1271,19 +1279,14 @@ class GENISICH_Rest_Controller extends WP_REST_Controller {
 			$settings = array();
 		}
 
-		$redacted_key = '';
-		if ( ! empty( $settings['patchstack_api_key'] ) ) {
-			$len = strlen( $settings['patchstack_api_key'] );
-			$redacted_key = ( $len > 8 )
-				? substr( $settings['patchstack_api_key'], 0, 4 ) . str_repeat( '•', $len - 8 ) . substr( $settings['patchstack_api_key'], -4 )
-				: '••••••••';
-		}
+		$has_patchstack_key = ! empty( $settings['patchstack_api_key_enc'] ) || ! empty( $settings['patchstack_api_key'] );
+		$redacted_key       = $has_patchstack_key ? '••••••••' : '';
 
 		return rest_ensure_response( array(
 			'success'  => true,
 			'settings' => array(
 				'patchstack_api_key_masked' => $redacted_key,
-				'has_patchstack_key'        => ! empty( $settings['patchstack_api_key'] ),
+				'has_patchstack_key'        => $has_patchstack_key,
 				'patchstack_optin'          => ! empty( $settings['patchstack_optin'] ),
 				'ghsa_optin'                => ! empty( $settings['ghsa_optin'] ),
 				'has_ghsa_key'              => ! empty( $settings['ghsa_api_key_enc'] ),
@@ -1334,7 +1337,6 @@ class GENISICH_Rest_Controller extends WP_REST_Controller {
 	 */
 	public function save_settings( $request ) {
 		$allowlist = array(
-			'patchstack_api_key'     => function( $v ) { return sanitize_text_field( trim( (string) $v ) ); },
 			'patchstack_optin'       => function( $v ) { return ! empty( $v ) ? 1 : 0; },
 			'ghsa_optin'             => function( $v ) { return ! empty( $v ) ? 1 : 0; },
 			'osv_optin'              => function( $v ) { return ! empty( $v ) ? 1 : 0; },
@@ -1368,100 +1370,67 @@ class GENISICH_Rest_Controller extends WP_REST_Controller {
 			$current_settings = array();
 		}
 
+		$was_reauth_required = ! empty( $current_settings['require_password_confirmation'] );
+
 		foreach ( $allowlist as $key => $sanitizer ) {
 			if ( array_key_exists( $key, $params ) ) {
-				// Avoid wiping existing API key if masked string was submitted back
-				if ( 'patchstack_api_key' === $key && false !== strpos( (string) $params[ $key ], '•' ) ) {
-					continue;
-				}
 				$current_settings[ $key ] = call_user_func( $sanitizer, $params[ $key ] );
 			}
 		}
 
-		// Handle hosting panel API key encrypted storage
-		$token_input = null;
-		if ( array_key_exists( 'hosting_panel_token', $params ) ) {
-			$token_input = (string) $params['hosting_panel_token'];
-		} elseif ( array_key_exists( 'hosting_panel_api_key', $params ) ) {
-			$token_input = (string) $params['hosting_panel_api_key'];
-		}
-
-		if ( null !== $token_input ) {
-			$raw_panel_key = trim( $token_input );
-			if ( '' !== $raw_panel_key && false === strpos( $raw_panel_key, '•' ) ) {
-				$current_settings['hosting_panel_key_enc'] = GENISICH_Encryption::encrypt( $raw_panel_key );
-			} elseif ( '' === $raw_panel_key ) {
-				unset( $current_settings['hosting_panel_key_enc'] );
+		// Turning password confirmation off is itself a protected action.
+		if ( $was_reauth_required && empty( $current_settings['require_password_confirmation'] ) && class_exists( 'GENISICH_Session_Manager' ) ) {
+			$reauth_token = $request->get_header( 'X-GENISICH-Reauth' );
+			if ( ! GENISICH_Session_Manager::validate_reauth_token( $reauth_token ) ) {
+				return rest_ensure_response( array(
+					'success'         => false,
+					'reauth_required' => true,
+					'message'         => __( 'Confirm your password to turn off password confirmation for destructive actions.', 'genioussonu-site-checkup' ),
+				) );
 			}
 		}
 
-		// Handle WPScan API token encrypted storage (never plaintext)
-		$wpscan_input = null;
-		if ( array_key_exists( 'wpscan_token', $params ) ) {
-			$wpscan_input = (string) $params['wpscan_token'];
-		} elseif ( array_key_exists( 'wpscan_api_key', $params ) ) {
-			$wpscan_input = (string) $params['wpscan_api_key'];
-		}
-
-		if ( null !== $wpscan_input ) {
-			$raw_wpscan_key = trim( $wpscan_input );
-			if ( '' !== $raw_wpscan_key && false === strpos( $raw_wpscan_key, '•' ) ) {
-				$current_settings['wpscan_api_key_enc'] = GENISICH_Encryption::encrypt( $raw_wpscan_key, GENISICH_Encryption::HKDF_INFO_WPSCAN );
-			} elseif ( '' === $raw_wpscan_key ) {
-				unset( $current_settings['wpscan_api_key_enc'] );
+		// Secrets are only ever stored encrypted. A masked value (•) means "unchanged"; an empty value removes the key.
+		$secret_fields   = array(
+			'patchstack_api_key_enc' => array( array( 'patchstack_api_key' ), GENISICH_Encryption::HKDF_INFO_PATCHSTACK ),
+			'hosting_panel_key_enc'  => array( array( 'hosting_panel_token', 'hosting_panel_api_key' ), GENISICH_Encryption::HKDF_INFO_HOSTING_PANEL ),
+			'wpscan_api_key_enc'     => array( array( 'wpscan_token', 'wpscan_api_key' ), GENISICH_Encryption::HKDF_INFO_WPSCAN ),
+			'ghsa_api_key_enc'       => array( array( 'ghsa_token', 'ghsa_api_key' ), GENISICH_Encryption::HKDF_INFO_GHSA ),
+			'osv_api_key_enc'        => array( array( 'osv_api_key' ), GENISICH_Encryption::HKDF_INFO_OSV ),
+			'nvd_api_key_enc'        => array( array( 'nvd_api_key' ), GENISICH_Encryption::HKDF_INFO_NVD ),
+			'cisa_kev_api_key_enc'   => array( array( 'cisa_kev_api_key' ), GENISICH_Encryption::HKDF_INFO_CISA_KEV ),
+		);
+		$secrets_changed = false;
+		foreach ( $secret_fields as $store_key => $field ) {
+			$raw = null;
+			foreach ( $field[0] as $input_key ) {
+				if ( array_key_exists( $input_key, $params ) ) {
+					$raw = trim( (string) $params[ $input_key ] );
+					break;
+				}
 			}
-		}
-
-		// Handle GitHub Advisories API token encrypted storage (never plaintext)
-		$ghsa_input = null;
-		if ( array_key_exists( 'ghsa_token', $params ) ) {
-			$ghsa_input = (string) $params['ghsa_token'];
-		} elseif ( array_key_exists( 'ghsa_api_key', $params ) ) {
-			$ghsa_input = (string) $params['ghsa_api_key'];
-		}
-		if ( null !== $ghsa_input ) {
-			$raw_ghsa_key = trim( $ghsa_input );
-			if ( '' !== $raw_ghsa_key && false === strpos( $raw_ghsa_key, '•' ) ) {
-				$current_settings['ghsa_api_key_enc'] = GENISICH_Encryption::encrypt( $raw_ghsa_key, GENISICH_Encryption::HKDF_INFO_GHSA );
-			} elseif ( '' === $raw_ghsa_key ) {
-				unset( $current_settings['ghsa_api_key_enc'] );
+			if ( null === $raw || false !== strpos( $raw, '•' ) ) {
+				continue;
 			}
-		}
-
-		// Handle OSV API key encrypted storage (never plaintext)
-		if ( array_key_exists( 'osv_api_key', $params ) ) {
-			$raw_osv_key = trim( (string) $params['osv_api_key'] );
-			if ( '' !== $raw_osv_key && false === strpos( $raw_osv_key, '•' ) ) {
-				$current_settings['osv_api_key_enc'] = GENISICH_Encryption::encrypt( $raw_osv_key, GENISICH_Encryption::HKDF_INFO_OSV );
-			} elseif ( '' === $raw_osv_key ) {
-				unset( $current_settings['osv_api_key_enc'] );
+			$secrets_changed = true;
+			if ( 'patchstack_api_key_enc' === $store_key ) {
+				unset( $current_settings['patchstack_api_key'] ); // Legacy plaintext storage.
 			}
-		}
-
-		// Handle NVD API key encrypted storage (never plaintext)
-		if ( array_key_exists( 'nvd_api_key', $params ) ) {
-			$raw_nvd_key = trim( (string) $params['nvd_api_key'] );
-			if ( '' !== $raw_nvd_key && false === strpos( $raw_nvd_key, '•' ) ) {
-				$current_settings['nvd_api_key_enc'] = GENISICH_Encryption::encrypt( $raw_nvd_key, GENISICH_Encryption::HKDF_INFO_NVD );
-			} elseif ( '' === $raw_nvd_key ) {
-				unset( $current_settings['nvd_api_key_enc'] );
+			if ( '' === $raw ) {
+				unset( $current_settings[ $store_key ] );
+				continue;
 			}
-		}
-
-		// Handle CISA KEV API key encrypted storage (never plaintext)
-		if ( array_key_exists( 'cisa_kev_api_key', $params ) ) {
-			$raw_cisa_key = trim( (string) $params['cisa_kev_api_key'] );
-			if ( '' !== $raw_cisa_key && false === strpos( $raw_cisa_key, '•' ) ) {
-				$current_settings['cisa_kev_api_key_enc'] = GENISICH_Encryption::encrypt( $raw_cisa_key, GENISICH_Encryption::HKDF_INFO_CISA_KEV );
-			} elseif ( '' === $raw_cisa_key ) {
-				unset( $current_settings['cisa_kev_api_key_enc'] );
+			$encrypted = GENISICH_Encryption::encrypt( sanitize_text_field( $raw ), $field[1] );
+			if ( '' === $encrypted ) {
+				return new WP_Error( 'genisich_encryption_failed', __( 'The API key could not be encrypted on this server, so it was not saved. Your previous key is unchanged.', 'genioussonu-site-checkup' ), array( 'status' => 500 ) );
 			}
+			$current_settings[ $store_key ] = $encrypted;
 		}
 
 		update_option( 'genisich_settings', $current_settings );
 
 		// Invalidate vulnerability cache if API keys or opt-ins were updated
-		if ( array_key_exists( 'patchstack_api_key', $params ) || null !== $wpscan_input || array_key_exists( 'nvd_api_key', $params ) || null !== $ghsa_input || array_key_exists( 'osv_api_key', $params ) || array_key_exists( 'cisa_kev_api_key', $params ) ) {
+		if ( $secrets_changed ) {
 			delete_transient( 'genisich_vulnerability_cache' );
 		}
 

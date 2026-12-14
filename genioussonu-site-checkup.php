@@ -63,6 +63,12 @@ spl_autoload_register( function ( $class ) {
 	}
 } );
 
+// Plugin-state helpers (is_plugin_active, get_plugins) are used by checks that also run
+// on the front end, in cron and in REST requests, where core does not load them.
+if ( ! function_exists( 'is_plugin_active' ) ) {
+	require_once ABSPATH . 'wp-admin/includes/plugin.php';
+}
+
 // Include database identifier validation and schema functions.
 require_once GENISICH_PLUGIN_DIR . 'includes/class-database.php';
 require_once GENISICH_PLUGIN_DIR . 'db/schema.php';

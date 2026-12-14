@@ -69,10 +69,10 @@ class GENISICH_App_Password_Manager {
 	 * @return array Result.
 	 */
 	public static function revoke_password( $user_id, $uuid, $reauth_token ) {
-		if ( ! current_user_can( 'manage_options' ) ) {
+		if ( ! current_user_can( 'manage_options' ) || ! current_user_can( 'edit_user', (int) $user_id ) ) {
 			return array(
 				'success' => false,
-				'message' => __( 'Permission denied. Administrator capabilities required.', 'genioussonu-site-checkup' ),
+				'message' => __( 'Permission denied. You cannot manage this user\'s application passwords.', 'genioussonu-site-checkup' ),
 			);
 		}
 

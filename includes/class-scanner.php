@@ -255,6 +255,9 @@ class GENISICH_Scanner {
 		}
 
 		$files = scandir( $mu_dir );
+		if ( false === $files ) {
+			return array();
+		}
 		$list  = array();
 
 		foreach ( $files as $file ) {
@@ -290,7 +293,8 @@ class GENISICH_Scanner {
 		$trusted_mu   = isset( $baseline['mu_plugins'] ) ? $baseline['mu_plugins'] : array();
 
 		foreach ( $current as $filename => $hash ) {
-			if ( ! isset( $trusted_mu[ $filename ] ) ) {
+			// New files and files whose contents changed since the trusted baseline both need review.
+			if ( ! isset( $trusted_mu[ $filename ] ) || $trusted_mu[ $filename ] !== $hash ) {
 				$unrecognized[] = $filename;
 			}
 		}
@@ -301,7 +305,7 @@ class GENISICH_Scanner {
 				'files'   => array_keys( $current ),
 				'message' => sprintf(
 					/* translators: 1: count of total files, 2: list of new files */
-					__( '%1$d mu-plugin(s) active. New/unrecognized files found since baseline: %2$s', 'genioussonu-site-checkup' ),
+					__( '%1$d mu-plugin(s) active. New or modified files since the trusted baseline: %2$s', 'genioussonu-site-checkup' ),
 					count( $current ),
 					implode( ', ', $unrecognized )
 				),

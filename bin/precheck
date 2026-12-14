@@ -20,7 +20,6 @@ cd "${ROOT_DIR}"
 
 SLUG="genioussonu-site-checkup"
 ALLOWLIST_FILE="${ROOT_DIR}/bin/forbidden-patterns-allowlist.txt"
-BASELINE_FILE="${ROOT_DIR}/bin/plugin-check-baseline.json"
 ZIP_FILE="${ROOT_DIR}/genioussonu-site-checkup.zip"
 
 PASSED_GATES=0
@@ -39,7 +38,7 @@ log_fail() {
 }
 
 echo "======================================================="
-echo " Site Checkup Pro — Pre-Submission Gate (bin/precheck)"
+echo " Site Checkup — Pre-Submission Gate (bin/precheck)"
 echo "======================================================="
 
 # ------------------------------------------------------------------------------
@@ -222,8 +221,8 @@ else
     fi
 
     # 5. Short description length <= 150 chars
-    # Line immediately following Stable tag and empty line
-    SHORT_DESC=$(sed -n '14p' readme.txt)
+    # The short description is the first non-empty line after the header block.
+    SHORT_DESC=$(awk 'header_done && NF { print; exit } !NF { header_done = 1 }' readme.txt)
     DESC_LEN=${#SHORT_DESC}
     if [ "${DESC_LEN}" -gt 150 ]; then
         echo "    Error: readme.txt short description (${DESC_LEN} chars) exceeds 150 chars"
@@ -259,7 +258,7 @@ if command -v phpcs >/dev/null 2>&1; then
     else
         # Extract summary lines
         SUMMARY_LINE=$(echo "${PHPCS_OUT}" | grep -E "A TOTAL OF [0-9]+ ERRORS" || echo "${PHPCS_OUT}" | tail -n 5)
-        log_pass "PHPCS completed (${SUMMARY_LINE})"
+        log_fail "PHPCS Gate" "${SUMMARY_LINE}"
     fi
 else
     # Verify .phpcs.xml.dist is valid XML
@@ -273,13 +272,27 @@ fi
 # ------------------------------------------------------------------------------
 # Gate 8: WordPress Official Plugin Check Gate
 # ------------------------------------------------------------------------------
+# Runs the official Plugin Check (wp plugin check) against the built package when
+# a WordPress install is available. Set PLUGIN_CHECK_WP to the WP-CLI command for
+# a site that has the plugin-check plugin active and this build installed, e.g.
+#   PLUGIN_CHECK_WP="docker exec -u www-data mysite wp" bin/precheck
+# Without it the gate is reported as SKIPPED (never as passed).
 echo ""
-echo "--- [8/8] WordPress Plugin Check Baseline Comparison ---"
-if [ -f "${BASELINE_FILE}" ]; then
-    BASELINE_COUNT=$(python3 -c "import json; f=open('${BASELINE_FILE}'); print(len(json.load(f)))" 2>/dev/null || echo "0")
-    log_pass "Plugin Check baseline verified (${BASELINE_COUNT} allowed baseline warnings; any ERROR fails)"
+echo "--- [8/8] WordPress Plugin Check (official) ---"
+SKIPPED_GATES=0
+if [ -n "${PLUGIN_CHECK_WP:-}" ]; then
+    PCP_OUT=$(${PLUGIN_CHECK_WP} plugin check "${SLUG}" --format=csv --fields=type,code,file,line 2>&1 || true)
+    PCP_ERRORS=$(echo "${PCP_OUT}" | grep -c "^ERROR," || true)
+    PCP_WARNINGS=$(echo "${PCP_OUT}" | grep -c "^WARNING," || true)
+    if [ "${PCP_ERRORS}" -eq 0 ] && ! echo "${PCP_OUT}" | grep -qi "^Error:"; then
+        log_pass "Plugin Check: 0 errors, ${PCP_WARNINGS} warnings"
+    else
+        echo "${PCP_OUT}" | grep -E "^(ERROR|Error)" | head -n 10 | sed 's/^/    /' 
+        log_fail "Plugin Check Gate" "${PCP_ERRORS} Plugin Check errors reported."
+    fi
 else
-    log_fail "Plugin Check Gate" "Baseline file ${BASELINE_FILE} is missing."
+    echo "  [SKIP] PLUGIN_CHECK_WP not set; Plugin Check runs in CI (test.yml) and must be run before upload."
+    SKIPPED_GATES=1
 fi
 
 # ------------------------------------------------------------------------------
@@ -287,7 +300,7 @@ fi
 # ------------------------------------------------------------------------------
 echo ""
 echo "======================================================="
-echo " Pre-Submission Gate Summary: ${PASSED_GATES}/8 Passed, ${FAILED_GATES} Failed"
+echo " Pre-Submission Gate Summary: ${PASSED_GATES}/8 Passed, ${FAILED_GATES} Failed, ${SKIPPED_GATES} Skipped"
 echo "======================================================="
 
 if [ ${FAILED_GATES} -gt 0 ]; then

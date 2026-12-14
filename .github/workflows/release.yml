@@ -112,7 +112,7 @@ jobs:
           name: release-packages
           path: |
             genioussonu-site-checkup.zip
-            build/genioussonu-site-checkup-selfhosted.zip
+            genioussonu-site-checkup-selfhosted.zip
             update-info.json
             build/wporg/
           retention-days: 5
@@ -253,11 +253,11 @@ jobs:
         uses: softprops/action-gh-release@3bb12739c298aeb8a4eeaf626c5b8d85266b0e65
         with:
           tag_name: ${{ needs.build.outputs.tag }}
-          name: "Site Checkup Pro v${{ needs.build.outputs.version }}"
+          name: "Site Checkup v${{ needs.build.outputs.version }}"
           body_path: /tmp/release_notes.txt
           files: |
             genioussonu-site-checkup.zip
-            build/genioussonu-site-checkup-selfhosted.zip
+            genioussonu-site-checkup-selfhosted.zip
             update-info.json
           draft: false
           prerelease: false

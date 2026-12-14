@@ -52,8 +52,11 @@ class GENISICH_Login_Guard {
 		// 2. Failure counter: strictly on wp_login_failed hook.
 		add_action( 'wp_login_failed', array( $this, 'on_login_failed' ), 10, 2 );
 
-		// 3. Generic login error override.
-		add_filter( 'login_errors', array( $this, 'mask_login_errors' ) );
+		// 3. Generic login error override (keeps lockout messages visible).
+		add_filter( 'wp_login_errors', array( $this, 'mask_login_errors' ) );
+
+		// 3b. Clear the per-IP failure counter after a successful login.
+		add_action( 'wp_login', array( $this, 'on_login_success' ), 10, 1 );
 
 		// 4. Honeypot injection.
 		add_action( 'login_form', array( $this, 'inject_honeypot' ) );
@@ -71,7 +74,7 @@ class GENISICH_Login_Guard {
 	 */
 	public static function get_client_ip() {
 		$remote_addr = isset( $_SERVER['REMOTE_ADDR'] ) ? sanitize_text_field( wp_unslash( $_SERVER['REMOTE_ADDR'] ) ) : '127.0.0.1';
-		$trusted_proxies = get_option( 'genisich_trusted_proxies', array() );
+		$trusted_proxies = self::get_trusted_proxies();
 
 		// If no trusted proxies configured, strictly use REMOTE_ADDR.
 		if ( empty( $trusted_proxies ) || ! is_array( $trusted_proxies ) || ! in_array( $remote_addr, $trusted_proxies, true ) ) {
@@ -91,6 +94,27 @@ class GENISICH_Login_Guard {
 		}
 
 		return $remote_addr;
+	}
+
+	/**
+	 * Trusted reverse-proxy IPs whose X-Forwarded-For header may be honoured.
+	 *
+	 * Configure with define( 'GENISICH_TRUSTED_PROXIES', '203.0.113.10, 203.0.113.11' );
+	 * in wp-config.php, or with the 'genisich_trusted_proxies' filter.
+	 *
+	 * @return string[]
+	 */
+	public static function get_trusted_proxies() {
+		$proxies = get_option( 'genisich_trusted_proxies', array() );
+		$proxies = is_array( $proxies ) ? $proxies : array();
+		if ( defined( 'GENISICH_TRUSTED_PROXIES' ) ) {
+			$constant = GENISICH_TRUSTED_PROXIES;
+			$proxies  = array_merge( $proxies, is_array( $constant ) ? $constant : explode( ',', (string) $constant ) );
+		}
+		$proxies = (array) apply_filters( 'genisich_trusted_proxies', $proxies );
+		return array_values( array_filter( array_map( 'trim', array_map( 'strval', $proxies ) ), static function ( $ip ) {
+			return false !== filter_var( $ip, FILTER_VALIDATE_IP );
+		} ) );
 	}
 
 	/**
@@ -140,22 +164,6 @@ class GENISICH_Login_Guard {
 			);
 		}
 
-		// Check secondary global per-username lockout (distributed credential stuffing defense).
-		$clean_user = strtolower( sanitize_user( $username ) );
-		$user_key   = hash( 'sha256', 'global_user|' . $clean_user );
-		$global_lock = self::check_lockout( $user_key );
-		if ( $global_lock['is_locked'] ) {
-			$remaining_minutes = max( 1, (int) ceil( $global_lock['remaining_seconds'] / 60 ) );
-			return new WP_Error(
-				'genisich_global_locked_out',
-				sprintf(
-					/* translators: %d: remaining minutes */
-					__( 'Account temporarily protected due to suspicious activity. Please wait %d minute(s).', 'genioussonu-site-checkup' ),
-					$remaining_minutes
-				)
-			);
-		}
-
 		return $user;
 	}
 
@@ -171,12 +179,31 @@ class GENISICH_Login_Guard {
 			return;
 		}
 
+		if ( is_wp_error( $error ) && in_array( 'genisich_locked_out', $error->get_error_codes(), true ) ) {
+			return;
+		}
+
 		if ( empty( $username ) ) {
 			$username = 'unknown';
 		}
 
 		$client_ip = self::get_client_ip();
 		self::record_failure( $client_ip, $username );
+	}
+
+	/**
+	 * Reset the per-IP failure counter once the user signs in successfully.
+	 *
+	 * @param string $user_login Username.
+	 */
+	public function on_login_success( $user_login ) {
+		global $wpdb;
+		$table_name = genisich_get_table_name( 'rate_limits' );
+		if ( false === $table_name || empty( $user_login ) ) {
+			return;
+		}
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+		$wpdb->delete( $table_name, array( 'rate_key' => self::get_rate_key( self::get_client_ip(), $user_login ) ), array( '%s' ) );
 	}
 
 	/**
@@ -197,7 +224,9 @@ class GENISICH_Login_Guard {
 		$table_name = esc_sql( $table_name );
 		$clean_user = strtolower( sanitize_user( $username ) );
 		$rate_key   = self::get_rate_key( $client_ip, $clean_user );
-		$now        = current_time( 'mysql' );
+		$now        = gmdate( 'Y-m-d H:i:s' );
+		// Failures older than the 15-minute window no longer count toward a lockout.
+		$cutoff     = gmdate( 'Y-m-d H:i:s', time() - 900 );
 
 		// 1. Atomic insertion or increment
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, PluginCheck.Security.DirectDB.UnescapedDBParameter, WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Table identifier is allowlisted and escaped; row values use prepare().
@@ -206,10 +235,11 @@ class GENISICH_Login_Guard {
 				// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Table identifier is allowlisted and escaped; row values use placeholders.
 				"INSERT INTO {$table_name} (rate_key, attempts, first_attempt, last_attempt) 
 				VALUES (%s, 1, %s, %s) 
-				ON DUPLICATE KEY UPDATE attempts = attempts + 1, last_attempt = %s",
+				ON DUPLICATE KEY UPDATE attempts = IF(last_attempt < %s, 1, attempts + 1), last_attempt = %s",
 				$rate_key,
 				$now,
 				$now,
+				$cutoff,
 				$now
 			)
 		);
@@ -255,10 +285,11 @@ class GENISICH_Login_Guard {
 				// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Table identifier is allowlisted and escaped; row values use placeholders.
 				"INSERT INTO {$table_name} (rate_key, attempts, first_attempt, last_attempt) 
 				VALUES (%s, 1, %s, %s) 
-				ON DUPLICATE KEY UPDATE attempts = attempts + 1, last_attempt = %s",
+				ON DUPLICATE KEY UPDATE attempts = IF(last_attempt < %s, 1, attempts + 1), last_attempt = %s",
 				$user_key,
 				$now,
 				$now,
+				$cutoff,
 				$now
 			)
 		);
@@ -272,25 +303,14 @@ class GENISICH_Login_Guard {
 			)
 		);
 
-		if ( $user_attempts >= 50 ) {
-			$locked_until = gmdate( 'Y-m-d H:i:s', time() + 1800 ); // 30 minutes
-			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, PluginCheck.Security.DirectDB.UnescapedDBParameter, WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Table identifier is allowlisted and escaped; row values use prepare().
-			$wpdb->query(
-				$wpdb->prepare(
-					// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Table identifier is allowlisted and escaped; row values use placeholders.
-					"UPDATE {$table_name} SET locked_until = %s WHERE rate_key = %s",
-					$locked_until,
-					$user_key
-				)
-			);
-
+		if ( 50 === $user_attempts && username_exists( $clean_user ) ) {
 			// Trigger security alert for distributed credential-stuffing attack
 			if ( class_exists( 'GENISICH_Alert_Dispatcher' ) ) {
 				GENISICH_Alert_Dispatcher::dispatch(
 					'distributed_attack',
 					sprintf(
 						/* translators: %s: username */
-						__( 'Distributed brute-force attack detected on username "%s" (50+ failed attempts). Account temporarily protected.', 'genioussonu-site-checkup' ),
+						__( 'Distributed brute-force attack detected on username "%s" (50 failed attempts from multiple addresses within 15 minutes).', 'genioussonu-site-checkup' ),
 						$clean_user
 					),
 					array( 'target_user' => $clean_user, 'total_attempts' => $user_attempts )
@@ -298,18 +318,22 @@ class GENISICH_Login_Guard {
 			}
 		}
 
-		// 5. Redacted audit log entry (STRICTLY NEVER LOG PASSWORDS)
-		if ( class_exists( 'GENISICH_Audit_Log' ) ) {
+		// 5. Redacted audit log entry (STRICTLY NEVER LOG PASSWORDS).
+		// Unknown usernames are never stored verbatim, and only lockouts or real accounts are logged,
+		// so unauthenticated traffic cannot flood the audit table.
+		$is_known_user = username_exists( $clean_user ) || ( is_email( $username ) && email_exists( $username ) );
+		$logged_user   = $is_known_user ? $clean_user : __( '(unknown user)', 'genioussonu-site-checkup' );
+		if ( class_exists( 'GENISICH_Audit_Log' ) && ( $lock_seconds > 0 || $is_known_user ) ) {
 			/* translators: 1: client IP address, 2: lockout seconds, 3: attempt count */
 			$locked_msg = sprintf( __( 'IP %1$s locked out for %2$d seconds after %3$d failed login attempts.', 'genioussonu-site-checkup' ), $client_ip, $lock_seconds, $attempts );
 			/* translators: 1: username, 2: client IP address */
-			$failed_msg = sprintf( __( 'Failed login recorded for user "%1$s" from %2$s.', 'genioussonu-site-checkup' ), $clean_user, $client_ip );
+			$failed_msg = sprintf( __( 'Failed login recorded for user "%1$s" from %2$s.', 'genioussonu-site-checkup' ), $logged_user, $client_ip );
 
 			GENISICH_Audit_Log::log(
 				'login_guard',
 				'failed_attempt',
 				null,
-				array( 'ip' => $client_ip, 'user' => $clean_user, 'attempts' => $attempts ),
+				array( 'ip' => $client_ip, 'user' => $logged_user, 'attempts' => $attempts ),
 				$lock_seconds > 0 ? 'failed' : 'attention',
 				$lock_seconds > 0 ? $locked_msg : $failed_msg
 			);
@@ -354,7 +378,7 @@ class GENISICH_Login_Guard {
 			return array( 'is_locked' => false, 'remaining_seconds' => 0 );
 		}
 
-		$locked_until_ts = strtotime( $row->locked_until );
+		$locked_until_ts = strtotime( $row->locked_until . ' UTC' );
 		$now_ts          = time();
 
 		if ( $locked_until_ts > $now_ts ) {
@@ -387,7 +411,7 @@ class GENISICH_Login_Guard {
 		}
 		$table_name = esc_sql( $table_name );
 		$rate_key   = hash( 'sha256', 'rl_' . $action_key );
-		$now        = current_time( 'mysql' );
+		$now        = gmdate( 'Y-m-d H:i:s' );
 
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, PluginCheck.Security.DirectDB.UnescapedDBParameter, WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Table identifier is allowlisted and escaped; rate key uses prepare().
 		$row = $wpdb->get_row(
@@ -413,7 +437,7 @@ class GENISICH_Login_Guard {
 			return true;
 		}
 
-		$window_start = strtotime( $row->first_attempt );
+		$window_start = strtotime( $row->first_attempt . ' UTC' );
 		if ( ( time() - $window_start ) > $window_sec ) {
 			// Window elapsed: reset counter
 			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
@@ -465,10 +489,12 @@ class GENISICH_Login_Guard {
 		$table_name = esc_sql( $table_name );
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, PluginCheck.Security.DirectDB.UnescapedDBParameter, WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Table identifier is allowlisted and escaped; query has no runtime values.
 		$deleted = $wpdb->query(
-			// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Table identifier is allowlisted and escaped; query has no runtime values.
-			"DELETE FROM {$table_name} 
-			WHERE last_attempt < DATE_SUB(NOW(), INTERVAL 1 DAY) 
-			AND (locked_until IS NULL OR locked_until < NOW())"
+			$wpdb->prepare(
+				// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Table identifier is allowlisted and escaped; cutoffs use placeholders.
+				"DELETE FROM {$table_name} WHERE last_attempt < %s AND (locked_until IS NULL OR locked_until < %s)",
+				gmdate( 'Y-m-d H:i:s', time() - DAY_IN_SECONDS ),
+				gmdate( 'Y-m-d H:i:s' )
+			)
 		);
 
 		return (int) $deleted;
@@ -476,14 +502,31 @@ class GENISICH_Login_Guard {
 	// phpcs:enable WordPress.DB.PreparedSQL.InterpolatedNotPrepared
 
 	/**
-	 * Override WordPress default login error messages with a single generic string.
+	 * Replace username/password-specific login errors with one generic message
+	 * (prevents username probing) while keeping lockout notices visible.
 	 *
-	 * @param string $errors Error HTML string.
-	 * @return string
+	 * @param WP_Error $errors Login errors.
+	 * @return WP_Error
 	 */
 	public function mask_login_errors( $errors ) {
-		if ( ! empty( $errors ) && false === strpos( $errors, 'genisich_locked_out' ) ) {
-			return '<strong>' . esc_html__( 'Error:', 'genioussonu-site-checkup' ) . '</strong> ' . esc_html__( 'Invalid username or password.', 'genioussonu-site-checkup' );
+		if ( ! is_wp_error( $errors ) ) {
+			return $errors;
+		}
+		$codes = $errors->get_error_codes();
+		if ( in_array( 'genisich_locked_out', $codes, true ) ) {
+			return $errors;
+		}
+		if ( array_intersect( $codes, array( 'invalid_username', 'invalid_email', 'incorrect_password' ) ) ) {
+			return new WP_Error(
+				'genisich_invalid_login',
+				sprintf(
+					'<strong>%1$s</strong> %2$s <a href="%3$s">%4$s</a>',
+					esc_html__( 'Error:', 'genioussonu-site-checkup' ),
+					esc_html__( 'Invalid username or password.', 'genioussonu-site-checkup' ),
+					esc_url( wp_lostpassword_url() ),
+					esc_html__( 'Lost your password?', 'genioussonu-site-checkup' )
+				)
+			);
 		}
 		return $errors;
 	}

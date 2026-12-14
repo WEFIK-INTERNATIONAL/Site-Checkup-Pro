@@ -100,7 +100,8 @@ if ( ! function_exists( 'get_file_data' ) ) {
 $GLOBALS['_mock_current_user_can'] = 'manage_options';
 if ( ! function_exists( 'current_user_can' ) ) {
 	function current_user_can( $c ) {
-		return $GLOBALS['_mock_current_user_can'] === $c;
+		// 'manage_options' models a single-site administrator, who holds every capability.
+		return $GLOBALS['_mock_current_user_can'] === $c || 'manage_options' === $GLOBALS['_mock_current_user_can'];
 	}
 }
 if ( ! function_exists( 'wp_create_nonce' ) ) {
@@ -896,7 +897,9 @@ run_test( "Login Guard: Case-insensitivity produces identical SHA-256 rate keys 
 // TEST 17: Session Manager IDOR Authorization Gate
 run_test( "Session Manager IDOR: Prevents users from modifying sessions of another user", function () {
 	// Acting user is 1 (without edit_users capability)
+	$GLOBALS['_mock_current_user_can'] = 'read';
 	$result = GENISICH_Session_Manager::destroy_session( 2, 'other_verifier_abc' );
+	$GLOBALS['_mock_current_user_can'] = 'manage_options';
 
 	return ( false === $result['success'] && false !== strpos( $result['message'], 'Permission denied' ) );
 } );
@@ -1090,8 +1093,11 @@ run_test( "REST API: Settings endpoint enforces hardcoded allowlist and rejects 
 	$response = $controller->save_settings( $mock_request );
 	$saved = get_option( 'genisich_settings', array() );
 
-	// Assert only allowlisted keys are present in database
-	if ( ! isset( $saved['patchstack_api_key'] ) || $saved['patchstack_api_key'] !== 'test_api_key_12345' ) {
+	// Assert the API key is stored encrypted only (never plaintext) and decrypts back
+	if ( isset( $saved['patchstack_api_key'] ) || empty( $saved['patchstack_api_key_enc'] ) ) {
+		return false;
+	}
+	if ( 'test_api_key_12345' !== GENISICH_Vulnerability_Checker::get_patchstack_api_key( $saved ) ) {
 		return false;
 	}
 	if ( ! isset( $saved['incident_contact_name'] ) || $saved['incident_contact_name'] !== 'Alice SecOps' ) {
@@ -1788,11 +1794,17 @@ run_test( "Task Runner: File write without live HTTP verification transitions to
 
 // TEST 46: Plugin Integrity: Safe Deletion with ZIP Archive & Undo
 run_test( "Plugin Integrity: Safe deletion creates ZIP backup and undo_last_deletion restores it", function () {
-	$plugin_dir = WP_PLUGIN_DIR . '/test-dummy-plugin';
-	wp_mkdir_p( $plugin_dir );
-	file_put_contents( $plugin_dir . '/test-dummy-plugin.php', '<?php // Dummy plugin' );
+	// Plugins that are not on the risky-plugin list must be refused.
+	$refused = GENISICH_Plugin_Integrity::safe_delete_plugin( 'akismet/akismet.php' );
+	if ( ! empty( $refused['success'] ) ) {
+		return false;
+	}
 
-	$plugin_rel_path = 'test-dummy-plugin/test-dummy-plugin.php';
+	$plugin_dir = WP_PLUGIN_DIR . '/duplicate-page';
+	wp_mkdir_p( $plugin_dir );
+	file_put_contents( $plugin_dir . '/duplicate-page.php', '<?php // Dummy plugin' );
+
+	$plugin_rel_path = 'duplicate-page/duplicate-page.php';
 	$delete_res = GENISICH_Plugin_Integrity::safe_delete_plugin( $plugin_rel_path );
 
 	if ( empty( $delete_res['success'] ) ) {
@@ -1800,7 +1812,7 @@ run_test( "Plugin Integrity: Safe deletion creates ZIP backup and undo_last_dele
 	}
 
 	// Deletion verified (mock deletes directory)
-	if ( file_exists( $plugin_dir . '/test-dummy-plugin.php' ) ) {
+	if ( file_exists( $plugin_dir . '/duplicate-page.php' ) ) {
 		return false;
 	}
 
@@ -1811,10 +1823,10 @@ run_test( "Plugin Integrity: Safe deletion creates ZIP backup and undo_last_dele
 	}
 
 	// Verify plugin file was restored
-	$restored = file_exists( $plugin_dir . '/test-dummy-plugin.php' );
+	$restored = file_exists( $plugin_dir . '/duplicate-page.php' );
 
 	// Cleanup
-	@unlink( $plugin_dir . '/test-dummy-plugin.php' );
+	@unlink( $plugin_dir . '/duplicate-page.php' );
 	@rmdir( $plugin_dir );
 
 	return $restored;
@@ -1836,9 +1848,9 @@ run_test( "REST API: /tasks/delete-plugin rejects invalid nonce and invokes safe
 	}
 
 	// 2. Valid nonce triggers safe deletion
-	$plugin_dir = WP_PLUGIN_DIR . '/rest-dummy-plugin';
+	$plugin_dir = WP_PLUGIN_DIR . '/string-locator';
 	wp_mkdir_p( $plugin_dir );
-	file_put_contents( $plugin_dir . '/rest-dummy-plugin.php', '<?php // REST Dummy' );
+	file_put_contents( $plugin_dir . '/string-locator.php', '<?php // REST Dummy' );
 
 	$valid_nonce = wp_create_nonce( 'genisich_delete_plugin' );
 	$auth_grant  = GENISICH_Session_Manager::verify_password_and_grant_reauth( 'valid_admin_password' );
@@ -1853,8 +1865,8 @@ run_test( "REST API: /tasks/delete-plugin rejects invalid nonce and invokes safe
 			return null;
 		}
 		public function get_param( $name ) {
-			if ( 'slug' === $name ) return 'rest-dummy-plugin';
-			if ( 'plugin_path' === $name ) return 'rest-dummy-plugin/rest-dummy-plugin.php';
+			if ( 'slug' === $name ) return 'string-locator';
+			if ( 'plugin_path' === $name ) return 'string-locator/string-locator.php';
 			if ( 'reauth_token' === $name ) return $this->reauth;
 			return null;
 		}
@@ -1870,7 +1882,7 @@ run_test( "REST API: /tasks/delete-plugin rejects invalid nonce and invokes safe
 
 	// Cleanup undo
 	GENISICH_Plugin_Integrity::undo_last_deletion();
-	@unlink( $plugin_dir . '/rest-dummy-plugin.php' );
+	@unlink( $plugin_dir . '/string-locator.php' );
 	@rmdir( $plugin_dir );
 
 	return $success;
@@ -2765,6 +2777,81 @@ run_test( 'Task Levels: Verifies Child Theme Setup and 2FA tasks are strictly Le
 	if ( ! empty( $two_factor_arr['can_apply_automated'] ) ) return false;
 
 	return true;
+} );
+
+// ------------------------------------------------------------------
+// 1.3.5 security regression tests
+// ------------------------------------------------------------------
+run_test( 'wp-config Manager: changing one constant keeps the others and the original file permissions', function () {
+	$path = ABSPATH . 'wp-config.php';
+	$base = "<?php\n" . str_repeat( "// filler line so the size sanity check passes\n", 4 ) . "define( 'DB_NAME', 'x' );\n/* That's all, stop editing! Happy publishing. */\n";
+	file_put_contents( $path, $base );
+	chmod( $path, 0600 );
+	try {
+		$a  = GENISICH_Wp_Config_Manager::update_constants( array( 'DISALLOW_FILE_EDIT' => true ) );
+		$b  = GENISICH_Wp_Config_Manager::update_constants( array( 'WP_DEBUG_DISPLAY' => false ) );
+		$c  = file_get_contents( $path );
+		$ok = ! empty( $a['success'] ) && ! empty( $b['success'] )
+			&& false !== strpos( $c, "define( 'DISALLOW_FILE_EDIT', true )" )
+			&& false !== strpos( $c, "define( 'WP_DEBUG_DISPLAY', false )" )
+			&& 1 === substr_count( $c, 'BEGIN GeniousSonuSiteCheckup-Config' )
+			&& 0600 === ( fileperms( $path ) & 0777 );
+		// Undo (back to the WordPress default) removes only that constant.
+		GENISICH_Wp_Config_Manager::update_constants( array( 'DISALLOW_FILE_EDIT' => false ) );
+		$d  = file_get_contents( $path );
+		$ok = $ok && false === strpos( $d, 'DISALLOW_FILE_EDIT' ) && false !== strpos( $d, "define( 'WP_DEBUG_DISPLAY', false )" );
+		// Removing the last managed constant removes the whole block.
+		GENISICH_Wp_Config_Manager::update_constants( array( 'WP_DEBUG_DISPLAY' => true ) );
+		clearstatcache();
+		return $ok && false === strpos( file_get_contents( $path ), 'GeniousSonuSiteCheckup-Config' );
+	} finally {
+		@unlink( $path );
+	}
+} );
+
+run_test( 'wp-config Manager: salt rotation works on CRLF files and never reports a partial rotation as success', function () {
+	$path  = ABSPATH . 'wp-config.php';
+	$names = array( 'AUTH_KEY', 'SECURE_AUTH_KEY', 'LOGGED_IN_KEY', 'NONCE_KEY', 'AUTH_SALT', 'SECURE_AUTH_SALT', 'LOGGED_IN_SALT', 'NONCE_SALT' );
+	$lines = array( '<?php', '// ' . str_repeat( 'filler ', 20 ) );
+	foreach ( $names as $n ) {
+		$lines[] = "define( '{$n}', 'old-{$n}' ); // generated";
+	}
+	try {
+		file_put_contents( $path, implode( "\r\n", $lines ) . "\r\n" );
+		$r  = GENISICH_Wp_Config_Manager::rotate_salts();
+		$c  = file_get_contents( $path );
+		$ok = ! empty( $r['success'] ) && false === strpos( $c, 'old-' ) && 8 === substr_count( $c, "' );\r\n" );
+
+		// One salt missing: nothing is written and the result is a failure.
+		array_pop( $lines );
+		$partial = implode( "\r\n", $lines ) . "\r\n";
+		file_put_contents( $path, $partial );
+		$r2 = GENISICH_Wp_Config_Manager::rotate_salts();
+		return $ok && empty( $r2['success'] ) && file_get_contents( $path ) === $partial;
+	} finally {
+		@unlink( $path );
+	}
+} );
+
+run_test( 'Vulnerability Intelligence: never reports Done when no vulnerability source is enabled', function () {
+	update_option( 'genisich_settings', array() );
+	delete_transient( 'genisich_vulnerability_cache' );
+	$res = GENISICH_Vulnerability_Checker::get_vulnerability_status( true );
+	return isset( $res['status'] ) && 'done' !== $res['status'];
+} );
+
+run_test( 'CSP Report: non-string fields from the public endpoint are dropped instead of fataling', function () {
+	try {
+		GENISICH_Fingerprint_Guard::record_csp_violation( array(
+			'document-uri'    => array( 1 ),
+			'original-policy' => array( 'x' ),
+			'blocked-uri'     => 'https://evil.test/x.js',
+		) );
+	} catch ( \Throwable $e ) {
+		return false;
+	}
+	$reports = get_transient( GENISICH_Fingerprint_Guard::CSP_TRANSIENT );
+	return is_array( $reports ) && '' === $reports[0]['document_uri'] && 'https://evil.test/x.js' === $reports[0]['blocked_uri'];
 } );
 
 echo "\n=======================================================\n";
