@@ -48,11 +48,12 @@ class GENISICH_HTTP_Verifier {
 	 * @return string Format "{timestamp}:{hmac}".
 	 */
 	public static function generate_verify_token() {
-		$time = time();
-		$salt = function_exists( 'wp_salt' ) ? wp_salt( 'nonce' ) : 'genisich_salt';
-		$hmac = hash_hmac( 'sha256', "genisich_self_verify:{$time}", $salt );
+		$time  = time();
+		$nonce = wp_generate_password( 20, false, false );
+		$salt  = function_exists( 'wp_salt' ) ? wp_salt( 'nonce' ) : 'genisich_salt';
+		$hmac  = hash_hmac( 'sha256', "genisich_self_verify:{$time}:{$nonce}", $salt );
 
-		return "{$time}:{$hmac}";
+		return "{$time}:{$nonce}:{$hmac}";
 	}
 
 	/**
@@ -76,23 +77,41 @@ class GENISICH_HTTP_Verifier {
 			return false;
 		}
 
-		$parts = explode( ':', $header, 2 );
-		if ( 2 !== count( $parts ) ) {
+		// Several checks in the same request ask this question; answer once per request.
+		static $verdicts = array();
+		if ( isset( $verdicts[ $header ] ) ) {
+			return $verdicts[ $header ];
+		}
+		$verdicts[ $header ] = false;
+
+		$parts = explode( ':', $header, 3 );
+		if ( 3 !== count( $parts ) || ! preg_match( '/^[A-Za-z0-9]{20}$/', $parts[1] ) ) {
 			return false;
 		}
 
-		$time = (int) $parts[0];
-		$hmac = $parts[1];
+		list( $time, $nonce, $hmac ) = $parts;
+		$time = (int) $time;
 
-		// Probe must have been generated within the last 120 seconds
+		// Probe must have been generated within the last 120 seconds.
 		if ( abs( time() - $time ) > 120 ) {
 			return false;
 		}
 
 		$salt          = function_exists( 'wp_salt' ) ? wp_salt( 'nonce' ) : 'genisich_salt';
-		$expected_hmac = hash_hmac( 'sha256', "genisich_self_verify:{$time}", $salt );
+		$expected_hmac = hash_hmac( 'sha256', "genisich_self_verify:{$time}:{$nonce}", $salt );
+		if ( ! hash_equals( $expected_hmac, $hmac ) ) {
+			return false;
+		}
 
-		return hash_equals( $expected_hmac, $hmac );
+		// Single use: a captured token cannot be replayed (for example to skip login lockouts).
+		$used_key = 'genisich_sv_' . $nonce;
+		if ( get_transient( $used_key ) ) {
+			return false;
+		}
+		set_transient( $used_key, 1, 300 ); // Outlives the 120-second validity window.
+
+		$verdicts[ $header ] = true;
+		return true;
 	}
 
 	/**
@@ -840,7 +859,8 @@ class GENISICH_HTTP_Verifier {
 			$is_redirect    = in_array( $res_author['code'], array( 301, 302, 307, 308 ), true );
 			$author_blocked = in_array( $res_author['code'], array( 403, 404 ), true ) || ( $is_redirect && false === strpos( $location, '/author/' ) );
 		}
-		$rest_blocked = ( ! is_wp_error( $res_rest ) && ( 401 === $res_rest['code'] || 403 === $res_rest['code'] ) );
+		// 404 (rest_no_route) means the users route was removed for visitors, which is how the guard blocks it.
+		$rest_blocked = ( ! is_wp_error( $res_rest ) && in_array( (int) $res_rest['code'], array( 401, 403, 404 ), true ) );
 
 		if ( $author_blocked && $rest_blocked ) {
 			return array(

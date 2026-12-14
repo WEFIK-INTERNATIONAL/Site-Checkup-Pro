@@ -218,6 +218,18 @@ class GENISICH_SSRF_Guard {
 		$port      = $validation['port'];
 		$pinned_ip = $validation['pinned_ip'];
 
+		// The connection can only be pinned to the validated IP through cURL, without a proxy in between.
+		// Refuse rather than send a request that a DNS-rebinding attacker could redirect.
+		if ( ! function_exists( 'curl_init' ) || ! defined( 'CURLOPT_RESOLVE' ) ) {
+			return new WP_Error( 'genisich_ssrf_unpinned', __( 'Outbound alert not sent: this server has no cURL support, so the destination address cannot be pinned safely.', 'genioussonu-site-checkup' ) );
+		}
+		if ( class_exists( 'WP_HTTP_Proxy' ) ) {
+			$proxy = new WP_HTTP_Proxy();
+			if ( $proxy->is_enabled() && $proxy->send_through_proxy( $url ) ) {
+				return new WP_Error( 'genisich_ssrf_proxy', __( 'Outbound alert not sent: requests go through a proxy, so the destination address cannot be pinned safely.', 'genioussonu-site-checkup' ) );
+			}
+		}
+
 		// Enforce safety options.
 		$args['redirection'] = 0; // Disable redirect-following entirely!
 		$args['timeout']     = isset( $args['timeout'] ) ? min( (int) $args['timeout'], 15 ) : 10;

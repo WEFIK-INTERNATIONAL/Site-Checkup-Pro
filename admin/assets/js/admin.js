@@ -173,6 +173,30 @@
 			headers['X-WP-Nonce'] = window.genisichData.nonce;
 		}
 
+		// Every state-changing route also needs its action nonce; attach it here so no caller can forget it.
+		if (!headers['X-GENISICH-Nonce'] && window.genisichData && window.genisichData.nonces) {
+			const routePath = path.split('?')[0];
+			const actionNonces = [
+				[/\/tasks\/[^/]+\/run$/, 'run_task'],
+				[/\/tasks\/[^/]+\/undo$/, 'undo_task'],
+				[/\/tasks\/[^/]+\/status$/, 'update_status'],
+				[/\/tasks\/set-login-slug$/, 'set_login_slug'],
+				[/\/tasks\/delete-plugin$/, 'delete_plugin'],
+				[/\/tasks\/confirm-backup$/, 'confirm_backup'],
+				[/\/tasks\/update-baseline$/, 'update_baseline'],
+				[/\/tasks\/restore-plugin$/, 'restore_plugin'],
+				[/\/notices\/(dismiss|reset)$/, 'dismiss_notice'],
+				[/\/integrity\/scan$/, 'integrity_scan'],
+				[/\/reauth$/, 'reauth'],
+				[/\/sessions\/destroy(-others)?$/, 'destroy_session'],
+				[/\/app-passwords\/revoke$/, 'revoke_app_pass'],
+			];
+			const match = actionNonces.find(([pattern]) => pattern.test(routePath));
+			if (match && window.genisichData.nonces[match[1]]) {
+				headers['X-GENISICH-Nonce'] = window.genisichData.nonces[match[1]];
+			}
+		}
+
 		// Automatically attach active trusted reauth token if present
 		const activeReauth = getActiveReauthToken();
 		if (activeReauth && !headers['X-GENISICH-Reauth']) {

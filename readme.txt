@@ -136,6 +136,9 @@ Settings and actions require an administrator who can manage options. Each site 
 
 == Upgrade Notice ==
 
+= 1.4.1 =
+Security release: protected dashboard actions now always require their security token, and the self-check signature can no longer be replayed. Update as soon as possible.
+
 = 1.4.0 =
 Site Checkup has a new name and a redesigned, mobile-friendly dashboard, plus many reliability fixes. Your settings and history are kept.
 
@@ -143,6 +146,14 @@ Site Checkup has a new name and a redesigned, mobile-friendly dashboard, plus ma
 Security release: login lockouts are now enforced, the custom login URL works again, and API keys are always stored encrypted. Update as soon as possible.
 
 == Changelog ==
+
+= 1.4.1 =
+Security release. All users should update.
+
+* Security: Every action that changes your site (running, undoing or skipping a task, deleting or restoring a plugin, ending sessions, revoking application passwords, changing the login URL) now requires its own security token. Previously a request without the token was accepted on the strength of the general REST check alone.
+* Security: The signed header Site Checkup uses for its own verification requests can now be used only once. A captured header could previously be replayed for up to two minutes, for example to slip past login lockouts.
+* Security: Alert webhooks are no longer sent when the server cannot pin the address that was checked (no cURL, or an HTTP proxy is configured), so a webhook address cannot be pointed at an internal service by changing its DNS between check and send.
+* Fix: Verification now recognises the user list REST route as blocked when it has been removed for visitors (a 404 answer), instead of reporting user enumeration as still open.
 
 = 1.4.0 =
 Site Checkup is the new name for GeniousSonu Site Checkup. Your settings, checklist history and audit log are kept.

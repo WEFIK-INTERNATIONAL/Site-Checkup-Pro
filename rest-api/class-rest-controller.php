@@ -657,7 +657,8 @@ class GENISICH_Rest_Controller extends WP_REST_Controller {
 			$nonce = $request->get_param( '_genisich_nonce' );
 		}
 
-		if ( $nonce && ! wp_verify_nonce( $nonce, 'genisich_' . $action ) ) {
+		// Required on every state-changing action, on top of the REST cookie nonce.
+		if ( ! $nonce || ! wp_verify_nonce( $nonce, 'genisich_' . $action ) ) {
 			return new WP_Error(
 				'invalid_action_nonce',
 				__( 'Invalid or expired security token for this action.', 'genioussonu-site-checkup' ),

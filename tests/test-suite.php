@@ -2833,6 +2833,30 @@ run_test( 'wp-config Manager: salt rotation re-encrypts stored API keys for the 
 	}
 } );
 
+run_test( 'Self-verification: tokens are single-use and the old two-part format is rejected', function () {
+	$token = GENISICH_HTTP_Verifier::generate_verify_token();
+	$parts = explode( ':', $token );
+	$_SERVER['HTTP_X_GENISICH_SELF_VERIFICATION'] = $token;
+	$first = GENISICH_HTTP_Verifier::is_self_verification_request();
+	// The token is now recorded as used, so any later request presenting it is refused.
+	$recorded = (bool) get_transient( 'genisich_sv_' . $parts[1] );
+	// Pre-1.4.1 "time:hmac" tokens no longer validate.
+	$_SERVER['HTTP_X_GENISICH_SELF_VERIFICATION'] = time() . ':' . hash_hmac( 'sha256', 'genisich_self_verify:' . time(), wp_salt( 'nonce' ) );
+	$legacy = GENISICH_HTTP_Verifier::is_self_verification_request();
+	unset( $_SERVER['HTTP_X_GENISICH_SELF_VERIFICATION'] );
+	return true === $first && $recorded && false === $legacy;
+} );
+
+run_test( 'REST API: state-changing actions are refused when the action nonce is missing', function () {
+	$GLOBALS['_mock_current_user_can'] = 'manage_options';
+	$no_nonce = new class extends WP_REST_Request {
+		public function get_header( $name ) { return null; }
+		public function get_param( $name ) { return null; }
+	};
+	$res = GENISICH_Rest_Controller::get_instance()->delete_plugin( $no_nonce );
+	return is_wp_error( $res ) && 'invalid_action_nonce' === $res->get_error_code();
+} );
+
 echo "\n=======================================================\n";
 echo " Test Results: {$tests_passed} Passed, {$tests_failed} Failed\n";
 echo "=======================================================\n";
