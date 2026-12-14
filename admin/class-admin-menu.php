@@ -149,10 +149,12 @@ class GENISICH_Admin_Menu {
 		wp_enqueue_script(
 			'genisich-admin-js',
 			GENISICH_PLUGIN_URL . 'admin/assets/js/admin.js',
-			array( 'wp-api-fetch' ),
+			array( 'wp-api-fetch', 'wp-i18n' ),
 			$ver,
 			true
 		);
+		// JS strings are translated through the same text domain (language packs from translate.wordpress.org).
+		wp_set_script_translations( 'genisich-admin-js', 'genioussonu-site-checkup' );
 
 		$initial_catalog = null;
 		if ( ! class_exists( 'WP_REST_Controller' ) ) {

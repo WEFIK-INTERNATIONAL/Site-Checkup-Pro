@@ -11,6 +11,8 @@
 (function () {
 	'use strict';
 
+	const { __, _n, sprintf } = window.wp.i18n;
+
 	// Boot Guard
 	let initialized = false;
 
@@ -74,7 +76,7 @@
 				${title ? `<strong class="genisich-toast-title">${escapeHtml(title)}</strong>` : ''}
 				<span class="genisich-toast-message">${escapeHtml(message || '')}</span>
 			</div>
-			<button type="button" class="genisich-toast-dismiss" aria-label="Dismiss notification">
+			<button type="button" class="genisich-toast-dismiss" aria-label="${ __( 'Dismiss notification', 'genioussonu-site-checkup' ) }">
 				<span class="dashicons dashicons-no-alt" aria-hidden="true"></span>
 			</button>
 		`;
@@ -91,7 +93,7 @@
 	}
 
 	// Safe non-blocking fallback for any legacy alert calls
-	const alert = (msg) => showToast('info', 'Notice', msg);
+	const alert = (msg) => showToast('info', __( 'Notice', 'genioussonu-site-checkup' ), msg);
 
 	/**
 	 * Retrieve active session-bound re-auth token if still within trusted window
@@ -932,7 +934,7 @@
 				if (navigator.clipboard && navigator.clipboard.writeText) {
 					navigator.clipboard.writeText(code).then(() => {
 						const originalText = dom.btnCopyNginx.innerHTML;
-						dom.btnCopyNginx.innerHTML = '<span class="dashicons dashicons-yes"></span> Copied!';
+						dom.btnCopyNginx.innerHTML = `<span class="dashicons dashicons-yes"></span> ${ __( 'Copied!', 'genioussonu-site-checkup' ) }`;
 						setTimeout(() => {
 							dom.btnCopyNginx.innerHTML = originalText;
 						}, 2000);
@@ -983,7 +985,7 @@
 				if (navigator.clipboard && navigator.clipboard.writeText) {
 					navigator.clipboard.writeText(dom.generatedPass.value).then(() => {
 						const orig = dom.btnCopyPass.innerHTML;
-						dom.btnCopyPass.innerHTML = '<span class="dashicons dashicons-yes"></span> Copied!';
+						dom.btnCopyPass.innerHTML = `<span class="dashicons dashicons-yes"></span> ${ __( 'Copied!', 'genioussonu-site-checkup' ) }`;
 						setTimeout(() => { dom.btnCopyPass.innerHTML = orig; }, 2000);
 					});
 				}
@@ -1111,9 +1113,9 @@
 					<tr>
 						<td colspan="5" class="genisich-error-state" style="text-align: center; padding: 40px;">
 							<span class="dashicons dashicons-warning" style="font-size: 32px; color: var(--genisich-danger);"></span>
-							<h4 style="margin: 8px 0 4px;">Unable to load checklist tasks</h4>
+							<h4 style="margin: 8px 0 4px;">${ __( 'Unable to load checklist tasks', 'genioussonu-site-checkup' ) }</h4>
 							<p style="color: var(--genisich-text-secondary); margin-bottom: 12px;">${escapeHtml(state.loadError)}</p>
-							<button type="button" class="genisich-btn genisich-btn-sm genisich-btn-secondary" id="genisich-btn-retry-tasks">Retry Loading Tasks</button>
+							<button type="button" class="genisich-btn genisich-btn-sm genisich-btn-secondary" id="genisich-btn-retry-tasks">${ __( 'Retry Loading Tasks', 'genioussonu-site-checkup' ) }</button>
 						</td>
 					</tr>
 				`;
@@ -1185,10 +1187,12 @@
 			if (bar) bar.style.width = `${pct}%`;
 
 			const txt = document.getElementById(`genisich-cat-txt-${key}`);
-			if (txt) txt.textContent = `${done} / ${total} done`;
+			/* translators: 1: number of done checks, 2: total checks */
+			if (txt) txt.textContent = sprintf( __( '%1$d / %2$d done', 'genioussonu-site-checkup' ), done, total );
 
 			const stat = document.getElementById(`genisich-cat-stat-${key}`);
-			if (stat) stat.textContent = `${total} ${total === 1 ? 'check' : 'checks'}`;
+			/* translators: %d: number of checks */
+			if (stat) stat.textContent = sprintf( _n( '%d check', '%d checks', total, 'genioussonu-site-checkup' ), total );
 
 			// Sidebar badge
 			const sidebarBadgeMap = {
@@ -1216,9 +1220,9 @@
 	 */
 	function updateSectionBanner() {
 		const sec = state.sections[state.activeTab];
-		let title = 'All Checks';
+		let title = __( 'All Checks', 'genioussonu-site-checkup' );
 		let iconClass = 'dashicons-list-view';
-		let desc = 'Complete system standard operating procedures and hardening checks.';
+		let desc = __( 'Complete system standard operating procedures and hardening checks.', 'genioussonu-site-checkup' );
 
 		if (sec) {
 			title = sec.label;
@@ -1238,11 +1242,12 @@
 		const secPct = secTotal > 0 ? Math.round((secDone / secTotal) * 100) : 0;
 
 		if (dom.currentSecBadge) {
-			dom.currentSecBadge.textContent = `${secDone} / ${secTotal} Passed (${secPct}%)`;
+			/* translators: 1: passed checks count, 2: total checks count, 3: percentage */
+			dom.currentSecBadge.textContent = sprintf( __( '%1$d / %2$d Passed (%3$d%%)', 'genioussonu-site-checkup' ), secDone, secTotal, secPct );
 		}
 
 		if (dom.btnRunSection) {
-			dom.btnRunSection.innerHTML = `<span class="dashicons dashicons-controls-play" aria-hidden="true"></span> Run read-only checks`;
+			dom.btnRunSection.innerHTML = `<span class="dashicons dashicons-controls-play" aria-hidden="true"></span> ${ __( 'Run read-only checks', 'genioussonu-site-checkup' ) }`;
 		}
 	}
 
@@ -1260,7 +1265,7 @@
 		}
 
 		if (targetTasks.length === 0) {
-			alert('Every read-only check in this section is already up to date. Changes that write configuration are applied one by one with their own Run button.');
+			alert( __( 'Every read-only check in this section is already up to date. Changes that write configuration are applied one by one with their own Run button.', 'genioussonu-site-checkup' ) );
 			return;
 		}
 
@@ -1285,15 +1290,16 @@
 		if (!dom.featLoginSlug) return;
 		const slug = dom.featLoginSlug.value.trim();
 		if (!slug) {
-			alert('Please enter a login URL slug.');
+			alert( __( 'Please enter a login URL slug.', 'genioussonu-site-checkup' ) );
 			return;
 		}
 
 		const confirmed = await showConfirmModal({
-			title: 'Confirm Login URL Change',
-			message: `Are you sure you want to change your WordPress login URL to:\n${window.genisichData?.homeUrl || ''}/${slug}/\n\nMake sure to remember this URL before proceeding!`,
-			notice: 'Losing this URL may require manual reset via database or WP-CLI if forgotten.',
-			confirmText: 'Change Login URL',
+			title: __( 'Confirm Login URL Change', 'genioussonu-site-checkup' ),
+			/* translators: 1: home URL, 2: login slug */
+			message: sprintf( __( 'Are you sure you want to change your WordPress login URL to:\n%1$s/%2$s/\n\nMake sure to remember this URL before proceeding!', 'genioussonu-site-checkup' ), window.genisichData?.homeUrl || '', slug ),
+			notice: __( 'Losing this URL may require manual reset via database or WP-CLI if forgotten.', 'genioussonu-site-checkup' ),
+			confirmText: __( 'Change Login URL', 'genioussonu-site-checkup' ),
 			confirmClass: 'genisich-btn-danger',
 			iconClass: 'dashicons-admin-network'
 		});
@@ -1323,11 +1329,13 @@
 				alert(res.message);
 				setTimeout(() => window.location.reload(), 2500);
 			} else {
-				alert(`Failed: ${res.message}`);
+				/* translators: %s: error message */
+				alert( sprintf( __( 'Failed: %s', 'genioussonu-site-checkup' ), res.message ) );
 				dom.btnSaveFeatLogin.disabled = false;
 			}
 		} catch (err) {
-			alert(`Error: ${err.message || 'Could not change login URL'}`);
+			/* translators: %s: error message */
+			alert( sprintf( __( 'Error: %s', 'genioussonu-site-checkup' ), err.message || __( 'Could not change login URL', 'genioussonu-site-checkup' ) ) );
 			dom.btnSaveFeatLogin.disabled = false;
 		}
 	}
@@ -1337,10 +1345,10 @@
 	 */
 	async function resetFeatureLoginSlug() {
 		const confirmed = await showConfirmModal({
-			title: 'Revert Login URL',
-			message: 'Revert back to standard WordPress /wp-login.php?',
-			notice: 'This will re-enable the standard WordPress login URL.',
-			confirmText: 'Revert to Default',
+			title: __( 'Revert Login URL', 'genioussonu-site-checkup' ),
+			message: __( 'Revert back to standard WordPress /wp-login.php?', 'genioussonu-site-checkup' ),
+			notice: __( 'This will re-enable the standard WordPress login URL.', 'genioussonu-site-checkup' ),
+			confirmText: __( 'Revert to Default', 'genioussonu-site-checkup' ),
 			confirmClass: 'genisich-btn-primary',
 			iconClass: 'dashicons-undo'
 		});
@@ -1368,10 +1376,12 @@
 				alert(res.message);
 				setTimeout(() => window.location.reload(), 2500);
 			} else {
-				alert(`Failed: ${res.message}`);
+				/* translators: %s: error message */
+				alert( sprintf( __( 'Failed: %s', 'genioussonu-site-checkup' ), res.message ) );
 			}
 		} catch (err) {
-			alert(`Error: ${err.message || 'Could not reset login URL'}`);
+			/* translators: %s: error message */
+			alert( sprintf( __( 'Error: %s', 'genioussonu-site-checkup' ), err.message || __( 'Could not reset login URL', 'genioussonu-site-checkup' ) ) );
 		}
 	}
 
@@ -1381,7 +1391,8 @@
 	function updateKpis() {
 		if (dom.kpiCoverage) dom.kpiCoverage.textContent = `${state.sopCoveragePct}%`;
 		if (dom.headerScorePct) dom.headerScorePct.textContent = `${state.sopCoveragePct}%`;
-		if (dom.kpiFraction) dom.kpiFraction.textContent = `${state.doneCount} of ${state.totalCount} checks done`;
+		/* translators: 1: number of done checks, 2: total number of checks */
+		if (dom.kpiFraction) dom.kpiFraction.textContent = sprintf( __( '%1$d of %2$d checks done', 'genioussonu-site-checkup' ), state.doneCount, state.totalCount );
 		if (dom.coverageBar) dom.coverageBar.style.width = `${state.sopCoveragePct}%`;
 		if (dom.kpiServer) dom.kpiServer.textContent = state.serverType.toUpperCase();
 
@@ -1406,19 +1417,19 @@
 		if (dom.posturePct) dom.posturePct.textContent = `${pct}%`;
 
 		// Grade calculation
-		let grade = 'Grade D';
+		let grade = __( 'Grade D', 'genioussonu-site-checkup' );
 		let strokeColor = 'var(--genisich-critical)';
 		if (pct >= 90) {
-			grade = 'Grade A+';
+			grade = __( 'Grade A+', 'genioussonu-site-checkup' );
 			strokeColor = 'var(--genisich-success)';
 		} else if (pct >= 75) {
-			grade = 'Grade A';
+			grade = __( 'Grade A', 'genioussonu-site-checkup' );
 			strokeColor = 'var(--genisich-success)';
 		} else if (pct >= 60) {
-			grade = 'Grade B';
+			grade = __( 'Grade B', 'genioussonu-site-checkup' );
 			strokeColor = 'var(--genisich-brand)';
 		} else if (pct >= 40) {
-			grade = 'Grade C';
+			grade = __( 'Grade C', 'genioussonu-site-checkup' );
 			strokeColor = 'var(--genisich-attention)';
 		}
 
@@ -1437,7 +1448,8 @@
 		}
 
 		if (dom.postureStatsText) {
-			dom.postureStatsText.textContent = `${done} of ${total} checks are done and verified. Open a section to see what is left.`;
+			/* translators: 1: number of done checks, 2: total number of checks */
+			dom.postureStatsText.textContent = sprintf( __( '%1$d of %2$d checks are done and verified. Open a section to see what is left.', 'genioussonu-site-checkup' ), done, total );
 		}
 	}
 
@@ -1456,13 +1468,14 @@
 
 		dom.overviewAttention.style.display = 'block';
 		if (dom.attentionCount) {
-			dom.attentionCount.textContent = `${attentionTasks.length} ${attentionTasks.length === 1 ? 'item requires attention' : 'items require attention'}`;
+			/* translators: %d: number of items requiring attention */
+			dom.attentionCount.textContent = sprintf( _n( '%d item requires attention', '%d items require attention', attentionTasks.length, 'genioussonu-site-checkup' ), attentionTasks.length );
 		}
 
 		dom.attentionItems.innerHTML = attentionTasks.slice(0, 5).map(task => {
 			const isFailed = task.status === 'failed';
 			const badgeClass = isFailed ? 'genisich-status-critical' : 'genisich-status-attention';
-			const badgeLabel = isFailed ? 'Failed' : 'Action Needed';
+			const badgeLabel = isFailed ? __( 'Failed', 'genioussonu-site-checkup' ) : __( 'Action Needed', 'genioussonu-site-checkup' );
 			const reason = task.live_message || task.description || 'Verification requires administrator review.';
 
 			return `
@@ -1476,7 +1489,7 @@
 					</div>
 					<div class="genisich-action-group">
 						<button type="button" class="genisich-btn genisich-btn-sm genisich-btn-primary genisich-attention-go-btn" data-go-task="${escapeHtml(task.id)}" data-go-section="${escapeHtml(task.section)}">
-							<span class="dashicons dashicons-arrow-right-alt"></span> Inspect & Resolve
+							<span class="dashicons dashicons-arrow-right-alt"></span> ${ __( 'Inspect & Resolve', 'genioussonu-site-checkup' ) }
 						</button>
 					</div>
 				</div>
@@ -1574,9 +1587,9 @@
 				<tr>
 					<td colspan="5" class="genisich-error-state" style="text-align: center; padding: 40px;">
 						<span class="dashicons dashicons-warning" style="font-size: 32px; color: var(--genisich-critical);"></span>
-						<h4 style="margin: 8px 0 4px;">Unable to load checklist tasks</h4>
+						<h4 style="margin: 8px 0 4px;">${ __( 'Unable to load checklist tasks', 'genioussonu-site-checkup' ) }</h4>
 						<p style="color: var(--genisich-text-secondary); margin-bottom: 12px;">${escapeHtml(state.loadError)}</p>
-						<button type="button" class="genisich-btn genisich-btn-sm genisich-btn-secondary" id="genisich-btn-retry-tasks-view">Retry Loading Tasks</button>
+						<button type="button" class="genisich-btn genisich-btn-sm genisich-btn-secondary" id="genisich-btn-retry-tasks-view">${ __( 'Retry Loading Tasks', 'genioussonu-site-checkup' ) }</button>
 					</td>
 				</tr>
 			`;
@@ -1642,10 +1655,10 @@
 					<td colspan="5">
 						<div class="genisich-empty-state">
 							<div class="genisich-empty-state-icon"><span class="dashicons dashicons-search" aria-hidden="true"></span></div>
-							<h4>No checklist procedures found</h4>
-							<p>No tasks match the active filters or search query. Try clearing filters or searching for another keyword.</p>
+							<h4>${ __( 'No checklist procedures found', 'genioussonu-site-checkup' ) }</h4>
+							<p>${ __( 'No tasks match the active filters or search query. Try clearing filters or searching for another keyword.', 'genioussonu-site-checkup' ) }</p>
 							<button type="button" class="genisich-btn genisich-btn-sm genisich-btn-secondary" id="genisich-btn-clear-task-filters" style="margin-top: 14px;">
-								<span class="dashicons dashicons-dismiss" aria-hidden="true"></span> Clear Filters &amp; Search
+								<span class="dashicons dashicons-dismiss" aria-hidden="true"></span> ${ __( 'Clear Filters &amp; Search', 'genioussonu-site-checkup' ) }
 							</button>
 						</div>
 					</td>
@@ -1703,16 +1716,17 @@
 					const advTitle = v.advisory_title || v.title || 'Known Security Vulnerability';
 					const range = v.affected_range || '';
 					const fixed = v.fixed_version || '';
-					const remediation = v.remediation || (fixed ? `Update immediately to version ${fixed} or higher.` : 'Deactivate and replace component.');
-					const sources = Array.isArray(v.sources_matched) ? v.sources_matched : (v.source ? [v.source] : ['Vulnerability Database']);
+					/* translators: %s: fixed version number */
+					const remediation = v.remediation || (fixed ? sprintf( __( 'Update immediately to version %s or higher.', 'genioussonu-site-checkup' ), fixed ) : __( 'Deactivate and replace component.', 'genioussonu-site-checkup' ));
+					const sources = Array.isArray(v.sources_matched) ? v.sources_matched : (v.source ? [v.source] : [ __( 'Vulnerability Database', 'genioussonu-site-checkup' ) ]);
 					const isCorroborated = v.is_corroborated || sources.length >= 2;
 					const status = v.verification_status || 'not_applied';
 
-					let statusBadge = '<span class="genisich-vuln-badge genisich-vuln-badge-danger"><span class="genisich-status-dot"></span> Not Applied</span>';
+					let statusBadge = `<span class="genisich-vuln-badge genisich-vuln-badge-danger"><span class="genisich-status-dot"></span> ${ __( 'Not Applied', 'genioussonu-site-checkup' ) }</span>`;
 					if (status === 'done') {
-						statusBadge = '<span class="genisich-vuln-badge genisich-vuln-badge-success"><span class="genisich-status-dot"></span> Applied &amp; Verified</span>';
+						statusBadge = `<span class="genisich-vuln-badge genisich-vuln-badge-success"><span class="genisich-status-dot"></span> ${ __( 'Applied &amp; Verified', 'genioussonu-site-checkup' ) }</span>`;
 					} else if (status === 'applied_unverified') {
-						statusBadge = '<span class="genisich-vuln-badge genisich-vuln-badge-warning"><span class="genisich-status-dot"></span> Applied (Unverified)</span>';
+						statusBadge = `<span class="genisich-vuln-badge genisich-vuln-badge-warning"><span class="genisich-status-dot"></span> ${ __( 'Applied (Unverified)', 'genioussonu-site-checkup' ) }</span>`;
 					}
 
 					const sourceBadges = sources.map(src => {
@@ -1744,12 +1758,12 @@
 									<span class="genisich-adv-id">${escapeHtml(advId)}</span>
 									<span class="genisich-adv-title">${escapeHtml(advTitle)}</span>
 								</div>
-								${range ? `<div class="genisich-vuln-range-line"><span class="genisich-label-muted">Affected Version Range:</span> <code class="genisich-range-code">${escapeHtml(range)}</code></div>` : ''}
-								<div class="genisich-vuln-remediation-line"><span class="genisich-label-muted">Remediation:</span> <span class="genisich-remediation-text">${escapeHtml(remediation)}</span></div>
+								${range ? `<div class="genisich-vuln-range-line"><span class="genisich-label-muted">${ __( 'Affected Version Range:', 'genioussonu-site-checkup' ) }</span> <code class="genisich-range-code">${escapeHtml(range)}</code></div>` : ''}
+								<div class="genisich-vuln-remediation-line"><span class="genisich-label-muted">${ __( 'Remediation:', 'genioussonu-site-checkup' ) }</span> <span class="genisich-remediation-text">${escapeHtml(remediation)}</span></div>
 							</div>
 							<div class="genisich-vuln-actions">
 								<button type="button" class="genisich-btn genisich-btn-xs genisich-btn-secondary genisich-btn-verify-vuln-fix" data-slug="${escapeHtml(slug)}" data-type="${escapeHtml(type)}">
-									<span class="dashicons dashicons-yes-alt"></span> Verify Fix
+									<span class="dashicons dashicons-yes-alt"></span> ${ __( 'Verify Fix', 'genioussonu-site-checkup' ) }
 								</button>
 							</div>
 						</div>
@@ -1766,7 +1780,7 @@
 		const statusBadge = getStatusBadgeHtml(task.status);
 		const levelBadge = getLevelBadgeHtml(task.automation_level, task.sub_type);
 		const actionsHtml = getActionButtonsHtml(task);
-		const lastRunText = task.last_run_at ? formatDate(task.last_run_at) : '<span class="genisich-text-muted">Live check</span>';
+		const lastRunText = task.last_run_at ? formatDate(task.last_run_at) : `<span class="genisich-text-muted">${ __( 'Live check', 'genioussonu-site-checkup' ) }</span>`;
 		const isJustUpdated = state.justUpdatedTaskId === task.id;
 		const rowClass = `genisich-task-row ${task.status === 'done' ? 'genisich-row-completed' : ''} ${isJustUpdated ? 'genisich-row-highlight' : ''}`;
 		const isManualNginx = !state.supportsHtaccess && task.nginx_snippet && !task.has_nginx_tier1 && !task.has_nginx_tier2 && task.status !== 'done';
@@ -1802,13 +1816,13 @@
 				<td class="genisich-col-level">${levelBadge}</td>
 				<td class="genisich-col-task">
 					<div class="genisich-task-cell">
-						<button type="button" class="genisich-task-title-btn" data-action="open-drawer" data-task-id="${escapeHtml(task.id)}" title="Click to view full findings and evidence trail">
+						<button type="button" class="genisich-task-title-btn" data-action="open-drawer" data-task-id="${escapeHtml(task.id)}" title="${ __( 'Click to view full findings and evidence trail', 'genioussonu-site-checkup' ) }">
 							${escapeHtml(task.title)}
 						</button>
 						<span class="genisich-task-desc">${escapeHtml(task.description)}</span>
-						${isManualNginx ? `<div class="genisich-task-evidence genisich-evidence-notice"><span class="dashicons dashicons-warning" style="font-size:12px;width:12px;height:12px;margin-top:1px;"></span> <span>Cannot be applied automatically on this hosting setup — manual step required.</span></div>` : ''}
+						${isManualNginx ? `<div class="genisich-task-evidence genisich-evidence-notice"><span class="dashicons dashicons-warning" style="font-size:12px;width:12px;height:12px;margin-top:1px;"></span> <span>${ __( 'Cannot be applied automatically on this hosting setup — manual step required.', 'genioussonu-site-checkup' ) }</span></div>` : ''}
 						${task.live_message ? `<div class="genisich-task-evidence ${evidenceClass}"><span class="dashicons ${evidenceIcon}" style="font-size:12px;width:12px;height:12px;margin-top:1px;"></span> <span>${escapeHtml(task.live_message)}</span></div>` : ''}
-						${task.note ? `<div class="genisich-task-evidence"><span class="dashicons dashicons-edit" style="font-size:12px;width:12px;height:12px;margin-top:1px;"></span> <span>Note: ${escapeHtml(task.note)}</span></div>` : ''}
+						${task.note ? `<div class="genisich-task-evidence"><span class="dashicons dashicons-edit" style="font-size:12px;width:12px;height:12px;margin-top:1px;"></span> <span>${ __( 'Note:', 'genioussonu-site-checkup' ) } ${escapeHtml(task.note)}</span></div>` : ''}
 						${renderVulnerabilityFindingsHtml(task)}
 					</div>
 				</td>
@@ -1824,23 +1838,23 @@
 	function getStatusBadgeHtml(status) {
 		switch (status) {
 			case 'done':
-				return '<span class="genisich-status-chip genisich-status-done"><span class="dashicons dashicons-yes-alt" aria-hidden="true"></span> <span>Done &amp; Verified</span></span>';
+				return `<span class="genisich-status-chip genisich-status-done"><span class="dashicons dashicons-yes-alt" aria-hidden="true"></span> <span>${ __( 'Done &amp; Verified', 'genioussonu-site-checkup' ) }</span></span>`;
 			case 'applied_unverified':
-				return '<span class="genisich-status-chip genisich-status-unverified" title="Directive applied to server/config, but independent HTTP check has not verified live response"><span class="dashicons dashicons-warning" aria-hidden="true"></span> <span>Applied, Not Verified</span></span>';
+				return `<span class="genisich-status-chip genisich-status-unverified" title="${ __( 'Directive applied to server/config, but independent HTTP check has not verified live response', 'genioussonu-site-checkup' ) }"><span class="dashicons dashicons-warning" aria-hidden="true"></span> <span>${ __( 'Applied, Not Verified', 'genioussonu-site-checkup' ) }</span></span>`;
 			case 'needs_action':
 			case 'attention':
-				return '<span class="genisich-status-chip genisich-status-attention"><span class="dashicons dashicons-controls-play" aria-hidden="true"></span> <span>Needs Action (auto-fix available)</span></span>';
+				return `<span class="genisich-status-chip genisich-status-attention"><span class="dashicons dashicons-controls-play" aria-hidden="true"></span> <span>${ __( 'Needs Action (auto-fix available)', 'genioussonu-site-checkup' ) }</span></span>`;
 			case 'needs_host_or_manual':
-				return '<span class="genisich-status-chip genisich-status-host-manual"><span class="dashicons dashicons-admin-tools" aria-hidden="true"></span> <span>Needs Host or Manual</span></span>';
+				return `<span class="genisich-status-chip genisich-status-host-manual"><span class="dashicons dashicons-admin-tools" aria-hidden="true"></span> <span>${ __( 'Needs Host or Manual', 'genioussonu-site-checkup' ) }</span></span>`;
 			case 'informational':
-				return '<span class="genisich-status-chip genisich-status-info"><span class="dashicons dashicons-info" aria-hidden="true"></span> <span>Informational</span></span>';
+				return `<span class="genisich-status-chip genisich-status-info"><span class="dashicons dashicons-info" aria-hidden="true"></span> <span>${ __( 'Informational', 'genioussonu-site-checkup' ) }</span></span>`;
 			case 'failed':
-				return '<span class="genisich-status-chip genisich-status-critical"><span class="dashicons dashicons-dismiss" aria-hidden="true"></span> <span>Failed</span></span>';
+				return `<span class="genisich-status-chip genisich-status-critical"><span class="dashicons dashicons-dismiss" aria-hidden="true"></span> <span>${ __( 'Failed', 'genioussonu-site-checkup' ) }</span></span>`;
 			case 'not_applicable':
-				return '<span class="genisich-status-chip genisich-status-na"><span class="dashicons dashicons-minus" aria-hidden="true"></span> <span>Not Applicable in this environment</span></span>';
+				return `<span class="genisich-status-chip genisich-status-na"><span class="dashicons dashicons-minus" aria-hidden="true"></span> <span>${ __( 'Not Applicable in this environment', 'genioussonu-site-checkup' ) }</span></span>`;
 			case 'pending':
 			default:
-				return '<span class="genisich-status-chip genisich-status-pending"><span class="dashicons dashicons-clock" aria-hidden="true"></span> <span>Pending</span></span>';
+				return `<span class="genisich-status-chip genisich-status-pending"><span class="dashicons dashicons-clock" aria-hidden="true"></span> <span>${ __( 'Pending', 'genioussonu-site-checkup' ) }</span></span>`;
 		}
 	}
 
@@ -1850,17 +1864,17 @@
 	function getLevelBadgeHtml(level, subType) {
 		if (level === 'A') {
 			if (subType === 'writes_files') {
-				return '<span class="genisich-chip" title="Automated: File/Config Write">Level A (Config)</span>';
+				return `<span class="genisich-chip" title="${ __( 'Automated: File/Config Write', 'genioussonu-site-checkup' ) }">${ __( 'Level A (Config)', 'genioussonu-site-checkup' ) }</span>`;
 			}
-			return '<span class="genisich-chip genisich-chip-instant" title="Automated: Instant Safe Runtime">Level A (Instant)</span>';
+			return `<span class="genisich-chip genisich-chip-instant" title="${ __( 'Automated: Instant Safe Runtime', 'genioussonu-site-checkup' ) }">${ __( 'Level A (Instant)', 'genioussonu-site-checkup' ) }</span>`;
 		}
 		if (level === 'B') {
-			return '<span class="genisich-chip" title="Guided Procedure">Level B (Guided)</span>';
+			return `<span class="genisich-chip" title="${ __( 'Guided Procedure', 'genioussonu-site-checkup' ) }">${ __( 'Level B (Guided)', 'genioussonu-site-checkup' ) }</span>`;
 		}
 		if (level === 'C') {
-			return '<span class="genisich-chip" title="Manual SOP Verification">Level C (Manual)</span>';
+			return `<span class="genisich-chip" title="${ __( 'Manual SOP Verification', 'genioussonu-site-checkup' ) }">${ __( 'Level C (Manual)', 'genioussonu-site-checkup' ) }</span>`;
 		}
-		return `<span class="genisich-chip">Level ${escapeHtml(level)}</span>`;
+		return `<span class="genisich-chip">${ __( 'Level', 'genioussonu-site-checkup' ) } ${escapeHtml(level)}</span>`;
 	}
 
 	/**
@@ -1885,17 +1899,17 @@
 		// Default secondary action: Inspect Details & Evidence in Drawer
 		secondaryActions.push(`
 			<button type="button" class="genisich-overflow-item" data-action="open-drawer" data-task-id="${escapeHtml(task.id)}">
-				<span class="dashicons dashicons-visibility" aria-hidden="true"></span> View Findings &amp; Evidence
+				<span class="dashicons dashicons-visibility" aria-hidden="true"></span> ${ __( 'View Findings &amp; Evidence', 'genioussonu-site-checkup' ) }
 			</button>
 		`);
 
 		// Check if manual Nginx snippet
 		if (!state.supportsHtaccess && task.nginx_snippet && !task.has_nginx_tier1 && !task.has_nginx_tier2) {
-			primaryBtn = `<button type="button" class="genisich-btn genisich-btn-sm genisich-btn-secondary genisich-btn-view-nginx" data-id="${escapeHtml(task.id)}"><span class="dashicons dashicons-networking"></span> Nginx Snippet</button>`;
+			primaryBtn = `<button type="button" class="genisich-btn genisich-btn-sm genisich-btn-secondary genisich-btn-view-nginx" data-id="${escapeHtml(task.id)}"><span class="dashicons dashicons-networking"></span> ${ __( 'Nginx Snippet', 'genioussonu-site-checkup' ) }</button>`;
 			if (canVerify) {
 				secondaryActions.push(`
 					<button type="button" class="genisich-overflow-item genisich-btn-verify" data-id="${escapeHtml(task.id)}">
-						<span class="dashicons dashicons-update" aria-hidden="true"></span> Verify HTTP Response
+						<span class="dashicons dashicons-update" aria-hidden="true"></span> ${ __( 'Verify HTTP Response', 'genioussonu-site-checkup' ) }
 					</button>
 				`);
 			}
@@ -1905,35 +1919,36 @@
 			if (task.id === 'detect_unwanted_plugins' && task.status === 'attention') {
 				const flagged = (task.live_data && Array.isArray(task.live_data.plugins)) ? task.live_data.plugins : [];
 				if (flagged.length > 0) {
-					primaryBtn = flagged.map(pl => `<button type="button" class="genisich-btn genisich-btn-sm genisich-btn-danger genisich-btn-open-delete-plugin" data-slug="${escapeHtml(pl.slug)}" data-name="${escapeHtml(pl.name)}" data-path="${escapeHtml(pl.plugin_path)}"><span class="dashicons dashicons-trash" aria-hidden="true"></span> Remove ${escapeHtml(pl.name)}</button>`).join(' ');
+					/* translators: %s: plugin name */
+					primaryBtn = flagged.map(pl => `<button type="button" class="genisich-btn genisich-btn-sm genisich-btn-danger genisich-btn-open-delete-plugin" data-slug="${escapeHtml(pl.slug)}" data-name="${escapeHtml(pl.name)}" data-path="${escapeHtml(pl.plugin_path)}"><span class="dashicons dashicons-trash" aria-hidden="true"></span> ${ sprintf( __( 'Remove %s', 'genioussonu-site-checkup' ), escapeHtml(pl.name) ) }</button>`).join(' ');
 				} else {
-					primaryBtn = `<button type="button" class="genisich-btn genisich-btn-sm genisich-btn-secondary genisich-btn-run" data-id="${escapeHtml(task.id)}"><span class="dashicons dashicons-update" aria-hidden="true"></span> Re-scan</button>`;
+					primaryBtn = `<button type="button" class="genisich-btn genisich-btn-sm genisich-btn-secondary genisich-btn-run" data-id="${escapeHtml(task.id)}"><span class="dashicons dashicons-update" aria-hidden="true"></span> ${ __( 'Re-scan', 'genioussonu-site-checkup' ) }</button>`;
 				}
 			} else if (task.status === 'done') {
-				const label = isScanner ? 'Re-scan' : 'Re-run';
-				primaryBtn = `<button type="button" class="genisich-btn genisich-btn-sm genisich-btn-secondary genisich-btn-run" data-id="${escapeHtml(task.id)}" title="Task verified. Click to re-run."><span class="dashicons dashicons-update"></span> ${label}</button>`;
+				const label = isScanner ? __( 'Re-scan', 'genioussonu-site-checkup' ) : __( 'Re-run', 'genioussonu-site-checkup' );
+				primaryBtn = `<button type="button" class="genisich-btn genisich-btn-sm genisich-btn-secondary genisich-btn-run" data-id="${escapeHtml(task.id)}" title="${ __( 'Task verified. Click to re-run.', 'genioussonu-site-checkup' ) }"><span class="dashicons dashicons-update"></span> ${label}</button>`;
 			} else if (task.status === 'applied_unverified') {
-				primaryBtn = `<button type="button" class="genisich-btn genisich-btn-sm genisich-btn-warning genisich-btn-verify" data-id="${escapeHtml(task.id)}" title="Run live HTTP verification check"><span class="dashicons dashicons-update"></span> Check Now</button>`;
+				primaryBtn = `<button type="button" class="genisich-btn genisich-btn-sm genisich-btn-warning genisich-btn-verify" data-id="${escapeHtml(task.id)}" title="${ __( 'Run live HTTP verification check', 'genioussonu-site-checkup' ) }"><span class="dashicons dashicons-update"></span> ${ __( 'Check Now', 'genioussonu-site-checkup' ) }</button>`;
 				secondaryActions.push(`
 					<button type="button" class="genisich-overflow-item genisich-btn-run" data-id="${escapeHtml(task.id)}">
-						<span class="dashicons dashicons-controls-play" aria-hidden="true"></span> Re-apply Directive
+						<span class="dashicons dashicons-controls-play" aria-hidden="true"></span> ${ __( 'Re-apply Directive', 'genioussonu-site-checkup' ) }
 					</button>
 				`);
 			} else if (task.status === 'attention') {
-				const label = isScanner ? 'Re-scan' : 'Fix / Re-run';
-				primaryBtn = `<button type="button" class="genisich-btn genisich-btn-sm genisich-btn-warning genisich-btn-run" data-id="${escapeHtml(task.id)}" title="Action needed. Click to execute."><span class="dashicons dashicons-controls-play"></span> ${label}</button>`;
+				const label = isScanner ? __( 'Re-scan', 'genioussonu-site-checkup' ) : __( 'Fix / Re-run', 'genioussonu-site-checkup' );
+				primaryBtn = `<button type="button" class="genisich-btn genisich-btn-sm genisich-btn-warning genisich-btn-run" data-id="${escapeHtml(task.id)}" title="${ __( 'Action needed. Click to execute.', 'genioussonu-site-checkup' ) }"><span class="dashicons dashicons-controls-play"></span> ${label}</button>`;
 			} else if (task.status === 'failed') {
-				const retryLabel = isScanner ? 'Retry Scan' : 'Retry';
-				primaryBtn = `<button type="button" class="genisich-btn genisich-btn-sm genisich-btn-danger genisich-btn-run" data-id="${escapeHtml(task.id)}" title="Task execution failed. Click to retry."><span class="dashicons dashicons-warning"></span> ${retryLabel}</button>`;
+				const retryLabel = isScanner ? __( 'Retry Scan', 'genioussonu-site-checkup' ) : __( 'Retry', 'genioussonu-site-checkup' );
+				primaryBtn = `<button type="button" class="genisich-btn genisich-btn-sm genisich-btn-danger genisich-btn-run" data-id="${escapeHtml(task.id)}" title="${ __( 'Task execution failed. Click to retry.', 'genioussonu-site-checkup' ) }"><span class="dashicons dashicons-warning"></span> ${retryLabel}</button>`;
 			} else {
-				const runLabel = isScanner ? 'Run Scan' : 'Run';
+				const runLabel = isScanner ? __( 'Run Scan', 'genioussonu-site-checkup' ) : __( 'Run', 'genioussonu-site-checkup' );
 				primaryBtn = `<button type="button" class="genisich-btn genisich-btn-sm genisich-btn-primary genisich-btn-run" data-id="${escapeHtml(task.id)}"><span class="dashicons dashicons-controls-play"></span> ${runLabel}</button>`;
 			}
 
 			if (task.has_diff) {
 				secondaryActions.push(`
 					<button type="button" class="genisich-overflow-item genisich-btn-diff" data-id="${escapeHtml(task.id)}">
-						<span class="dashicons dashicons-media-code" aria-hidden="true"></span> View File Diff
+						<span class="dashicons dashicons-media-code" aria-hidden="true"></span> ${ __( 'View File Diff', 'genioussonu-site-checkup' ) }
 					</button>
 				`);
 			}
@@ -1941,7 +1956,7 @@
 			if (canVerify && task.status !== 'applied_unverified') {
 				secondaryActions.push(`
 					<button type="button" class="genisich-overflow-item genisich-btn-verify" data-id="${escapeHtml(task.id)}">
-						<span class="dashicons dashicons-update" aria-hidden="true"></span> Verify HTTP Response
+						<span class="dashicons dashicons-update" aria-hidden="true"></span> ${ __( 'Verify HTTP Response', 'genioussonu-site-checkup' ) }
 					</button>
 				`);
 			}
@@ -1949,7 +1964,7 @@
 			if (task.has_undo && task.status === 'done') {
 				secondaryActions.push(`
 					<button type="button" class="genisich-overflow-item genisich-overflow-danger genisich-btn-undo" data-id="${escapeHtml(task.id)}">
-						<span class="dashicons dashicons-undo" aria-hidden="true"></span> Revert Directive (Undo)
+						<span class="dashicons dashicons-undo" aria-hidden="true"></span> ${ __( 'Revert Directive (Undo)', 'genioussonu-site-checkup' ) }
 					</button>
 				`);
 			}
@@ -1957,41 +1972,41 @@
 		// Level B: Guided
 		else if (task.automation_level === 'B') {
 			if (task.id === 'inspect_sessions') {
-				primaryBtn = `<button type="button" class="genisich-btn genisich-btn-sm genisich-btn-primary genisich-btn-open-sessions"><span class="dashicons dashicons-desktop"></span> Sessions</button>`;
+				primaryBtn = `<button type="button" class="genisich-btn genisich-btn-sm genisich-btn-primary genisich-btn-open-sessions"><span class="dashicons dashicons-desktop"></span> ${ __( 'Sessions', 'genioussonu-site-checkup' ) }</button>`;
 			} else if (task.id === 'app_passwords') {
-				primaryBtn = `<button type="button" class="genisich-btn genisich-btn-sm genisich-btn-primary genisich-btn-open-app-passwords"><span class="dashicons dashicons-admin-network"></span> Passwords</button>`;
+				primaryBtn = `<button type="button" class="genisich-btn genisich-btn-sm genisich-btn-primary genisich-btn-open-app-passwords"><span class="dashicons dashicons-admin-network"></span> ${ __( 'Passwords', 'genioussonu-site-checkup' ) }</button>`;
 			} else if (task.id === 'csp_report_collector') {
-				primaryBtn = `<button type="button" class="genisich-btn genisich-btn-sm genisich-btn-primary genisich-btn-run" data-id="${escapeHtml(task.id)}"><span class="dashicons dashicons-controls-play"></span> Check Header</button>`;
+				primaryBtn = `<button type="button" class="genisich-btn genisich-btn-sm genisich-btn-primary genisich-btn-run" data-id="${escapeHtml(task.id)}"><span class="dashicons dashicons-controls-play"></span> ${ __( 'Check Header', 'genioussonu-site-checkup' ) }</button>`;
 				secondaryActions.push(`
 					<button type="button" class="genisich-overflow-item genisich-btn-open-csp-reports">
-						<span class="dashicons dashicons-shield-alt" aria-hidden="true"></span> View Reports
+						<span class="dashicons dashicons-shield-alt" aria-hidden="true"></span> ${ __( 'View Reports', 'genioussonu-site-checkup' ) }
 					</button>
 				`);
 			} else if (task.guide_data && task.guide_data.action === 'modal_login_rename') {
-				primaryBtn = `<button type="button" class="genisich-btn genisich-btn-sm genisich-btn-primary genisich-btn-open-login-rename"><span class="dashicons dashicons-admin-network"></span> Login URL</button>`;
+				primaryBtn = `<button type="button" class="genisich-btn genisich-btn-sm genisich-btn-primary genisich-btn-open-login-rename"><span class="dashicons dashicons-admin-network"></span> ${ __( 'Login URL', 'genioussonu-site-checkup' ) }</button>`;
 				if (canVerify) {
 					secondaryActions.push(`
 						<button type="button" class="genisich-overflow-item genisich-btn-verify" data-id="${escapeHtml(task.id)}">
-							<span class="dashicons dashicons-update" aria-hidden="true"></span> Verify Live URL
+							<span class="dashicons dashicons-update" aria-hidden="true"></span> ${ __( 'Verify Live URL', 'genioussonu-site-checkup' ) }
 						</button>
 					`);
 				}
 			} else if (task.guide_data && task.guide_data.link) {
-				primaryBtn = `<a href="${escapeHtml(task.guide_data.link)}" class="genisich-btn genisich-btn-sm genisich-btn-secondary" target="_blank" rel="noopener noreferrer"><span class="dashicons dashicons-external"></span> ${escapeHtml(task.guide_data.button_label || 'Configure')}</a>`;
+				primaryBtn = `<a href="${escapeHtml(task.guide_data.link)}" class="genisich-btn genisich-btn-sm genisich-btn-secondary" target="_blank" rel="noopener noreferrer"><span class="dashicons dashicons-external"></span> ${escapeHtml(task.guide_data.button_label || __( 'Configure', 'genioussonu-site-checkup' ))}</a>`;
 			} else {
-				primaryBtn = `<button type="button" class="genisich-btn genisich-btn-sm genisich-btn-secondary" data-action="open-drawer" data-task-id="${escapeHtml(task.id)}"><span class="dashicons dashicons-visibility"></span> View Steps</button>`;
+				primaryBtn = `<button type="button" class="genisich-btn genisich-btn-sm genisich-btn-secondary" data-action="open-drawer" data-task-id="${escapeHtml(task.id)}"><span class="dashicons dashicons-visibility"></span> ${ __( 'View Steps', 'genioussonu-site-checkup' ) }</button>`;
 			}
 		}
 		// Level C: Manual SOP Tracking
 		else if (task.automation_level === 'C') {
-			primaryBtn = `<button type="button" class="genisich-btn genisich-btn-sm genisich-btn-secondary genisich-btn-open-note" data-id="${escapeHtml(task.id)}"><span class="dashicons dashicons-edit"></span> ${task.status === 'done' ? 'Edit Notes' : 'Mark Done'}</button>`;
+			primaryBtn = `<button type="button" class="genisich-btn genisich-btn-sm genisich-btn-secondary genisich-btn-open-note" data-id="${escapeHtml(task.id)}"><span class="dashicons dashicons-edit"></span> ${ task.status === 'done' ? __( 'Edit Notes', 'genioussonu-site-checkup' ) : __( 'Mark Done', 'genioussonu-site-checkup' ) }</button>`;
 		}
 
 		// Notes and reminders are stored for manual (Level C) checklist items only.
 		if (task.automation_level === 'C') {
 			secondaryActions.push(`
 				<button type="button" class="genisich-overflow-item genisich-btn-open-note" data-id="${escapeHtml(task.id)}" role="menuitem">
-					<span class="dashicons dashicons-edit" aria-hidden="true"></span> ${task.note ? 'Edit Notes &amp; Reminders' : 'Add Note / Reminder'}
+					<span class="dashicons dashicons-edit" aria-hidden="true"></span> ${ task.note ? __( 'Edit Notes &amp; Reminders', 'genioussonu-site-checkup' ) : __( 'Add Note / Reminder', 'genioussonu-site-checkup' ) }
 				</button>
 			`);
 		}
@@ -2000,16 +2015,18 @@
 		if (task.nginx_snippet && state.serverType !== 'apache') {
 			secondaryActions.push(`
 				<button type="button" class="genisich-overflow-item genisich-btn-view-nginx" data-id="${escapeHtml(task.id)}">
-					<span class="dashicons dashicons-networking" aria-hidden="true"></span> Nginx Snippet
+					<span class="dashicons dashicons-networking" aria-hidden="true"></span> ${ __( 'Nginx Snippet', 'genioussonu-site-checkup' ) }
 				</button>
 			`);
 		}
 
 		let overflowMenuHtml = '';
 		if (secondaryActions.length > 0) {
+			/* translators: %s: task title */
+			const moreActionsLabel = sprintf( __( 'More actions for %s', 'genioussonu-site-checkup' ), task.title );
 			overflowMenuHtml = `
 				<div class="genisich-overflow-menu">
-					<button type="button" class="genisich-btn-overflow" aria-label="More actions for ${escapeHtml(task.title)}" title="More actions">
+				<button type="button" class="genisich-btn-overflow" aria-label="${ escapeHtml(moreActionsLabel) }" title="${ __( 'More actions', 'genioussonu-site-checkup' ) }">
 						<span class="dashicons dashicons-ellipsis" aria-hidden="true"></span>
 					</button>
 					<div class="genisich-overflow-dropdown" role="menu">
@@ -2029,7 +2046,7 @@
 		if (!dom.drawer || !task) return;
 		state.previouslyFocusedElement = document.activeElement;
 
-		if (dom.drawerTitle) dom.drawerTitle.textContent = task.title || 'Procedure Details';
+		if (dom.drawerTitle) dom.drawerTitle.textContent = task.title || __( 'Procedure Details', 'genioussonu-site-checkup' );
 		if (dom.drawerLevelChip) {
 			dom.drawerLevelChip.textContent = `Level ${task.automation_level || 'A'}${task.sub_type ? ` (${task.sub_type})` : ''}`;
 		}
@@ -2037,44 +2054,44 @@
 			const statusBadge = getStatusBadgeHtml(task.status);
 			let evidenceHtml = '';
 			if (task.live_message) {
-				evidenceHtml += `<div class="genisich-drawer-evidence-box"><strong>Latest result:</strong><br>${escapeHtml(task.live_message)}</div>`;
+				evidenceHtml += `<div class="genisich-drawer-evidence-box"><strong>${ __( 'Latest result:', 'genioussonu-site-checkup' ) }</strong><br>${escapeHtml(task.live_message)}</div>`;
 			}
 			if (task.plugin_capability && task.plugin_capability !== task.live_message) {
-				evidenceHtml += `<div class="genisich-drawer-evidence-box" style="margin-top:8px;"><strong>What Site Checkup can do:</strong><br>${escapeHtml(task.plugin_capability)}</div>`;
+				evidenceHtml += `<div class="genisich-drawer-evidence-box" style="margin-top:8px;"><strong>${ __( 'What Site Checkup can do:', 'genioussonu-site-checkup' ) }</strong><br>${escapeHtml(task.plugin_capability)}</div>`;
 			}
 			if (task.live_data) {
 				const dataStr = typeof task.live_data === 'object' ? JSON.stringify(task.live_data, null, 2) : String(task.live_data);
-				evidenceHtml += `<div class="genisich-drawer-evidence-box" style="margin-top:8px;"><strong>Evidence Payload:</strong><pre style="margin:6px 0 0;font-size:11px;overflow-x:auto;"><code>${escapeHtml(dataStr)}</code></pre></div>`;
+				evidenceHtml += `<div class="genisich-drawer-evidence-box" style="margin-top:8px;"><strong>${ __( 'Evidence Payload:', 'genioussonu-site-checkup' ) }</strong><pre style="margin:6px 0 0;font-size:11px;overflow-x:auto;"><code>${escapeHtml(dataStr)}</code></pre></div>`;
 			}
 			if (task.vulnerabilities && task.vulnerabilities.length > 0) {
-				evidenceHtml += `<div style="margin-top:8px;"><strong>Known Vulnerabilities:</strong>${renderVulnerabilityFindingsHtml(task)}</div>`;
+				evidenceHtml += `<div style="margin-top:8px;"><strong>${ __( 'Known Vulnerabilities:', 'genioussonu-site-checkup' ) }</strong>${renderVulnerabilityFindingsHtml(task)}</div>`;
 			}
 			if (!evidenceHtml) {
-				evidenceHtml = '<p class="genisich-text-muted" style="margin:0;">No live telemetry recorded yet. Run verification to generate evidence.</p>';
+				evidenceHtml = `<p class="genisich-text-muted" style="margin:0;">${ __( 'No live telemetry recorded yet. Run verification to generate evidence.', 'genioussonu-site-checkup' ) }</p>`;
 			}
 
 			dom.drawerBody.innerHTML = `
 				<div class="genisich-drawer-section">
-					<h4>Status &amp; Verification</h4>
+					<h4>${ __( 'Status &amp; Verification', 'genioussonu-site-checkup' ) }</h4>
 					<div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
 						${statusBadge}
 						<span class="genisich-chip">${escapeHtml((state.sections[task.section] && state.sections[task.section].label) || task.section || '')}</span>
-						${task.last_run_at ? `<span class="genisich-text-muted" style="font-size:12px;">Last Run: ${formatDate(task.last_run_at)}</span>` : ''}
+						${ task.last_run_at ? `<span class="genisich-text-muted" style="font-size:12px;">${ __( 'Last Run:', 'genioussonu-site-checkup' ) } ${formatDate(task.last_run_at)}</span>` : '' }
 					</div>
 				</div>
 				<div class="genisich-drawer-section">
-					<h4>Why it matters</h4>
+					<h4>${ __( 'Why it matters', 'genioussonu-site-checkup' ) }</h4>
 					<div class="genisich-drawer-evidence-box">
-						<p style="margin:0;">${escapeHtml(task.description || 'No description available.')}</p>
+						<p style="margin:0;">${escapeHtml(task.description || __( 'No description available.', 'genioussonu-site-checkup' ) )}</p>
 					</div>
 				</div>
 				<div class="genisich-drawer-section">
-					<h4>Live Findings &amp; Evidence Trail</h4>
+					<h4>${ __( 'Live Findings &amp; Evidence Trail', 'genioussonu-site-checkup' ) }</h4>
 					${evidenceHtml}
 				</div>
 				${task.note ? `
 				<div class="genisich-drawer-section">
-					<h4>Administrator Note</h4>
+					<h4>${ __( 'Administrator Note', 'genioussonu-site-checkup' ) }</h4>
 					<div class="genisich-drawer-evidence-box"><p style="margin:0;">${escapeHtml(task.note)}</p></div>
 				</div>
 				` : ''}
@@ -2082,9 +2099,9 @@
 		}
 		if (dom.drawerFooter) {
 			dom.drawerFooter.innerHTML = `
-				<button type="button" class="genisich-btn genisich-btn-secondary" id="genisich-btn-drawer-close">Close</button>
+				<button type="button" class="genisich-btn genisich-btn-secondary" id="genisich-btn-drawer-close">${ __( 'Close', 'genioussonu-site-checkup' ) }</button>
 				<button type="button" class="genisich-btn genisich-btn-primary genisich-btn-run" data-id="${escapeHtml(task.id)}">
-					<span class="dashicons dashicons-controls-play"></span> Run Verification
+					<span class="dashicons dashicons-controls-play"></span> ${ __( 'Run Verification', 'genioussonu-site-checkup' ) }
 				</button>
 			`;
 			const closeBtn = document.getElementById('genisich-btn-drawer-close');
@@ -2145,8 +2162,9 @@
 				if (dom.stickyProgressWrap) dom.stickyProgressWrap.style.display = 'flex';
 				if (dom.btnStickyBatchCancel) dom.btnStickyBatchCancel.style.display = 'inline-flex';
 				if (dom.btnStickyBatchRun) dom.btnStickyBatchRun.style.display = 'none';
-				if (dom.stickyBulkTitle) dom.stickyBulkTitle.textContent = 'Running Safe Verification...';
-				if (dom.stickyBulkDesc) dom.stickyBulkDesc.textContent = `${state.batchIndex} of ${state.batchTotal} procedures completed`;
+				if (dom.stickyBulkTitle) dom.stickyBulkTitle.textContent = __( 'Running Safe Verification...', 'genioussonu-site-checkup' );
+				/* translators: 1: completed procedures count, 2: total procedures count */
+				if (dom.stickyBulkDesc) dom.stickyBulkDesc.textContent = sprintf( __( '%1$d of %2$d procedures completed', 'genioussonu-site-checkup' ), state.batchIndex, state.batchTotal );
 				const pct = state.batchTotal > 0 ? Math.round((state.batchIndex / state.batchTotal) * 100) : 0;
 				if (dom.stickyProgressFill) dom.stickyProgressFill.style.width = `${pct}%`;
 				if (dom.stickyProgressCount) dom.stickyProgressCount.textContent = `${state.batchIndex} / ${state.batchTotal}`;
@@ -2157,8 +2175,9 @@
 					dom.btnStickyBatchRun.style.display = 'inline-flex';
 					dom.btnStickyBatchRun.disabled = false;
 				}
-				if (dom.stickyBulkTitle) dom.stickyBulkTitle.textContent = 'Run read-only checks';
-				if (dom.stickyBulkDesc) dom.stickyBulkDesc.textContent = `${pendingSafeTasks.length} checks can run now. They only read your site and change nothing.`;
+				if (dom.stickyBulkTitle) dom.stickyBulkTitle.textContent = __( 'Run read-only checks', 'genioussonu-site-checkup' );
+				/* translators: %d: number of checks that can run */
+				if (dom.stickyBulkDesc) dom.stickyBulkDesc.textContent = sprintf( __( '%d checks can run now. They only read your site and change nothing.', 'genioussonu-site-checkup' ), pendingSafeTasks.length );
 			}
 		} else {
 			dom.stickyBulkBar.style.display = 'none';
@@ -2186,7 +2205,7 @@
 		// Set button loading state
 		if (btnElement) {
 			btnElement.disabled = true;
-			btnElement.innerHTML = `<span class="genisich-spinner"></span> ${isScanner ? 'Scanning...' : 'Running...'}`;
+			btnElement.innerHTML = `<span class="genisich-spinner"></span> ${ isScanner ? __( 'Scanning...', 'genioussonu-site-checkup' ) : __( 'Running...', 'genioussonu-site-checkup' ) }`;
 		}
 
 		try {
@@ -2213,7 +2232,7 @@
 				clearReauthToken();
 				if (btnElement) {
 					btnElement.disabled = false;
-					btnElement.innerHTML = '<span class="dashicons dashicons-lock"></span> Password Required';
+					btnElement.innerHTML = `<span class="dashicons dashicons-lock"></span> ${ __( 'Password Required', 'genioussonu-site-checkup' ) }`;
 				}
 				requireReauth((freshToken) => {
 					runTask(taskId, btnElement, freshToken);
@@ -2226,7 +2245,8 @@
 				state.pendingActionTask = taskId;
 				if (dom.backupTriggerLink && res.backup_info && res.backup_info.trigger_url) {
 					dom.backupTriggerLink.href = res.backup_info.trigger_url;
-					dom.backupTriggerText.textContent = `Open ${res.backup_info.plugin_name || 'Backup Plugin'}`;
+					/* translators: %s: backup plugin name */
+				dom.backupTriggerText.textContent = sprintf( __( 'Open %s', 'genioussonu-site-checkup' ), res.backup_info.plugin_name || __( 'Backup Plugin', 'genioussonu-site-checkup' ) );
 				}
 				openModal(dom.modalBackup);
 				if (btnElement) {
@@ -2274,7 +2294,7 @@
 
 		if (btnElement) {
 			btnElement.disabled = true;
-			btnElement.innerHTML = '<span class="genisich-spinner"></span> Undoing...';
+			btnElement.innerHTML = `<span class="genisich-spinner"></span> ${ __( 'Undoing...', 'genioussonu-site-checkup' ) }`;
 		}
 
 		try {
@@ -2297,7 +2317,7 @@
 				clearReauthToken();
 				if (btnElement) {
 					btnElement.disabled = false;
-					btnElement.innerHTML = '<span class="dashicons dashicons-lock"></span> Password Required';
+					btnElement.innerHTML = `<span class="dashicons dashicons-lock"></span> ${ __( 'Password Required', 'genioussonu-site-checkup' ) }`;
 				}
 				requireReauth((freshToken) => {
 					undoTask(taskId, btnElement, freshToken);
@@ -2316,7 +2336,8 @@
 			renderTasksTable();
 		} catch (err) {
 			console.error(`Undo failed for ${taskId}:`, err);
-			alert(`Undo failed: ${err.message || 'Unknown error'}`);
+			/* translators: %s: error details */
+			alert( sprintf( __( 'Undo failed: %s', 'genioussonu-site-checkup' ), err.message || __( 'Unknown error', 'genioussonu-site-checkup' ) ) );
 			if (btnElement) btnElement.disabled = false;
 		}
 	}
@@ -2332,7 +2353,7 @@
 		if (btnElement) {
 			origHtml = btnElement.innerHTML;
 			btnElement.disabled = true;
-			btnElement.innerHTML = '<span class="genisich-spinner"></span> Checking...';
+			btnElement.innerHTML = `<span class="genisich-spinner"></span> ${ __( 'Checking...', 'genioussonu-site-checkup' ) }`;
 		}
 
 		try {
@@ -2373,7 +2394,7 @@
 		if (btnElement) {
 			origHtml = btnElement.innerHTML;
 			btnElement.disabled = true;
-			btnElement.innerHTML = '<span class="genisich-spinner" style="width:12px;height:12px;display:inline-block;vertical-align:middle;margin-right:4px;"></span> Checking Fix...';
+			btnElement.innerHTML = `<span class="genisich-spinner" style="width:12px;height:12px;display:inline-block;vertical-align:middle;margin-right:4px;"></span> ${ __( 'Checking Fix...', 'genioussonu-site-checkup' ) }`;
 		}
 
 		try {
@@ -2385,11 +2406,14 @@
 
 			if (res && res.verification_status) {
 				if (res.verification_status === 'done') {
-					alert(res.message || `Verified: Vulnerability in "${slug}" is resolved.`);
+					/* translators: %s: vulnerable plugin/theme slug */
+					alert( res.message || sprintf( __( 'Verified: Vulnerability in “%s” is resolved.', 'genioussonu-site-checkup' ), slug ) );
 				} else if (res.verification_status === 'applied_unverified') {
-					alert(res.message || `Applied, Not Verified: "${slug}" version was updated, but live external check was unreachable.`);
+					/* translators: %s: vulnerable plugin/theme slug */
+					alert( res.message || sprintf( __( 'Applied, Not Verified: “%s” version was updated, but live external check was unreachable.', 'genioussonu-site-checkup' ), slug ) );
 				} else {
-					alert(res.message || `Verification Failed: "${slug}" remains vulnerable within the affected range.`);
+					/* translators: %s: vulnerable plugin/theme slug */
+					alert( res.message || sprintf( __( 'Verification Failed: “%s” remains vulnerable within the affected range.', 'genioussonu-site-checkup' ), slug ) );
 				}
 
 				// Re-fetch tasks to update live findings state and metrics
@@ -2398,11 +2422,12 @@
 					await loadAuditLogs();
 				}
 			} else {
-				alert((res && res.message) ? res.message : 'Fix verification failed: Unexpected response.');
+				alert( (res && res.message) ? res.message : __( 'Fix verification failed: Unexpected response.', 'genioussonu-site-checkup' ) );
 			}
 		} catch (err) {
 			console.error(`Fix verification error for ${slug}:`, err);
-			alert('Fix verification error: ' + (err.message || 'Unknown error'));
+			/* translators: %s: error details */
+			alert( sprintf( __( 'Fix verification error: %s', 'genioussonu-site-checkup' ), err.message || __( 'Unknown error', 'genioussonu-site-checkup' ) ) );
 		} finally {
 			if (btnElement) {
 				btnElement.disabled = false;
@@ -2429,7 +2454,7 @@
 			.map(t => t.id);
 
 		if (queue.length === 0) {
-			showToast('info', 'Read-only checks', 'Every read-only check is already up to date.');
+			showToast( 'info', __( 'Read-only checks', 'genioussonu-site-checkup' ), __( 'Every read-only check is already up to date.', 'genioussonu-site-checkup' ) );
 			return;
 		}
 
@@ -2464,7 +2489,8 @@
 		const task = state.tasks.find(t => t.id === taskId);
 
 		dom.batchCount.textContent = `${state.batchIndex + 1} / ${state.batchTotal}`;
-		dom.batchText.textContent = `Running: ${task ? task.title : taskId}...`;
+		/* translators: %s: task title or ID */
+		dom.batchText.textContent = sprintf( __( 'Running: %s…', 'genioussonu-site-checkup' ), task ? task.title : taskId );
 		const progressPct = Math.round((state.batchIndex / state.batchTotal) * 100);
 		dom.batchProgress.style.width = `${progressPct}%`;
 		updateStickyBulkBar();
@@ -2483,13 +2509,14 @@
 
 			// If task failed, pause sequence and let user inspect
 			if (!res.success && res.status !== 'done') {
-				dom.batchText.textContent = `Paused: Task "${task ? task.title : taskId}" reported an issue.`;
+				/* translators: %s: task title or ID */
+				dom.batchText.textContent = sprintf( __( 'Paused: Task “%s” reported an issue.', 'genioussonu-site-checkup' ), task ? task.title : taskId );
 				dom.batchProgress.style.backgroundColor = 'var(--genisich-critical)';
 				state.batchRunning = false;
 				if (dom.btnBatchRun) dom.btnBatchRun.disabled = false;
 				if (dom.btnHeroRunSafe) dom.btnHeroRunSafe.disabled = false;
 				if (dom.btnRunSection) dom.btnRunSection.disabled = false;
-				showToast('error', 'Batch Execution Paused', `Task "${task ? task.title : taskId}" reported an issue.`);
+				showToast( 'error', __( 'Batch Execution Paused', 'genioussonu-site-checkup' ), /* translators: %s: task title or ID */ sprintf( __( 'Task “%s” reported an issue.', 'genioussonu-site-checkup' ), task ? task.title : taskId ) );
 				updateStickyBulkBar();
 				renderTasksTable();
 				return;
@@ -2511,7 +2538,7 @@
 			if (dom.btnBatchRun) dom.btnBatchRun.disabled = false;
 			if (dom.btnHeroRunSafe) dom.btnHeroRunSafe.disabled = false;
 			if (dom.btnRunSection) dom.btnRunSection.disabled = false;
-			showToast('error', 'Execution Error', err.message || 'Execution failed');
+			showToast( 'error', __( 'Execution Error', 'genioussonu-site-checkup' ), err.message || __( 'Execution failed', 'genioussonu-site-checkup' ) );
 			updateStickyBulkBar();
 			renderTasksTable();
 		}
@@ -2520,7 +2547,7 @@
 	function finishBatchRunner() {
 		state.batchRunning = false;
 		if (dom.batchProgress) dom.batchProgress.style.width = '100%';
-		if (dom.batchText) dom.batchText.textContent = 'All safe tasks executed successfully!';
+		if (dom.batchText) dom.batchText.textContent = __( 'All safe tasks executed successfully!', 'genioussonu-site-checkup' );
 		if (dom.btnBatchRun) dom.btnBatchRun.disabled = false;
 		if (dom.btnHeroRunSafe) dom.btnHeroRunSafe.disabled = false;
 		if (dom.btnRunSection) dom.btnRunSection.disabled = false;
@@ -2529,7 +2556,7 @@
 		state.sopCoveragePct = state.totalCount > 0 ? Math.round((state.doneCount / state.totalCount) * 100) : 0;
 		updateKpis();
 		updateStickyBulkBar();
-		showToast('success', 'Batch Verification Complete', 'All automated safe tasks verified successfully.');
+		showToast( 'success', __( 'Batch Verification Complete', 'genioussonu-site-checkup' ), __( 'All automated safe tasks verified successfully.', 'genioussonu-site-checkup' ) );
 
 		setTimeout(() => {
 			if (dom.batchBanner) dom.batchBanner.style.display = 'none';
@@ -2556,8 +2583,9 @@
 		if (!task) return;
 
 		state.pendingActionTask = taskId;
-		dom.diffFileTarget.textContent = `Target: ${task.sub_type === 'writes_files' && taskId.includes('file_edit') ? 'wp-config.php' : '.htaccess'}`;
-		dom.diffContent.textContent = 'Loading diff preview...';
+		/* translators: %s: target filename (wp-config.php or .htaccess) */
+		dom.diffFileTarget.textContent = sprintf( __( 'Target: %s', 'genioussonu-site-checkup' ), task.sub_type === 'writes_files' && taskId.includes('file_edit') ? 'wp-config.php' : '.htaccess' );
+		dom.diffContent.textContent = __( 'Loading diff preview...', 'genioussonu-site-checkup' );
 		openModal(dom.modalDiff);
 
 		try {
@@ -2571,7 +2599,8 @@
 				dom.diffContent.textContent = JSON.stringify(res.diff, null, 2);
 			}
 		} catch (err) {
-			dom.diffContent.textContent = `Error loading diff: ${err.message || 'Failed'}`;
+			/* translators: %s: error details */
+			dom.diffContent.textContent = sprintf( __( 'Error loading diff: %s', 'genioussonu-site-checkup' ), err.message || __( 'Failed', 'genioussonu-site-checkup' ) );
 		}
 	}
 
@@ -2594,7 +2623,8 @@
 		if (!task) return;
 
 		state.pendingActionTask = taskId;
-		dom.noteModalTitle.textContent = `Audit: ${task.title}`;
+		/* translators: %s: task title */
+		dom.noteModalTitle.textContent = sprintf( __( 'Audit: %s', 'genioussonu-site-checkup' ), task.title );
 		dom.noteTaskDesc.textContent = task.description;
 		dom.taskNote.value = task.note || '';
 		dom.taskReminder.value = 'none';
@@ -2661,7 +2691,8 @@
 			updateKpis();
 			renderTasksTable();
 		} catch (err) {
-			alert(`Failed to save: ${err.message || 'Error'}`);
+			/* translators: %s: error details */
+			alert( sprintf( __( 'Failed to save: %s', 'genioussonu-site-checkup' ), err.message || __( 'Error', 'genioussonu-site-checkup' ) ) );
 		} finally {
 			dom.btnSaveNote.disabled = false;
 		}
@@ -2698,11 +2729,13 @@
 				closeAllModals();
 				loadTasks();
 			} else {
-				alert(`Failed: ${res.message}`);
+				/* translators: %s: error message */
+			alert( sprintf( __( 'Failed: %s', 'genioussonu-site-checkup' ), res.message ) );
 				dom.btnConfirmLoginRename.disabled = false;
 			}
 		} catch (err) {
-			alert(`Error: ${err.message || 'Could not change login URL'}`);
+			/* translators: %s: error message */
+			alert( sprintf( __( 'Error: %s', 'genioussonu-site-checkup' ), err.message || __( 'Could not change login URL', 'genioussonu-site-checkup' ) ) );
 			dom.btnConfirmLoginRename.disabled = false;
 		}
 	}
@@ -2712,7 +2745,7 @@
 	 */
 	function openDeletePluginModal(slug, name, path) {
 		if (!slug) {
-			showToast('error', 'Remove Plugin', 'Re-scan the Unwanted Plugins check first, then choose the plugin to remove.');
+			showToast( 'error', __( 'Remove Plugin', 'genioussonu-site-checkup' ), __( 'Re-scan the Unwanted Plugins check first, then choose the plugin to remove.', 'genioussonu-site-checkup' ) );
 			return;
 		}
 		state.pendingDeletePlugin = { slug: slug || '', name: name || slug || 'Unknown Plugin', path: path || '' };
@@ -2729,7 +2762,7 @@
 
 		if (dom.btnConfirmDeletePlugin) {
 			dom.btnConfirmDeletePlugin.disabled = true;
-			dom.btnConfirmDeletePlugin.innerHTML = '<span class="genisich-spinner"></span> Archiving & Deleting...';
+			dom.btnConfirmDeletePlugin.innerHTML = `<span class="genisich-spinner"></span> ${ __( 'Archiving & Deleting...', 'genioussonu-site-checkup' ) }`;
 		}
 
 		try {
@@ -2752,7 +2785,7 @@
 				clearReauthToken();
 				if (dom.btnConfirmDeletePlugin) {
 					dom.btnConfirmDeletePlugin.disabled = false;
-					dom.btnConfirmDeletePlugin.innerHTML = '<span class="dashicons dashicons-trash"></span> Archive to ZIP & Delete Plugin';
+					dom.btnConfirmDeletePlugin.innerHTML = `<span class="dashicons dashicons-trash"></span> ${ __( 'Archive to ZIP & Delete Plugin', 'genioussonu-site-checkup' ) }`;
 				}
 				requireReauth(() => {
 					submitDeletePlugin();
@@ -2762,17 +2795,20 @@
 
 			if (res.success) {
 				closeAllModals();
-				alert(res.message || `Plugin "${state.pendingDeletePlugin.name}" successfully archived and removed.`);
+				/* translators: %s: plugin name */
+				alert( res.message || sprintf( __( 'Plugin “%s” successfully archived and removed.', 'genioussonu-site-checkup' ), state.pendingDeletePlugin.name ) );
 				await runTask('detect_unwanted_plugins');
 			} else {
-				alert(`Error: ${res.message || 'Could not delete plugin.'}`);
+				/* translators: %s: error message */
+				alert( sprintf( __( 'Error: %s', 'genioussonu-site-checkup' ), res.message || __( 'Could not delete plugin.', 'genioussonu-site-checkup' ) ) );
 			}
 		} catch (err) {
-			alert(`Error: ${err.message || 'Could not delete plugin.'}`);
+			/* translators: %s: error message */
+			alert( sprintf( __( 'Error: %s', 'genioussonu-site-checkup' ), err.message || __( 'Could not delete plugin.', 'genioussonu-site-checkup' ) ) );
 		} finally {
 			if (dom.btnConfirmDeletePlugin) {
 				dom.btnConfirmDeletePlugin.disabled = false;
-				dom.btnConfirmDeletePlugin.innerHTML = '<span class="dashicons dashicons-trash"></span> Archive to ZIP & Delete Plugin';
+				dom.btnConfirmDeletePlugin.innerHTML = `<span class="dashicons dashicons-trash"></span> ${ __( 'Archive to ZIP & Delete Plugin', 'genioussonu-site-checkup' ) }`;
 			}
 		}
 	}
@@ -2788,11 +2824,12 @@
 				headers: (window.genisichData && window.genisichData.nonces && window.genisichData.nonces.confirm_backup) ? { 'X-GENISICH-Nonce': window.genisichData.nonces.confirm_backup } : {},
 			});
 
-			alert('Manual backup confirmation recorded. Safe file operations are now unblocked for the next 48 hours.');
+			alert( __( 'Manual backup confirmation recorded. Safe file operations are now unblocked for the next 48 hours.', 'genioussonu-site-checkup' ) );
 			loadTasks();
 			if (typeof callback === 'function') callback();
 		} catch (err) {
-			alert(`Failed: ${err.message || 'Error'}`);
+			/* translators: %s: error message */
+			alert( sprintf( __( 'Failed: %s', 'genioussonu-site-checkup' ), err.message || __( 'Error', 'genioussonu-site-checkup' ) ) );
 		}
 	}
 
@@ -2801,10 +2838,10 @@
 	 */
 	async function updateBaseline() {
 		const confirmed = await showConfirmModal({
-			title: 'Update Baseline Snapshot',
-			message: 'Update the baseline snapshot to accept all current administrators and configuration settings as trusted?',
-			notice: 'Future integrity audits will use this current state as the trusted baseline.',
-			confirmText: 'Update Baseline',
+			title: __( 'Update Baseline Snapshot', 'genioussonu-site-checkup' ),
+			message: __( 'Update the baseline snapshot to accept all current administrators and configuration settings as trusted?', 'genioussonu-site-checkup' ),
+			notice: __( 'Future integrity audits will use this current state as the trusted baseline.', 'genioussonu-site-checkup' ),
+			confirmText: __( 'Update Baseline', 'genioussonu-site-checkup' ),
 			confirmClass: 'genisich-btn-primary',
 			iconClass: 'dashicons-yes-alt'
 		});
@@ -2819,10 +2856,11 @@
 				headers: (window.genisichData && window.genisichData.nonces && window.genisichData.nonces.update_baseline) ? { 'X-GENISICH-Nonce': window.genisichData.nonces.update_baseline } : {},
 			});
 
-			alert(res.message || 'Baseline updated.');
+			alert( res.message || __( 'Baseline updated.', 'genioussonu-site-checkup' ) );
 			loadTasks();
 		} catch (err) {
-			alert(`Failed to update baseline: ${err.message || 'Error'}`);
+			/* translators: %s: error details */
+			alert( sprintf( __( 'Failed to update baseline: %s', 'genioussonu-site-checkup' ), err.message || __( 'Error', 'genioussonu-site-checkup' ) ) );
 		}
 	}
 
@@ -2862,14 +2900,14 @@
 		const password = dom.reauthPassword ? dom.reauthPassword.value : '';
 		if (!password) {
 			if (dom.reauthErrorBox && dom.reauthErrorMessage) {
-				dom.reauthErrorMessage.textContent = 'Please enter your administrator password.';
+				dom.reauthErrorMessage.textContent = __( 'Please enter your administrator password.', 'genioussonu-site-checkup' );
 				dom.reauthErrorBox.style.display = 'flex';
 			}
 			return;
 		}
 
 		dom.btnReauthSubmit.disabled = true;
-		dom.btnReauthSubmit.innerHTML = '<span class="genisich-spinner"></span> Verifying...';
+		dom.btnReauthSubmit.innerHTML = `<span class="genisich-spinner"></span> ${ __( 'Verifying...', 'genioussonu-site-checkup' ) }`;
 		if (dom.reauthErrorBox) dom.reauthErrorBox.style.display = 'none';
 
 		try {
@@ -2898,7 +2936,7 @@
 			}
 		} finally {
 			dom.btnReauthSubmit.disabled = false;
-			dom.btnReauthSubmit.innerHTML = '<span class="dashicons dashicons-unlock"></span> Verify & Proceed';
+			dom.btnReauthSubmit.innerHTML = `<span class="dashicons dashicons-unlock"></span> ${ __( 'Verify & Proceed', 'genioussonu-site-checkup' ) }`;
 		}
 	}
 
@@ -2908,7 +2946,7 @@
 	async function loadSessions() {
 		if (!dom.sessionsTbody) return;
 		openModal(dom.modalSessions);
-		dom.sessionsTbody.innerHTML = '<tr><td colspan="5" style="text-align: center; padding: 20px;"><span class="genisich-spinner"></span> Loading active sessions...</td></tr>';
+		dom.sessionsTbody.innerHTML = `<tr><td colspan="5" style="text-align: center; padding: 20px;"><span class="genisich-spinner"></span> ${ __( 'Loading active sessions...', 'genioussonu-site-checkup' ) }</td></tr>`;
 
 		try {
 			const res = await apiCall({
@@ -2917,20 +2955,20 @@
 
 			const sessions = (res && Array.isArray(res.sessions)) ? res.sessions : [];
 			if (sessions.length === 0) {
-				dom.sessionsTbody.innerHTML = '<tr><td colspan="5" style="text-align: center; padding: 20px;">No active sessions found.</td></tr>';
+				dom.sessionsTbody.innerHTML = `<tr><td colspan="5" style="text-align: center; padding: 20px;">${ __( 'No active sessions found.', 'genioussonu-site-checkup' ) }</td></tr>`;
 				return;
 			}
 
 			dom.sessionsTbody.innerHTML = sessions.map(s => `
 				<tr>
-					<td><code>${escapeHtml(s.ip || 'Unknown')}</code></td>
-					<td style="max-width: 250px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;" title="${escapeHtml(s.ua || '')}">${escapeHtml(s.ua || 'Unknown')}</td>
+					<td><code>${escapeHtml(s.ip || __( 'Unknown', 'genioussonu-site-checkup' ) )}</code></td>
+					<td style="max-width: 250px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;" title="${escapeHtml(s.ua || '')}">${escapeHtml(s.ua || __( 'Unknown', 'genioussonu-site-checkup' ) )}</td>
 					<td>${escapeHtml(s.login_time || '')}</td>
 					<td>
-						${s.is_current ? '<span class="genisich-chip genisich-chip-instant">Current Device</span>' : '<span class="genisich-chip">Remote Device</span>'}
+						${ s.is_current ? `<span class="genisich-chip genisich-chip-instant">${ __( 'Current Device', 'genioussonu-site-checkup' ) }</span>` : `<span class="genisich-chip">${ __( 'Remote Device', 'genioussonu-site-checkup' ) }</span>` }
 					</td>
 					<td>
-						${s.is_current ? '<span class="genisich-text-muted">Active</span>' : `<button type="button" class="genisich-btn genisich-btn-sm genisich-btn-danger genisich-btn-destroy-session" data-verifier="${escapeHtml(s.verifier)}"><span class="dashicons dashicons-no"></span> Terminate</button>`}
+						${ s.is_current ? `<span class="genisich-text-muted">${ __( 'Active', 'genioussonu-site-checkup' ) }</span>` : `<button type="button" class="genisich-btn genisich-btn-sm genisich-btn-danger genisich-btn-destroy-session" data-verifier="${escapeHtml(s.verifier)}"><span class="dashicons dashicons-no"></span> ${ __( 'Terminate', 'genioussonu-site-checkup' ) }</button>` }
 					</td>
 				</tr>
 			`).join('');
@@ -2940,10 +2978,10 @@
 				btn.addEventListener('click', async () => {
 					const verifier = btn.getAttribute('data-verifier');
 					const confirmed = await showConfirmModal({
-						title: 'Terminate Remote Session',
-						message: 'Are you sure you want to terminate this remote session?',
-						notice: 'The user on that device will be immediately logged out.',
-						confirmText: 'Terminate Session',
+						title: __( 'Terminate Remote Session', 'genioussonu-site-checkup' ),
+						message: __( 'Are you sure you want to terminate this remote session?', 'genioussonu-site-checkup' ),
+						notice: __( 'The user on that device will be immediately logged out.', 'genioussonu-site-checkup' ),
+						confirmText: __( 'Terminate Session', 'genioussonu-site-checkup' ),
 						confirmClass: 'genisich-btn-danger',
 						iconClass: 'dashicons-dismiss'
 					});
@@ -2958,22 +2996,23 @@
 						});
 						loadSessions();
 					} catch (err) {
-						alert(`Failed to terminate session: ${err.message || 'Error'}`);
+						/* translators: %s: error details */
+						alert( sprintf( __( 'Failed to terminate session: %s', 'genioussonu-site-checkup' ), err.message || __( 'Error', 'genioussonu-site-checkup' ) ) );
 						btn.disabled = false;
 					}
 				});
 			});
 		} catch (err) {
-			dom.sessionsTbody.innerHTML = `<tr><td colspan="5" class="genisich-error-state">Failed to load sessions: ${escapeHtml(err.message)}</td></tr>`;
+			dom.sessionsTbody.innerHTML = `<tr><td colspan="5" class="genisich-error-state">${ __( 'Failed to load sessions:', 'genioussonu-site-checkup' ) } ${escapeHtml(err.message)}</td></tr>`;
 		}
 	}
 
 	async function destroyOtherSessions() {
 		const confirmed = await showConfirmModal({
-			title: 'Terminate All Other Sessions',
-			message: 'Log out all other browser sessions across all devices?',
-			notice: 'Your current session will remain active, but all other active logins will be invalidated.',
-			confirmText: 'Log Out All Others',
+			title: __( 'Terminate All Other Sessions', 'genioussonu-site-checkup' ),
+			message: __( 'Log out all other browser sessions across all devices?', 'genioussonu-site-checkup' ),
+			notice: __( 'Your current session will remain active, but all other active logins will be invalidated.', 'genioussonu-site-checkup' ),
+			confirmText: __( 'Log Out All Others', 'genioussonu-site-checkup' ),
 			confirmClass: 'genisich-btn-danger',
 			iconClass: 'dashicons-shield-alt'
 		});
@@ -2986,10 +3025,11 @@
 				method: 'POST',
 				headers: (window.genisichData && window.genisichData.nonces && window.genisichData.nonces.destroy_session) ? { 'X-GENISICH-Nonce': window.genisichData.nonces.destroy_session } : {},
 			});
-			alert('All other sessions have been logged out.');
+			alert( __( 'All other sessions have been logged out.', 'genioussonu-site-checkup' ) );
 			loadSessions();
 		} catch (err) {
-			alert(`Failed: ${err.message || 'Error'}`);
+			/* translators: %s: error message */
+			alert( sprintf( __( 'Failed: %s', 'genioussonu-site-checkup' ), err.message || __( 'Error', 'genioussonu-site-checkup' ) ) );
 		} finally {
 			if (dom.btnDestroyOtherSessions) dom.btnDestroyOtherSessions.disabled = false;
 		}
@@ -3001,7 +3041,7 @@
 	async function loadAppPasswords() {
 		if (!dom.appPasswordsTbody) return;
 		openModal(dom.modalAppPasswords);
-		dom.appPasswordsTbody.innerHTML = '<tr><td colspan="5" style="text-align: center; padding: 20px;"><span class="genisich-spinner"></span> Loading application passwords...</td></tr>';
+		dom.appPasswordsTbody.innerHTML = `<tr><td colspan="5" style="text-align: center; padding: 20px;"><span class="genisich-spinner"></span> ${ __( 'Loading application passwords...', 'genioussonu-site-checkup' ) }</td></tr>`;
 
 		try {
 			const res = await apiCall({
@@ -3010,7 +3050,7 @@
 
 			const passwords = (res && Array.isArray(res.passwords)) ? res.passwords : [];
 			if (passwords.length === 0) {
-				dom.appPasswordsTbody.innerHTML = '<tr><td colspan="5" style="text-align: center; padding: 20px;">No application passwords currently registered.</td></tr>';
+				dom.appPasswordsTbody.innerHTML = `<tr><td colspan="5" style="text-align: center; padding: 20px;">${ __( 'No application passwords currently registered.', 'genioussonu-site-checkup' ) }</td></tr>`;
 				return;
 			}
 
@@ -3019,10 +3059,10 @@
 					<td><strong>${escapeHtml(p.name)}</strong></td>
 					<td><code>${escapeHtml(p.user_login)}</code></td>
 					<td>${escapeHtml(p.created || '')}</td>
-					<td>${escapeHtml(p.last_used || 'Never')} ${p.last_ip !== 'N/A' ? `(${escapeHtml(p.last_ip)})` : ''}</td>
+					<td>${escapeHtml(p.last_used || __( 'Never', 'genioussonu-site-checkup' ) )} ${p.last_ip !== 'N/A' ? `(${escapeHtml(p.last_ip)})` : ''}</td>
 					<td>
 						<button type="button" class="genisich-btn genisich-btn-sm genisich-btn-danger genisich-btn-revoke-app-pass" data-uuid="${escapeHtml(p.uuid)}" data-user-id="${escapeHtml(p.user_id)}">
-							<span class="dashicons dashicons-trash"></span> Revoke
+							<span class="dashicons dashicons-trash"></span> ${ __( 'Revoke', 'genioussonu-site-checkup' ) }
 						</button>
 					</td>
 				</tr>
@@ -3034,10 +3074,10 @@
 					const uuid = btn.getAttribute('data-uuid');
 					const userId = btn.getAttribute('data-user-id');
 					const confirmed = await showConfirmModal({
-						title: 'Revoke Application Password',
-						message: 'Are you sure you want to revoke this application password?',
-						notice: 'WARNING: Revoking this application password will permanently break external REST API clients, third-party integrations, or mobile apps using it.',
-						confirmText: 'Revoke Password',
+						title: __( 'Revoke Application Password', 'genioussonu-site-checkup' ),
+						message: __( 'Are you sure you want to revoke this application password?', 'genioussonu-site-checkup' ),
+						notice: __( 'WARNING: Revoking this application password will permanently break external REST API clients, third-party integrations, or mobile apps using it.', 'genioussonu-site-checkup' ),
+						confirmText: __( 'Revoke Password', 'genioussonu-site-checkup' ),
 						confirmClass: 'genisich-btn-danger',
 						iconClass: 'dashicons-warning'
 					});
@@ -3061,21 +3101,23 @@
 							});
 
 							if (revRes && revRes.success) {
-								alert('Application password revoked successfully.');
+								alert( __( 'Application password revoked successfully.', 'genioussonu-site-checkup' ) );
 								loadAppPasswords();
 							} else {
-								alert(`Failed: ${revRes.message || 'Error'}`);
+								/* translators: %s: error message */
+								alert( sprintf( __( 'Failed: %s', 'genioussonu-site-checkup' ), revRes.message || __( 'Error', 'genioussonu-site-checkup' ) ) );
 								btn.disabled = false;
 							}
 						} catch (err) {
-							alert(`Failed to revoke: ${err.message || 'Error'}`);
+							/* translators: %s: error details */
+							alert( sprintf( __( 'Failed to revoke: %s', 'genioussonu-site-checkup' ), err.message || __( 'Error', 'genioussonu-site-checkup' ) ) );
 							btn.disabled = false;
 						}
 					});
 				});
 			});
 		} catch (err) {
-			dom.appPasswordsTbody.innerHTML = `<tr><td colspan="5" class="genisich-error-state">Failed to load application passwords: ${escapeHtml(err.message)}</td></tr>`;
+			dom.appPasswordsTbody.innerHTML = `<tr><td colspan="5" class="genisich-error-state">${ __( 'Failed to load application passwords:', 'genioussonu-site-checkup' ) } ${escapeHtml(err.message)}</td></tr>`;
 		}
 	}
 
@@ -3085,7 +3127,7 @@
 	async function loadCspReports() {
 		if (!dom.cspTbody) return;
 		openModal(dom.modalCspReports);
-		dom.cspTbody.innerHTML = '<tr><td colspan="4" style="text-align: center; padding: 20px;"><span class="genisich-spinner"></span> Loading CSP violation records...</td></tr>';
+		dom.cspTbody.innerHTML = `<tr><td colspan="4" style="text-align: center; padding: 20px;"><span class="genisich-spinner"></span> ${ __( 'Loading CSP violation records...', 'genioussonu-site-checkup' ) }</td></tr>`;
 
 		try {
 			const res = await apiCall({
@@ -3094,7 +3136,7 @@
 
 			const reports = (res && Array.isArray(res.reports)) ? res.reports : [];
 			if (reports.length === 0) {
-				dom.cspTbody.innerHTML = '<tr><td colspan="4" style="text-align: center; padding: 20px;">No CSP violation reports recorded yet. (Policy running clean).</td></tr>';
+				dom.cspTbody.innerHTML = `<tr><td colspan="4" style="text-align: center; padding: 20px;">${ __( 'No CSP violation reports recorded yet. (Policy running clean).', 'genioussonu-site-checkup' ) }</td></tr>`;
 				return;
 			}
 
@@ -3107,7 +3149,7 @@
 				</tr>
 			`).join('');
 		} catch (err) {
-			dom.cspTbody.innerHTML = `<tr><td colspan="4" class="genisich-error-state">Failed to load CSP reports: ${escapeHtml(err.message)}</td></tr>`;
+			dom.cspTbody.innerHTML = `<tr><td colspan="4" class="genisich-error-state">${ __( 'Failed to load CSP reports:', 'genioussonu-site-checkup' ) } ${escapeHtml(err.message)}</td></tr>`;
 		}
 	}
 
@@ -3117,7 +3159,7 @@
 	async function loadAuditLogs() {
 		if (!dom.auditTbody) return;
 
-		dom.auditTbody.innerHTML = '<tr><td colspan="6"><span class="genisich-spinner"></span> Loading audit trail...</td></tr>';
+		dom.auditTbody.innerHTML = `<tr><td colspan="6"><span class="genisich-spinner"></span> ${ __( 'Loading audit trail...', 'genioussonu-site-checkup' ) }</td></tr>`;
 
 		try {
 			const res = await apiCall({
@@ -3133,8 +3175,8 @@
 						<td colspan="6">
 							<div class="genisich-empty-state">
 								${emptyImg ? `<img src="${emptyImg}" width="120" height="85" alt="" />` : '<span class="dashicons dashicons-portfolio"></span>'}
-								<h4>No audit log records found</h4>
-								<p>Security actions, file modifications, and baseline checks will appear here once executed.</p>
+								<h4>${ __( 'No audit log records found', 'genioussonu-site-checkup' ) }</h4>
+								<p>${ __( 'Security actions, file modifications, and baseline checks will appear here once executed.', 'genioussonu-site-checkup' ) }</p>
 							</div>
 						</td>
 					</tr>
@@ -3147,17 +3189,17 @@
 					<td class="genisich-audit-col-time">${escapeHtml(l.created_at)}</td>
 					<td class="genisich-audit-col-task"><code>${escapeHtml(l.task_id)}</code></td>
 					<td class="genisich-audit-col-action">${escapeHtml(l.action)}</td>
-					<td class="genisich-audit-col-user">${escapeHtml(l.display_name || l.user_login || 'System')}</td>
+					<td class="genisich-audit-col-user">${escapeHtml(l.display_name || l.user_login || __( 'System', 'genioussonu-site-checkup' ) )}</td>
 					<td class="genisich-audit-col-result">
 						<span class="genisich-status-indicator genisich-status-${l.result === 'success' ? 'done' : 'critical'}">
-							<span class="genisich-status-dot"></span> ${escapeHtml(l.result === 'success' ? 'Success' : 'Failed')}
+							<span class="genisich-status-dot"></span> ${ l.result === 'success' ? __( 'Success', 'genioussonu-site-checkup' ) : __( 'Failed', 'genioussonu-site-checkup' ) }
 						</span>
 					</td>
 					<td>${escapeHtml(l.message || '')}</td>
 				</tr>
 			`).join('');
 		} catch (err) {
-			dom.auditTbody.innerHTML = `<tr><td colspan="6" class="genisich-error-state">Error loading audit log: ${escapeHtml(err.message)}</td></tr>`;
+			dom.auditTbody.innerHTML = `<tr><td colspan="6" class="genisich-error-state">${ __( 'Error loading audit log:', 'genioussonu-site-checkup' ) } ${escapeHtml(err.message)}</td></tr>`;
 		}
 	}
 
@@ -3243,7 +3285,7 @@
 			<tr>
 				<td colspan="5" style="text-align: center; padding: 36px;">
 					<span class="genisich-spinner" aria-hidden="true"></span>
-					<p style="margin: 8px 0 0; color: var(--genisich-text-secondary); font-size: 13px;">Analyzing all registered REST routes across active plugins and themes...</p>
+					<p style="margin: 8px 0 0; color: var(--genisich-text-secondary); font-size: 13px;">${ __( 'Analyzing all registered REST routes across active plugins and themes...', 'genioussonu-site-checkup' ) }</p>
 				</td>
 			</tr>
 		`;
@@ -3268,8 +3310,8 @@
 				<tr>
 					<td colspan="5" class="genisich-error-state" style="text-align: center; padding: 30px;">
 						<span class="dashicons dashicons-warning" style="font-size: 28px; color: var(--genisich-danger);"></span>
-						<p style="color: var(--genisich-text-secondary); margin: 6px 0 10px;">${escapeHtml(err.message || 'Error running REST API security audit.')}</p>
-						<button type="button" class="genisich-btn genisich-btn-sm genisich-btn-secondary" id="genisich-btn-retry-rest-audit">Retry Audit</button>
+						<p style="color: var(--genisich-text-secondary); margin: 6px 0 10px;">${escapeHtml(err.message || __( 'Error running REST API security audit.', 'genioussonu-site-checkup' ) )}</p>
+						<button type="button" class="genisich-btn genisich-btn-sm genisich-btn-secondary" id="genisich-btn-retry-rest-audit">${ __( 'Retry Audit', 'genioussonu-site-checkup' ) }</button>
 					</td>
 				</tr>
 			`;
@@ -3312,7 +3354,7 @@
 			dom.restTbody.innerHTML = `
 				<tr>
 					<td colspan="5" style="text-align: center; padding: 32px; color: var(--genisich-text-secondary); font-size: 13px;">
-						No REST endpoints matched your filter or search criteria.
+						${ __( 'No REST endpoints matched your filter or search criteria.', 'genioussonu-site-checkup' ) }
 					</td>
 				</tr>
 			`;
@@ -3330,18 +3372,18 @@
 			if (risk === 'critical' || risk === 'high') {
 				riskBadge = '<span class="genisich-badge genisich-badge-danger" style="text-transform: uppercase;">' + escapeHtml(risk) + '</span>';
 			} else if (risk === 'medium') {
-				riskBadge = '<span class="genisich-badge genisich-badge-warning" style="text-transform: uppercase;">Medium</span>';
+				riskBadge = `<span class="genisich-badge genisich-badge-warning" style="text-transform: uppercase;">${ __( 'Medium', 'genioussonu-site-checkup' ) }</span>`;
 			} else {
-				riskBadge = '<span class="genisich-badge genisich-badge-success" style="text-transform: uppercase;">Low</span>';
+				riskBadge = `<span class="genisich-badge genisich-badge-success" style="text-transform: uppercase;">${ __( 'Low', 'genioussonu-site-checkup' ) }</span>`;
 			}
 
 			let permBadge = '';
 			if (status === 'protected') {
-				permBadge = '<span class="genisich-badge genisich-badge-success" style="margin-right: 6px;">Protected</span>';
+				permBadge = `<span class="genisich-badge genisich-badge-success" style="margin-right: 6px;">${ __( 'Protected', 'genioussonu-site-checkup' ) }</span>`;
 			} else if (status === 'public') {
-				permBadge = '<span class="genisich-badge genisich-badge-warning" style="margin-right: 6px;">Public</span>';
+				permBadge = `<span class="genisich-badge genisich-badge-warning" style="margin-right: 6px;">${ __( 'Public', 'genioussonu-site-checkup' ) }</span>`;
 			} else {
-				permBadge = '<span class="genisich-badge genisich-badge-neutral" style="margin-right: 6px;">Review</span>';
+				permBadge = `<span class="genisich-badge genisich-badge-neutral" style="margin-right: 6px;">${ __( 'Review', 'genioussonu-site-checkup' ) }</span>`;
 			}
 
 			const methodsStr = Array.isArray(ep.methods) ? ep.methods.join(', ') : (ep.methods || 'GET');
@@ -3394,7 +3436,7 @@
 		const env = dom.devEnvSelect.value;
 		const originalText = dom.btnSaveEnv.innerHTML;
 		dom.btnSaveEnv.disabled = true;
-		dom.btnSaveEnv.innerHTML = '<span class="genisich-spinner" aria-hidden="true"></span> Saving...';
+		dom.btnSaveEnv.innerHTML = `<span class="genisich-spinner" aria-hidden="true"></span> ${ __( 'Saving...', 'genioussonu-site-checkup' ) }`;
 
 		try {
 			const res = await apiCall({
@@ -3404,9 +3446,10 @@
 			});
 			if (res && res.success) {
 				if (window.genisichData) window.genisichData.environmentType = env;
-				dom.btnSaveEnv.innerHTML = '<span class="dashicons dashicons-yes"></span> Saved!';
+				dom.btnSaveEnv.innerHTML = `<span class="dashicons dashicons-yes"></span> ${ __( 'Saved!', 'genioussonu-site-checkup' ) }`;
 				if (dom.devEnvHelp) {
-					dom.devEnvHelp.textContent = `Environment badge updated to ${env.toUpperCase()}. Refresh page to view admin bar badge change.`;
+					/* translators: %s: environment type in uppercase */
+					dom.devEnvHelp.textContent = sprintf( __( 'Environment badge updated to %s. Refresh page to view admin bar badge change.', 'genioussonu-site-checkup' ), env.toUpperCase() );
 				}
 				setTimeout(() => {
 					dom.btnSaveEnv.disabled = false;
@@ -3416,7 +3459,8 @@
 				throw new Error(res.message || 'Failed to update environment setting.');
 			}
 		} catch (err) {
-			alert('Error updating environment badge: ' + (err.message || 'Unknown error'));
+			/* translators: %s: error details */
+			alert( sprintf( __( 'Error updating environment badge: %s', 'genioussonu-site-checkup' ), err.message || __( 'Unknown error', 'genioussonu-site-checkup' ) ) );
 			dom.btnSaveEnv.disabled = false;
 			dom.btnSaveEnv.innerHTML = originalText;
 		}
@@ -3437,7 +3481,7 @@
 		const original = btn ? btn.innerHTML : '';
 		if (btn) {
 			btn.disabled = true;
-			btn.innerHTML = '<span class="genisich-spinner" aria-hidden="true"></span> Generating...';
+			btn.innerHTML = `<span class="genisich-spinner" aria-hidden="true"></span> ${ __( 'Generating...', 'genioussonu-site-checkup' ) }`;
 		}
 
 		try {
@@ -3453,14 +3497,15 @@
 				document.body.removeChild(textarea);
 			}
 			if (btn) {
-				btn.innerHTML = '<span class="dashicons dashicons-yes"></span> Markdown Copied!';
+				btn.innerHTML = `<span class="dashicons dashicons-yes"></span> ${ __( 'Markdown Copied!', 'genioussonu-site-checkup' ) }`;
 				setTimeout(() => {
 					btn.disabled = false;
 					btn.innerHTML = original;
 				}, 2000);
 			}
 		} catch (err) {
-			alert('Could not copy diagnostic snapshot: ' + err.message);
+			/* translators: %s: error details */
+			alert( sprintf( __( 'Could not copy diagnostic snapshot: %s', 'genioussonu-site-checkup' ), err.message ) );
 			if (btn) {
 				btn.disabled = false;
 				btn.innerHTML = original;
@@ -3473,7 +3518,7 @@
 			openModal(dom.modalDiagnostic);
 		}
 		if (dom.diagnosticContent) {
-			dom.diagnosticContent.textContent = 'Generating sanitized diagnostic report...';
+			dom.diagnosticContent.textContent = __( 'Generating sanitized diagnostic report...', 'genioussonu-site-checkup' );
 		}
 		try {
 			const md = await getDiagnosticSnapshot();
@@ -3482,14 +3527,15 @@
 			}
 		} catch (err) {
 			if (dom.diagnosticContent) {
-				dom.diagnosticContent.textContent = 'Error: ' + err.message;
+				/* translators: %s: error message */
+				dom.diagnosticContent.textContent = sprintf( __( 'Error: %s', 'genioussonu-site-checkup' ), err.message );
 			}
 		}
 	}
 
 	async function loadCronAudit(force = false) {
 		if (!dom.devCronSummary) return;
-		if (force) dom.devCronSummary.textContent = 'Scanning WP-Cron schedules and hooks...';
+		if (force) dom.devCronSummary.textContent = __( 'Scanning WP-Cron schedules and hooks...', 'genioussonu-site-checkup' );
 
 		try {
 			const res = await apiCall({ path: '/genioussonu-site-checkup/v1/developer/cron-audit' });
@@ -3501,22 +3547,25 @@
 				const total = sum.total_jobs || sum.total_events || (Array.isArray(data.jobs) ? data.jobs.length : 0);
 
 				if (overdue === 0 && dupes === 0) {
-					dom.devCronSummary.innerHTML = `<span style="color: var(--genisich-success); font-weight: 600;">&bull; Healthy:</span> ${total} scheduled events active. 0 overdue, 0 duplicate hooks.`;
+				dom.devCronSummary.innerHTML = `<span style="color: var(--genisich-success); font-weight: 600;">&bull; ${ __( 'Healthy:', 'genioussonu-site-checkup' ) }</span> ${ /* translators: %d: number of scheduled cron events */ sprintf( __( '%d scheduled events active. 0 overdue, 0 duplicate hooks.', 'genioussonu-site-checkup' ), total ) }`;
 				} else {
 					let issues = [];
-					if (overdue > 0) issues.push(`<strong>${overdue} overdue events</strong> (>10m late)`);
-					if (dupes > 0) issues.push(`<strong>${dupes} duplicate hooks</strong>`);
-					dom.devCronSummary.innerHTML = `<span style="color: var(--genisich-warning); font-weight: 600;">&bull; Warning:</span> ${issues.join(' and ')} detected across ${total} scheduled tasks.`;
+					/* translators: 1: count of overdue events */
+					if (overdue > 0) issues.push(`<strong>${ sprintf( __( '%d overdue events', 'genioussonu-site-checkup' ), overdue ) }</strong> (&gt;10m late)`);
+					/* translators: 1: count of duplicate hooks */
+					if (dupes > 0) issues.push(`<strong>${ sprintf( __( '%d duplicate hooks', 'genioussonu-site-checkup' ), dupes ) }</strong>`);
+					dom.devCronSummary.innerHTML = `<span style="color: var(--genisich-warning); font-weight: 600;">&bull; ${ __( 'Warning:', 'genioussonu-site-checkup' ) }</span> ${ /* translators: 1: list of issues (e.g. "3 overdue events and 2 duplicate hooks"), 2: total scheduled tasks count */ sprintf( __( '%1$s detected across %2$d scheduled tasks.', 'genioussonu-site-checkup' ), issues.join( ' ' + __( 'and', 'genioussonu-site-checkup' ) + ' ' ), total ) }`;
 				}
 			}
 		} catch (err) {
-			dom.devCronSummary.textContent = 'Unable to check cron jobs: ' + err.message;
+			/* translators: %s: error details */
+			dom.devCronSummary.textContent = sprintf( __( 'Unable to check cron jobs: %s', 'genioussonu-site-checkup' ), err.message );
 		}
 	}
 
 	async function loadDbHealth(force = false) {
 		if (!dom.devDbSummary) return;
-		if (force) dom.devDbSummary.textContent = 'Scanning database for bloat and orphaned records...';
+		if (force) dom.devDbSummary.textContent = __( 'Scanning database for bloat and orphaned records...', 'genioussonu-site-checkup' );
 
 		try {
 			const res = await apiCall({ path: '/genioussonu-site-checkup/v1/developer/db-health' });
@@ -3531,23 +3580,24 @@
 			const revisions = (details.excess_revisions && details.excess_revisions.count !== undefined) ? details.excess_revisions.count : (sum.excess_revisions || 0);
 
 			if (bloat === 0) {
-				dom.devDbSummary.innerHTML = `<span style="color: var(--genisich-success); font-weight: 600;">&bull; Clean:</span> 0 bloat records found. Database tables are lean and optimized.`;
+				dom.devDbSummary.innerHTML = `<span style="color: var(--genisich-success); font-weight: 600;">&bull; ${ __( 'Clean:', 'genioussonu-site-checkup' ) }</span> ${ __( '0 bloat records found. Database tables are lean and optimized.', 'genioussonu-site-checkup' ) }`;
 				if (dom.btnCleanDb) dom.btnCleanDb.disabled = true;
 			} else {
-				dom.devDbSummary.innerHTML = `<span style="color: var(--genisich-danger); font-weight: 600;">&bull; ${bloat} bloat items detected:</span> ${postmeta} orphaned postmeta, ${usermeta} orphaned usermeta, ${transients} expired transients, ${revisions} excess revisions.`;
+				dom.devDbSummary.innerHTML = `<span style="color: var(--genisich-danger); font-weight: 600;">&bull; ${ /* translators: %d: total number of database bloat items */ sprintf( __( '%d bloat items detected:', 'genioussonu-site-checkup' ), bloat ) }</span> ${ /* translators: 1: total bloat items, 2: orphaned postmeta count, 3: orphaned usermeta count, 4: expired transients count, 5: excess revisions count */ sprintf( __( '%1$d orphaned postmeta, %2$d orphaned usermeta, %3$d expired transients, %4$d excess revisions.', 'genioussonu-site-checkup' ), postmeta, usermeta, transients, revisions ) }`;
 				if (dom.btnCleanDb) dom.btnCleanDb.disabled = false;
 			}
 		} catch (err) {
-			dom.devDbSummary.textContent = 'Unable to check database health: ' + err.message;
+			/* translators: %s: error details */
+			dom.devDbSummary.textContent = sprintf( __( 'Unable to check database health: %s', 'genioussonu-site-checkup' ), err.message );
 		}
 	}
 
 	async function cleanDbBloat() {
 		const confirmed = await showConfirmModal({
-			title: 'Clean Database Bloat?',
-			message: 'This operation will permanently delete orphaned metadata, expired transients, and excess revisions.',
-			notice: 'Ensure you have a recent database backup before proceeding.',
-			confirmText: 'Verify & Clean',
+			title: __( 'Clean Database Bloat?', 'genioussonu-site-checkup' ),
+			message: __( 'This operation will permanently delete orphaned metadata, expired transients, and excess revisions.', 'genioussonu-site-checkup' ),
+			notice: __( 'Ensure you have a recent database backup before proceeding.', 'genioussonu-site-checkup' ),
+			confirmText: __( 'Verify & Clean', 'genioussonu-site-checkup' ),
 			confirmClass: 'genisich-btn-danger',
 			iconClass: 'dashicons-database'
 		});
@@ -3558,7 +3608,7 @@
 			if (!dom.btnCleanDb) return;
 			const orig = dom.btnCleanDb.innerHTML;
 			dom.btnCleanDb.disabled = true;
-			dom.btnCleanDb.innerHTML = '<span class="genisich-spinner" aria-hidden="true"></span> Cleaning...';
+			dom.btnCleanDb.innerHTML = `<span class="genisich-spinner" aria-hidden="true"></span> ${ __( 'Cleaning...', 'genioussonu-site-checkup' ) }`;
 
 			try {
 				const res = await apiCall({
@@ -3575,14 +3625,16 @@
 
 				if (res && res.success) {
 					const deleted = res.total_deleted !== undefined ? res.total_deleted : (res.deleted_total || 0);
-					alert(`Cleanup complete! Deleted ${deleted} bloat records.`);
+					/* translators: %d: number of deleted bloat records */
+					alert( sprintf( __( 'Cleanup complete! Deleted %d bloat records.', 'genioussonu-site-checkup' ), deleted ) );
 					loadDbHealth(true);
 					loadTasks();
 				} else {
 					throw new Error(res.message || 'Cleanup operation failed.');
 				}
 			} catch (err) {
-				alert('Database cleanup failed: ' + (err.message || 'Unknown error'));
+				/* translators: %s: error details */
+				alert( sprintf( __( 'Database cleanup failed: %s', 'genioussonu-site-checkup' ), err.message || __( 'Unknown error', 'genioussonu-site-checkup' ) ) );
 			} finally {
 				dom.btnCleanDb.disabled = false;
 				dom.btnCleanDb.innerHTML = orig;
@@ -3592,7 +3644,7 @@
 
 	async function loadMigrationReadiness(force = false) {
 		if (!dom.devMigrationSummary) return;
-		if (force) dom.devMigrationSummary.textContent = 'Scanning options and postmeta for serialized URL hazards...';
+		if (force) dom.devMigrationSummary.textContent = __( 'Scanning options and postmeta for serialized URL hazards...', 'genioussonu-site-checkup' );
 
 		try {
 			const res = await apiCall({ path: '/genioussonu-site-checkup/v1/developer/migration-readiness' });
@@ -3601,19 +3653,20 @@
 				const sum = data.summary || {};
 				const count = sum.total_findings !== undefined ? sum.total_findings : (data.serialized_url_count || 0);
 				if (count === 0) {
-					dom.devMigrationSummary.innerHTML = `<span style="color: var(--genisich-success); font-weight: 600;">&bull; Migration Ready:</span> 0 serialized URL hazards detected. Plain SQL replacement safe.`;
+					dom.devMigrationSummary.innerHTML = `<span style="color: var(--genisich-success); font-weight: 600;">&bull; ${ __( 'Migration Ready:', 'genioussonu-site-checkup' ) }</span> ${ __( '0 serialized URL hazards detected. Plain SQL replacement safe.', 'genioussonu-site-checkup' ) }`;
 				} else {
-					dom.devMigrationSummary.innerHTML = `<span style="color: var(--genisich-warning); font-weight: 600;">&bull; Serialization Risk:</span> Found <strong>${count} serialized absolute URLs</strong>. Use <code style="font-size: 11px;">wp search-replace</code> instead of raw SQL dumps.`;
+					dom.devMigrationSummary.innerHTML = `<span style="color: var(--genisich-warning); font-weight: 600;">&bull; ${ __( 'Serialization Risk:', 'genioussonu-site-checkup' ) }</span> ${ /* translators: %d: number of serialized absolute URL hazards found; HTML tags are part of the formatting, do not translate them */ sprintf( __( 'Found <strong>%d serialized absolute URLs</strong>. Use <code style="font-size: 11px;">wp search-replace</code> instead of raw SQL dumps.', 'genioussonu-site-checkup' ), count ) }`;
 				}
 			}
 		} catch (err) {
-			dom.devMigrationSummary.textContent = 'Unable to verify migration readiness: ' + err.message;
+			/* translators: %s: error details */
+			dom.devMigrationSummary.textContent = sprintf( __( 'Unable to verify migration readiness: %s', 'genioussonu-site-checkup' ), err.message );
 		}
 	}
 
 	async function loadChangelogDigest(force = false) {
 		if (!dom.devChangelogSummary) return;
-		if (force) dom.devChangelogSummary.textContent = 'Compiling changelog notices from active updates...';
+		if (force) dom.devChangelogSummary.textContent = __( 'Compiling changelog notices from active updates...', 'genioussonu-site-checkup' );
 
 		try {
 			const res = await apiCall({ path: '/genioussonu-site-checkup/v1/developer/changelog-digest' });
@@ -3624,14 +3677,15 @@
 				const total = sum.total_updates !== undefined ? sum.total_updates : items.length;
 
 				if (total === 0) {
-					dom.devChangelogSummary.innerHTML = `<span style="color: var(--genisich-success); font-weight: 600;">&bull; Up to Date:</span> All active plugins and themes are running the latest versions.`;
+					dom.devChangelogSummary.innerHTML = `<span style="color: var(--genisich-success); font-weight: 600;">&bull; ${ __( 'Up to Date:', 'genioussonu-site-checkup' ) }</span> ${ __( 'All active plugins and themes are running the latest versions.', 'genioussonu-site-checkup' ) }`;
 				} else {
 					const firstPlugin = items[0] ? `${escapeHtml(items[0].name)} (${escapeHtml(items[0].current_version)} &rarr; ${escapeHtml(items[0].new_version)})` : '';
-					dom.devChangelogSummary.innerHTML = `<span style="color: var(--genisich-primary); font-weight: 600;">&bull; ${total} Update(s) Available:</span> ${firstPlugin ? firstPlugin : `${total} items pending update.`}`;
+				dom.devChangelogSummary.innerHTML = `<span style="color: var(--genisich-primary); font-weight: 600;">&bull; ${ /* translators: %d: number of available plugin and theme updates */ sprintf( _n( '%d Update Available:', '%d Updates Available:', total, 'genioussonu-site-checkup' ), total ) }</span> ${ firstPlugin ? firstPlugin : /* translators: %d: number of pending plugin/theme updates */ sprintf( __( '%d items pending update.', 'genioussonu-site-checkup' ), total ) }`;
 				}
 			}
 		} catch (err) {
-			dom.devChangelogSummary.textContent = 'Unable to check changelog digest: ' + err.message;
+			/* translators: %s: error details */
+			dom.devChangelogSummary.textContent = sprintf( __( 'Unable to check changelog digest: %s', 'genioussonu-site-checkup' ), err.message );
 		}
 	}
 
@@ -3691,7 +3745,8 @@
 			});
 			state.settings = s;
 		} catch (e) {
-			if (statusEl) statusEl.textContent = 'Could not load settings: ' + (e.message || 'request failed');
+			/* translators: %s: error details */
+		if (statusEl) statusEl.textContent = sprintf( __( 'Could not load settings: %s', 'genioussonu-site-checkup' ), e.message || __( 'request failed', 'genioussonu-site-checkup' ) );
 		}
 	}
 
@@ -3716,7 +3771,7 @@
 
 		const orig = btn.innerHTML;
 		btn.disabled = true;
-		btn.innerHTML = '<span class="genisich-spinner" aria-hidden="true"></span> Saving…';
+		btn.innerHTML = `<span class="genisich-spinner" aria-hidden="true"></span> ${ __( 'Saving…', 'genioussonu-site-checkup' ) }`;
 		if (statusEl) {
 			statusEl.className = 'genisich-save-status';
 			statusEl.textContent = '';
@@ -3740,7 +3795,7 @@
 			if (res && res.success) {
 				if (statusEl) {
 					statusEl.className = 'genisich-save-status is-success';
-					statusEl.textContent = 'Settings saved.';
+					statusEl.textContent = __( 'Settings saved.', 'genioussonu-site-checkup' );
 					setTimeout(() => { statusEl.textContent = ''; }, 4000);
 				}
 				await loadSettings();
@@ -3749,7 +3804,7 @@
 		} catch (e) {
 			if (statusEl) {
 				statusEl.className = 'genisich-save-status is-error';
-				statusEl.textContent = e.message || 'Settings could not be saved.';
+				statusEl.textContent = e.message || __( 'Settings could not be saved.', 'genioussonu-site-checkup' );
 			}
 		} finally {
 			btn.disabled = false;
