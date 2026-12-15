@@ -3,7 +3,7 @@
 * Application Password Governance & Revocation
  *
  * Surfaces active application passwords across all users via core WP_Application_Passwords,
- * and gates revocations behind manage_options and session-bound re-authentication.
+ * and gates revocations behind the Site Checkup capability and session-bound re-authentication.
  *
  *
  * @package GeniousSonu_Site_Checkup
@@ -63,7 +63,7 @@ class GENISICH_App_Password_Manager {
 	}
 
 	/**
-	 * Revoke an application password safely, gated by manage_options and re-authentication.
+	 * Revoke an application password safely, gated by the Site Checkup capability and re-authentication.
 	 *
 	 * @param int    $user_id      Target user ID.
 	 * @param string $uuid         Application password UUID.
@@ -71,7 +71,7 @@ class GENISICH_App_Password_Manager {
 	 * @return array Result.
 	 */
 	public static function revoke_password( $user_id, $uuid, $reauth_token ) {
-		if ( ! current_user_can( 'manage_options' ) || ! current_user_can( 'edit_user', (int) $user_id ) ) {
+		if ( ! current_user_can( genisich_capability() ) || ! current_user_can( 'edit_user', (int) $user_id ) ) {
 			return array(
 				'success' => false,
 				'message' => __( 'Permission denied. You cannot manage this user\'s application passwords.', 'genioussonu-site-checkup' ),

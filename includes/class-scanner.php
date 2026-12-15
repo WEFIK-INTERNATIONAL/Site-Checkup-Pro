@@ -207,7 +207,7 @@ class GENISICH_Scanner {
 					// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Identifier is allowlisted and escaped; query clauses are constants.
 					"SELECT option_name, LENGTH(option_value) AS size_bytes
 					FROM {$options_table}
-					WHERE autoload = 'yes' AND LENGTH(option_value) > 102400
+					WHERE autoload IN ('yes', 'on', 'auto', 'auto-on') AND LENGTH(option_value) > 102400
 					ORDER BY size_bytes DESC LIMIT 10"
 				);
 
@@ -754,7 +754,8 @@ class GENISICH_Scanner {
 		}
 
 		global $wpdb;
-		$prefix     = $wpdb->prefix;
+		// base_prefix: on a multisite subsite $wpdb->prefix is "wp_2_" even when the network uses the default.
+		$prefix     = isset( $wpdb->base_prefix ) && '' !== $wpdb->base_prefix ? $wpdb->base_prefix : $wpdb->prefix;
 		$is_default = ( 'wp_' === $prefix );
 
 		$status = $is_default ? 'attention' : 'done';

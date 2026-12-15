@@ -759,11 +759,11 @@ $genisich_nav_badges = array(
 				<!-- REST Filter Controls -->
 				<div class="genisich-filter-bar">
 					<div class="genisich-filter-group">
-						<button type="button" class="genisich-filter-btn active" data-rest-filter="all"><?php esc_html_e( 'All', 'genioussonu-site-checkup' ); ?></button>
-						<button type="button" class="genisich-filter-btn" data-rest-filter="public"><?php esc_html_e( 'Public', 'genioussonu-site-checkup' ); ?></button>
-						<button type="button" class="genisich-filter-btn" data-rest-filter="protected"><?php esc_html_e( 'Protected', 'genioussonu-site-checkup' ); ?></button>
-						<button type="button" class="genisich-filter-btn" data-rest-filter="needs_review"><?php esc_html_e( 'Needs Review', 'genioussonu-site-checkup' ); ?></button>
-						<button type="button" class="genisich-filter-btn" data-rest-filter="critical"><?php esc_html_e( 'High Risk', 'genioussonu-site-checkup' ); ?></button>
+						<button type="button" class="genisich-filter-btn active" data-rest-filter="all" aria-pressed="true"><?php esc_html_e( 'All', 'genioussonu-site-checkup' ); ?></button>
+						<button type="button" class="genisich-filter-btn" data-rest-filter="public" aria-pressed="false"><?php esc_html_e( 'Public', 'genioussonu-site-checkup' ); ?></button>
+						<button type="button" class="genisich-filter-btn" data-rest-filter="protected" aria-pressed="false"><?php esc_html_e( 'Protected', 'genioussonu-site-checkup' ); ?></button>
+						<button type="button" class="genisich-filter-btn" data-rest-filter="needs_review" aria-pressed="false"><?php esc_html_e( 'Needs Review', 'genioussonu-site-checkup' ); ?></button>
+						<button type="button" class="genisich-filter-btn" data-rest-filter="critical" aria-pressed="false"><?php esc_html_e( 'High Risk', 'genioussonu-site-checkup' ); ?></button>
 					</div>
 					<div class="genisich-search-box">
 						<input type="search" id="genisich-rest-search" class="genisich-input" placeholder="<?php esc_attr_e( 'Search routes or plugins...', 'genioussonu-site-checkup' ); ?>">

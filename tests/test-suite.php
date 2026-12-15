@@ -687,6 +687,27 @@ run_test( "Backup Guard: 48h recency threshold enforcement", function () {
 	return ( true === $status_confirmed );
 } );
 
+// TEST 7a0: Login Renamer decodes the request path the way the web server does
+run_test( 'Login Renamer: encoded wp-login.php and wp-admin paths are recognised', function () {
+	$m = new ReflectionMethod( 'GENISICH_Login_Renamer', 'request_path' );
+	$m->setAccessible( true );
+	$cases = array(
+		'/wp-login%2ephp'        => 'wp-login.php',
+		'/wp-%6cogin.php?a=b'    => 'wp-login.php',
+		'/%77p-admin/'           => 'wp-admin',
+		'/wp%2dadmin/options.php' => 'wp-admin/options.php',
+	);
+	foreach ( $cases as $uri => $expected ) {
+		$_SERVER['REQUEST_URI'] = $uri;
+		if ( $m->invoke( null ) !== $expected ) {
+			unset( $_SERVER['REQUEST_URI'] );
+			return false;
+		}
+	}
+	unset( $_SERVER['REQUEST_URI'] );
+	return true;
+} );
+
 // TEST 7a: Login Renamer: Custom slug rewrites wp-login.php in legitimate redirect
 run_test( "Login Renamer: Custom slug rewrites wp-login.php in legitimate redirect", function () {
 	update_option( GENISICH_Login_Renamer::SLUG_OPTION, 'custom-portal' );
@@ -2922,6 +2943,42 @@ run_test( 'REST API: state-changing actions are refused when the action nonce is
 	};
 	$res = GENISICH_Rest_Controller::get_instance()->delete_plugin( $no_nonce );
 	return is_wp_error( $res ) && 'invalid_action_nonce' === $res->get_error_code();
+} );
+
+run_test( 'Manual checklist: an item marked done stays done after reload', function () {
+	$task = new GENISICH_Task( array(
+		'id'               => 'test_manual_item',
+		'title'            => 'Manual item',
+		'automation_level' => 'C',
+		'sub_type'         => 'manual',
+	) );
+	$done    = $task->to_array( (object) array( 'status' => 'done', 'last_run_at' => null, 'note' => '', 'next_reminder_at' => null ) );
+	$pending = $task->to_array( (object) array( 'status' => 'pending', 'last_run_at' => null, 'note' => '', 'next_reminder_at' => null ) );
+	$overdue = $task->to_array( (object) array( 'status' => 'done', 'last_run_at' => null, 'note' => '', 'next_reminder_at' => '2001-01-01 00:00:00' ) );
+	return 'done' === $done['status'] && 'done' !== $pending['status'] && 'done' !== $overdue['status'];
+} );
+
+run_test( 'Core integrity: deleting readme.html, license.txt or wp-config-sample.php is not reported as tampering', function () {
+	$GLOBALS['_mock_remote_handler'] = function ( $url, $args ) {
+		return array(
+			'response' => array( 'code' => 200 ),
+			'body'     => wp_json_encode( array( 'checksums' => array(
+				'readme.html'               => 'x',
+				'license.txt'               => 'x',
+				'wp-config-sample.php'      => 'x',
+				'wp-includes/not-there.php' => 'x',
+			) ) ),
+		);
+	};
+	update_option( 'genisich_settings', array( 'wporg_api_optin' => 1 ) );
+	$res = GENISICH_Integrity_Monitor::check_core_checksums( true );
+	unset( $GLOBALS['_mock_remote_handler'] );
+	update_option( 'genisich_settings', array() );
+	return isset( $res['missing_files'] ) && array( 'wp-includes/not-there.php' ) === $res['missing_files'];
+} );
+
+run_test( 'Capability: single sites need manage_options', function () {
+	return 'manage_options' === genisich_capability();
 } );
 
 echo "\n=======================================================\n";

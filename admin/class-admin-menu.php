@@ -70,7 +70,7 @@ class GENISICH_Admin_Menu {
 		$hook = add_menu_page(
 			__( 'Site Checkup', 'genioussonu-site-checkup' ),
 			__( 'Site Checkup', 'genioussonu-site-checkup' ),
-			'manage_options',
+			genisich_capability(),
 			'genioussonu-site-checkup',
 			array( $this, 'render_dashboard' ),
 			$icon,
@@ -81,7 +81,7 @@ class GENISICH_Admin_Menu {
 			'genioussonu-site-checkup',
 			__( 'Site Checkup Dashboard', 'genioussonu-site-checkup' ),
 			__( 'Dashboard', 'genioussonu-site-checkup' ),
-			'manage_options',
+			genisich_capability(),
 			'genioussonu-site-checkup',
 			array( $this, 'render_dashboard' )
 		);
@@ -90,7 +90,7 @@ class GENISICH_Admin_Menu {
 			'genioussonu-site-checkup',
 			__( 'Site Checkup Audit Log', 'genioussonu-site-checkup' ),
 			__( 'Audit Log', 'genioussonu-site-checkup' ),
-			'manage_options',
+			genisich_capability(),
 			'genioussonu-site-checkup-audit',
 			array( $this, 'render_audit_log' )
 		);
@@ -99,7 +99,7 @@ class GENISICH_Admin_Menu {
 			'genioussonu-site-checkup',
 			__( 'Site Checkup Client Report', 'genioussonu-site-checkup' ),
 			__( 'Client Report', 'genioussonu-site-checkup' ),
-			'manage_options',
+			genisich_capability(),
 			'genioussonu-site-checkup-report',
 			array( $this, 'render_report' )
 		);
@@ -211,7 +211,7 @@ class GENISICH_Admin_Menu {
 	 * Render main checklist dashboard.
 	 */
 	public function render_dashboard() {
-		if ( ! current_user_can( 'manage_options' ) ) {
+		if ( ! current_user_can( genisich_capability() ) ) {
 			wp_die( esc_html__( 'Sorry, you are not allowed to access this page.', 'genioussonu-site-checkup' ) );
 		}
 		try {
@@ -226,7 +226,7 @@ class GENISICH_Admin_Menu {
 	 * Render audit log view.
 	 */
 	public function render_audit_log() {
-		if ( ! current_user_can( 'manage_options' ) ) {
+		if ( ! current_user_can( genisich_capability() ) ) {
 			wp_die( esc_html__( 'Sorry, you are not allowed to access this page.', 'genioussonu-site-checkup' ) );
 		}
 		try {
@@ -241,7 +241,7 @@ class GENISICH_Admin_Menu {
 	 * Render report view.
 	 */
 	public function render_report() {
-		if ( ! current_user_can( 'manage_options' ) ) {
+		if ( ! current_user_can( genisich_capability() ) ) {
 			wp_die( esc_html__( 'Sorry, you are not allowed to access this page.', 'genioussonu-site-checkup' ) );
 		}
 		try {

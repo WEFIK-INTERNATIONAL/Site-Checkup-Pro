@@ -38,7 +38,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 		</div>
 
 		<div class="genisich-modal-footer" style="display: flex; justify-content: flex-end; gap: 8px;">
-			<button type="button" class="genisich-btn genisich-btn-secondary" id="genisich-btn-confirm-cancel" data-close-modal>
+			<button type="button" class="genisich-btn genisich-btn-secondary" id="genisich-btn-confirm-cancel">
 				<?php esc_html_e( 'Cancel', 'genioussonu-site-checkup' ); ?>
 			</button>
 			<button type="button" class="genisich-btn genisich-btn-danger" id="genisich-btn-confirm-submit">

@@ -633,12 +633,12 @@ class GENISICH_Rest_Controller extends WP_REST_Controller {
 	}
 
 	/**
-	 * Permission check callback: Hard-require manage_options.
+	 * Permission check callback: hard-require the Site Checkup capability (genisich_capability()).
 	 *
 	 * @return bool|WP_Error
 	 */
 	public function check_permissions() {
-		if ( ! current_user_can( 'manage_options' ) ) {
+		if ( ! current_user_can( genisich_capability() ) ) {
 			return new WP_Error(
 				'rest_forbidden',
 				__( 'You do not have administrative permissions to access Site Checkup.', 'genioussonu-site-checkup' ),
@@ -692,7 +692,7 @@ class GENISICH_Rest_Controller extends WP_REST_Controller {
 		if ( false !== $status_table && isset( $wpdb ) && is_object( $wpdb ) && method_exists( $wpdb, 'get_results' ) ) {
 			$output_type = defined( 'OBJECT_K' ) ? OBJECT_K : 'OBJECT_K';
 			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, PluginCheck.Security.DirectDB.UnescapedDBParameter, WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Identifier is allowlisted and escaped; query has no runtime values.
-			$raw = $wpdb->get_results( "SELECT * FROM {$status_table}", $output_type );
+			$raw = $wpdb->get_results( "SELECT task_id, {$status_table}.* FROM {$status_table}", $output_type );
 			if ( is_array( $raw ) ) {
 				$db_rows = $raw;
 			}
@@ -891,7 +891,7 @@ class GENISICH_Rest_Controller extends WP_REST_Controller {
 	 * @return bool|WP_Error
 	 */
 	public function check_probe_permissions( $request ) {
-		if ( current_user_can( 'manage_options' ) ) {
+		if ( current_user_can( genisich_capability() ) ) {
 			return true;
 		}
 

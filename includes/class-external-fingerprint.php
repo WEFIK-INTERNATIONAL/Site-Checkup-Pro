@@ -74,6 +74,9 @@ class GENISICH_External_Fingerprint {
 
 			$response = wp_remote_get( $target_url, $req_args );
 			if ( is_wp_error( $response ) ) {
+				if ( 0 === $answered ) {
+					break; // The site cannot reach itself: don't wait for the timeout once per probe.
+				}
 				continue;
 			}
 			++$answered;
@@ -106,9 +109,10 @@ class GENISICH_External_Fingerprint {
 			}
 		}
 
-		// If the site could not be reached at all, nothing was checked: report that, and don't cache it.
+		// If the site could not be reached at all, nothing was checked: report that, and only remember it for
+		// two minutes so dashboard loads don't each wait for another timeout.
 		if ( 0 === $answered ) {
-			return array(
+			$unreachable = array(
 				'success'       => false,
 				'status'        => 'pending',
 				'total_probed'  => 0,
@@ -117,6 +121,8 @@ class GENISICH_External_Fingerprint {
 				'message'       => __( 'The site could not reach its own public URL (loopback request failed), so no paths were checked. Try again later or check that loopback requests are allowed on this server.', 'genioussonu-site-checkup' ),
 				'scanned_at'    => current_time( 'mysql' ),
 			);
+			set_transient( self::CACHE_KEY, $unreachable, 2 * MINUTE_IN_SECONDS );
+			return $unreachable;
 		}
 
 		$status  = empty( $exposed ) ? 'clean' : 'attention';

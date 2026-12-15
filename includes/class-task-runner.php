@@ -2,7 +2,7 @@
 /**
 * Safe Task Execution Engine
  *
- * Enforces capabilities (manage_options), mutex locking to prevent concurrent runs (TOCTOU),
+ * Enforces capabilities (genisich_capability()), mutex locking to prevent concurrent runs (TOCTOU),
  * re-authentication verification for file modifications, atomic backup gating (24-48h recency),
  * state snapshot HMAC integrity verification, redacted audit logging, and undo operations.
  *
@@ -24,6 +24,21 @@ if ( ! defined( 'ABSPATH' ) ) {
 class GENISICH_Task_Runner {
 
 	/**
+	 * Transients in which scanners cache their result; cleared whenever the task runs or is undone.
+	 */
+	const SCANNER_CACHES = array(
+		'file_permissions_audit'       => 'genisich_file_perms_cache',
+		'php_server_restrictions'      => 'genisich_php_restrictions_cache',
+		'db_prefix_check'              => 'genisich_db_prefix_cache',
+		'tls_cert_depth_check'         => 'genisich_tls_depth_cache',
+		'email_domain_auth_check'      => 'genisich_email_auth_cache',
+		'wp_debug_display_check'       => 'genisich_debug_display_cache',
+		'core_checksum_integrity'      => 'genisich_core_checksums',
+		'plugin_integrity_check'       => 'genisich_plugin_integrity_cache',
+		'vulnerability_database_check' => 'genisich_vulnerability_cache',
+	);
+
+	/**
 	 * Run a task safely following Validate -> Authorize -> Perform -> Verify -> Log -> Recover.
 	 *
 	 * @param string      $task_id       Task identifier.
@@ -32,8 +47,8 @@ class GENISICH_Task_Runner {
 	 * @return array Result payload.
 	 */
 	public static function run( $task_id, $reauth_token = null, $force_refresh = true ) {
-		// 1. Strict capability enforcement: Hard-require manage_options.
-		if ( ! current_user_can( 'manage_options' ) ) {
+		// 1. Strict capability enforcement: hard-require the Site Checkup capability.
+		if ( ! current_user_can( genisich_capability() ) ) {
 			return array(
 				'success' => false,
 				'message' => __( 'Permission denied. Administrator capabilities required.', 'genioussonu-site-checkup' ),
@@ -94,19 +109,8 @@ class GENISICH_Task_Runner {
 
 			// Cache-busting for scanners, done after the 'before' snapshot so a Run click scans once, not three times.
 			if ( $force_refresh || 'instant' === $task->sub_type ) {
-				$cache_transients = array(
-					'file_permissions_audit'       => 'genisich_file_perms_cache',
-					'php_server_restrictions'      => 'genisich_php_restrictions_cache',
-					'db_prefix_check'              => 'genisich_db_prefix_cache',
-					'tls_cert_depth_check'         => 'genisich_tls_depth_cache',
-					'email_domain_auth_check'      => 'genisich_email_auth_cache',
-					'wp_debug_display_check'       => 'genisich_debug_display_cache',
-					'core_checksum_integrity'      => 'genisich_core_checksums',
-					'plugin_integrity_check'       => 'genisich_plugin_integrity_cache',
-					'vulnerability_database_check' => 'genisich_vulnerability_cache',
-				);
-				if ( isset( $cache_transients[ $task_id ] ) ) {
-					delete_transient( $cache_transients[ $task_id ] );
+				if ( isset( self::SCANNER_CACHES[ $task_id ] ) ) {
+					delete_transient( self::SCANNER_CACHES[ $task_id ] );
 				}
 				wp_cache_delete( 'genisich_task_status_' . $task_id, 'genioussonu-site-checkup' );
 				delete_transient( $task->status_cache_key() );
@@ -266,7 +270,7 @@ class GENISICH_Task_Runner {
 	 * @return array
 	 */
 	public static function undo( $task_id, $reauth_token = null ) {
-		if ( ! current_user_can( 'manage_options' ) ) {
+		if ( ! current_user_can( genisich_capability() ) ) {
 			return array(
 				'success' => false,
 				'message' => __( 'Permission denied. Administrator capabilities required.', 'genioussonu-site-checkup' ),
@@ -332,6 +336,9 @@ class GENISICH_Task_Runner {
 				GENISICH_HTTP_Verifier::clear_memory_cache();
 			}
 			delete_transient( $task->status_cache_key() );
+			if ( isset( self::SCANNER_CACHES[ $task_id ] ) ) {
+				delete_transient( self::SCANNER_CACHES[ $task_id ] );
+			}
 			$after_status = $task->get_live_status();
 
 			GENISICH_Audit_Log::log(

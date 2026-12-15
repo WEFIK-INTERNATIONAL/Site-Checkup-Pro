@@ -166,6 +166,14 @@
 	/**
 	 * Resilient REST API caller with automatic nonce injection & native fetch fallback
 	 */
+	/** Routes that answer HTTP 200 with { success: false } report a failure that must not read as success. */
+	function ensureOk(res) {
+		if (res && res.success === false) {
+			throw new Error(res.message || __( 'The action did not complete.', 'genioussonu-site-checkup' ));
+		}
+		return res;
+	}
+
 	async function apiCall(options) {
 		const path = options.path;
 		const method = options.method || 'GET';
@@ -567,6 +575,11 @@
 
 		// 1. Delegated Click Listener on dom.app for 100% reliable interaction across re-renders
 		dom.app.addEventListener('click', (e) => {
+			// A chosen menu item may open a dialog or the drawer; the menu must not stay open behind it.
+			if (e.target.closest('.genisich-overflow-dropdown [role="menuitem"]')) {
+				closeAllOverflowMenus();
+			}
+
 			// Tab buttons (.genisich-tab)
 			const tabBtn = e.target.closest('.genisich-tab');
 			if (tabBtn) {
@@ -613,7 +626,7 @@
 			const closeBtn = e.target.closest('[data-close-modal]');
 			if (closeBtn) {
 				e.preventDefault();
-				closeAllModals();
+				closeTopModal();
 				return;
 			}
 
@@ -776,7 +789,7 @@
 		document.querySelectorAll('.genisich-modal-overlay').forEach(overlay => {
 			overlay.addEventListener('click', (e) => {
 				if (e.target === overlay) {
-					closeAllModals();
+					closeTopModal();
 				}
 			});
 		});
@@ -822,11 +835,14 @@
 					openMenu.querySelector('.genisich-btn-overflow').focus();
 					return;
 				}
-				closeAllModals();
+				if (getOpenModals().length) {
+					closeTopModal();
+					return;
+				}
 				closeTaskDrawer();
 				closeAllOverflowMenus();
 			} else if (e.key === 'Tab') {
-				const activeOverlay = document.querySelector('.genisich-modal-overlay[style*="display: flex"], .genisich-drawer.active');
+				const activeOverlay = getTopModal() || document.querySelector('.genisich-drawer.active');
 				if (activeOverlay) {
 					const focusables = Array.from(activeOverlay.querySelectorAll('a[href], button:not([disabled]), textarea:not([disabled]), input:not([disabled]), select:not([disabled]), [tabindex]:not([tabindex="-1"])'));
 					if (focusables.length > 0) {
@@ -981,26 +997,18 @@
 		// Nginx Snippet Copy
 		if (dom.btnCopyNginx) {
 			dom.btnCopyNginx.addEventListener('click', () => {
-				const code = dom.nginxCode ? dom.nginxCode.textContent : '';
-				if (navigator.clipboard && navigator.clipboard.writeText) {
-					navigator.clipboard.writeText(code).then(() => {
-						const originalText = dom.btnCopyNginx.innerHTML;
-						dom.btnCopyNginx.innerHTML = `<span class="dashicons dashicons-yes"></span> ${ __( 'Copied!', 'genioussonu-site-checkup' ) }`;
-						setTimeout(() => {
-							dom.btnCopyNginx.innerHTML = originalText;
-						}, 2000);
-					});
-				}
+				copyWithFeedback(dom.btnCopyNginx, dom.nginxCode ? dom.nginxCode.textContent : '');
 			});
 		}
 
 		// Modal Backup Manual Confirm
 		if (dom.btnConfirmManualBackupModal) {
 			dom.btnConfirmManualBackupModal.addEventListener('click', () => {
+				const pendingTask = state.pendingActionTask;
 				confirmManualBackup(() => {
 					closeAllModals();
-					if (state.pendingActionTask) {
-						runTask(state.pendingActionTask);
+					if (pendingTask) {
+						runTask(pendingTask);
 					}
 				});
 			});
@@ -1033,13 +1041,7 @@
 		if (dom.btnCopyPass) {
 			dom.btnCopyPass.addEventListener('click', () => {
 				if (!dom.generatedPass || !dom.generatedPass.value) return;
-				if (navigator.clipboard && navigator.clipboard.writeText) {
-					navigator.clipboard.writeText(dom.generatedPass.value).then(() => {
-						const orig = dom.btnCopyPass.innerHTML;
-						dom.btnCopyPass.innerHTML = `<span class="dashicons dashicons-yes"></span> ${ __( 'Copied!', 'genioussonu-site-checkup' ) }`;
-						setTimeout(() => { dom.btnCopyPass.innerHTML = orig; }, 2000);
-					});
-				}
+				copyWithFeedback(dom.btnCopyPass, dom.generatedPass.value);
 			});
 		}
 
@@ -1109,8 +1111,9 @@
 			dom.restFilterBtns.forEach(btn => {
 				btn.addEventListener('click', (e) => {
 					e.preventDefault();
-					dom.restFilterBtns.forEach(b => b.classList.remove('active'));
+					dom.restFilterBtns.forEach(b => { b.classList.remove('active'); b.setAttribute('aria-pressed', 'false'); });
 					btn.classList.add('active');
+					btn.setAttribute('aria-pressed', 'true');
 					state.restFilter = btn.getAttribute('data-rest-filter') || 'all';
 					renderRestTable();
 				});
@@ -1158,7 +1161,11 @@
 		} catch (err) {
 			console.error('Site Checkup: failed to load checks:', err);
 			state.loading = false;
-			state.loadError = err.message || 'Error communicating with REST API.';
+			state.loadError = err.message || __( 'Error communicating with the REST API.', 'genioussonu-site-checkup' );
+			if (state.tasks && state.tasks.length) {
+				// The table still shows the previous results; say they could not be refreshed.
+				showToast( 'error', __( 'Could not refresh the checks', 'genioussonu-site-checkup' ), state.loadError );
+			}
 			if (dom.tbody && (!state.tasks || state.tasks.length === 0)) {
 				dom.tbody.innerHTML = `
 					<tr>
@@ -1324,6 +1331,7 @@
 		state.batchTotal = state.batchQueue.length;
 		state.batchIndex = 0;
 		state.batchRunning = true;
+		state.batchRunId = (state.batchRunId || 0) + 1;
 
 		if (dom.batchBanner) dom.batchBanner.style.display = 'flex';
 		if (dom.batchProgress) dom.batchProgress.style.backgroundColor = 'var(--genisich-brand)';
@@ -1530,7 +1538,7 @@
 			const isFailed = task.status === 'failed';
 			const badgeClass = isFailed ? 'genisich-status-critical' : 'genisich-status-attention';
 			const badgeLabel = isFailed ? __( 'Failed', 'genioussonu-site-checkup' ) : __( 'Action Needed', 'genioussonu-site-checkup' );
-			const reason = task.live_message || task.description || 'Verification requires administrator review.';
+			const reason = task.live_message || task.description || __( 'Verification requires administrator review.', 'genioussonu-site-checkup' );
 
 			return `
 				<div class="genisich-attention-item">
@@ -1790,8 +1798,8 @@
 					const name = v.component_name || v.name || slug;
 					const ver = v.installed_version || v.version || '';
 					const type = v.component_type || v.type || 'plugin';
-					const advId = v.advisory_id || v.cve || 'Advisory';
-					const advTitle = v.advisory_title || v.title || 'Known Security Vulnerability';
+					const advId = v.advisory_id || v.cve || __( 'Advisory', 'genioussonu-site-checkup' );
+					const advTitle = v.advisory_title || v.title || __( 'Known security vulnerability', 'genioussonu-site-checkup' );
 					const range = v.affected_range || '';
 					const fixed = v.fixed_version || '';
 					/* translators: %s: fixed version number */
@@ -1824,7 +1832,7 @@
 									<strong class="genisich-vuln-name">${escapeHtml(name)}</strong>
 									<span class="genisich-vuln-ver">v${escapeHtml(ver)}</span>
 									<span class="genisich-chip genisich-chip-sm">${escapeHtml(type)}</span>
-									${isCorroborated ? '<span class="genisich-badge-corroborated" title="Corroborated across multiple independent advisory sources">2+ Sources Corroborated</span>' : ''}
+									${isCorroborated ? `<span class="genisich-badge-corroborated" title="${ __( 'Corroborated across multiple independent advisory sources', 'genioussonu-site-checkup' ) }">${ __( '2+ sources agree', 'genioussonu-site-checkup' ) }</span>` : ''}
 								</div>
 								<div class="genisich-vuln-status-group">
 									${sourceBadges}
@@ -2123,11 +2131,14 @@
 	 */
 	function openTaskDrawer(task) {
 		if (!dom.drawer || !task) return;
-		state.previouslyFocusedElement = document.activeElement;
+		state.previouslyFocusedElement = focusReturnTarget();
+		state.drawerTaskId = task.id;
 
 		if (dom.drawerTitle) dom.drawerTitle.textContent = task.title || __( 'Procedure Details', 'genioussonu-site-checkup' );
 		if (dom.drawerLevelChip) {
-			dom.drawerLevelChip.textContent = `Level ${task.automation_level || 'A'}${task.sub_type ? ` (${task.sub_type})` : ''}`;
+			const chip = document.createElement('span');
+			chip.innerHTML = getLevelBadgeHtml(task.automation_level || 'A', task.sub_type);
+			dom.drawerLevelChip.textContent = chip.textContent;
 		}
 		if (dom.drawerBody) {
 			const statusBadge = getStatusBadgeHtml(task.status);
@@ -2202,6 +2213,7 @@
 	 */
 	function closeTaskDrawer() {
 		if (!dom.drawer) return;
+		state.drawerTaskId = null;
 		dom.drawer.classList.remove('active');
 		dom.drawer.setAttribute('aria-hidden', 'true');
 		if (dom.drawerBackdrop) {
@@ -2284,6 +2296,7 @@
 
 		const isScanner = isScannerTask(task);
 		const token = reauthToken || getActiveReauthToken();
+		const originalBtnHtml = btnElement ? btnElement.innerHTML : '';
 
 		// Set button loading state
 		if (btnElement) {
@@ -2334,7 +2347,7 @@
 				openModal(dom.modalBackup);
 				if (btnElement) {
 					btnElement.disabled = false;
-					btnElement.innerHTML = `<span class="dashicons dashicons-controls-play"></span> ${isScanner ? 'Run Scan' : 'Run'}`;
+					btnElement.innerHTML = originalBtnHtml;
 				}
 				return;
 			}
@@ -2360,9 +2373,23 @@
 		} catch (err) {
 			console.error(`Task ${taskId} failed:`, err);
 			task.status = 'failed';
-			task.live_message = err.message || 'Execution error.';
+			task.live_message = err.message || __( 'The check could not run.', 'genioussonu-site-checkup' );
 			state.justUpdatedTaskId = taskId;
 			renderTasksTable();
+		} finally {
+			// Row buttons are replaced when the table re-renders; a button that survives (the drawer's) is reset here.
+			if (btnElement && document.contains(btnElement) && btnElement.querySelector('.genisich-spinner')) {
+				btnElement.disabled = false;
+				btnElement.innerHTML = originalBtnHtml;
+			}
+			// Show the new result in the drawer if it is open on this task.
+			if (dom.drawer && dom.drawer.classList.contains('active') && state.drawerTaskId === taskId) {
+				const returnTo = state.previouslyFocusedElement;
+				openTaskDrawer(task);
+				state.previouslyFocusedElement = returnTo;
+				const again = dom.drawerFooter ? dom.drawerFooter.querySelector('.genisich-btn-run') : null;
+				if (again) again.focus();
+			}
 		}
 	}
 
@@ -2447,7 +2474,7 @@
 			});
 
 			task.status = res.status || (res.verified ? 'done' : 'applied_unverified');
-			task.live_message = res.message || (res.verified ? 'Enforcement verified live.' : 'Verification check could not confirm enforcement.');
+			task.live_message = res.message || (res.verified ? __( 'Enforcement verified live.', 'genioussonu-site-checkup' ) : __( 'Verification check could not confirm enforcement.', 'genioussonu-site-checkup' ));
 			task.last_run_at = new Date().toISOString();
 			state.justUpdatedTaskId = taskId;
 
@@ -2458,7 +2485,8 @@
 			renderTasksTable();
 		} catch (err) {
 			console.error(`Verification check failed for ${taskId}:`, err);
-			task.live_message = `Verification error: ${err.message || 'Check failed'}`;
+			/* translators: %s: error message */
+			task.live_message = sprintf( __( 'Verification error: %s', 'genioussonu-site-checkup' ), err.message || __( 'Check failed', 'genioussonu-site-checkup' ) );
 			state.justUpdatedTaskId = taskId;
 			renderTasksTable();
 		} finally {
@@ -2542,6 +2570,7 @@
 		}
 
 		state.batchRunning = true;
+		state.batchRunId = (state.batchRunId || 0) + 1;
 		state.batchQueue = queue;
 		state.batchTotal = queue.length;
 		state.batchIndex = 0;
@@ -2559,8 +2588,9 @@
 	/**
 	 * Process next item in sequential batch queue
 	 */
-	async function processNextBatchTask() {
-		if (!state.batchRunning) return;
+	async function processNextBatchTask(runId = state.batchRunId) {
+		// A cancelled run whose request is still in flight must not keep going next to a new run.
+		if (!state.batchRunning || runId !== state.batchRunId) return;
 
 		if (state.batchIndex >= state.batchTotal) {
 			// Finished all tasks!
@@ -2583,6 +2613,7 @@
 				path: `/genioussonu-site-checkup/v1/tasks/${taskId}/run`,
 				method: 'POST',
 			});
+			if (runId !== state.batchRunId) return;
 
 			if (task) {
 				task.status = res.status || (res.success ? 'done' : 'failed');
@@ -2612,10 +2643,12 @@
 			renderTasksTable();
 
 			// Short pause before next request to keep browser responsive
-			setTimeout(processNextBatchTask, 350);
+			setTimeout(() => processNextBatchTask(runId), 350);
 
 		} catch (err) {
-			dom.batchText.textContent = `Paused on error: ${err.message || 'Execution failed'}`;
+			if (runId !== state.batchRunId) return;
+			/* translators: %s: error message */
+			dom.batchText.textContent = sprintf( __( 'Paused on error: %s', 'genioussonu-site-checkup' ), err.message || __( 'Execution failed', 'genioussonu-site-checkup' ) );
 			dom.batchProgress.style.backgroundColor = 'var(--genisich-critical)';
 			state.batchRunning = false;
 			if (dom.btnBatchRun) dom.btnBatchRun.disabled = false;
@@ -2652,10 +2685,12 @@
 
 	function stopBatchRunner() {
 		state.batchRunning = false;
+		state.batchRunId = (state.batchRunId || 0) + 1;
 		if (dom.batchBanner) dom.batchBanner.style.display = 'none';
 		if (dom.btnBatchRun) dom.btnBatchRun.disabled = false;
 		if (dom.btnHeroRunSafe) dom.btnHeroRunSafe.disabled = false;
 		if (dom.btnRunSection) dom.btnRunSection.disabled = false;
+		updateStickyBulkBar();
 	}
 
 	/**
@@ -2710,7 +2745,17 @@
 		dom.noteModalTitle.textContent = sprintf( __( 'Audit: %s', 'genioussonu-site-checkup' ), task.title );
 		dom.noteTaskDesc.textContent = task.description;
 		dom.taskNote.value = task.note || '';
-		dom.taskReminder.value = 'none';
+		const keepOpt = dom.taskReminder.querySelector('option[value="keep"]');
+		if (keepOpt) keepOpt.remove();
+		if (task.next_reminder_at) {
+			const due = new Date(String(task.next_reminder_at).replace(' ', 'T') + 'Z');
+			/* translators: %s: date the current reminder is due */
+			const opt = new Option(sprintf( __( 'Keep current reminder (due %s)', 'genioussonu-site-checkup' ), isNaN(due) ? task.next_reminder_at : due.toLocaleDateString() ), 'keep');
+			dom.taskReminder.insertBefore(opt, dom.taskReminder.firstChild);
+			dom.taskReminder.value = 'keep';
+		} else {
+			dom.taskReminder.value = 'none';
+		}
 
 		// Toggle password generator visibility for credential rotation tasks
 		if (dom.passgenBox) {
@@ -2736,7 +2781,8 @@
 		const note = dom.taskNote.value.trim();
 		const reminderChoice = dom.taskReminder.value;
 
-		let nextReminderAt = null;
+		// null keeps the saved reminder; an empty string clears it.
+		let nextReminderAt = reminderChoice === 'keep' ? null : '';
 		const now = new Date();
 		if (reminderChoice === '15_days') {
 			now.setDate(now.getDate() + 15);
@@ -2765,7 +2811,7 @@
 
 			task.status = 'done';
 			task.note = note;
-			task.next_reminder_at = nextReminderAt;
+			if (nextReminderAt !== null) task.next_reminder_at = nextReminderAt || null;
 
 			state.doneCount = state.tasks.filter(t => t.status === 'done').length;
 			state.sopCoveragePct = Math.round((state.doneCount / state.totalCount) * 100);
@@ -2784,9 +2830,11 @@
 	/**
 	 * Submit Custom Login Rename
 	 */
-	async function submitLoginRename() {
-		const slug = dom.inputLoginSlug.value.trim();
-		const confirm = dom.inputLoginConfirm.value.trim();
+	async function submitLoginRename(saved) {
+		// After a password prompt the dialog has been closed and its CHANGE field cleared: retry with the saved values.
+		const retry = saved && typeof saved.slug === 'string';
+		const slug = retry ? saved.slug : dom.inputLoginSlug.value.trim();
+		const confirm = retry ? saved.confirm : dom.inputLoginConfirm.value.trim();
 
 		dom.btnConfirmLoginRename.disabled = true;
 
@@ -2802,7 +2850,7 @@
 				clearReauthToken();
 				dom.btnConfirmLoginRename.disabled = false;
 				requireReauth(() => {
-					submitLoginRename();
+					submitLoginRename({ slug, confirm });
 				});
 				return;
 			}
@@ -2831,7 +2879,7 @@
 			showToast( 'error', __( 'Remove Plugin', 'genioussonu-site-checkup' ), __( 'Re-scan the Unwanted Plugins check first, then choose the plugin to remove.', 'genioussonu-site-checkup' ) );
 			return;
 		}
-		state.pendingDeletePlugin = { slug: slug || '', name: name || slug || 'Unknown Plugin', path: path || '' };
+		state.pendingDeletePlugin = { slug: slug || '', name: name || slug || __( 'Unknown plugin', 'genioussonu-site-checkup' ), path: path || '' };
 		if (dom.deletePluginName) dom.deletePluginName.textContent = state.pendingDeletePlugin.name;
 		if (dom.deletePluginSlug) dom.deletePluginSlug.textContent = state.pendingDeletePlugin.slug;
 		openModal(dom.modalDeletePlugin);
@@ -2901,11 +2949,11 @@
 	 */
 	async function confirmManualBackup(callback = null) {
 		try {
-			await apiCall({
+			ensureOk(await apiCall({
 				path: '/genioussonu-site-checkup/v1/tasks/confirm-backup',
 				method: 'POST',
 				headers: (window.genisichData && window.genisichData.nonces && window.genisichData.nonces.confirm_backup) ? { 'X-GENISICH-Nonce': window.genisichData.nonces.confirm_backup } : {},
-			});
+			}));
 
 			alert( __( 'Manual backup confirmation recorded. Safe file operations are now unblocked for the next 48 hours.', 'genioussonu-site-checkup' ) );
 			loadTasks();
@@ -2933,11 +2981,11 @@
 		}
 
 		try {
-			const res = await apiCall({
+			const res = ensureOk(await apiCall({
 				path: '/genioussonu-site-checkup/v1/tasks/update-baseline',
 				method: 'POST',
 				headers: (window.genisichData && window.genisichData.nonces && window.genisichData.nonces.update_baseline) ? { 'X-GENISICH-Nonce': window.genisichData.nonces.update_baseline } : {},
-			});
+			}));
 
 			alert( res.message || __( 'Baseline updated.', 'genioussonu-site-checkup' ) );
 			loadTasks();
@@ -3015,11 +3063,11 @@
 					cb(res.reauth_token);
 				}
 			} else {
-				throw new Error(res.message || 'Verification failed.');
+				throw new Error(res.message || __( 'Verification failed.', 'genioussonu-site-checkup' ));
 			}
 		} catch (err) {
 			if (dom.reauthErrorBox && dom.reauthErrorMessage) {
-				dom.reauthErrorMessage.textContent = err.message || 'Incorrect password.';
+				dom.reauthErrorMessage.textContent = err.message || __( 'Incorrect password.', 'genioussonu-site-checkup' );
 				dom.reauthErrorBox.style.display = 'flex';
 			}
 		} finally {
@@ -3076,12 +3124,12 @@
 					if (!confirmed) return;
 					btn.disabled = true;
 					try {
-						await apiCall({
+						ensureOk(await apiCall({
 							path: '/genioussonu-site-checkup/v1/sessions/destroy',
 							method: 'POST',
 							headers: (window.genisichData && window.genisichData.nonces && window.genisichData.nonces.destroy_session) ? { 'X-GENISICH-Nonce': window.genisichData.nonces.destroy_session } : {},
 							data: { verifier },
-						});
+						}));
 						loadSessions();
 					} catch (err) {
 						/* translators: %s: error details */
@@ -3108,11 +3156,11 @@
 		if (dom.btnDestroyOtherSessions) dom.btnDestroyOtherSessions.disabled = true;
 
 		try {
-			await apiCall({
+			ensureOk(await apiCall({
 				path: '/genioussonu-site-checkup/v1/sessions/destroy-others',
 				method: 'POST',
 				headers: (window.genisichData && window.genisichData.nonces && window.genisichData.nonces.destroy_session) ? { 'X-GENISICH-Nonce': window.genisichData.nonces.destroy_session } : {},
-			});
+			}));
 			alert( __( 'All other sessions have been logged out.', 'genioussonu-site-checkup' ) );
 			loadSessions();
 		} catch (err) {
@@ -3295,10 +3343,10 @@
 	 * Standardized, accessible confirmation modal replacing browser confirm()
 	 */
 	function showConfirmModal({
-		title = 'Confirm Action',
+		title = __( 'Confirm Action', 'genioussonu-site-checkup' ),
 		message = '',
 		notice = '',
-		confirmText = 'Confirm',
+		confirmText = __( 'Confirm', 'genioussonu-site-checkup' ),
 		confirmClass = 'genisich-btn-danger',
 		iconClass = 'dashicons-warning'
 	} = {}) {
@@ -3336,7 +3384,10 @@
 					state.confirmCleanup = null;
 					dom.btnConfirmSubmit?.removeEventListener('click', onConfirm);
 					dom.btnConfirmCancel?.removeEventListener('click', onCancel);
-					if (dom.modalConfirm) dom.modalConfirm.style.display = 'none';
+					if (dom.modalConfirm && dom.modalConfirm.style.display === 'flex') {
+						dom.modalConfirm.style.display = 'none';
+						afterModalHidden(dom.modalConfirm);
+					}
 					resolve(val);
 				}
 			};
@@ -3561,7 +3612,34 @@
 			state.diagnosticMarkdown = res.markdown;
 			return res.markdown;
 		}
-		throw new Error(res.message || 'Failed to generate diagnostic snapshot.');
+		throw new Error(res.message || __( 'Failed to generate diagnostic snapshot.', 'genioussonu-site-checkup' ));
+	}
+
+	/** Copy text; navigator.clipboard only exists on HTTPS, so fall back to execCommand. */
+	async function copyText(text) {
+		if (navigator.clipboard && navigator.clipboard.writeText && window.isSecureContext) {
+			await navigator.clipboard.writeText(text);
+			return;
+		}
+		const textarea = document.createElement('textarea');
+		textarea.value = text;
+		textarea.setAttribute('readonly', '');
+		textarea.style.position = 'fixed';
+		textarea.style.opacity = '0';
+		document.body.appendChild(textarea);
+		textarea.select();
+		const ok = document.execCommand('copy');
+		document.body.removeChild(textarea);
+		if (!ok) throw new Error(__( 'Your browser blocked copying. Select the text and copy it by hand.', 'genioussonu-site-checkup' ));
+	}
+
+	/** Copy text and show "Copied!" on the button for two seconds. */
+	function copyWithFeedback(btn, text) {
+		const orig = btn.innerHTML;
+		copyText(text).then(() => {
+			btn.innerHTML = `<span class="dashicons dashicons-yes"></span> ${ __( 'Copied!', 'genioussonu-site-checkup' ) }`;
+			setTimeout(() => { btn.innerHTML = orig; }, 2000);
+		}).catch((err) => alert(err.message));
 	}
 
 	async function copyDiagnosticSnapshot() {
@@ -3574,16 +3652,7 @@
 
 		try {
 			const markdown = await getDiagnosticSnapshot();
-			if (navigator.clipboard && navigator.clipboard.writeText) {
-				await navigator.clipboard.writeText(markdown);
-			} else {
-				const textarea = document.createElement('textarea');
-				textarea.value = markdown;
-				document.body.appendChild(textarea);
-				textarea.select();
-				document.execCommand('copy');
-				document.body.removeChild(textarea);
-			}
+			await copyText(markdown);
 			if (btn) {
 				btn.innerHTML = `<span class="dashicons dashicons-yes"></span> ${ __( 'Markdown Copied!', 'genioussonu-site-checkup' ) }`;
 				setTimeout(() => {
@@ -3635,14 +3704,17 @@
 				const total = sum.total_jobs || sum.total_events || (Array.isArray(data.jobs) ? data.jobs.length : 0);
 
 				if (overdue === 0 && dupes === 0) {
-				dom.devCronSummary.innerHTML = `<span style="color: var(--genisich-success-text); font-weight: 600;">&bull; ${ __( 'Healthy:', 'genioussonu-site-checkup' ) }</span> ${ /* translators: %d: number of scheduled cron events */ sprintf( __( '%d scheduled events active. 0 overdue, 0 duplicate hooks.', 'genioussonu-site-checkup' ), total ) }`;
+				dom.devCronSummary.innerHTML = `<span style="color: var(--genisich-success-text); font-weight: 600;">&bull; ${ __( 'Healthy:', 'genioussonu-site-checkup' ) }</span> ${ /* translators: %d: number of scheduled cron events */ sprintf( _n( '%d scheduled event, none overdue or duplicated.', '%d scheduled events, none overdue or duplicated.', total, 'genioussonu-site-checkup' ), total ) }`;
 				} else {
-					let issues = [];
-					/* translators: 1: count of overdue events */
-					if (overdue > 0) issues.push(`<strong>${ sprintf( __( '%d overdue events', 'genioussonu-site-checkup' ), overdue ) }</strong> (&gt;10m late)`);
-					/* translators: 1: count of duplicate hooks */
-					if (dupes > 0) issues.push(`<strong>${ sprintf( __( '%d duplicate hooks', 'genioussonu-site-checkup' ), dupes ) }</strong>`);
-					dom.devCronSummary.innerHTML = `<span style="color: var(--genisich-attention-text); font-weight: 600;">&bull; ${ __( 'Warning:', 'genioussonu-site-checkup' ) }</span> ${ /* translators: 1: list of issues (e.g. "3 overdue events and 2 duplicate hooks"), 2: total scheduled tasks count */ sprintf( __( '%1$s detected across %2$d scheduled tasks.', 'genioussonu-site-checkup' ), issues.join( ' ' + __( 'and', 'genioussonu-site-checkup' ) + ' ' ), total ) }`;
+					const warn = `<span style="color: var(--genisich-attention-text); font-weight: 600;">&bull; ${ __( 'Warning:', 'genioussonu-site-checkup' ) }</span> `;
+					const parts = [];
+					/* translators: %d: number of scheduled events running more than 10 minutes late */
+					if (overdue > 0) parts.push(sprintf( _n( '%d event is more than 10 minutes overdue.', '%d events are more than 10 minutes overdue.', overdue, 'genioussonu-site-checkup' ), overdue ));
+					/* translators: %d: number of hooks scheduled more than once */
+					if (dupes > 0) parts.push(sprintf( _n( '%d hook is scheduled more than once.', '%d hooks are scheduled more than once.', dupes, 'genioussonu-site-checkup' ), dupes ));
+					/* translators: %d: total number of scheduled events */
+					parts.push(sprintf( _n( '%d scheduled event in total.', '%d scheduled events in total.', total, 'genioussonu-site-checkup' ), total ));
+					dom.devCronSummary.innerHTML = warn + escapeHtml(parts.join(' '));
 				}
 			}
 		} catch (err) {
@@ -3780,11 +3852,59 @@
 	/**
 	 * Modal Helpers
 	 */
+	/**
+	 * Element focus should go back to when a dialog or drawer closes. A menu item is hidden by then,
+	 * so its menu's toggle button is used instead.
+	 */
+	function focusReturnTarget() {
+		const el = document.activeElement;
+		const menu = el && el.closest ? el.closest('.genisich-overflow-menu') : null;
+		return menu ? (menu.querySelector('.genisich-btn-overflow') || el) : el;
+	}
+
+	function getOpenModals() {
+		return Array.from(document.querySelectorAll('.genisich-modal-overlay, .genisich-modal-backdrop')).filter(m => m.style.display === 'flex');
+	}
+
+	/** The dialog on top: highest z-index, later in the page on a tie. */
+	function getTopModal() {
+		return getOpenModals().reduce((top, m) => (!top || (parseInt(m.style.zIndex, 10) || 0) >= (parseInt(top.style.zIndex, 10) || 0) ? m : top), null);
+	}
+
+	/** Restore focus after one dialog was hidden. */
+	function afterModalHidden(modal) {
+		modal.style.zIndex = '';
+		let back = modal.genisichReturnFocus;
+		modal.genisichReturnFocus = null;
+		if (getOpenModals().length === 0) {
+			back = state.modalReturnFocus || back;
+			state.modalReturnFocus = null;
+		}
+		if (back && document.contains(back) && back.offsetParent !== null) back.focus();
+	}
+
+	/** Close only the dialog on top, so Cancel in a confirmation does not also close the list beneath it. */
+	function closeTopModal() {
+		const open = getOpenModals();
+		if (open.length <= 1) {
+			closeAllModals();
+			return;
+		}
+		const top = getTopModal();
+		if (top === dom.modalConfirm && typeof state.confirmCleanup === 'function') {
+			state.confirmCleanup(false);
+			return;
+		}
+		top.style.display = 'none';
+		afterModalHidden(top);
+	}
+
 	function openModal(modal) {
 		if (!modal) return;
 		// Remember where focus was before the first dialog; a dialog opened on top of another keeps that target.
 		const openModals = Array.from(document.querySelectorAll('.genisich-modal-overlay, .genisich-modal-backdrop')).filter(m => m.style.display === 'flex' && m !== modal);
-		if (openModals.length === 0) state.modalReturnFocus = document.activeElement;
+		modal.genisichReturnFocus = focusReturnTarget();
+		if (openModals.length === 0) state.modalReturnFocus = modal.genisichReturnFocus;
 		// All dialogs share one z-index, so page order decided which was on top: a password prompt opened from
 		// the application-passwords list ended up underneath it. A newly opened dialog always goes on top.
 		const topZ = openModals.reduce((z, m) => Math.max(z, parseInt(getComputedStyle(m).zIndex, 10) || 0), 0);
@@ -3834,9 +3954,9 @@
 			form.querySelectorAll('[data-secret]').forEach(el => {
 				const has = !!s[el.getAttribute('data-has')];
 				el.value = '';
-				el.placeholder = has ? 'Saved — leave blank to keep, type a new key to replace' : 'Not set';
+				el.placeholder = has ? __( 'Saved — leave blank to keep, type a new key to replace', 'genioussonu-site-checkup' ) : __( 'Not set', 'genioussonu-site-checkup' );
 				const hint = form.querySelector(`[data-secret-status="${el.getAttribute('data-secret')}"]`);
-				if (hint) hint.textContent = has ? 'A key is saved (encrypted). To remove it, clear the field and type a single space.' : '';
+				if (hint) hint.textContent = has ? __( 'A key is saved (encrypted). To remove it, clear the field and type a single space.', 'genioussonu-site-checkup' ) : '';
 			});
 			state.settings = s;
 		} catch (e) {

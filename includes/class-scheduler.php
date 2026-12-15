@@ -168,7 +168,7 @@ class GENISICH_Scheduler {
 	 * Render admin notification banners if reminders are due.
 	 */
 	public function render_due_reminder_notices() {
-		if ( ! current_user_can( 'manage_options' ) ) {
+		if ( ! current_user_can( genisich_capability() ) ) {
 			return;
 		}
 

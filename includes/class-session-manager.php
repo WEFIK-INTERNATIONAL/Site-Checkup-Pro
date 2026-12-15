@@ -52,6 +52,29 @@ class GENISICH_Session_Manager {
 	}
 
 	/**
+	 * A user's unexpired sessions keyed by verifier (the hash of the session token).
+	 *
+	 * WP_Session_Tokens::get_all() drops the keys, so a session could not be told apart or terminated.
+	 * get_sessions() is protected but declared by every session storage class, so a closure bound to
+	 * the manager reads it whatever storage (user meta, Redis, ...) the site uses.
+	 *
+	 * @param WP_Session_Tokens $manager Session manager for the user.
+	 * @return array
+	 */
+	private static function sessions_by_verifier( $manager ) {
+		$sessions = ( function () {
+			return $this->get_sessions();
+		} )->call( $manager );
+		$valid    = array();
+		foreach ( (array) $sessions as $verifier => $session ) {
+			if ( is_array( $session ) && ( empty( $session['expiration'] ) || $session['expiration'] >= time() ) ) {
+				$valid[ (string) $verifier ] = $session;
+			}
+		}
+		return $valid;
+	}
+
+	/**
 	 * List all active sessions for a user using WordPress core WP_Session_Tokens.
 	 *
 	 * @param int $user_id User ID.
@@ -68,7 +91,7 @@ class GENISICH_Session_Manager {
 			if ( ! is_object( $manager ) || ! method_exists( $manager, 'get_all' ) ) {
 				return array();
 			}
-			$sessions = $manager->get_all();
+			$sessions = self::sessions_by_verifier( $manager );
 		} catch ( \Throwable $e ) {
 			return array();
 		}
@@ -132,17 +155,20 @@ class GENISICH_Session_Manager {
 		}
 
 		$manager  = WP_Session_Tokens::get_instance( $target_user_id );
-		$sessions = $manager->get_all();
+		$sessions = self::sessions_by_verifier( $manager );
 
 		// Verify that the verifier actually belongs to the target user.
-		if ( ! isset( $sessions[ $verifier ] ) ) {
+		if ( '' === (string) $verifier || ! isset( $sessions[ $verifier ] ) ) {
 			return array(
 				'success' => false,
 				'message' => __( 'Specified session not found for this user account.', 'genioussonu-site-checkup' ),
 			);
 		}
 
-		$manager->destroy( $verifier );
+		// destroy() expects the raw cookie token and hashes it; we only hold the verifier (the hash).
+		( function ( $v ) {
+			$this->update_session( $v, null );
+		} )->call( $manager, $verifier );
 
 		// If cross-user destruction, dispatch security alert.
 		if ( $current_user_id !== $target_user_id && class_exists( 'GENISICH_Alert_Dispatcher' ) ) {

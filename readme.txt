@@ -136,6 +136,9 @@ Settings and actions require an administrator who can manage options. Each site 
 
 == Upgrade Notice ==
 
+= 1.5.3 =
+Security release: fixes two ways around the custom login URL and limits Site Checkup to super admins on multisite. Also fixes manual checklist items, notes and reminders not being kept, and single-session logout. Update as soon as possible.
+
 = 1.5.1 =
 Fixes vulnerability detection without a Patchstack or WPScan key, Undo after salt rotation, turning the custom login URL off, and many dashboard issues on phones, tablets and with a keyboard.
 
@@ -152,6 +155,24 @@ Site Checkup has a new name and a redesigned, mobile-friendly dashboard, plus ma
 Security release: login lockouts are now enforced, the custom login URL works again, and API keys are always stored encrypted. Update as soon as possible.
 
 == Changelog ==
+
+= 1.5.3 =
+* Security: with a custom login URL, the standard login page could still be opened with an encoded address (such as /wp-login%2ephp), and visiting /wp-admin with an encoded or dot-segment address revealed the custom login URL. Both now return "Not found".
+* Security: on multisite networks, only super admins can use Site Checkup, because its fixes change wp-config.php and .htaccess, which every site shares.
+* Fixed: manual checklist items, notes, reminders and "last checked" dates were not shown again after a page reload, and the client report never listed manual items as done.
+* Fixed: terminating a single login session did nothing, and your own session was not marked as the current one.
+* Fixed: a reminder could not be removed once set. Editing notes now offers to keep the current reminder.
+* Fixed: changing the login URL failed after entering your password; confirming a backup now runs the fix you clicked; the Run button in the details panel no longer stays spinning.
+* Fixed: Cancel or Escape in a confirmation closed the list underneath it, and keyboard focus could leave the dialog.
+* Fixed: failed actions (sessions, backup confirmation, baseline update) were reported as successful.
+* Fixed: deleting readme.html or license.txt, as the fingerprint check recommends, made the core integrity check fail and send an alert every day.
+* Fixed: the query-string firewall could report success with some rule groups missing; it now reports which ones failed.
+* Fixed: undoing "Disable Front-End Debug Output" kept showing it as applied for up to 12 hours.
+* Fixed: security.txt now needs renewing before it expires, as RFC 9116 requires.
+* Fixed: on a host that blocks requests to itself, the dashboard no longer waits for every live check to time out.
+* Fixed: the autoload check now sees options stored with the WordPress 6.6+ autoload values; the table prefix check uses the network prefix on multisite.
+* Fixed: old .htaccess backups are pruned (the newest 20 are kept), copy buttons work on sites without HTTPS, and more of the dashboard can be translated.
+* Changed: serialized URLs in the database are normal and no longer shown as a problem; the check now explains how to migrate safely.
 
 = 1.5.2 =
 * Changed: Site Checkup is now published by WEFIK (https://sitecheckup.wefik.world/). Nothing else changes: your settings, history and the plugin's behaviour stay the same.

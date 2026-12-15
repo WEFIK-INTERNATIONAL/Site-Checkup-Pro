@@ -514,6 +514,14 @@ class GENISICH_Htaccess_Manager {
 		$backup_file = $backup_dir . 'htaccess-' . gmdate( 'Ymd-His' ) . '-' . $token . '.bak';
 
 		if ( copy( $htaccess, $backup_file ) ) {
+			// Every rule change makes a backup; keep the newest 20 (names sort by time).
+			$backups = glob( $backup_dir . 'htaccess-*.bak' );
+			if ( is_array( $backups ) && count( $backups ) > 20 ) {
+				sort( $backups );
+				foreach ( array_slice( $backups, 0, -20 ) as $old ) {
+					wp_delete_file( $old );
+				}
+			}
 			return $backup_file;
 		}
 

@@ -98,6 +98,20 @@ class GENISICH_Security_Txt {
 			);
 		}
 
+		// RFC 9116 requires an Expires field; clients ignore a file that has expired.
+		$expires = preg_match( '/^Expires:\s*(\S+)/mi', $content, $m ) ? strtotime( $m[1] ) : false;
+		if ( ! $expires || $expires < time() + 30 * DAY_IN_SECONDS ) {
+			return array(
+				'status'  => 'attention',
+				'exists'  => true,
+				'path'    => $file,
+				'message' => $expires
+					/* translators: %s: expiry date of security.txt */
+					? sprintf( __( 'security.txt expires on %s. Click Run to renew it for another year.', 'genioussonu-site-checkup' ), wp_date( get_option( 'date_format' ), $expires ) )
+					: __( 'security.txt has no valid Expires: date, so clients may ignore it. Click Run to regenerate it.', 'genioussonu-site-checkup' ),
+			);
+		}
+
 		return array(
 			'status'  => 'done',
 			'exists'  => true,

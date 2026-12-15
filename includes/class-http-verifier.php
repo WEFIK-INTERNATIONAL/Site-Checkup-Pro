@@ -31,6 +31,13 @@ class GENISICH_HTTP_Verifier {
 	private static $memory_cache = array();
 
 	/**
+	 * Error message once a loopback request failed at the network level (timeout, refused) in this request.
+	 *
+	 * @var string
+	 */
+	private static $loopback_down = '';
+
+	/**
 	 * Reset in-memory cache.
 	 */
 	public static function clear_memory_cache() {
@@ -147,6 +154,14 @@ class GENISICH_HTTP_Verifier {
 		$ua_key    = ! empty( $custom_args['user-agent'] ) ? $custom_args['user-agent'] : 'default';
 		$cache_key = 'genisich_v_' . hash( 'sha256', "{$method}:{$url}:{$ua_key}:" . get_transient( 'genisich_verify_gen' ) );
 
+		// A host that drops requests to itself would make every live check wait for the full timeout, enough
+		// to stall the dashboard. After one network failure, skip loopbacks for this request and for two minutes
+		// (an explicit Run, which asks for fresh results, still tries once).
+		$down = '' !== self::$loopback_down ? self::$loopback_down : ( $force_fresh ? '' : (string) get_transient( 'genisich_loopback_down' ) );
+		if ( '' !== $down ) {
+			return new WP_Error( 'loopback_unavailable', $down );
+		}
+
 		if ( ! $force_fresh ) {
 			if ( isset( self::$memory_cache[ $cache_key ] ) ) {
 				return self::$memory_cache[ $cache_key ];
@@ -187,7 +202,12 @@ class GENISICH_HTTP_Verifier {
 		$response = wp_remote_request( $url, $args );
 
 		if ( is_wp_error( $response ) ) {
+			self::$loopback_down = $response->get_error_message();
+			set_transient( 'genisich_loopback_down', self::$loopback_down, 2 * MINUTE_IN_SECONDS );
 			return $response;
+		}
+		if ( $force_fresh ) {
+			delete_transient( 'genisich_loopback_down' );
 		}
 
 		$code             = (int) wp_remote_retrieve_response_code( $response );

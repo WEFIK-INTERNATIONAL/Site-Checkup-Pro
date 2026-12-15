@@ -177,7 +177,7 @@ class GENISICH_Db_Health_Scanner {
 		global $wpdb;
 
 		// 1. Authorization check
-		if ( ! current_user_can( 'manage_options' ) ) {
+		if ( ! current_user_can( genisich_capability() ) ) {
 			return array(
 				'success' => false,
 				'message' => __( 'Insufficient permissions to perform database cleanup.', 'genioussonu-site-checkup' ),
@@ -314,14 +314,14 @@ class GENISICH_Db_Health_Scanner {
 		delete_transient( 'genisich_status_db_health_scanner' ); // The dashboard's cached result is now stale.
 
 		// 4. Log to audit trail
-		if ( class_exists( 'GENISICH_Audit_Logger' ) ) {
-			GENISICH_Audit_Logger::log(
-				'db_health_cleanup',
-				sprintf( 'Database cleanup executed (%1$s): %2$d bloat items removed.', $type, $total_deleted ),
-				'admin',
-				'warning'
-			);
-		}
+		GENISICH_Audit_Log::log(
+			'db_health_scanner',
+			'cleanup',
+			null,
+			null,
+			'success',
+			sprintf( 'Database cleanup (%1$s): %2$d items removed.', $type, $total_deleted )
+		);
 
 		return array(
 			'success'        => true,

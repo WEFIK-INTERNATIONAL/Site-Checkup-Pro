@@ -93,7 +93,10 @@ class GENISICH_Integrity_Monitor {
 			$local_path = ABSPATH . $file;
 
 			if ( ! file_exists( $local_path ) ) {
-				$missing[] = $file;
+				// Documentation files that hardening guides (including our own fingerprint check) say to delete.
+				if ( ! in_array( $file, array( 'readme.html', 'license.txt', 'wp-config-sample.php' ), true ) ) {
+					$missing[] = $file;
+				}
 				continue;
 			}
 

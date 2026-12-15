@@ -531,14 +531,6 @@ class GENISICH_Task_Registry {
 						$audit = GENISICH_Rest_Auditor::audit_routes();
 						$high  = isset( $audit['summary']['high_risk'] ) ? $audit['summary']['high_risk'] : 0;
 						$total = isset( $audit['summary']['total_endpoints'] ) ? $audit['summary']['total_endpoints'] : 0;
-						if ( class_exists( 'GENISICH_Audit_Logger' ) ) {
-							GENISICH_Audit_Logger::log(
-								'rest_api_audit_performed',
-								sprintf( 'Audited %1$d REST endpoints: %2$d public, %3$d protected, %4$d high-risk.', $total, $audit['summary']['public'], $audit['summary']['protected'], $high ),
-								'system',
-								$high > 0 ? 'warning' : 'info'
-							);
-						}
 						/* translators: 1: count of high-risk endpoints, 2: total endpoints */
 						$high_msg = sprintf( __( 'Audit complete: %1$d high-risk endpoint(s) identified across %2$d endpoints.', 'genioussonu-site-checkup' ), $high, $total );
 						/* translators: %d: total endpoints */
@@ -603,14 +595,6 @@ class GENISICH_Task_Registry {
 						}
 						$suggested = GENISICH_Environment_Badge::suggest_environment();
 						update_option( GENISICH_Environment_Badge::OPTION_KEY, $suggested );
-						if ( class_exists( 'GENISICH_Audit_Logger' ) ) {
-							GENISICH_Audit_Logger::log(
-								'environment_tagged',
-								sprintf( 'Environment manually tagged as %s via Site Checkup.', ucfirst( $suggested ) ),
-								'admin',
-								'info'
-							);
-						}
 						return array(
 							'success' => true,
 							'status'  => 'done',
@@ -656,14 +640,6 @@ class GENISICH_Task_Registry {
 							);
 						}
 						$snapshot = GENISICH_Diagnostic_Snapshot::compile();
-						if ( class_exists( 'GENISICH_Audit_Logger' ) ) {
-							GENISICH_Audit_Logger::log(
-								'diagnostic_snapshot_generated',
-								sprintf( 'Generated developer diagnostic snapshot (PHP %s, WP %s).', $snapshot['server']['php_version'], $snapshot['wordpress']['version'] ),
-								'admin',
-								'info'
-							);
-						}
 						return array(
 							'success'  => true,
 							'status'   => 'done',
@@ -723,14 +699,6 @@ class GENISICH_Task_Registry {
 						$overdue = $audit['summary']['overdue_count'];
 						$dupes   = $audit['summary']['duplicate_count'];
 						$total   = $audit['summary']['total_jobs'];
-						if ( class_exists( 'GENISICH_Audit_Logger' ) ) {
-							GENISICH_Audit_Logger::log(
-								'cron_audit_performed',
-								sprintf( 'Audited WP-Cron: %1$d jobs, %2$d overdue, %3$d duplicates.', $total, $overdue, $dupes ),
-								'system',
-								( $overdue > 0 || $dupes > 0 ) ? 'warning' : 'info'
-							);
-						}
 						/* translators: 1: overdue count, 2: duplicate count */
 						$overdue_msg = sprintf( __( 'Cron scan complete: %1$d overdue task(s), %2$d duplicate(s) found.', 'genioussonu-site-checkup' ), $overdue, $dupes );
 						/* translators: %d: total scheduled jobs */
@@ -791,14 +759,6 @@ class GENISICH_Task_Registry {
 						$scan  = GENISICH_Db_Health_Scanner::scan();
 						$bloat = $scan['summary']['total_bloat_items'];
 						$mb    = $scan['summary']['estimated_savings_mb'];
-						if ( class_exists( 'GENISICH_Audit_Logger' ) ) {
-							GENISICH_Audit_Logger::log(
-								'db_health_scanned',
-								sprintf( 'Database bloat scanned: %1$d items (~%2$s MB overhead).', $bloat, $mb ),
-								'system',
-								$bloat > 0 ? 'warning' : 'info'
-							);
-						}
 						/* translators: 1: bloat items count, 2: estimated megabytes */
 						$bloat_msg = sprintf( __( 'Scan complete: %1$d orphaned/stale item(s) identified (~%2$s MB overhead).', 'genioussonu-site-checkup' ), $bloat, $mb );
 						return array(
@@ -834,10 +794,11 @@ class GENISICH_Task_Registry {
 						$scan  = GENISICH_Migration_Readiness::scan();
 						$count = $scan['summary']['total_findings'];
 						if ( $count > 0 ) {
+							// Normal for WordPress (widgets, theme and plugin settings): nothing to fix, only a way to migrate.
 							return array(
-								'status'  => 'attention',
+								'status'  => 'done',
 								/* translators: %d: number of serialized database rows */
-								'message' => sprintf( __( '%d serialized database row(s) contain hardcoded domain URLs. Standard SQL export/import will corrupt these strings.', 'genioussonu-site-checkup' ), $count ),
+								'message' => sprintf( _n( '%d serialized database row contains your site address, which is normal. When you move the site, change the address with WP-CLI search-replace or a migration plugin, never a plain SQL find-and-replace.', '%d serialized database rows contain your site address, which is normal. When you move the site, change the address with WP-CLI search-replace or a migration plugin, never a plain SQL find-and-replace.', $count, 'genioussonu-site-checkup' ), $count ),
 								'data'    => $scan['summary'],
 							);
 						}
@@ -856,14 +817,6 @@ class GENISICH_Task_Registry {
 						}
 						$scan  = GENISICH_Migration_Readiness::scan();
 						$count = $scan['summary']['total_findings'];
-						if ( class_exists( 'GENISICH_Audit_Logger' ) ) {
-							GENISICH_Audit_Logger::log(
-								'migration_readiness_scanned',
-								sprintf( 'Migration readiness scanned: %d serialized URL risks detected.', $count ),
-								'system',
-								$count > 0 ? 'warning' : 'info'
-							);
-						}
 						/* translators: %d: number of serialized database rows */
 						$risk_msg = sprintf( __( 'Scan complete: %d serialized row(s) contain absolute URLs. Review WP-CLI guidance.', 'genioussonu-site-checkup' ), $count );
 						return array(
@@ -920,14 +873,6 @@ class GENISICH_Task_Registry {
 						}
 						$digest = GENISICH_Changelog_Digest::compile_digest();
 						$total  = $digest['summary']['total_updates'];
-						if ( class_exists( 'GENISICH_Audit_Logger' ) ) {
-							GENISICH_Audit_Logger::log(
-								'changelog_digest_compiled',
-								sprintf( 'Compiled changelog digest: %d update(s) available.', $total ),
-								'system',
-								'info'
-							);
-						}
 						/* translators: %d: number of updates */
 						$up_msg = sprintf( __( 'Digest compiled: %d update(s) available with release notes.', 'genioussonu-site-checkup' ), $total );
 						return array(
@@ -977,14 +922,6 @@ class GENISICH_Task_Registry {
 						}
 						$res         = GENISICH_External_Fingerprint::scan( true );
 						$exposed_cnt = isset( $res['exposed_count'] ) ? (int) $res['exposed_count'] : 0;
-						if ( class_exists( 'GENISICH_Audit_Logger' ) ) {
-							GENISICH_Audit_Logger::log(
-								'external_fingerprint_scanned',
-								sprintf( 'External fingerprint probe: %1$d exposed path(s) detected out of %2$d probed.', $exposed_cnt, isset( $res['total_probed'] ) ? (int) $res['total_probed'] : 0 ),
-								'system',
-								$exposed_cnt > 0 ? 'warning' : 'info'
-							);
-						}
 						return array(
 							'success'       => true,
 							'status'        => $exposed_cnt > 0 ? 'attention' : 'done',
@@ -2239,11 +2176,21 @@ class GENISICH_Task_Registry {
 								'message' => $http['message'],
 							);
 						}
-						$has = GENISICH_Htaccess_Manager::has_named_rule( 'basic_firewall_sqli' );
-						if ( $has ) {
+						$present = 0;
+						foreach ( array( 'sqli', 'xss', 'traversal', 'rce' ) as $rule ) {
+							$present += GENISICH_Htaccess_Manager::has_named_rule( 'basic_firewall_' . $rule ) ? 1 : 0;
+						}
+						if ( 4 === $present ) {
 							return array(
 								'status'  => 'applied_unverified',
 								'message' => __( 'Directive applied, but live HTTP verification could not confirm enforcement yet.', 'genioussonu-site-checkup' ),
+							);
+						}
+						if ( $present > 0 ) {
+							return array(
+								'status'  => 'attention',
+								/* translators: %d: number of firewall rule groups in place, out of 4 */
+								'message' => sprintf( __( 'Only %d of the 4 firewall rule groups are in place. Click Run to apply the rest.', 'genioussonu-site-checkup' ), $present ),
 							);
 						}
 						if ( ! GENISICH_Htaccess_Manager::supports_htaccess() && ! GENISICH_Htaccess_Manager::has_nginx_tier2() ) {
@@ -2262,10 +2209,23 @@ class GENISICH_Task_Registry {
 						return GENISICH_Htaccess_Manager::get_named_rule_diff( 'basic_firewall_sqli' );
 					},
 					'run_callback'     => function () {
-						GENISICH_Htaccess_Manager::enable_named_rule( 'basic_firewall_sqli' );
-						GENISICH_Htaccess_Manager::enable_named_rule( 'basic_firewall_xss' );
-						GENISICH_Htaccess_Manager::enable_named_rule( 'basic_firewall_traversal' );
-						return GENISICH_Htaccess_Manager::enable_named_rule( 'basic_firewall_rce' );
+						// Each rule group is written and self-tested on its own: report any that failed.
+						$failed = array();
+						$result = array();
+						foreach ( array( 'sqli', 'xss', 'traversal', 'rce' ) as $rule ) {
+							$result = GENISICH_Htaccess_Manager::enable_named_rule( 'basic_firewall_' . $rule );
+							if ( empty( $result['success'] ) ) {
+								$failed[] = $rule . ( ! empty( $result['message'] ) ? ' (' . $result['message'] . ')' : '' );
+							}
+						}
+						if ( $failed ) {
+							return array(
+								'success' => false,
+								/* translators: %s: list of firewall rule groups that could not be applied */
+								'message' => sprintf( __( 'Some firewall rules could not be applied: %s', 'genioussonu-site-checkup' ), implode( '; ', $failed ) ),
+							);
+						}
+						return $result;
 					},
 					'undo_callback'    => function () {
 						GENISICH_Htaccess_Manager::disable_named_rule( 'basic_firewall_sqli' );

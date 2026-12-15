@@ -1,15 +1,15 @@
-# Copyright (C) 2026 SK Sahinur Islam
+# Copyright (C) 2026 WEFIK
 # This file is distributed under the GPLv2 or later.
 msgid ""
 msgstr ""
-"Project-Id-Version: Site Checkup 1.5.0\n"
+"Project-Id-Version: Site Checkup 1.5.2\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/genioussonu-site-checkup\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-15T05:11:29+00:00\n"
+"POT-Creation-Date: 2026-12-15T09:36:01+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: genioussonu-site-checkup\n"
@@ -37,12 +37,12 @@ msgstr ""
 
 #. Author of the plugin
 #: genioussonu-site-checkup.php
-msgid "SK Sahinur Islam"
+msgid "WEFIK"
 msgstr ""
 
 #. Author URI of the plugin
 #: genioussonu-site-checkup.php
-msgid "https://www.genioussonu.me/"
+msgid "https://sitecheckup.wefik.world/"
 msgstr ""
 
 #: admin/class-admin-menu.php:82
@@ -202,7 +202,7 @@ msgid "Advanced"
 msgstr ""
 
 #: admin/views/dashboard.php:149
-#: admin/assets/js/admin.js:1274
+#: admin/assets/js/admin.js:1281
 msgid "All Checks"
 msgstr ""
 
@@ -234,7 +234,7 @@ msgstr ""
 #: admin/views/dashboard.php:412
 #: admin/views/dashboard.php:1160
 #: admin/views/dashboard.php:1176
-#: admin/assets/js/admin.js:1301
+#: admin/assets/js/admin.js:1308
 msgid "Run read-only checks"
 msgstr ""
 
@@ -333,7 +333,7 @@ msgstr ""
 
 #. translators: %d: number of checks
 #: admin/views/dashboard.php:336
-#: admin/assets/js/admin.js:1246
+#: admin/assets/js/admin.js:1253
 #, php-format,js-format
 msgid "%d check"
 msgid_plural "%d checks"
@@ -355,7 +355,7 @@ msgid "Custom login URL"
 msgstr ""
 
 #: admin/views/dashboard.php:370
-#: admin/assets/js/admin.js:2074
+#: admin/assets/js/admin.js:2082
 msgid "Configure"
 msgstr ""
 
@@ -480,7 +480,7 @@ msgid "Completed"
 msgstr ""
 
 #: admin/views/dashboard.php:450
-#: admin/assets/js/admin.js:1807
+#: admin/assets/js/admin.js:1815
 msgid "Applied (Unverified)"
 msgstr ""
 
@@ -533,7 +533,7 @@ msgid "Status"
 msgstr ""
 
 #: admin/views/dashboard.php:472
-#: admin/assets/js/admin.js:1956
+#: admin/assets/js/admin.js:1964
 msgid "Level"
 msgstr ""
 
@@ -576,7 +576,7 @@ msgstr ""
 #. translators: %d: days remaining on SSL certificate
 #: admin/views/dashboard.php:546
 #: includes/class-scanner.php:464
-#: admin/assets/js/admin.js:3059
+#: admin/assets/js/admin.js:3107
 msgid "Active"
 msgstr ""
 
@@ -593,7 +593,7 @@ msgid "Save URL"
 msgstr ""
 
 #: admin/views/dashboard.php:562
-#: admin/assets/js/admin.js:1402
+#: admin/assets/js/admin.js:1410
 msgid "Revert to Default"
 msgstr ""
 
@@ -764,7 +764,7 @@ msgid "All"
 msgstr ""
 
 #: admin/views/dashboard.php:763
-#: admin/assets/js/admin.js:3472
+#: admin/assets/js/admin.js:3523
 msgid "Public"
 msgstr ""
 
@@ -775,7 +775,7 @@ msgstr ""
 #: includes/class-rest-auditor.php:205
 #: includes/class-rest-auditor.php:218
 #: includes/class-rest-auditor.php:242
-#: admin/assets/js/admin.js:3470
+#: admin/assets/js/admin.js:3521
 msgid "Protected"
 msgstr ""
 
@@ -1106,7 +1106,7 @@ msgid "Save settings"
 msgstr ""
 
 #: admin/views/dashboard.php:1138
-#: admin/assets/js/admin.js:2128
+#: admin/assets/js/admin.js:2137
 msgid "Procedure Details"
 msgstr ""
 
@@ -1119,7 +1119,7 @@ msgid "Bulk actions and progress"
 msgstr ""
 
 #: admin/views/dashboard.php:1161
-#: admin/assets/js/admin.js:2263
+#: admin/assets/js/admin.js:2275
 msgid "These checks only read your site and change nothing."
 msgstr ""
 
@@ -1168,7 +1168,7 @@ msgstr ""
 #: admin/views/modal-reauth.php:28
 #: admin/views/modal-sessions.php:27
 #: admin/views/modal-sessions.php:64
-#: admin/assets/js/admin.js:2181
+#: admin/assets/js/admin.js:2192
 msgid "Close"
 msgstr ""
 
@@ -1197,7 +1197,7 @@ msgid "Last Used"
 msgstr ""
 
 #: admin/views/modal-app-passwords.php:53
-#: admin/assets/js/admin.js:3132
+#: admin/assets/js/admin.js:3180
 msgid "Loading application passwords..."
 msgstr ""
 
@@ -1225,7 +1225,7 @@ msgid "No verified backup found within the 48-hour recency window."
 msgstr ""
 
 #: admin/views/modal-backup.php:44
-#: admin/assets/js/admin.js:2332
+#: admin/assets/js/admin.js:2345
 msgid "Backup Plugin"
 msgstr ""
 
@@ -1260,6 +1260,7 @@ msgid "Cancel"
 msgstr ""
 
 #: admin/views/modal-confirm.php:25
+#: admin/assets/js/admin.js:3346
 msgid "Confirm Action"
 msgstr ""
 
@@ -1268,6 +1269,7 @@ msgid "Are you sure you want to proceed with this action?"
 msgstr ""
 
 #: admin/views/modal-confirm.php:45
+#: admin/assets/js/admin.js:3349
 msgid "Confirm"
 msgstr ""
 
@@ -1296,7 +1298,7 @@ msgid "Document URI"
 msgstr ""
 
 #: admin/views/modal-csp-reports.php:47
-#: admin/assets/js/admin.js:3218
+#: admin/assets/js/admin.js:3266
 msgid "Loading CSP violation records..."
 msgstr ""
 
@@ -1352,8 +1354,8 @@ msgid "Before deletion, the entire plugin directory will be archived into a comp
 msgstr ""
 
 #: admin/views/modal-delete-plugin.php:71
-#: admin/assets/js/admin.js:2871
-#: admin/assets/js/admin.js:2894
+#: admin/assets/js/admin.js:2919
+#: admin/assets/js/admin.js:2942
 msgid "Archive to ZIP & Delete Plugin"
 msgstr ""
 
@@ -1578,7 +1580,7 @@ msgid "Enter your password..."
 msgstr ""
 
 #: admin/views/modal-reauth.php:61
-#: admin/assets/js/admin.js:3027
+#: admin/assets/js/admin.js:3075
 msgid "Verify & Proceed"
 msgstr ""
 
@@ -1603,20 +1605,21 @@ msgid "Login Time"
 msgstr ""
 
 #: admin/views/modal-sessions.php:54
-#: admin/assets/js/admin.js:3037
+#: admin/assets/js/admin.js:3085
 msgid "Loading active sessions..."
 msgstr ""
 
 #: admin/views/report.php:43
+#: admin/assets/js/admin.js:3957
 msgid "Not set"
 msgstr ""
 
 #: admin/views/report.php:45
-#: includes/class-task.php:333
-#: admin/assets/js/admin.js:1532
-#: admin/assets/js/admin.js:1931
-#: admin/assets/js/admin.js:2686
-#: admin/assets/js/admin.js:3283
+#: includes/class-task.php:338
+#: admin/assets/js/admin.js:1540
+#: admin/assets/js/admin.js:1939
+#: admin/assets/js/admin.js:2721
+#: admin/assets/js/admin.js:3331
 msgid "Failed"
 msgstr ""
 
@@ -1682,7 +1685,7 @@ msgstr ""
 
 #. translators: 1: number of done checks, 2: total number of checks
 #: admin/views/report.php:101
-#: admin/assets/js/admin.js:1446
+#: admin/assets/js/admin.js:1454
 #, php-format,js-format
 msgid "%1$d of %2$d checks done"
 msgstr ""
@@ -1781,7 +1784,7 @@ msgid "No activity recorded yet."
 msgstr ""
 
 #: admin/views/report.php:237
-#: admin/assets/js/admin.js:3280
+#: admin/assets/js/admin.js:3328
 msgid "System"
 msgstr ""
 
@@ -1800,7 +1803,7 @@ msgid "Site Checkup requires PHP 7.4 or higher. Please upgrade your PHP version.
 msgstr ""
 
 #: includes/class-app-password-manager.php:55
-#: admin/assets/js/admin.js:3150
+#: admin/assets/js/admin.js:3198
 msgid "Never"
 msgstr ""
 
@@ -1827,7 +1830,7 @@ msgid "Application password %s revoked."
 msgstr ""
 
 #: includes/class-app-password-manager.php:119
-#: admin/assets/js/admin.js:3192
+#: admin/assets/js/admin.js:3240
 msgid "Application password revoked successfully."
 msgstr ""
 
@@ -2003,96 +2006,96 @@ msgstr ""
 msgid "(unconfirmed)"
 msgstr ""
 
-#: includes/class-external-fingerprint.php:117
+#: includes/class-external-fingerprint.php:121
 msgid "The site could not reach its own public URL (loopback request failed), so no paths were checked. Try again later or check that loopback requests are allowed on this server."
 msgstr ""
 
 #. translators: %d: count
-#: includes/class-external-fingerprint.php:126
+#: includes/class-external-fingerprint.php:132
 #, php-format
 msgid "External fingerprint probe clean: %d sensitive paths checked with zero exposures."
 msgstr ""
 
 #. translators: 1: exposed count, 2: total count
-#: includes/class-external-fingerprint.php:131
+#: includes/class-external-fingerprint.php:137
 #, php-format
 msgid "Alert: %1$d external exposure(s) detected out of %2$d paths probed."
 msgstr ""
 
-#: includes/class-external-fingerprint.php:159
+#: includes/class-external-fingerprint.php:165
 msgid "Exposed Git Repository Metadata"
 msgstr ""
 
-#: includes/class-external-fingerprint.php:162
+#: includes/class-external-fingerprint.php:168
 msgid "The .git repository directory is publicly accessible, allowing complete source code and history extraction."
 msgstr ""
 
-#: includes/class-external-fingerprint.php:163
+#: includes/class-external-fingerprint.php:169
 msgid "Block access to .git directories via server rules or remove .git from public document root."
 msgstr ""
 
-#: includes/class-external-fingerprint.php:167
+#: includes/class-external-fingerprint.php:173
 msgid "Exposed Environment File (.env)"
 msgstr ""
 
-#: includes/class-external-fingerprint.php:170
+#: includes/class-external-fingerprint.php:176
 msgid "Environment configuration file containing plain secrets is publicly readable."
 msgstr ""
 
-#: includes/class-external-fingerprint.php:171
+#: includes/class-external-fingerprint.php:177
 msgid "Block web access to .env files or move outside the document root immediately."
 msgstr ""
 
-#: includes/class-external-fingerprint.php:175
+#: includes/class-external-fingerprint.php:181
 msgid "Exposed wp-config Backup File"
 msgstr ""
 
-#: includes/class-external-fingerprint.php:178
+#: includes/class-external-fingerprint.php:184
 msgid "A text editor backup of wp-config.php is publicly served without PHP interpretation."
 msgstr ""
 
-#: includes/class-external-fingerprint.php:179
+#: includes/class-external-fingerprint.php:185
 msgid "Delete editor backup files (e.g. wp-config.php~, wp-config.old, wp-config.php.bak) from the server."
 msgstr ""
 
-#: includes/class-external-fingerprint.php:184
+#: includes/class-external-fingerprint.php:190
 msgid "Publicly Accessible WordPress Debug Log"
 msgstr ""
 
-#: includes/class-external-fingerprint.php:187
+#: includes/class-external-fingerprint.php:193
 msgid "The WordPress debug.log file is publicly readable, exposing internal paths, queries, or error states."
 msgstr ""
 
-#: includes/class-external-fingerprint.php:188
+#: includes/class-external-fingerprint.php:194
 msgid "Disable WP_DEBUG_LOG or block direct web requests to *.log files."
 msgstr ""
 
-#: includes/class-external-fingerprint.php:192
+#: includes/class-external-fingerprint.php:198
 msgid "WordPress Version Leak via readme.html"
 msgstr ""
 
-#: includes/class-external-fingerprint.php:195
+#: includes/class-external-fingerprint.php:201
 msgid "Default WordPress readme.html file reveals the exact core version installed."
 msgstr ""
 
-#: includes/class-external-fingerprint.php:196
+#: includes/class-external-fingerprint.php:202
 msgid "Delete readme.html from the WordPress root directory."
 msgstr ""
 
-#: includes/class-external-fingerprint.php:200
+#: includes/class-external-fingerprint.php:206
 msgid "Exposed license.txt File"
 msgstr ""
 
-#: includes/class-external-fingerprint.php:203
+#: includes/class-external-fingerprint.php:209
 msgid "Default license.txt file helps automated bots fingerprint WordPress installation."
 msgstr ""
 
-#: includes/class-external-fingerprint.php:204
+#: includes/class-external-fingerprint.php:210
 msgid "Remove or restrict access to license.txt."
 msgstr ""
 
 #: includes/class-htaccess-manager.php:49
-#: includes/class-task-registry.php:1081
+#: includes/class-task-registry.php:1018
 msgid "Hide PHP Version (X-Powered-By)"
 msgstr ""
 
@@ -2149,7 +2152,7 @@ msgid "Noise Reduction: Block Known Automated Scanners User-Agents"
 msgstr ""
 
 #: includes/class-htaccess-manager.php:256
-#: includes/class-task-registry.php:2341
+#: includes/class-task-registry.php:2301
 msgid "Content-Security-Policy (Report-Only Mode)"
 msgstr ""
 
@@ -2168,271 +2171,271 @@ msgid "Unknown or unsupported Nginx rule: %s"
 msgstr ""
 
 #: includes/class-htaccess-manager.php:417
-#: includes/class-htaccess-manager.php:561
-#: includes/class-task-registry.php:1109
-#: includes/class-task-registry.php:1167
-#: includes/class-task-registry.php:1225
-#: includes/class-task-registry.php:1289
-#: includes/class-task-registry.php:1347
-#: includes/class-task-registry.php:1405
-#: includes/class-task-registry.php:1463
-#: includes/class-task-registry.php:2158
-#: includes/class-task-registry.php:2253
-#: includes/class-task-registry.php:2314
-#: includes/class-task.php:302
-#: admin/assets/js/admin.js:1901
+#: includes/class-htaccess-manager.php:569
+#: includes/class-task-registry.php:1046
+#: includes/class-task-registry.php:1104
+#: includes/class-task-registry.php:1162
+#: includes/class-task-registry.php:1226
+#: includes/class-task-registry.php:1284
+#: includes/class-task-registry.php:1342
+#: includes/class-task-registry.php:1400
+#: includes/class-task-registry.php:2095
+#: includes/class-task-registry.php:2200
+#: includes/class-task-registry.php:2274
+#: includes/class-task.php:307
+#: admin/assets/js/admin.js:1909
 msgid "Cannot be applied automatically on this hosting setup — manual step required."
 msgstr ""
 
 #: includes/class-htaccess-manager.php:434
-#: includes/class-htaccess-manager.php:590
+#: includes/class-htaccess-manager.php:598
 msgid "Manual removal required on this hosting setup."
 msgstr ""
 
 #. translators: %s: rule key
-#: includes/class-htaccess-manager.php:535
-#: includes/class-htaccess-manager.php:580
+#: includes/class-htaccess-manager.php:543
+#: includes/class-htaccess-manager.php:588
 #, php-format
 msgid "Unknown named rule: %s"
 msgstr ""
 
 #. translators: 1: count, 2: sample files
-#: includes/class-htaccess-manager.php:687
+#: includes/class-htaccess-manager.php:695
 #, php-format
 msgid "Compatibility Warning: %1$d existing PHP file(s) found in /uploads/ (%2$s). Blocking execution may break plugins relying on these scripts."
 msgstr ""
 
-#: includes/class-htaccess-manager.php:691
+#: includes/class-htaccess-manager.php:699
 msgid "No PHP files detected in /wp-content/uploads/. Safe to apply rule."
 msgstr ""
 
 #. translators: %s: server software name
-#: includes/class-htaccess-manager.php:710
+#: includes/class-htaccess-manager.php:718
 #, php-format
 msgid "Not applicable on this server (%s). Your web server does not process .htaccess rules."
 msgstr ""
 
-#: includes/class-htaccess-manager.php:726
+#: includes/class-htaccess-manager.php:734
 msgid "Could not create safety backup of .htaccess before writing."
 msgstr ""
 
-#: includes/class-htaccess-manager.php:760
+#: includes/class-htaccess-manager.php:768
 msgid "Failed to write to .htaccess. Please verify file permissions."
 msgstr ""
 
 #. translators: %s: health check error message
-#: includes/class-htaccess-manager.php:777
+#: includes/class-htaccess-manager.php:785
 #, php-format
 msgid "Self-test failed: %s. Rule was automatically rolled back to prevent site downtime."
 msgstr ""
 
-#: includes/class-htaccess-manager.php:785
+#: includes/class-htaccess-manager.php:793
 msgid "Rule applied and verified successfully."
 msgstr ""
 
-#: includes/class-htaccess-manager.php:827
+#: includes/class-htaccess-manager.php:835
 msgid "Not applicable on this server."
 msgstr ""
 
-#: includes/class-htaccess-manager.php:869
+#: includes/class-htaccess-manager.php:877
 msgid "Failed to remove rule from .htaccess."
 msgstr ""
 
-#: includes/class-htaccess-manager.php:879
+#: includes/class-htaccess-manager.php:887
 msgid "Self-test failed after rule removal. Rolled back."
 msgstr ""
 
-#: includes/class-htaccess-manager.php:885
+#: includes/class-htaccess-manager.php:893
 msgid "Rule removed successfully."
 msgstr ""
 
-#: includes/class-http-verifier.php:139
+#: includes/class-http-verifier.php:146
 msgid "Invalid loopback URL specified."
 msgstr ""
 
-#: includes/class-http-verifier.php:143
+#: includes/class-http-verifier.php:150
 msgid "Loopback verification is strictly confined to home_url() host."
 msgstr ""
 
-#: includes/class-http-verifier.php:280
+#: includes/class-http-verifier.php:300
 msgid "No HTTP verification procedure defined for this task."
 msgstr ""
 
 #. translators: %s: header name
-#: includes/class-http-verifier.php:309
+#: includes/class-http-verifier.php:329
 #, php-format
 msgid "Verified live: %s header confirmed."
 msgstr ""
 
-#: includes/class-http-verifier.php:316
+#: includes/class-http-verifier.php:336
 msgid "Directive applied, but live HTTP response lacks X-Frame-Options or CSP frame-ancestors header."
 msgstr ""
 
-#: includes/class-http-verifier.php:338
+#: includes/class-http-verifier.php:358
 msgid "Verified live: X-Content-Type-Options: nosniff header confirmed."
 msgstr ""
 
-#: includes/class-http-verifier.php:345
+#: includes/class-http-verifier.php:365
 msgid "Directive applied, but live HTTP response lacks X-Content-Type-Options: nosniff header."
 msgstr ""
 
-#: includes/class-http-verifier.php:357
+#: includes/class-http-verifier.php:377
 msgid "HSTS directive is configured, but SSL/HTTPS is not active on this site. HSTS requires HTTPS."
 msgstr ""
 
 #. translators: %s: header value
-#: includes/class-http-verifier.php:376
+#: includes/class-http-verifier.php:396
 #, php-format
 msgid "Verified live: Strict-Transport-Security confirmed (%s)."
 msgstr ""
 
-#: includes/class-http-verifier.php:383
+#: includes/class-http-verifier.php:403
 msgid "HSTS rule applied, but live HTTP response lacks Strict-Transport-Security header."
 msgstr ""
 
-#: includes/class-http-verifier.php:404
+#: includes/class-http-verifier.php:424
 msgid "Verified live: X-Powered-By header is successfully suppressed."
 msgstr ""
 
 #. translators: %s: header value
-#: includes/class-http-verifier.php:412
+#: includes/class-http-verifier.php:432
 #, php-format
 msgid "X-Powered-By header is still visible in live response (%s)."
 msgstr ""
 
-#: includes/class-http-verifier.php:461
+#: includes/class-http-verifier.php:481
 msgid "Verified live: Directory probe returned 403 Forbidden. Directory listing is blocked."
 msgstr ""
 
-#: includes/class-http-verifier.php:471
+#: includes/class-http-verifier.php:491
 msgid "Directory listing is still active: server returned an index directory listing."
 msgstr ""
 
 #. translators: %d: HTTP status code
-#: includes/class-http-verifier.php:481
+#: includes/class-http-verifier.php:501
 #, php-format
 msgid "Verified live: Server denied directory listing (HTTP %d)."
 msgstr ""
 
-#: includes/class-http-verifier.php:488
+#: includes/class-http-verifier.php:508
 msgid "Directory browsing directive could not be confirmed. Probe did not return 403 Forbidden."
 msgstr ""
 
-#: includes/class-http-verifier.php:526
+#: includes/class-http-verifier.php:546
 msgid "Verified live: Direct web access to .env, wp-config.php, and readme.html is blocked."
 msgstr ""
 
 #. translators: %s: evidence list of files
-#: includes/class-http-verifier.php:534
+#: includes/class-http-verifier.php:554
 #, php-format
 msgid "Protection could not be confirmed: %s."
 msgstr ""
 
-#: includes/class-http-verifier.php:557
+#: includes/class-http-verifier.php:577
 msgid "Verified live: Direct xmlrpc.php requests are blocked at server layer (HTTP 403 Forbidden)."
 msgstr ""
 
 #. translators: %d: HTTP status code
-#: includes/class-http-verifier.php:565
+#: includes/class-http-verifier.php:585
 #, php-format
 msgid "xmlrpc.php block could not be confirmed (server returned HTTP %d, expected 403)."
 msgstr ""
 
-#: includes/class-http-verifier.php:592
+#: includes/class-http-verifier.php:612
 msgid "Verified live: PHP execution under /uploads/ blocked at server layer (synthetic probe returned 403)."
 msgstr ""
 
 #. translators: %d: HTTP status code
-#: includes/class-http-verifier.php:600
+#: includes/class-http-verifier.php:620
 #, php-format
 msgid "Uploads PHP execution block not confirmed: probe returned HTTP %d (expected 403 Forbidden)."
 msgstr ""
 
-#: includes/class-http-verifier.php:623
+#: includes/class-http-verifier.php:643
 msgid "Verified live: Malicious SQLi signature query string blocked (HTTP 403 Forbidden)."
 msgstr ""
 
 #. translators: %d: HTTP status code
-#: includes/class-http-verifier.php:631
+#: includes/class-http-verifier.php:651
 #, php-format
 msgid "Firewall rule not active: test probe returned HTTP %d (expected 403 Forbidden)."
 msgstr ""
 
-#: includes/class-http-verifier.php:653
+#: includes/class-http-verifier.php:673
 msgid "Verified live: Scanner User-Agent request blocked (HTTP 403 Forbidden)."
 msgstr ""
 
 #. translators: %d: HTTP status code
-#: includes/class-http-verifier.php:661
+#: includes/class-http-verifier.php:681
 #, php-format
 msgid "Bot filter not active: scanner User-Agent returned HTTP %d (expected 403 Forbidden)."
 msgstr ""
 
-#: includes/class-http-verifier.php:683
+#: includes/class-http-verifier.php:703
 msgid "WordPress version meta tag is still visible in page HTML."
 msgstr ""
 
-#: includes/class-http-verifier.php:690
+#: includes/class-http-verifier.php:710
 msgid "Verified live: WordPress generator meta tag suppressed from HTML output."
 msgstr ""
 
 #. translators: %s: CSP mode
-#: includes/class-http-verifier.php:716
+#: includes/class-http-verifier.php:736
 #, php-format
 msgid "Verified live: CSP active in %s mode."
 msgstr ""
 
-#: includes/class-http-verifier.php:725
+#: includes/class-http-verifier.php:745
 msgid "Content-Security-Policy header not detected on live HTTP response."
 msgstr ""
 
-#: includes/class-http-verifier.php:749
+#: includes/class-http-verifier.php:769
 msgid "Verified live: /.well-known/security.txt responds with valid contact directives."
 msgstr ""
 
 #. translators: %d: HTTP status code
-#: includes/class-http-verifier.php:757
+#: includes/class-http-verifier.php:777
 #, php-format
 msgid "security.txt probe returned HTTP %d (expected 200 with Contact directive)."
 msgstr ""
 
-#: includes/class-http-verifier.php:770
+#: includes/class-http-verifier.php:790
 msgid "Login URL rename is not configured."
 msgstr ""
 
-#: includes/class-http-verifier.php:790
+#: includes/class-http-verifier.php:810
 msgid "Direct /wp-login.php access still displays WordPress login form."
 msgstr ""
 
 #. translators: %s: custom login slug
-#: includes/class-http-verifier.php:798
+#: includes/class-http-verifier.php:818
 #, php-format
 msgid "Verified live: Direct /wp-login.php access is protected. Custom slug /%s is active."
 msgstr ""
 
 #. translators: 1: constant name, 2: value
-#: includes/class-http-verifier.php:818
+#: includes/class-http-verifier.php:838
 #, php-format
 msgid "Constant %1$s is verified in current process (%2$s)."
 msgstr ""
 
 #. translators: 1: constant name, 2: value
-#: includes/class-http-verifier.php:838
+#: includes/class-http-verifier.php:858
 #, php-format
 msgid "Verified live in fresh process: %1$s is set to %2$s."
 msgstr ""
 
 #. translators: %s: constant name
-#: includes/class-http-verifier.php:847
+#: includes/class-http-verifier.php:867
 #, php-format
 msgid "Constant %s could not be verified in fresh runtime process."
 msgstr ""
 
-#: includes/class-http-verifier.php:872
+#: includes/class-http-verifier.php:892
 msgid "Verified live: Author query and unauthenticated user REST endpoints are protected."
 msgstr ""
 
-#: includes/class-http-verifier.php:879
+#: includes/class-http-verifier.php:899
 msgid "User enumeration protection could not be verified in live checks."
 msgstr ""
 
@@ -2449,34 +2452,34 @@ msgid "Invalid checksum data received from WordPress.org."
 msgstr ""
 
 #. translators: %d: total core files scanned
-#: includes/class-integrity-monitor.php:118
+#: includes/class-integrity-monitor.php:121
 #, php-format
 msgid "All %d WordPress core files verified and matched official WordPress.org checksums."
 msgstr ""
 
 #. translators: 1: modified file count, 2: missing file count
-#: includes/class-integrity-monitor.php:120
+#: includes/class-integrity-monitor.php:123
 #, php-format
 msgid "Integrity Alert: %1$d modified core file(s) and %2$d missing file(s) detected!"
 msgstr ""
 
-#: includes/class-integrity-monitor.php:152
+#: includes/class-integrity-monitor.php:155
 msgid "Uploads directory does not exist."
 msgstr ""
 
 #. translators: %d: executable scripts count
-#: includes/class-integrity-monitor.php:196
+#: includes/class-integrity-monitor.php:199
 #, php-format
 msgid "High-Severity Alert: %d executable PHP script(s) discovered inside /wp-content/uploads/!"
 msgstr ""
 
 #. translators: 1: count of scripts, 2: file list
-#: includes/class-integrity-monitor.php:205
+#: includes/class-integrity-monitor.php:208
 #, php-format
 msgid "Critical Alert: %1$d unauthorized executable PHP script(s) found in /wp-content/uploads/: %2$s"
 msgstr ""
 
-#: includes/class-integrity-monitor.php:211
+#: includes/class-integrity-monitor.php:214
 msgid "Zero executable PHP/phar scripts discovered in /wp-content/uploads/."
 msgstr ""
 
@@ -2520,31 +2523,31 @@ msgstr ""
 msgid "Lost your password?"
 msgstr ""
 
-#: includes/class-login-renamer.php:230
+#: includes/class-login-renamer.php:254
 msgid "Confirmation token mismatch. You must type \"CHANGE\" to confirm altering the login URL."
 msgstr ""
 
 #. translators: %s: plugin name
-#: includes/class-login-renamer.php:245
+#: includes/class-login-renamer.php:269
 #, php-format
 msgid "Cannot activate built-in login renamer: conflicting security plugin detected (%s). Please use that plugin to manage login URLs."
 msgstr ""
 
-#: includes/class-login-renamer.php:255
+#: includes/class-login-renamer.php:279
 msgid "Please specify a valid, unique custom slug (cannot use default WordPress reserved paths)."
 msgstr ""
 
 #. translators: %s: new login URL
-#: includes/class-login-renamer.php:267
+#: includes/class-login-renamer.php:291
 #, php-format
 msgid "Login URL successfully changed to: %s. In case of emergency, define(\"GENISICH_DISABLE_LOGIN_RENAME\", true); in wp-config.php to restore default login."
 msgstr ""
 
-#: includes/class-login-renamer.php:283
+#: includes/class-login-renamer.php:307
 msgid "Custom login URL disabled. Default wp-login.php restored."
 msgstr ""
 
-#: includes/class-login-renamer.php:344
+#: includes/class-login-renamer.php:367
 msgid "Page not found."
 msgstr ""
 
@@ -2929,73 +2932,73 @@ msgid "Server php.ini restrictions verified: critical execution functions disabl
 msgstr ""
 
 #. translators: %s: database table prefix
-#: includes/class-scanner.php:762
+#: includes/class-scanner.php:763
 #, php-format
 msgid "Database tables use the default prefix \"%s\". A customized prefix reduces automated SQLi payload targeting."
 msgstr ""
 
 #. translators: %s: database table prefix
-#: includes/class-scanner.php:764
+#: includes/class-scanner.php:765
 #, php-format
 msgid "Database prefix is customized (\"%s\"), offering resistance to automated generic table targeting."
 msgstr ""
 
-#: includes/class-scanner.php:827
+#: includes/class-scanner.php:828
 msgid "WP_DEBUG_DISPLAY or display_errors is enabled, exposing database errors and stack traces to visitors."
 msgstr ""
 
-#: includes/class-scanner.php:828
+#: includes/class-scanner.php:829
 msgid "Front-end debug display is disabled (WP_DEBUG_DISPLAY off), preventing sensitive database leakage."
 msgstr ""
 
-#: includes/class-scanner.php:882
+#: includes/class-scanner.php:883
 msgid "Not applicable in local or non-HTTPS environment (.local, localhost, or HTTP). TLS inspection applies only to live HTTPS domains."
 msgstr ""
 
 #. translators: %s: accepted weak protocols
-#: includes/class-scanner.php:955
+#: includes/class-scanner.php:956
 #, php-format
 msgid "Insecure legacy protocols (%s) are still accepted by the server. Disable TLS 1.0 and 1.1 at the server/CDN level."
 msgstr ""
 
-#: includes/class-scanner.php:961
+#: includes/class-scanner.php:962
 msgid "Incomplete certificate chain detected (missing intermediate CA certificate). May cause trust errors on mobile/older clients."
 msgstr ""
 
 #. translators: %d: days until SSL certificate expiry
-#: includes/class-scanner.php:966
+#: includes/class-scanner.php:967
 #, php-format
 msgid "SSL certificate expires in %d day(s)."
 msgstr ""
 
 #. translators: 1: days remaining, 2: accepted protocols
-#: includes/class-scanner.php:973
+#: includes/class-scanner.php:974
 #, php-format
 msgid "TLS configuration verified: Strong protocols active (%2$s), complete certificate chain (%1$d certs)."
 msgstr ""
 
-#: includes/class-scanner.php:1035
+#: includes/class-scanner.php:1036
 msgid "Not applicable in local or non-HTTPS environment (.local, localhost, or HTTP). SPF/DMARC email authentication applies only to live production domains."
 msgstr ""
 
-#: includes/class-scanner.php:1079
+#: includes/class-scanner.php:1080
 msgid "SPF record found."
 msgstr ""
 
-#: includes/class-scanner.php:1081
+#: includes/class-scanner.php:1082
 msgid "No SPF record detected on root domain."
 msgstr ""
 
-#: includes/class-scanner.php:1085
+#: includes/class-scanner.php:1086
 msgid "DMARC policy active."
 msgstr ""
 
-#: includes/class-scanner.php:1087
+#: includes/class-scanner.php:1088
 msgid "No DMARC policy found."
 msgstr ""
 
 #. translators: 1: domain, 2: notes
-#: includes/class-scanner.php:1092
+#: includes/class-scanner.php:1093
 #, php-format
 msgid "Domain email health for %1$s: %2$s (Note: Custom DKIM selectors cannot be discovered via domain scanning. If mail is handled via third-party relays like SendGrid or Google Workspace, confirm their DNS records are configured.)"
 msgstr ""
@@ -3022,105 +3025,115 @@ msgstr ""
 msgid "A /.well-known/security.txt file exists but does not contain a valid Contact: directive."
 msgstr ""
 
-#: includes/class-security-txt.php:105
+#. translators: %s: expiry date of security.txt
+#: includes/class-security-txt.php:110
+#, php-format
+msgid "security.txt expires on %s. Click Run to renew it for another year."
+msgstr ""
+
+#: includes/class-security-txt.php:111
+msgid "security.txt has no valid Expires: date, so clients may ignore it. Click Run to regenerate it."
+msgstr ""
+
+#: includes/class-security-txt.php:119
 msgid "RFC 9116 security disclosure file is present at /.well-known/security.txt and correctly formatted."
 msgstr ""
 
-#: includes/class-security-txt.php:120
+#: includes/class-security-txt.php:134
 msgid "Could not determine the web server document root."
 msgstr ""
 
 #. translators: %s: directory path
-#: includes/class-security-txt.php:133
+#: includes/class-security-txt.php:147
 #, php-format
 msgid "The directory %s is not writable by the web server."
 msgstr ""
 
 #. translators: %s: document root path
-#: includes/class-security-txt.php:141
+#: includes/class-security-txt.php:155
 #, php-format
 msgid "Document root %s is not writable to create /.well-known/."
 msgstr ""
 
-#: includes/class-security-txt.php:152
+#: includes/class-security-txt.php:166
 msgid "Security error: Destination directory resolves outside of the approved document root."
 msgstr ""
 
-#: includes/class-security-txt.php:160
+#: includes/class-security-txt.php:174
 msgid "A security.txt already exists at /.well-known/security.txt and was not created by this plugin, so it was left unchanged."
 msgstr ""
 
-#: includes/class-security-txt.php:191
+#: includes/class-security-txt.php:205
 msgid "Failed to write security.txt to /.well-known/ directory."
 msgstr ""
 
-#: includes/class-security-txt.php:201
+#: includes/class-security-txt.php:215
 msgid "RFC 9116 security.txt successfully generated at /.well-known/security.txt."
 msgstr ""
 
-#: includes/class-security-txt.php:227
+#: includes/class-security-txt.php:241
 msgid "security.txt file does not exist."
 msgstr ""
 
-#: includes/class-security-txt.php:236
+#: includes/class-security-txt.php:250
 msgid "This security.txt was not created by the plugin, so it was not removed."
 msgstr ""
 
-#: includes/class-security-txt.php:247
+#: includes/class-security-txt.php:261
 msgid "Previous security.txt restored from backup."
 msgstr ""
 
-#: includes/class-security-txt.php:254
+#: includes/class-security-txt.php:268
 msgid "security.txt file was removed."
 msgstr ""
 
-#: includes/class-session-manager.php:122
+#: includes/class-session-manager.php:145
 msgid "Permission denied. You cannot modify sessions for other users."
 msgstr ""
 
-#: includes/class-session-manager.php:130
-#: includes/class-session-manager.php:191
+#: includes/class-session-manager.php:153
+#: includes/class-session-manager.php:217
 msgid "WP_Session_Tokens not available."
 msgstr ""
 
-#: includes/class-session-manager.php:141
+#: includes/class-session-manager.php:164
 msgid "Specified session not found for this user account."
 msgstr ""
 
 #. translators: 1: admin user, 2: target user
-#: includes/class-session-manager.php:154
+#: includes/class-session-manager.php:180
 #, php-format
 msgid "Admin user #%1$d terminated a remote session for user \"%2$s\"."
 msgstr ""
 
-#: includes/class-session-manager.php:167
+#: includes/class-session-manager.php:193
 msgid "Session terminated successfully."
 msgstr ""
 
-#: includes/class-session-manager.php:184
+#: includes/class-session-manager.php:210
 msgid "Permission denied."
 msgstr ""
 
-#: includes/class-session-manager.php:206
-#: admin/assets/js/admin.js:3116
+#: includes/class-session-manager.php:232
+#: admin/assets/js/admin.js:3164
 msgid "All other sessions have been logged out."
 msgstr ""
 
-#: includes/class-session-manager.php:276
+#: includes/class-session-manager.php:302
 msgid "User session not found."
 msgstr ""
 
 #. translators: %d: minutes until retry allowed
-#: includes/class-session-manager.php:290
+#: includes/class-session-manager.php:316
 #, php-format
 msgid "Too many failed attempts. Please try again in %d minute(s)."
 msgstr ""
 
-#: includes/class-session-manager.php:307
+#: includes/class-session-manager.php:333
 msgid "Incorrect administrator password."
 msgstr ""
 
-#: includes/class-session-manager.php:334
+#: includes/class-session-manager.php:360
 msgid "Password verified successfully."
 msgstr ""
 
@@ -3412,812 +3425,826 @@ msgid "All %d registered REST endpoints audited. No unauthorized public write ro
 msgstr ""
 
 #. translators: 1: count of high-risk endpoints, 2: total endpoints
-#: includes/class-task-registry.php:543
+#: includes/class-task-registry.php:535
 #, php-format
 msgid "Audit complete: %1$d high-risk endpoint(s) identified across %2$d endpoints."
 msgstr ""
 
 #. translators: %d: total endpoints
-#: includes/class-task-registry.php:545
+#: includes/class-task-registry.php:537
 #, php-format
 msgid "Audit complete: all %d endpoints verified with proper authorization."
 msgstr ""
 
-#: includes/class-task-registry.php:563
+#: includes/class-task-registry.php:555
 msgid "Environment Tagging & Admin Bar Badge"
 msgstr ""
 
-#: includes/class-task-registry.php:564
+#: includes/class-task-registry.php:556
 msgid "Tags the environment (Production, Staging, or Development) and displays a persistent color-coded safety badge in the WordPress top admin bar to prevent accidental changes on production."
 msgstr ""
 
-#: includes/class-task-registry.php:571
-#: includes/class-task-registry.php:601
+#: includes/class-task-registry.php:563
+#: includes/class-task-registry.php:593
 msgid "Environment Badge component not loaded."
 msgstr ""
 
 #. translators: %s: environment name
-#: includes/class-task-registry.php:580
+#: includes/class-task-registry.php:572
 #, php-format
 msgid "Active environment confirmed: %s (Admin bar badge active)."
 msgstr ""
 
 #. translators: %s: environment name
-#: includes/class-task-registry.php:590
+#: includes/class-task-registry.php:582
 #, php-format
 msgid "Unconfirmed environment. Domain heuristics suggest: %s. Click Run to confirm."
 msgstr ""
 
 #. translators: %s: environment name
-#: includes/class-task-registry.php:618
+#: includes/class-task-registry.php:602
 #, php-format
 msgid "Environment confirmed as %s. Admin bar badge updated."
 msgstr ""
 
-#: includes/class-task-registry.php:635
+#: includes/class-task-registry.php:619
 msgid "Developer Diagnostic Snapshot"
 msgstr ""
 
-#: includes/class-task-registry.php:636
+#: includes/class-task-registry.php:620
 msgid "Generates a sanitized one-click diagnostic snapshot of PHP, server, database, theme, active plugins, and non-sensitive wp-config flags formatted for developer debugging and support tickets."
 msgstr ""
 
-#: includes/class-task-registry.php:643
-#: includes/class-task-registry.php:655
+#: includes/class-task-registry.php:627
+#: includes/class-task-registry.php:639
 msgid "Diagnostic Snapshot component not loaded."
 msgstr ""
 
-#: includes/class-task-registry.php:648
+#: includes/class-task-registry.php:632
 msgid "Diagnostic snapshot generator ready. Click Re-run to generate a fresh export."
 msgstr ""
 
-#: includes/class-task-registry.php:670
+#: includes/class-task-registry.php:646
 msgid "Developer diagnostic snapshot generated successfully."
 msgstr ""
 
-#: includes/class-task-registry.php:685
+#: includes/class-task-registry.php:661
 msgid "WP-Cron Scheduled Events Audit"
 msgstr ""
 
-#: includes/class-task-registry.php:686
+#: includes/class-task-registry.php:662
 msgid "Lists all scheduled WP-Cron background jobs, detects overdue stalled tasks indicating cron failure, and identifies duplicate conflicting hook registrations."
 msgstr ""
 
-#: includes/class-task-registry.php:693
-#: includes/class-task-registry.php:719
+#: includes/class-task-registry.php:669
+#: includes/class-task-registry.php:695
 msgid "Cron Auditor component not loaded."
 msgstr ""
 
 #. translators: 1: overdue count, 2: duplicate count, 3: total jobs
-#: includes/class-task-registry.php:704
+#: includes/class-task-registry.php:680
 #, php-format
 msgid "Cron anomalies detected: %1$d overdue task(s), %2$d duplicate registration(s) across %3$d scheduled events."
 msgstr ""
 
 #. translators: %d: total scheduled jobs
-#: includes/class-task-registry.php:711
+#: includes/class-task-registry.php:687
 #, php-format
 msgid "All %d scheduled WP-Cron jobs running normally. No overdue or duplicate tasks found."
 msgstr ""
 
 #. translators: 1: overdue count, 2: duplicate count
-#: includes/class-task-registry.php:735
+#: includes/class-task-registry.php:703
 #, php-format
 msgid "Cron scan complete: %1$d overdue task(s), %2$d duplicate(s) found."
 msgstr ""
 
 #. translators: %d: total scheduled jobs
-#: includes/class-task-registry.php:737
+#: includes/class-task-registry.php:705
 #, php-format
 msgid "Cron scan complete: all %d events verified and scheduled properly."
 msgstr ""
 
-#: includes/class-task-registry.php:755
+#: includes/class-task-registry.php:723
 msgid "Database Overhead & Orphaned Data Scanner"
 msgstr ""
 
-#: includes/class-task-registry.php:756
+#: includes/class-task-registry.php:724
 msgid "Detects orphaned postmeta, orphaned usermeta, expired transients, and excess post revisions with storage impact metrics and protected Level-B cleanup."
 msgstr ""
 
-#: includes/class-task-registry.php:764
-#: includes/class-task-registry.php:788
+#: includes/class-task-registry.php:732
+#: includes/class-task-registry.php:756
 msgid "Database Health Scanner component not loaded."
 msgstr ""
 
 #. translators: 1: bloat items count, 2: estimated megabytes
-#: includes/class-task-registry.php:774
+#: includes/class-task-registry.php:742
 #, php-format
 msgid "%1$d orphaned/stale database item(s) found (~%2$s MB overhead). Click Run to inspect."
 msgstr ""
 
-#: includes/class-task-registry.php:780
+#: includes/class-task-registry.php:748
 msgid "Database is optimized. Zero orphaned metadata or expired transients detected."
 msgstr ""
 
 #. translators: 1: bloat items count, 2: estimated megabytes
-#: includes/class-task-registry.php:803
+#: includes/class-task-registry.php:763
 #, php-format
 msgid "Scan complete: %1$d orphaned/stale item(s) identified (~%2$s MB overhead)."
 msgstr ""
 
-#: includes/class-task-registry.php:807
+#: includes/class-task-registry.php:767
 msgid "Scan complete: database is clean and optimized."
 msgstr ""
 
-#: includes/class-task-registry.php:822
+#: includes/class-task-registry.php:782
 msgid "Migration URL & Serialization Risk Check"
 msgstr ""
 
-#: includes/class-task-registry.php:823
+#: includes/class-task-registry.php:783
 msgid "Scans the database for hardcoded absolute URLs embedded inside PHP serialized strings that break during domain migrations, providing safe WP-CLI guidance."
 msgstr ""
 
-#: includes/class-task-registry.php:831
-#: includes/class-task-registry.php:854
+#: includes/class-task-registry.php:791
+#: includes/class-task-registry.php:815
 msgid "Migration Readiness component not loaded."
 msgstr ""
 
 #. translators: %d: number of serialized database rows
-#: includes/class-task-registry.php:840
+#: includes/class-task-registry.php:801
 #, php-format
-msgid "%d serialized database row(s) contain hardcoded domain URLs. Standard SQL export/import will corrupt these strings."
-msgstr ""
+msgid "%d serialized database row contains your site address, which is normal. When you move the site, change the address with WP-CLI search-replace or a migration plugin, never a plain SQL find-and-replace."
+msgid_plural "%d serialized database rows contain your site address, which is normal. When you move the site, change the address with WP-CLI search-replace or a migration plugin, never a plain SQL find-and-replace."
+msgstr[0] ""
+msgstr[1] ""
 
-#: includes/class-task-registry.php:846
+#: includes/class-task-registry.php:807
 msgid "Zero serialized URL risks detected. Database is ready for safe migration."
 msgstr ""
 
 #. translators: %d: number of serialized database rows
-#: includes/class-task-registry.php:868
+#: includes/class-task-registry.php:821
 #, php-format
 msgid "Scan complete: %d serialized row(s) contain absolute URLs. Review WP-CLI guidance."
 msgstr ""
 
-#: includes/class-task-registry.php:872
+#: includes/class-task-registry.php:825
 msgid "Scan complete: no serialized absolute URL risks detected."
 msgstr ""
 
-#: includes/class-task-registry.php:887
+#: includes/class-task-registry.php:840
 msgid "Update Changelog Intelligence Digest"
 msgstr ""
 
-#: includes/class-task-registry.php:888
+#: includes/class-task-registry.php:841
 msgid "Aggregates changelogs and release notes for available plugin/theme updates and delivers a weekly intelligence digest via alerts and dashboard."
 msgstr ""
 
-#: includes/class-task-registry.php:895
-#: includes/class-task-registry.php:918
+#: includes/class-task-registry.php:848
+#: includes/class-task-registry.php:871
 msgid "Changelog Digest component not loaded."
 msgstr ""
 
 #. translators: %d: number of updates
-#: includes/class-task-registry.php:904
+#: includes/class-task-registry.php:857
 #, php-format
 msgid "%d plugin/theme update(s) available with changelog summaries ready for review."
 msgstr ""
 
-#: includes/class-task-registry.php:910
+#: includes/class-task-registry.php:863
 msgid "All plugins and themes are up to date. Weekly changelog digest scheduled."
 msgstr ""
 
 #. translators: %d: number of updates
-#: includes/class-task-registry.php:932
+#: includes/class-task-registry.php:877
 #, php-format
 msgid "Digest compiled: %d update(s) available with release notes."
 msgstr ""
 
-#: includes/class-task-registry.php:936
+#: includes/class-task-registry.php:881
 msgid "Digest compiled: all plugins and themes are current."
 msgstr ""
 
-#: includes/class-task-registry.php:951
+#: includes/class-task-registry.php:896
 msgid "External Fingerprint & Information Disclosure Audit"
 msgstr ""
 
-#: includes/class-task-registry.php:952
+#: includes/class-task-registry.php:897
 msgid "Conducts safe, non-destructive loopback HTTP probes against the site origin to detect exposed sensitive files, version disclosures, backup artifacts, and debug logs."
 msgstr ""
 
-#: includes/class-task-registry.php:959
-#: includes/class-task-registry.php:975
+#: includes/class-task-registry.php:904
+#: includes/class-task-registry.php:920
 msgid "External Fingerprint scanner not loaded."
 msgstr ""
 
-#: includes/class-task-registry.php:1010
+#: includes/class-task-registry.php:947
 msgid "Disable XML-RPC (Runtime Filter)"
 msgstr ""
 
-#: includes/class-task-registry.php:1011
+#: includes/class-task-registry.php:948
 msgid "Disables XML-RPC pingbacks and brute-force vectors via WordPress core filters and removes discovery link headers."
 msgstr ""
 
-#: includes/class-task-registry.php:1019
+#: includes/class-task-registry.php:956
 msgid "XML-RPC is disabled via core filters."
 msgstr ""
 
-#: includes/class-task-registry.php:1019
+#: includes/class-task-registry.php:956
 msgid "XML-RPC is currently enabled."
 msgstr ""
 
-#: includes/class-task-registry.php:1025
+#: includes/class-task-registry.php:962
 msgid "XML-RPC runtime filter activated."
 msgstr ""
 
-#: includes/class-task-registry.php:1031
+#: includes/class-task-registry.php:968
 msgid "XML-RPC filter deactivated."
 msgstr ""
 
-#: includes/class-task-registry.php:1044
+#: includes/class-task-registry.php:981
 msgid "Restrict REST API User Enumeration"
 msgstr ""
 
-#: includes/class-task-registry.php:1045
+#: includes/class-task-registry.php:982
 msgid "Prevents unauthenticated visitors and bots from enumerating usernames via the /wp/v2/users REST route."
 msgstr ""
 
-#: includes/class-task-registry.php:1053
+#: includes/class-task-registry.php:990
 msgid "REST user enumeration restricted for visitors."
 msgstr ""
 
-#: includes/class-task-registry.php:1053
+#: includes/class-task-registry.php:990
 msgid "REST user enumeration is publicly accessible."
 msgstr ""
 
-#: includes/class-task-registry.php:1059
+#: includes/class-task-registry.php:996
 msgid "REST user route restriction activated."
 msgstr ""
 
-#: includes/class-task-registry.php:1065
+#: includes/class-task-registry.php:1002
 msgid "REST user route restriction deactivated."
 msgstr ""
 
-#: includes/class-task-registry.php:1082
+#: includes/class-task-registry.php:1019
 msgid "Strips the X-Powered-By server response header. Prioritizes Header unset for modern PHP-FPM servers."
 msgstr ""
 
-#: includes/class-task-registry.php:1102
-#: includes/class-task-registry.php:1160
-#: includes/class-task-registry.php:1218
-#: includes/class-task-registry.php:1282
-#: includes/class-task-registry.php:1340
-#: includes/class-task-registry.php:1398
-#: includes/class-task-registry.php:1456
-#: includes/class-task-registry.php:2151
-#: includes/class-task-registry.php:2246
-#: includes/class-task-registry.php:2307
+#: includes/class-task-registry.php:1039
+#: includes/class-task-registry.php:1097
+#: includes/class-task-registry.php:1155
+#: includes/class-task-registry.php:1219
+#: includes/class-task-registry.php:1277
+#: includes/class-task-registry.php:1335
+#: includes/class-task-registry.php:1393
+#: includes/class-task-registry.php:2088
+#: includes/class-task-registry.php:2186
+#: includes/class-task-registry.php:2267
 msgid "Directive applied, but live HTTP verification could not confirm enforcement yet."
 msgstr ""
 
-#: includes/class-task-registry.php:1139
+#: includes/class-task-registry.php:1076
 msgid "Clickjacking Protection (X-Frame-Options)"
 msgstr ""
 
-#: includes/class-task-registry.php:1140
+#: includes/class-task-registry.php:1077
 msgid "Prevents the site from being loaded inside unauthorized iframes to protect against clickjacking attacks."
 msgstr ""
 
-#: includes/class-task-registry.php:1197
+#: includes/class-task-registry.php:1134
 msgid "MIME Sniffing (X-Content-Type-Options)"
 msgstr ""
 
-#: includes/class-task-registry.php:1198
+#: includes/class-task-registry.php:1135
 msgid "Prevents browsers from MIME-sniffing a response away from the declared content-type."
 msgstr ""
 
-#: includes/class-task-registry.php:1255
+#: includes/class-task-registry.php:1192
 msgid "HTTP Strict Transport Security (HSTS)"
 msgstr ""
 
-#: includes/class-task-registry.php:1256
+#: includes/class-task-registry.php:1193
 msgid "Enforces HTTPS communication with browsers, protecting against man-in-the-middle SSL-strip attacks."
 msgstr ""
 
-#: includes/class-task-registry.php:1268
+#: includes/class-task-registry.php:1205
 msgid "HSTS requires active SSL/HTTPS. Enable HTTPS to activate HSTS enforcement."
 msgstr ""
 
-#: includes/class-task-registry.php:1319
+#: includes/class-task-registry.php:1256
 msgid "Disable Directory Browsing (Indexes)"
 msgstr ""
 
-#: includes/class-task-registry.php:1320
+#: includes/class-task-registry.php:1257
 msgid "Prevents visitors from viewing directory file listings in folders without an index file (e.g., /wp-content/uploads/)."
 msgstr ""
 
-#: includes/class-task-registry.php:1377
+#: includes/class-task-registry.php:1314
 msgid "Protect Sensitive System Files"
 msgstr ""
 
-#: includes/class-task-registry.php:1378
+#: includes/class-task-registry.php:1315
 msgid "Blocks web access to .env, .git, .bak, readme.html, and wp-config.php directly at the web server layer."
 msgstr ""
 
-#: includes/class-task-registry.php:1435
+#: includes/class-task-registry.php:1372
 msgid "Block xmlrpc.php at Server Level"
 msgstr ""
 
-#: includes/class-task-registry.php:1436
+#: includes/class-task-registry.php:1373
 msgid "Drops requests to xmlrpc.php before WordPress PHP boots, preventing DDoS amplification attacks."
 msgstr ""
 
-#: includes/class-task-registry.php:1490
+#: includes/class-task-registry.php:1427
 msgid "Disable Theme & Plugin Editor (wp-config.php)"
 msgstr ""
 
-#: includes/class-task-registry.php:1491
+#: includes/class-task-registry.php:1428
 msgid "Adds DISALLOW_FILE_EDIT to wp-config.php so compromised admin accounts cannot inject PHP via the dashboard editor."
 msgstr ""
 
-#: includes/class-task-registry.php:1510
+#: includes/class-task-registry.php:1447
 msgid "Constant defined, awaiting fresh process verification."
 msgstr ""
 
-#: includes/class-task-registry.php:1516
+#: includes/class-task-registry.php:1453
 msgid "Constant configured in wp-config.php, awaiting fresh process verification."
 msgstr ""
 
-#: includes/class-task-registry.php:1521
+#: includes/class-task-registry.php:1458
 msgid "File editing is currently enabled in wp-admin."
 msgstr ""
 
-#: includes/class-task-registry.php:1543
+#: includes/class-task-registry.php:1480
 msgid "Rotate WordPress Security Salts & Keys"
 msgstr ""
 
-#: includes/class-task-registry.php:1544
+#: includes/class-task-registry.php:1481
 msgid "Generates 8 fresh 64-char crypto salts in wp-config.php, immediately invalidating all active browser cookies and sessions."
 msgstr ""
 
 #. translators: %s: number of days
-#: includes/class-task-registry.php:1557
+#: includes/class-task-registry.php:1494
 #, php-format
 msgid "Salts were last rotated %s days ago. Rotate them about every six months, and right away after any suspected break-in."
 msgstr ""
 
 #. translators: %s: number of days
-#: includes/class-task-registry.php:1563
+#: includes/class-task-registry.php:1500
 #, php-format
 msgid "Salts rotated successfully (%s day(s) ago)."
 msgstr ""
 
-#: includes/class-task-registry.php:1568
+#: includes/class-task-registry.php:1505
 msgid "Salts can be rotated on demand. Invalidates all active login sessions."
 msgstr ""
 
-#: includes/class-task-registry.php:1584
+#: includes/class-task-registry.php:1521
 msgid "Rename wp-admin Login URL"
 msgstr ""
 
-#: includes/class-task-registry.php:1585
+#: includes/class-task-registry.php:1522
 msgid "Hides wp-login.php behind a custom slug. Bridges to WPS Hide Login if present. Recovery is exclusively via GENISICH_DISABLE_LOGIN_RENAME in wp-config.php."
 msgstr ""
 
-#: includes/class-task-registry.php:1592
+#: includes/class-task-registry.php:1529
 msgid "Managed via WPS Hide Login."
 msgstr ""
 
 #. translators: %s: custom login slug
-#: includes/class-task-registry.php:1607
+#: includes/class-task-registry.php:1544
 #, php-format
 msgid "Custom login URL set (/%s/), but live probe could not verify redirection yet."
 msgstr ""
 
 #. translators: %s: conflicting plugin name
-#: includes/class-task-registry.php:1615
+#: includes/class-task-registry.php:1552
 #, php-format
 msgid "Managed via %s."
 msgstr ""
 
-#: includes/class-task-registry.php:1620
+#: includes/class-task-registry.php:1557
 msgid "Login URL is currently default (/wp-login.php)."
 msgstr ""
 
-#: includes/class-task-registry.php:1624
-#: admin/assets/js/admin.js:1353
+#: includes/class-task-registry.php:1561
+#: admin/assets/js/admin.js:1361
 msgid "Change Login URL"
 msgstr ""
 
-#: includes/class-task-registry.php:1637
+#: includes/class-task-registry.php:1574
 msgid "Disable Front-End Debug Output (WP_DEBUG_DISPLAY)"
 msgstr ""
 
-#: includes/class-task-registry.php:1638
+#: includes/class-task-registry.php:1575
 msgid "Prevents database errors and PHP warnings from displaying on the front-end to site visitors by setting WP_DEBUG_DISPLAY to false in wp-config.php."
 msgstr ""
 
-#: includes/class-task-registry.php:1657
+#: includes/class-task-registry.php:1594
 msgid "WP_DEBUG_DISPLAY set to false in wp-config.php, awaiting fresh process verification."
 msgstr ""
 
-#: includes/class-task-registry.php:1684
+#: includes/class-task-registry.php:1621
 msgid "Security Disclosure Policy (security.txt)"
 msgstr ""
 
-#: includes/class-task-registry.php:1685
+#: includes/class-task-registry.php:1622
 msgid "Verifies and generates RFC 9116 responsible disclosure contact information at /.well-known/security.txt inside the document root."
 msgstr ""
 
-#: includes/class-task-registry.php:1701
+#: includes/class-task-registry.php:1638
 msgid "security.txt exists on disk, but live HTTP request did not confirm 200 OK at /.well-known/security.txt."
 msgstr ""
 
-#: includes/class-task-registry.php:1725
+#: includes/class-task-registry.php:1662
 msgid "Audit robots.txt Directives"
 msgstr ""
 
-#: includes/class-task-registry.php:1726
+#: includes/class-task-registry.php:1663
 msgid "Ensures search engines are not accidentally disallowed from crawling the site and that sensitive admin endpoints are disallowed."
 msgstr ""
 
-#: includes/class-task-registry.php:1734
+#: includes/class-task-registry.php:1671
 msgid "Search engine visibility is disabled in Settings &rarr; Reading (Disallow: /)."
 msgstr ""
 
-#: includes/class-task-registry.php:1744
+#: includes/class-task-registry.php:1681
 msgid "Physical robots.txt is blocking crawlers with \"Disallow: /\"."
 msgstr ""
 
-#: includes/class-task-registry.php:1750
+#: includes/class-task-registry.php:1687
 msgid "Search engine indexing permitted. No crawl-blocking directives found."
 msgstr ""
 
-#: includes/class-task-registry.php:1767
+#: includes/class-task-registry.php:1704
 msgid "Google Search Console & Bing Review"
 msgstr ""
 
-#: includes/class-task-registry.php:1768
+#: includes/class-task-registry.php:1705
 msgid "Audit indexing coverage, security actions, and sitemaps directly in Google Search Console and Bing Webmaster Tools."
 msgstr ""
 
-#: includes/class-task-registry.php:1785
+#: includes/class-task-registry.php:1722
 msgid "6-Month GSC URL Removal Review"
 msgstr ""
 
-#: includes/class-task-registry.php:1786
+#: includes/class-task-registry.php:1723
 msgid "Google Search Console temporary URL removals expire after 6 months. Track submitted removals and schedule rechecks."
 msgstr ""
 
-#: includes/class-task-registry.php:1803
+#: includes/class-task-registry.php:1740
 msgid "Rotate cPanel / Hosting Credentials (15d)"
 msgstr ""
 
-#: includes/class-task-registry.php:1804
+#: includes/class-task-registry.php:1741
 msgid "Rotate cPanel, FTP, and hosting passwords every 15 days in adherence to the agency security policy. Update vault."
 msgstr ""
 
-#: includes/class-task-registry.php:1817
+#: includes/class-task-registry.php:1754
 msgid "Rotate WordPress Admin Password (15d)"
 msgstr ""
 
-#: includes/class-task-registry.php:1818
+#: includes/class-task-registry.php:1755
 msgid "Rotate main administrator credentials every 15 days, notify client if necessary, and store in secure team vault."
 msgstr ""
 
-#: includes/class-task-registry.php:1831
+#: includes/class-task-registry.php:1768
 msgid "Verify Staging Site Auth Protection"
 msgstr ""
 
-#: includes/class-task-registry.php:1832
+#: includes/class-task-registry.php:1769
 msgid "Ensure staging and development environments are shielded by HTTP Basic Auth (Directory Privacy) to prevent indexing and bot probing."
 msgstr ""
 
-#: includes/class-task-registry.php:1842
+#: includes/class-task-registry.php:1779
 msgid "Staging domain detected without HTTP Basic Auth wall."
 msgstr ""
 
-#: includes/class-task-registry.php:1847
+#: includes/class-task-registry.php:1784
 msgid "HTTP Basic Auth protection is active."
 msgstr ""
 
-#: includes/class-task-registry.php:1852
+#: includes/class-task-registry.php:1789
 msgid "Manual audit required: verify Directory Privacy in cPanel."
 msgstr ""
 
-#: includes/class-task-registry.php:1865
+#: includes/class-task-registry.php:1802
 msgid "Wordfence Email Alert Routing"
 msgstr ""
 
-#: includes/class-task-registry.php:1866
+#: includes/class-task-registry.php:1803
 msgid "Verify security alert notifications from Wordfence route to designated agency monitoring inbox."
 msgstr ""
 
-#: includes/class-task-registry.php:1879
+#: includes/class-task-registry.php:1816
 msgid "Quarterly Backup Restore Test (90d)"
 msgstr ""
 
-#: includes/class-task-registry.php:1880
+#: includes/class-task-registry.php:1817
 msgid "Untested backups are worthless. Conduct a quarterly rehearsal restoring a database and file backup to a staging environment."
 msgstr ""
 
-#: includes/class-task-registry.php:1893
+#: includes/class-task-registry.php:1830
 msgid "Domain, SSL & Hosting Expiry Audit (90d)"
 msgstr ""
 
-#: includes/class-task-registry.php:1894
+#: includes/class-task-registry.php:1831
 msgid "Quarterly review of domain registration, auto-renewal status, SSL certificate validity, and hosting plan limits."
 msgstr ""
 
-#: includes/class-task-registry.php:1907
+#: includes/class-task-registry.php:1844
 msgid "Incident Response Emergency Contact Sheet"
 msgstr ""
 
-#: includes/class-task-registry.php:1908
+#: includes/class-task-registry.php:1845
 msgid "Record emergency contact details and escalation protocols in the event of a security incident. Surfaced on client reports."
 msgstr ""
 
 #. translators: %s: contact details
-#: includes/class-task-registry.php:1916
+#: includes/class-task-registry.php:1853
 #, php-format
 msgid "Incident contact configured: %s"
 msgstr ""
 
-#: includes/class-task-registry.php:1919
+#: includes/class-task-registry.php:1856
 msgid "No emergency incident contact details recorded. Update in Settings."
 msgstr ""
 
-#: includes/class-task-registry.php:1936
+#: includes/class-task-registry.php:1873
 msgid "Block User & Author Enumeration"
 msgstr ""
 
-#: includes/class-task-registry.php:1937
+#: includes/class-task-registry.php:1874
 msgid "Restricts unauthenticated access to /wp/v2/users and intercepts ?author= numeric queries to prevent attacker username discovery."
 msgstr ""
 
-#: includes/class-task-registry.php:1953
+#: includes/class-task-registry.php:1890
 msgid "User enumeration protection enabled in settings, but live probe was not blocked."
 msgstr ""
 
-#: includes/class-task-registry.php:1958
+#: includes/class-task-registry.php:1895
 msgid "User enumeration protection is disabled."
 msgstr ""
 
-#: includes/class-task-registry.php:1965
+#: includes/class-task-registry.php:1902
 msgid "User & author enumeration blocked."
 msgstr ""
 
-#: includes/class-task-registry.php:1972
+#: includes/class-task-registry.php:1909
 msgid "User enumeration protection disabled."
 msgstr ""
 
-#: includes/class-task-registry.php:1985
+#: includes/class-task-registry.php:1922
 msgid "Login Throttling & Honeypot Protection"
 msgstr ""
 
-#: includes/class-task-registry.php:1986
+#: includes/class-task-registry.php:1923
 msgid "Enforces atomic DB-level progressive lockouts (1m, 15m, 60m), silent honeypots, and generic error masking."
 msgstr ""
 
-#: includes/class-task-registry.php:1994
+#: includes/class-task-registry.php:1931
 msgid "Progressive login throttling and honeypot active."
 msgstr ""
 
-#: includes/class-task-registry.php:1994
+#: includes/class-task-registry.php:1931
 msgid "Login throttling is disabled."
 msgstr ""
 
-#: includes/class-task-registry.php:2001
+#: includes/class-task-registry.php:1938
 msgid "Login throttling & honeypot enabled."
 msgstr ""
 
-#: includes/class-task-registry.php:2008
+#: includes/class-task-registry.php:1945
 msgid "Login throttling disabled."
 msgstr ""
 
-#: includes/class-task-registry.php:2021
+#: includes/class-task-registry.php:1958
 msgid "Active Session Management"
 msgstr ""
 
-#: includes/class-task-registry.php:2022
+#: includes/class-task-registry.php:1959
 msgid "Review concurrent logged-in sessions across devices, terminate stale logins, and enforce automatic session invalidation on password updates."
 msgstr ""
 
 #. translators: %d: number of active sessions
-#: includes/class-task-registry.php:2032
+#: includes/class-task-registry.php:1969
 #, php-format
 msgid "%d active session(s) recorded for current administrator."
 msgstr ""
 
-#: includes/class-task-registry.php:2045
+#: includes/class-task-registry.php:1982
 msgid "Hide WordPress Version Meta Tag"
 msgstr ""
 
-#: includes/class-task-registry.php:2046
+#: includes/class-task-registry.php:1983
 msgid "Removes the WordPress generator tag from HTML headers and RSS feeds to reduce version fingerprinting."
 msgstr ""
 
-#: includes/class-task-registry.php:2062
+#: includes/class-task-registry.php:1999
 msgid "Generator tag suppression enabled, but live HTML probe still detected WordPress version string."
 msgstr ""
 
-#: includes/class-task-registry.php:2067
+#: includes/class-task-registry.php:2004
 msgid "WordPress generator tag is currently public."
 msgstr ""
 
-#: includes/class-task-registry.php:2074
+#: includes/class-task-registry.php:2011
 msgid "WordPress generator version hidden."
 msgstr ""
 
-#: includes/class-task-registry.php:2081
+#: includes/class-task-registry.php:2018
 msgid "WordPress generator tag restored."
 msgstr ""
 
-#: includes/class-task-registry.php:2094
+#: includes/class-task-registry.php:2031
 msgid "Remove ?ver= from Enqueued Scripts & Styles"
 msgstr ""
 
-#: includes/class-task-registry.php:2095
+#: includes/class-task-registry.php:2032
 msgid "Strips version query strings from script and stylesheet URLs (Opt-in: may impact browser caching on file updates)."
 msgstr ""
 
-#: includes/class-task-registry.php:2103
+#: includes/class-task-registry.php:2040
 msgid "Version strings stripped from enqueued assets."
 msgstr ""
 
-#: includes/class-task-registry.php:2103
+#: includes/class-task-registry.php:2040
 msgid "Version query strings remain enabled."
 msgstr ""
 
-#: includes/class-task-registry.php:2110
+#: includes/class-task-registry.php:2047
 msgid "?ver= parameters removed from scripts and styles."
 msgstr ""
 
-#: includes/class-task-registry.php:2117
+#: includes/class-task-registry.php:2054
 msgid "Asset version parameters restored."
 msgstr ""
 
-#: includes/class-task-registry.php:2130
+#: includes/class-task-registry.php:2067
 msgid "Block PHP Execution in /wp-content/uploads/"
 msgstr ""
 
-#: includes/class-task-registry.php:2131
+#: includes/class-task-registry.php:2068
 msgid "Prevents direct execution of PHP scripts in the uploads folder, shutting down web shells uploaded via plugin vulnerabilities."
 msgstr ""
 
-#: includes/class-task-registry.php:2163
+#: includes/class-task-registry.php:2100
 msgid "PHP execution currently allowed in /uploads/."
 msgstr ""
 
-#: includes/class-task-registry.php:2185
+#: includes/class-task-registry.php:2122
 msgid "WordPress Core Files Checksum Scan"
 msgstr ""
 
-#: includes/class-task-registry.php:2186
+#: includes/class-task-registry.php:2123
 msgid "Compares local WordPress core files against official WordPress.org release checksums (strictly excluding wp-content)."
 msgstr ""
 
-#: includes/class-task-registry.php:2205
+#: includes/class-task-registry.php:2142
 msgid "Scan Uploads for Executable Scripts"
 msgstr ""
 
-#: includes/class-task-registry.php:2206
+#: includes/class-task-registry.php:2143
 msgid "Audits /wp-content/uploads/ for suspicious .php, .phtml, or .phar scripts."
 msgstr ""
 
-#: includes/class-task-registry.php:2225
+#: includes/class-task-registry.php:2162
 msgid "Lightweight Query String Firewall"
 msgstr ""
 
-#: includes/class-task-registry.php:2226
+#: includes/class-task-registry.php:2163
 msgid "Hardcoded rule set blocking SQL injection, XSS, and traversal signatures in URL query strings (Opt-in; does not replace a network WAF)."
 msgstr ""
 
-#: includes/class-task-registry.php:2258
+#. translators: %d: number of firewall rule groups in place, out of 4
+#: includes/class-task-registry.php:2193
+#, php-format
+msgid "Only %d of the 4 firewall rule groups are in place. Click Run to apply the rest."
+msgstr ""
+
+#: includes/class-task-registry.php:2205
 msgid "Query string firewall is disabled."
 msgstr ""
 
-#: includes/class-task-registry.php:2286
+#. translators: %s: list of firewall rule groups that could not be applied
+#: includes/class-task-registry.php:2225
+#, php-format
+msgid "Some firewall rules could not be applied: %s"
+msgstr ""
+
+#: includes/class-task-registry.php:2246
 msgid "Noise Reduction: Block Known Vulnerability Scanners"
 msgstr ""
 
-#: includes/class-task-registry.php:2287
+#: includes/class-task-registry.php:2247
 msgid "Blocks requests matching known scanner user agents (sqlmap, nikto, wpscan). Accurately labeled: reduces automated scan log noise."
 msgstr ""
 
-#: includes/class-task-registry.php:2319
+#: includes/class-task-registry.php:2279
 msgid "Scanner user-agent filter disabled."
 msgstr ""
 
-#: includes/class-task-registry.php:2342
+#: includes/class-task-registry.php:2302
 msgid "Deploys CSP in safe Report-Only mode to log potential violations without breaking page builders or analytics."
 msgstr ""
 
-#: includes/class-task-registry.php:2358
+#: includes/class-task-registry.php:2318
 msgid "CSP enabled in settings, but live HTTP header could not be verified on front-end."
 msgstr ""
 
-#: includes/class-task-registry.php:2363
+#: includes/class-task-registry.php:2323
 msgid "Content-Security-Policy is disabled."
 msgstr ""
 
-#: includes/class-task-registry.php:2370
+#: includes/class-task-registry.php:2330
 msgid "CSP enabled in Report-Only mode."
 msgstr ""
 
-#: includes/class-task-registry.php:2377
+#: includes/class-task-registry.php:2337
 msgid "Content-Security-Policy disabled."
 msgstr ""
 
-#: includes/class-task-registry.php:2390
+#: includes/class-task-registry.php:2350
 msgid "Admin Notice Focus Mode & Dashboard Declutter"
 msgstr ""
 
-#: includes/class-task-registry.php:2391
+#: includes/class-task-registry.php:2351
 msgid "Buffers and sanitizes promotional plugin notices while never suppressing WordPress core updates or security warnings."
 msgstr ""
 
-#: includes/class-task-registry.php:2399
+#: includes/class-task-registry.php:2359
 msgid "Notice Focus Mode and dashboard declutter active."
 msgstr ""
 
-#: includes/class-task-registry.php:2399
+#: includes/class-task-registry.php:2359
 msgid "Standard WordPress admin notices visible."
 msgstr ""
 
-#: includes/class-task-registry.php:2407
+#: includes/class-task-registry.php:2367
 msgid "Focus Mode enabled."
 msgstr ""
 
-#: includes/class-task-registry.php:2415
+#: includes/class-task-registry.php:2375
 msgid "Standard admin notices restored."
 msgstr ""
 
-#: includes/class-task-registry.php:2428
+#: includes/class-task-registry.php:2388
 msgid "Audit & Govern Application Passwords"
 msgstr ""
 
-#: includes/class-task-registry.php:2429
+#: includes/class-task-registry.php:2389
 msgid "Audit all active application passwords across users, surface unused credentials, and revoke with re-authentication."
 msgstr ""
 
 #. translators: %d: number of application passwords
-#: includes/class-task-registry.php:2439
+#: includes/class-task-registry.php:2399
 #, php-format
 msgid "%d application password(s) active on this site."
 msgstr ""
 
-#: includes/class-task-registry.php:2455
+#: includes/class-task-registry.php:2415
 msgid "Client SOP Coverage Report"
 msgstr ""
 
-#: includes/class-task-registry.php:2456
+#: includes/class-task-registry.php:2416
 msgid "Generate a print-ready client audit report summarizing completed hardening, active protections, and outstanding items."
 msgstr ""
 
-#: includes/class-task-runner.php:39
-#: includes/class-task-runner.php:272
+#: includes/class-task-runner.php:54
+#: includes/class-task-runner.php:276
 msgid "Permission denied. Administrator capabilities required."
 msgstr ""
 
-#: includes/class-task-runner.php:47
+#: includes/class-task-runner.php:62
 msgid "Task not found in registry."
 msgstr ""
 
-#: includes/class-task-runner.php:56
+#: includes/class-task-runner.php:71
 msgid "This task is currently being executed by another process. Please wait."
 msgstr ""
 
-#: includes/class-task-runner.php:71
+#: includes/class-task-runner.php:86
 msgid "Administrator password confirmation is required before executing this destructive action."
 msgstr ""
 
-#: includes/class-task-runner.php:85
+#: includes/class-task-runner.php:100
 msgid "A verified backup taken within the last 48 hours is required before running this file-modifying task."
 msgstr ""
 
-#: includes/class-task-runner.php:280
+#: includes/class-task-runner.php:284
 msgid "This task does not support undo operations."
 msgstr ""
 
-#: includes/class-task-runner.php:288
+#: includes/class-task-runner.php:292
 msgid "This task is currently being modified. Please wait."
 msgstr ""
 
-#: includes/class-task-runner.php:303
+#: includes/class-task-runner.php:307
 msgid "Administrator password confirmation is required before undoing destructive actions."
 msgstr ""
 
-#: includes/class-task-runner.php:319
+#: includes/class-task-runner.php:323
 msgid "Security error: Snapshot integrity check failed (tampered snapshot detected). Undo aborted."
 msgstr ""
 
@@ -4236,76 +4263,76 @@ msgid "Check encountered an environmental notice: %s"
 msgstr ""
 
 #. translators: %s: due date/time string
-#: includes/class-task.php:319
+#: includes/class-task.php:324
 #, php-format
 msgid "Overdue reminder: scheduled review was due on %s."
 msgstr ""
 
-#: includes/class-task.php:329
-#: admin/assets/js/admin.js:1933
+#: includes/class-task.php:334
+#: admin/assets/js/admin.js:1941
 msgid "Not Applicable in this environment"
 msgstr ""
 
-#: includes/class-task.php:330
+#: includes/class-task.php:335
 msgid "Not applicable in this environment (.local, localhost, or non-HTTPS)."
 msgstr ""
 
-#: includes/class-task.php:334
+#: includes/class-task.php:339
 msgid "Review the error details, resolve system permissions or host restrictions, and retry."
 msgstr ""
 
-#: includes/class-task.php:337
+#: includes/class-task.php:342
 msgid "Done & Verified"
 msgstr ""
 
-#: includes/class-task.php:338
+#: includes/class-task.php:343
 msgid "Active and verified; plugin continuously verifies live status."
 msgstr ""
 
-#: includes/class-task.php:341
+#: includes/class-task.php:346
 #: includes/class-vulnerability-checker.php:2014
-#: admin/assets/js/admin.js:1921
+#: admin/assets/js/admin.js:1929
 msgid "Applied, Not Verified"
 msgstr ""
 
-#: includes/class-task.php:342
+#: includes/class-task.php:347
 msgid "Directive applied; click Check Now to verify live HTTP response."
 msgstr ""
 
-#: includes/class-task.php:345
+#: includes/class-task.php:350
 #: includes/class-vulnerability-checker.php:566
 #: includes/class-vulnerability-checker.php:932
 #: includes/class-vulnerability-checker.php:1830
-#: admin/assets/js/admin.js:1929
+#: admin/assets/js/admin.js:1937
 msgid "Informational"
 msgstr ""
 
-#: includes/class-task.php:346
+#: includes/class-task.php:351
 msgid "Informational audit report providing visibility without modifying site files."
 msgstr ""
 
-#: includes/class-task.php:349
+#: includes/class-task.php:354
 msgid "Needs Action (auto-fix available)"
 msgstr ""
 
-#: includes/class-task.php:350
+#: includes/class-task.php:355
 msgid "Can be fixed automatically: click Run to apply and verify."
 msgstr ""
 
-#: includes/class-task.php:353
-#: admin/assets/js/admin.js:1927
+#: includes/class-task.php:358
+#: admin/assets/js/admin.js:1935
 msgid "Needs Host or Manual"
 msgstr ""
 
-#: includes/class-task.php:355
+#: includes/class-task.php:360
 msgid "Provides copy-ready Nginx server block snippet and live HTTP verification."
 msgstr ""
 
-#: includes/class-task.php:357
+#: includes/class-task.php:362
 msgid "Provides guided step-by-step procedure and deep-links; plugin validates configuration status."
 msgstr ""
 
-#: includes/class-task.php:359
+#: includes/class-task.php:364
 msgid "Manual SOP checklist tracking with audit notes and reminder alerts."
 msgstr ""
 
@@ -4374,7 +4401,7 @@ msgstr ""
 
 #: includes/class-vulnerability-checker.php:566
 #: includes/class-vulnerability-checker.php:1970
-#: admin/assets/js/admin.js:1803
+#: admin/assets/js/admin.js:1811
 msgid "Not Applied"
 msgstr ""
 
@@ -4755,51 +4782,58 @@ msgstr ""
 msgid "Notice"
 msgstr ""
 
-#: admin/assets/js/admin.js:988
-#: admin/assets/js/admin.js:1039
-msgid "Copied!"
+#: admin/assets/js/admin.js:172
+msgid "The action did not complete."
+msgstr ""
+
+#: admin/assets/js/admin.js:1164
+msgid "Error communicating with the REST API."
 msgstr ""
 
 #: admin/assets/js/admin.js:1167
-#: admin/assets/js/admin.js:1658
+msgid "Could not refresh the checks"
+msgstr ""
+
+#: admin/assets/js/admin.js:1174
+#: admin/assets/js/admin.js:1666
 msgid "Unable to load checklist tasks"
 msgstr ""
 
-#: admin/assets/js/admin.js:1169
-#: admin/assets/js/admin.js:1660
+#: admin/assets/js/admin.js:1176
+#: admin/assets/js/admin.js:1668
 msgid "Retry Loading Tasks"
 msgstr ""
 
 #. translators: 1: number of done checks, 2: total checks
-#: admin/assets/js/admin.js:1242
+#: admin/assets/js/admin.js:1249
 #, js-format
 msgid "%1$d / %2$d done"
 msgstr ""
 
-#: admin/assets/js/admin.js:1276
+#: admin/assets/js/admin.js:1283
 msgid "Complete system standard operating procedures and hardening checks."
 msgstr ""
 
 #. translators: 1: passed checks count, 2: total checks count, 3: percentage
-#: admin/assets/js/admin.js:1297
+#: admin/assets/js/admin.js:1304
 #, js-format
 msgid "%1$d / %2$d Passed (%3$d%%)"
 msgstr ""
 
-#: admin/assets/js/admin.js:1319
+#: admin/assets/js/admin.js:1326
 msgid "Every read-only check in this section is already up to date. Changes that write configuration are applied one by one with their own Run button."
 msgstr ""
 
-#: admin/assets/js/admin.js:1344
+#: admin/assets/js/admin.js:1352
 msgid "Please enter a login URL slug."
 msgstr ""
 
-#: admin/assets/js/admin.js:1349
+#: admin/assets/js/admin.js:1357
 msgid "Confirm Login URL Change"
 msgstr ""
 
 #. translators: 1: home URL, 2: login slug
-#: admin/assets/js/admin.js:1351
+#: admin/assets/js/admin.js:1359
 #, js-format
 msgid ""
 "Are you sure you want to change your WordPress login URL to:\n"
@@ -4808,967 +4842,1050 @@ msgid ""
 "Make sure to remember this URL before proceeding!"
 msgstr ""
 
-#: admin/assets/js/admin.js:1352
+#: admin/assets/js/admin.js:1360
 msgid "Losing this URL may require manual reset via database or WP-CLI if forgotten."
 msgstr ""
 
 #. translators: %s: error message
-#: admin/assets/js/admin.js:1384
-#: admin/assets/js/admin.js:1431
-#: admin/assets/js/admin.js:2816
-#: admin/assets/js/admin.js:2915
-#: admin/assets/js/admin.js:3120
-#: admin/assets/js/admin.js:3196
+#: admin/assets/js/admin.js:1392
+#: admin/assets/js/admin.js:1439
+#: admin/assets/js/admin.js:2864
+#: admin/assets/js/admin.js:2963
+#: admin/assets/js/admin.js:3168
+#: admin/assets/js/admin.js:3244
 #, js-format
 msgid "Failed: %s"
 msgstr ""
 
 #. translators: %s: error message
-#: admin/assets/js/admin.js:1389
-#: admin/assets/js/admin.js:1435
-#: admin/assets/js/admin.js:2821
-#: admin/assets/js/admin.js:2886
-#: admin/assets/js/admin.js:2890
-#: admin/assets/js/admin.js:3619
+#: admin/assets/js/admin.js:1397
+#: admin/assets/js/admin.js:1443
+#: admin/assets/js/admin.js:2869
+#: admin/assets/js/admin.js:2934
+#: admin/assets/js/admin.js:2938
+#: admin/assets/js/admin.js:3688
 #, js-format
 msgid "Error: %s"
 msgstr ""
 
-#: admin/assets/js/admin.js:1389
-#: admin/assets/js/admin.js:2821
+#: admin/assets/js/admin.js:1397
+#: admin/assets/js/admin.js:2869
 msgid "Could not change login URL"
 msgstr ""
 
-#: admin/assets/js/admin.js:1399
+#: admin/assets/js/admin.js:1407
 msgid "Revert Login URL"
 msgstr ""
 
-#: admin/assets/js/admin.js:1400
+#: admin/assets/js/admin.js:1408
 msgid "Revert back to standard WordPress /wp-login.php?"
 msgstr ""
 
-#: admin/assets/js/admin.js:1401
+#: admin/assets/js/admin.js:1409
 msgid "This will re-enable the standard WordPress login URL."
 msgstr ""
 
-#: admin/assets/js/admin.js:1435
+#: admin/assets/js/admin.js:1443
 msgid "Could not reset login URL"
 msgstr ""
 
-#: admin/assets/js/admin.js:1471
+#: admin/assets/js/admin.js:1479
 msgid "Grade D"
 msgstr ""
 
-#: admin/assets/js/admin.js:1474
+#: admin/assets/js/admin.js:1482
 msgid "Grade A+"
 msgstr ""
 
-#: admin/assets/js/admin.js:1477
+#: admin/assets/js/admin.js:1485
 msgid "Grade A"
 msgstr ""
 
-#: admin/assets/js/admin.js:1480
+#: admin/assets/js/admin.js:1488
 msgid "Grade B"
 msgstr ""
 
-#: admin/assets/js/admin.js:1483
+#: admin/assets/js/admin.js:1491
 msgid "Grade C"
 msgstr ""
 
 #. translators: 1: number of done checks, 2: total number of checks
-#: admin/assets/js/admin.js:1503
+#: admin/assets/js/admin.js:1511
 #, js-format
 msgid "%1$d of %2$d checks are done and verified. Open a section to see what is left."
 msgstr ""
 
 #. translators: %d: number of items requiring attention
-#: admin/assets/js/admin.js:1526
+#: admin/assets/js/admin.js:1534
 #, js-format
 msgid "%d item requires attention"
 msgid_plural "%d items require attention"
 msgstr[0] ""
 msgstr[1] ""
 
-#: admin/assets/js/admin.js:1532
+#: admin/assets/js/admin.js:1540
 msgid "Action Needed"
 msgstr ""
 
-#: admin/assets/js/admin.js:1546
+#: admin/assets/js/admin.js:1541
+msgid "Verification requires administrator review."
+msgstr ""
+
+#: admin/assets/js/admin.js:1554
 msgid "Inspect & Resolve"
 msgstr ""
 
 #. translators: %d: number of checks that found a problem
-#: admin/assets/js/admin.js:1558
+#: admin/assets/js/admin.js:1566
 #, js-format
 msgid "Show all %d"
 msgstr ""
 
-#: admin/assets/js/admin.js:1736
+#: admin/assets/js/admin.js:1744
 msgid "No checklist procedures found"
 msgstr ""
 
-#: admin/assets/js/admin.js:1737
+#: admin/assets/js/admin.js:1745
 msgid "No tasks match the active filters or search query. Try clearing filters or searching for another keyword."
 msgstr ""
 
-#: admin/assets/js/admin.js:1739
+#: admin/assets/js/admin.js:1747
 msgid "Clear Filters &amp; Search"
 msgstr ""
 
+#: admin/assets/js/admin.js:1801
+msgid "Advisory"
+msgstr ""
+
+#: admin/assets/js/admin.js:1802
+msgid "Known security vulnerability"
+msgstr ""
+
 #. translators: %s: fixed version number
-#: admin/assets/js/admin.js:1798
+#: admin/assets/js/admin.js:1806
 #, js-format
 msgid "Update immediately to version %s or higher."
 msgstr ""
 
-#: admin/assets/js/admin.js:1798
+#: admin/assets/js/admin.js:1806
 msgid "Deactivate and replace component."
 msgstr ""
 
-#: admin/assets/js/admin.js:1799
+#: admin/assets/js/admin.js:1807
 msgid "Vulnerability Database"
 msgstr ""
 
-#: admin/assets/js/admin.js:1805
+#: admin/assets/js/admin.js:1813
 msgid "Applied &amp; Verified"
 msgstr ""
 
-#: admin/assets/js/admin.js:1839
+#: admin/assets/js/admin.js:1835
+msgid "Corroborated across multiple independent advisory sources"
+msgstr ""
+
+#: admin/assets/js/admin.js:1835
+msgid "2+ sources agree"
+msgstr ""
+
+#: admin/assets/js/admin.js:1847
 msgid "Affected Version Range:"
 msgstr ""
 
-#: admin/assets/js/admin.js:1840
+#: admin/assets/js/admin.js:1848
 msgid "Remediation:"
 msgstr ""
 
-#: admin/assets/js/admin.js:1844
+#: admin/assets/js/admin.js:1852
 msgid "Verify Fix"
 msgstr ""
 
-#: admin/assets/js/admin.js:1861
+#: admin/assets/js/admin.js:1869
 msgid "Live check"
 msgstr ""
 
-#: admin/assets/js/admin.js:1897
+#: admin/assets/js/admin.js:1905
 msgid "Click to view full findings and evidence trail"
 msgstr ""
 
-#: admin/assets/js/admin.js:1903
+#: admin/assets/js/admin.js:1911
 msgid "Note:"
 msgstr ""
 
-#: admin/assets/js/admin.js:1919
+#: admin/assets/js/admin.js:1927
 msgid "Done &amp; Verified"
 msgstr ""
 
-#: admin/assets/js/admin.js:1921
+#: admin/assets/js/admin.js:1929
 msgid "Directive applied to server/config, but independent HTTP check has not verified live response"
 msgstr ""
 
-#: admin/assets/js/admin.js:1925
+#: admin/assets/js/admin.js:1933
 msgid "Needs action"
 msgstr ""
 
-#: admin/assets/js/admin.js:1936
+#: admin/assets/js/admin.js:1944
 msgid "Pending"
 msgstr ""
 
-#: admin/assets/js/admin.js:1946
+#: admin/assets/js/admin.js:1954
 msgid "Automated: File/Config Write"
 msgstr ""
 
-#: admin/assets/js/admin.js:1946
+#: admin/assets/js/admin.js:1954
 msgid "Level A (Config)"
 msgstr ""
 
-#: admin/assets/js/admin.js:1948
+#: admin/assets/js/admin.js:1956
 msgid "Automated: Instant Safe Runtime"
 msgstr ""
 
-#: admin/assets/js/admin.js:1948
+#: admin/assets/js/admin.js:1956
 msgid "Level A (Instant)"
 msgstr ""
 
-#: admin/assets/js/admin.js:1951
+#: admin/assets/js/admin.js:1959
 msgid "Guided Procedure"
 msgstr ""
 
-#: admin/assets/js/admin.js:1951
+#: admin/assets/js/admin.js:1959
 msgid "Level B (Guided)"
 msgstr ""
 
-#: admin/assets/js/admin.js:1954
+#: admin/assets/js/admin.js:1962
 msgid "Manual SOP Verification"
 msgstr ""
 
-#: admin/assets/js/admin.js:1954
+#: admin/assets/js/admin.js:1962
 msgid "Level C (Manual)"
 msgstr ""
 
-#: admin/assets/js/admin.js:1981
+#: admin/assets/js/admin.js:1989
 msgid "View Findings &amp; Evidence"
 msgstr ""
 
-#: admin/assets/js/admin.js:1987
-#: admin/assets/js/admin.js:2097
+#: admin/assets/js/admin.js:1995
+#: admin/assets/js/admin.js:2105
 msgid "Nginx Snippet"
 msgstr ""
 
-#: admin/assets/js/admin.js:1991
-#: admin/assets/js/admin.js:2038
+#: admin/assets/js/admin.js:1999
+#: admin/assets/js/admin.js:2046
 msgid "Verify HTTP Response"
 msgstr ""
 
 #. translators: %s: plugin name
-#: admin/assets/js/admin.js:2002
+#: admin/assets/js/admin.js:2010
 #, js-format
 msgid "Remove %s"
 msgstr ""
 
-#: admin/assets/js/admin.js:2004
-#: admin/assets/js/admin.js:2007
-#: admin/assets/js/admin.js:2017
+#: admin/assets/js/admin.js:2012
+#: admin/assets/js/admin.js:2015
+#: admin/assets/js/admin.js:2025
 msgid "Re-scan"
 msgstr ""
 
-#: admin/assets/js/admin.js:2007
+#: admin/assets/js/admin.js:2015
 msgid "Re-run"
 msgstr ""
 
-#: admin/assets/js/admin.js:2008
+#: admin/assets/js/admin.js:2016
 msgid "Task verified. Click to re-run."
 msgstr ""
 
-#: admin/assets/js/admin.js:2010
+#: admin/assets/js/admin.js:2018
 msgid "Run live HTTP verification check"
 msgstr ""
 
-#: admin/assets/js/admin.js:2010
+#: admin/assets/js/admin.js:2018
 msgid "Check Now"
 msgstr ""
 
-#: admin/assets/js/admin.js:2013
+#: admin/assets/js/admin.js:2021
 msgid "Re-apply Directive"
 msgstr ""
 
-#: admin/assets/js/admin.js:2017
+#: admin/assets/js/admin.js:2025
 msgid "Fix / Re-run"
 msgstr ""
 
-#: admin/assets/js/admin.js:2018
+#: admin/assets/js/admin.js:2026
 msgid "Action needed. Click to execute."
 msgstr ""
 
-#: admin/assets/js/admin.js:2020
+#: admin/assets/js/admin.js:2028
 msgid "Retry Scan"
 msgstr ""
 
-#: admin/assets/js/admin.js:2020
+#: admin/assets/js/admin.js:2028
 msgid "Retry"
 msgstr ""
 
-#: admin/assets/js/admin.js:2021
+#: admin/assets/js/admin.js:2029
 msgid "Task execution failed. Click to retry."
 msgstr ""
 
-#: admin/assets/js/admin.js:2023
+#: admin/assets/js/admin.js:2031
 msgid "Run Scan"
 msgstr ""
 
-#: admin/assets/js/admin.js:2023
+#: admin/assets/js/admin.js:2031
 msgid "Run"
 msgstr ""
 
-#: admin/assets/js/admin.js:2030
+#: admin/assets/js/admin.js:2038
 msgid "View File Diff"
 msgstr ""
 
-#: admin/assets/js/admin.js:2046
+#: admin/assets/js/admin.js:2054
 msgid "Revert Directive (Undo)"
 msgstr ""
 
-#: admin/assets/js/admin.js:2054
+#: admin/assets/js/admin.js:2062
 msgid "Sessions"
 msgstr ""
 
-#: admin/assets/js/admin.js:2056
+#: admin/assets/js/admin.js:2064
 msgid "Passwords"
 msgstr ""
 
-#: admin/assets/js/admin.js:2058
+#: admin/assets/js/admin.js:2066
 msgid "Check Header"
 msgstr ""
 
-#: admin/assets/js/admin.js:2061
+#: admin/assets/js/admin.js:2069
 msgid "View Reports"
 msgstr ""
 
-#: admin/assets/js/admin.js:2065
+#: admin/assets/js/admin.js:2073
 msgid "Login URL"
 msgstr ""
 
-#: admin/assets/js/admin.js:2069
+#: admin/assets/js/admin.js:2077
 msgid "Verify Live URL"
 msgstr ""
 
-#: admin/assets/js/admin.js:2076
+#: admin/assets/js/admin.js:2084
 msgid "View Steps"
 msgstr ""
 
-#: admin/assets/js/admin.js:2081
+#: admin/assets/js/admin.js:2089
 msgid "Edit Notes"
 msgstr ""
 
-#: admin/assets/js/admin.js:2081
+#: admin/assets/js/admin.js:2089
 msgid "Mark Done"
 msgstr ""
 
-#: admin/assets/js/admin.js:2088
+#: admin/assets/js/admin.js:2096
 msgid "Edit Notes &amp; Reminders"
 msgstr ""
 
-#: admin/assets/js/admin.js:2088
+#: admin/assets/js/admin.js:2096
 msgid "Add Note / Reminder"
 msgstr ""
 
 #. translators: %s: task title
-#: admin/assets/js/admin.js:2105
+#: admin/assets/js/admin.js:2113
 #, js-format
 msgid "More actions for %s"
 msgstr ""
 
-#: admin/assets/js/admin.js:2108
+#: admin/assets/js/admin.js:2116
 msgid "More actions"
 msgstr ""
 
-#: admin/assets/js/admin.js:2136
+#: admin/assets/js/admin.js:2147
 msgid "Latest result:"
 msgstr ""
 
-#: admin/assets/js/admin.js:2139
+#: admin/assets/js/admin.js:2150
 msgid "What Site Checkup can do:"
 msgstr ""
 
-#: admin/assets/js/admin.js:2143
+#: admin/assets/js/admin.js:2154
 msgid "Evidence Payload:"
 msgstr ""
 
-#: admin/assets/js/admin.js:2146
+#: admin/assets/js/admin.js:2157
 msgid "Known Vulnerabilities:"
 msgstr ""
 
-#: admin/assets/js/admin.js:2149
+#: admin/assets/js/admin.js:2160
 msgid "No live telemetry recorded yet. Run verification to generate evidence."
 msgstr ""
 
-#: admin/assets/js/admin.js:2154
+#: admin/assets/js/admin.js:2165
 msgid "Status &amp; Verification"
 msgstr ""
 
-#: admin/assets/js/admin.js:2158
+#: admin/assets/js/admin.js:2169
 msgid "Last Run:"
 msgstr ""
 
-#: admin/assets/js/admin.js:2162
+#: admin/assets/js/admin.js:2173
 msgid "Why it matters"
 msgstr ""
 
-#: admin/assets/js/admin.js:2164
+#: admin/assets/js/admin.js:2175
 msgid "No description available."
 msgstr ""
 
-#: admin/assets/js/admin.js:2168
+#: admin/assets/js/admin.js:2179
 msgid "Live Findings &amp; Evidence Trail"
 msgstr ""
 
-#: admin/assets/js/admin.js:2173
+#: admin/assets/js/admin.js:2184
 msgid "Administrator Note"
 msgstr ""
 
-#: admin/assets/js/admin.js:2183
+#: admin/assets/js/admin.js:2194
 msgid "Run Verification"
 msgstr ""
 
-#: admin/assets/js/admin.js:2248
+#: admin/assets/js/admin.js:2260
 msgid "Running Safe Verification..."
 msgstr ""
 
 #. translators: 1: completed procedures count, 2: total procedures count
-#: admin/assets/js/admin.js:2250
+#: admin/assets/js/admin.js:2262
 #, js-format
 msgid "%1$d of %2$d procedures completed"
 msgstr ""
 
 #. translators: %d: number of read-only checks ready to run
-#: admin/assets/js/admin.js:2262
+#: admin/assets/js/admin.js:2274
 #, js-format
 msgid "%d check ready"
 msgid_plural "%d checks ready"
 msgstr[0] ""
 msgstr[1] ""
 
-#: admin/assets/js/admin.js:2291
+#: admin/assets/js/admin.js:2304
 msgid "Scanning..."
 msgstr ""
 
-#: admin/assets/js/admin.js:2291
+#: admin/assets/js/admin.js:2304
 msgid "Running..."
 msgstr ""
 
-#: admin/assets/js/admin.js:2318
-#: admin/assets/js/admin.js:2403
+#: admin/assets/js/admin.js:2331
+#: admin/assets/js/admin.js:2430
 msgid "Password Required"
 msgstr ""
 
 #. translators: %s: backup plugin name
-#: admin/assets/js/admin.js:2332
+#: admin/assets/js/admin.js:2345
 #, js-format
 msgid "Open %s"
 msgstr ""
 
-#: admin/assets/js/admin.js:2380
+#: admin/assets/js/admin.js:2376
+msgid "The check could not run."
+msgstr ""
+
+#: admin/assets/js/admin.js:2407
 msgid "Undoing..."
 msgstr ""
 
 #. translators: %s: error details
-#: admin/assets/js/admin.js:2423
+#: admin/assets/js/admin.js:2450
 #, js-format
 msgid "Undo failed: %s"
 msgstr ""
 
-#: admin/assets/js/admin.js:2423
-#: admin/assets/js/admin.js:2513
-#: admin/assets/js/admin.js:3551
-#: admin/assets/js/admin.js:3725
+#: admin/assets/js/admin.js:2450
+#: admin/assets/js/admin.js:2541
+#: admin/assets/js/admin.js:3602
+#: admin/assets/js/admin.js:3797
 msgid "Unknown error"
 msgstr ""
 
-#: admin/assets/js/admin.js:2439
+#: admin/assets/js/admin.js:2466
 msgid "Checking..."
 msgstr ""
 
-#: admin/assets/js/admin.js:2480
+#: admin/assets/js/admin.js:2477
+msgid "Enforcement verified live."
+msgstr ""
+
+#: admin/assets/js/admin.js:2477
+msgid "Verification check could not confirm enforcement."
+msgstr ""
+
+#. translators: %s: error message
+#: admin/assets/js/admin.js:2489
+#, js-format
+msgid "Verification error: %s"
+msgstr ""
+
+#: admin/assets/js/admin.js:2489
+msgid "Check failed"
+msgstr ""
+
+#: admin/assets/js/admin.js:2508
 msgid "Checking Fix..."
 msgstr ""
 
 #. translators: %s: vulnerable plugin/theme slug
-#: admin/assets/js/admin.js:2493
+#: admin/assets/js/admin.js:2521
 #, js-format
 msgid "Verified: Vulnerability in “%s” is resolved."
 msgstr ""
 
 #. translators: %s: vulnerable plugin/theme slug
-#: admin/assets/js/admin.js:2496
+#: admin/assets/js/admin.js:2524
 #, js-format
 msgid "Applied, Not Verified: “%s” version was updated, but live external check was unreachable."
 msgstr ""
 
 #. translators: %s: vulnerable plugin/theme slug
-#: admin/assets/js/admin.js:2499
+#: admin/assets/js/admin.js:2527
 #, js-format
 msgid "Verification Failed: “%s” remains vulnerable within the affected range."
 msgstr ""
 
-#: admin/assets/js/admin.js:2508
+#: admin/assets/js/admin.js:2536
 msgid "Fix verification failed: Unexpected response."
 msgstr ""
 
 #. translators: %s: error details
-#: admin/assets/js/admin.js:2513
+#: admin/assets/js/admin.js:2541
 #, js-format
 msgid "Fix verification error: %s"
 msgstr ""
 
-#: admin/assets/js/admin.js:2540
+#: admin/assets/js/admin.js:2568
 msgid "Read-only checks"
 msgstr ""
 
-#: admin/assets/js/admin.js:2540
+#: admin/assets/js/admin.js:2568
 msgid "Every read-only check is already up to date."
 msgstr ""
 
 #. translators: %s: task title or ID
-#: admin/assets/js/admin.js:2576
+#: admin/assets/js/admin.js:2606
 #, js-format
 msgid "Running: %s…"
 msgstr ""
 
 #. translators: %s: task title or ID
-#: admin/assets/js/admin.js:2596
+#: admin/assets/js/admin.js:2627
 #, js-format
 msgid "Paused: Task “%s” reported an issue."
 msgstr ""
 
-#: admin/assets/js/admin.js:2602
+#: admin/assets/js/admin.js:2633
 msgid "Batch Execution Paused"
 msgstr ""
 
 #. translators: %s: task title or ID
-#: admin/assets/js/admin.js:2602
+#: admin/assets/js/admin.js:2633
 #, js-format
 msgid "Task “%s” reported an issue."
 msgstr ""
 
-#: admin/assets/js/admin.js:2624
-msgid "Execution Error"
+#. translators: %s: error message
+#: admin/assets/js/admin.js:2651
+#, js-format
+msgid "Paused on error: %s"
 msgstr ""
 
-#: admin/assets/js/admin.js:2624
+#: admin/assets/js/admin.js:2651
+#: admin/assets/js/admin.js:2657
 msgid "Execution failed"
 msgstr ""
 
-#: admin/assets/js/admin.js:2633
+#: admin/assets/js/admin.js:2657
+msgid "Execution Error"
+msgstr ""
+
+#: admin/assets/js/admin.js:2666
 msgid "All safe tasks executed successfully!"
 msgstr ""
 
-#: admin/assets/js/admin.js:2642
+#: admin/assets/js/admin.js:2675
 msgid "Batch Verification Complete"
 msgstr ""
 
-#: admin/assets/js/admin.js:2642
+#: admin/assets/js/admin.js:2675
 msgid "All automated safe tasks verified successfully."
 msgstr ""
 
 #. translators: %s: target filename (wp-config.php or .htaccess)
-#: admin/assets/js/admin.js:2670
+#: admin/assets/js/admin.js:2705
 #, js-format
 msgid "Target: %s"
 msgstr ""
 
-#: admin/assets/js/admin.js:2671
+#: admin/assets/js/admin.js:2706
 msgid "Loading diff preview..."
 msgstr ""
 
 #. translators: %s: error details
-#: admin/assets/js/admin.js:2686
+#: admin/assets/js/admin.js:2721
 #, js-format
 msgid "Error loading diff: %s"
 msgstr ""
 
 #. translators: %s: task title
-#: admin/assets/js/admin.js:2710
+#: admin/assets/js/admin.js:2745
 #, js-format
 msgid "Audit: %s"
 msgstr ""
 
+#. translators: %s: date the current reminder is due
+#: admin/assets/js/admin.js:2753
+#, js-format
+msgid "Keep current reminder (due %s)"
+msgstr ""
+
 #. translators: %s: error details
-#: admin/assets/js/admin.js:2778
+#: admin/assets/js/admin.js:2824
 #, js-format
 msgid "Failed to save: %s"
 msgstr ""
 
-#: admin/assets/js/admin.js:2778
-#: admin/assets/js/admin.js:2915
-#: admin/assets/js/admin.js:2946
-#: admin/assets/js/admin.js:3088
-#: admin/assets/js/admin.js:3120
-#: admin/assets/js/admin.js:3196
-#: admin/assets/js/admin.js:3201
+#: admin/assets/js/admin.js:2824
+#: admin/assets/js/admin.js:2963
+#: admin/assets/js/admin.js:2994
+#: admin/assets/js/admin.js:3136
+#: admin/assets/js/admin.js:3168
+#: admin/assets/js/admin.js:3244
+#: admin/assets/js/admin.js:3249
 msgid "Error"
 msgstr ""
 
-#: admin/assets/js/admin.js:2831
+#: admin/assets/js/admin.js:2879
 msgid "Remove Plugin"
 msgstr ""
 
-#: admin/assets/js/admin.js:2831
+#: admin/assets/js/admin.js:2879
 msgid "Re-scan the Unwanted Plugins check first, then choose the plugin to remove."
 msgstr ""
 
-#: admin/assets/js/admin.js:2848
+#: admin/assets/js/admin.js:2882
+msgid "Unknown plugin"
+msgstr ""
+
+#: admin/assets/js/admin.js:2896
 msgid "Archiving & Deleting..."
 msgstr ""
 
 #. translators: %s: plugin name
-#: admin/assets/js/admin.js:2882
+#: admin/assets/js/admin.js:2930
 #, js-format
 msgid "Plugin “%s” successfully archived and removed."
 msgstr ""
 
-#: admin/assets/js/admin.js:2886
-#: admin/assets/js/admin.js:2890
+#: admin/assets/js/admin.js:2934
+#: admin/assets/js/admin.js:2938
 msgid "Could not delete plugin."
 msgstr ""
 
-#: admin/assets/js/admin.js:2910
+#: admin/assets/js/admin.js:2958
 msgid "Manual backup confirmation recorded. Safe file operations are now unblocked for the next 48 hours."
 msgstr ""
 
-#: admin/assets/js/admin.js:2924
+#: admin/assets/js/admin.js:2972
 msgid "Update Baseline Snapshot"
 msgstr ""
 
-#: admin/assets/js/admin.js:2925
+#: admin/assets/js/admin.js:2973
 msgid "Update the baseline snapshot to accept all current administrators and configuration settings as trusted?"
 msgstr ""
 
-#: admin/assets/js/admin.js:2926
+#: admin/assets/js/admin.js:2974
 msgid "Future integrity audits will use this current state as the trusted baseline."
 msgstr ""
 
-#: admin/assets/js/admin.js:2927
+#: admin/assets/js/admin.js:2975
 msgid "Update Baseline"
 msgstr ""
 
-#: admin/assets/js/admin.js:2942
+#: admin/assets/js/admin.js:2990
 msgid "Baseline updated."
 msgstr ""
 
 #. translators: %s: error details
-#: admin/assets/js/admin.js:2946
+#: admin/assets/js/admin.js:2994
 #, js-format
 msgid "Failed to update baseline: %s"
 msgstr ""
 
-#: admin/assets/js/admin.js:2991
+#: admin/assets/js/admin.js:3039
 msgid "Please enter your administrator password."
 msgstr ""
 
-#: admin/assets/js/admin.js:2998
+#: admin/assets/js/admin.js:3046
 msgid "Verifying..."
 msgstr ""
 
-#: admin/assets/js/admin.js:3046
-msgid "No active sessions found."
-msgstr ""
-
-#: admin/assets/js/admin.js:3052
-#: admin/assets/js/admin.js:3053
-msgid "Unknown"
-msgstr ""
-
-#: admin/assets/js/admin.js:3056
-msgid "Current Device"
-msgstr ""
-
-#: admin/assets/js/admin.js:3056
-msgid "Remote Device"
-msgstr ""
-
-#: admin/assets/js/admin.js:3059
-msgid "Terminate"
-msgstr ""
-
-#: admin/assets/js/admin.js:3069
-msgid "Terminate Remote Session"
+#: admin/assets/js/admin.js:3066
+msgid "Verification failed."
 msgstr ""
 
 #: admin/assets/js/admin.js:3070
+msgid "Incorrect password."
+msgstr ""
+
+#: admin/assets/js/admin.js:3094
+msgid "No active sessions found."
+msgstr ""
+
+#: admin/assets/js/admin.js:3100
+#: admin/assets/js/admin.js:3101
+msgid "Unknown"
+msgstr ""
+
+#: admin/assets/js/admin.js:3104
+msgid "Current Device"
+msgstr ""
+
+#: admin/assets/js/admin.js:3104
+msgid "Remote Device"
+msgstr ""
+
+#: admin/assets/js/admin.js:3107
+msgid "Terminate"
+msgstr ""
+
+#: admin/assets/js/admin.js:3117
+msgid "Terminate Remote Session"
+msgstr ""
+
+#: admin/assets/js/admin.js:3118
 msgid "Are you sure you want to terminate this remote session?"
 msgstr ""
 
-#: admin/assets/js/admin.js:3071
+#: admin/assets/js/admin.js:3119
 msgid "The user on that device will be immediately logged out."
 msgstr ""
 
-#: admin/assets/js/admin.js:3072
+#: admin/assets/js/admin.js:3120
 msgid "Terminate Session"
 msgstr ""
 
 #. translators: %s: error details
-#: admin/assets/js/admin.js:3088
+#: admin/assets/js/admin.js:3136
 #, js-format
 msgid "Failed to terminate session: %s"
 msgstr ""
 
-#: admin/assets/js/admin.js:3094
+#: admin/assets/js/admin.js:3142
 msgid "Failed to load sessions:"
 msgstr ""
 
-#: admin/assets/js/admin.js:3100
+#: admin/assets/js/admin.js:3148
 msgid "Terminate All Other Sessions"
 msgstr ""
 
-#: admin/assets/js/admin.js:3101
+#: admin/assets/js/admin.js:3149
 msgid "Log out all other browser sessions across all devices?"
 msgstr ""
 
-#: admin/assets/js/admin.js:3102
+#: admin/assets/js/admin.js:3150
 msgid "Your current session will remain active, but all other active logins will be invalidated."
 msgstr ""
 
-#: admin/assets/js/admin.js:3103
+#: admin/assets/js/admin.js:3151
 msgid "Log Out All Others"
 msgstr ""
 
-#: admin/assets/js/admin.js:3141
+#: admin/assets/js/admin.js:3189
 msgid "No application passwords currently registered."
 msgstr ""
 
-#: admin/assets/js/admin.js:3153
+#: admin/assets/js/admin.js:3201
 msgid "Revoke"
 msgstr ""
 
-#: admin/assets/js/admin.js:3165
+#: admin/assets/js/admin.js:3213
 msgid "Revoke Application Password"
 msgstr ""
 
-#: admin/assets/js/admin.js:3166
+#: admin/assets/js/admin.js:3214
 msgid "Are you sure you want to revoke this application password?"
 msgstr ""
 
-#: admin/assets/js/admin.js:3167
+#: admin/assets/js/admin.js:3215
 msgid "WARNING: Revoking this application password will permanently break external REST API clients, third-party integrations, or mobile apps using it."
 msgstr ""
 
-#: admin/assets/js/admin.js:3168
+#: admin/assets/js/admin.js:3216
 msgid "Revoke Password"
 msgstr ""
 
 #. translators: %s: error details
-#: admin/assets/js/admin.js:3201
+#: admin/assets/js/admin.js:3249
 #, js-format
 msgid "Failed to revoke: %s"
 msgstr ""
 
-#: admin/assets/js/admin.js:3208
+#: admin/assets/js/admin.js:3256
 msgid "Failed to load application passwords:"
 msgstr ""
 
-#: admin/assets/js/admin.js:3227
+#: admin/assets/js/admin.js:3275
 msgid "No CSP violation reports recorded yet. (Policy running clean)."
 msgstr ""
 
-#: admin/assets/js/admin.js:3240
+#: admin/assets/js/admin.js:3288
 msgid "Failed to load CSP reports:"
 msgstr ""
 
-#: admin/assets/js/admin.js:3250
+#: admin/assets/js/admin.js:3298
 msgid "Loading audit trail..."
 msgstr ""
 
-#: admin/assets/js/admin.js:3266
+#: admin/assets/js/admin.js:3314
 msgid "No audit log records found"
 msgstr ""
 
-#: admin/assets/js/admin.js:3267
+#: admin/assets/js/admin.js:3315
 msgid "Security actions, file modifications, and baseline checks will appear here once executed."
 msgstr ""
 
-#: admin/assets/js/admin.js:3283
+#: admin/assets/js/admin.js:3331
 msgid "Success"
 msgstr ""
 
-#: admin/assets/js/admin.js:3290
+#: admin/assets/js/admin.js:3338
 msgid "Error loading audit log:"
 msgstr ""
 
-#: admin/assets/js/admin.js:3376
+#: admin/assets/js/admin.js:3427
 msgid "Analyzing all registered REST routes across active plugins and themes..."
 msgstr ""
 
-#: admin/assets/js/admin.js:3401
+#: admin/assets/js/admin.js:3452
 msgid "Error running REST API security audit."
 msgstr ""
 
-#: admin/assets/js/admin.js:3402
+#: admin/assets/js/admin.js:3453
 msgid "Retry Audit"
 msgstr ""
 
-#: admin/assets/js/admin.js:3445
+#: admin/assets/js/admin.js:3496
 msgid "No REST endpoints matched your filter or search criteria."
 msgstr ""
 
-#: admin/assets/js/admin.js:3463
+#: admin/assets/js/admin.js:3514
 msgid "Medium"
 msgstr ""
 
-#: admin/assets/js/admin.js:3465
+#: admin/assets/js/admin.js:3516
 msgid "Low"
 msgstr ""
 
-#: admin/assets/js/admin.js:3474
+#: admin/assets/js/admin.js:3525
 msgid "Review"
 msgstr ""
 
-#: admin/assets/js/admin.js:3527
+#: admin/assets/js/admin.js:3578
 msgid "Saving..."
 msgstr ""
 
-#: admin/assets/js/admin.js:3537
+#: admin/assets/js/admin.js:3588
 msgid "Saved!"
 msgstr ""
 
 #. translators: %s: environment type in uppercase
-#: admin/assets/js/admin.js:3540
+#: admin/assets/js/admin.js:3591
 #, js-format
 msgid "Environment badge updated to %s. Refresh page to view admin bar badge change."
 msgstr ""
 
 #. translators: %s: error details
-#: admin/assets/js/admin.js:3551
+#: admin/assets/js/admin.js:3602
 #, js-format
 msgid "Error updating environment badge: %s"
 msgstr ""
 
-#: admin/assets/js/admin.js:3572
+#: admin/assets/js/admin.js:3615
+msgid "Failed to generate diagnostic snapshot."
+msgstr ""
+
+#: admin/assets/js/admin.js:3633
+msgid "Your browser blocked copying. Select the text and copy it by hand."
+msgstr ""
+
+#: admin/assets/js/admin.js:3640
+msgid "Copied!"
+msgstr ""
+
+#: admin/assets/js/admin.js:3650
 msgid "Generating..."
 msgstr ""
 
-#: admin/assets/js/admin.js:3588
+#: admin/assets/js/admin.js:3657
 msgid "Markdown Copied!"
 msgstr ""
 
 #. translators: %s: error details
-#: admin/assets/js/admin.js:3596
+#: admin/assets/js/admin.js:3665
 #, js-format
 msgid "Could not copy diagnostic snapshot: %s"
 msgstr ""
 
-#: admin/assets/js/admin.js:3609
+#: admin/assets/js/admin.js:3678
 msgid "Generating sanitized diagnostic report..."
 msgstr ""
 
-#: admin/assets/js/admin.js:3626
+#: admin/assets/js/admin.js:3695
 msgid "Scanning WP-Cron schedules and hooks..."
 msgstr ""
 
-#: admin/assets/js/admin.js:3638
+#: admin/assets/js/admin.js:3707
 msgid "Healthy:"
 msgstr ""
 
 #. translators: %d: number of scheduled cron events
-#: admin/assets/js/admin.js:3638
+#: admin/assets/js/admin.js:3707
 #, js-format
-msgid "%d scheduled events active. 0 overdue, 0 duplicate hooks."
-msgstr ""
+msgid "%d scheduled event, none overdue or duplicated."
+msgid_plural "%d scheduled events, none overdue or duplicated."
+msgstr[0] ""
+msgstr[1] ""
 
-#. translators: 1: count of overdue events
-#: admin/assets/js/admin.js:3642
-#, js-format
-msgid "%d overdue events"
-msgstr ""
-
-#. translators: 1: count of duplicate hooks
-#: admin/assets/js/admin.js:3644
-#, js-format
-msgid "%d duplicate hooks"
-msgstr ""
-
-#: admin/assets/js/admin.js:3645
+#: admin/assets/js/admin.js:3709
 msgid "Warning:"
 msgstr ""
 
-#. translators: 1: list of issues (e.g. "3 overdue events and 2 duplicate hooks"), 2: total scheduled tasks count
-#: admin/assets/js/admin.js:3645
+#. translators: %d: number of scheduled events running more than 10 minutes late
+#: admin/assets/js/admin.js:3712
 #, js-format
-msgid "%1$s detected across %2$d scheduled tasks."
-msgstr ""
+msgid "%d event is more than 10 minutes overdue."
+msgid_plural "%d events are more than 10 minutes overdue."
+msgstr[0] ""
+msgstr[1] ""
 
-#: admin/assets/js/admin.js:3645
-msgid "and"
-msgstr ""
+#. translators: %d: number of hooks scheduled more than once
+#: admin/assets/js/admin.js:3714
+#, js-format
+msgid "%d hook is scheduled more than once."
+msgid_plural "%d hooks are scheduled more than once."
+msgstr[0] ""
+msgstr[1] ""
+
+#. translators: %d: total number of scheduled events
+#: admin/assets/js/admin.js:3716
+#, js-format
+msgid "%d scheduled event in total."
+msgid_plural "%d scheduled events in total."
+msgstr[0] ""
+msgstr[1] ""
 
 #. translators: %s: error details
-#: admin/assets/js/admin.js:3650
+#: admin/assets/js/admin.js:3722
 #, js-format
 msgid "Unable to check cron jobs: %s"
 msgstr ""
 
-#: admin/assets/js/admin.js:3656
+#: admin/assets/js/admin.js:3728
 msgid "Scanning database for bloat and orphaned records..."
 msgstr ""
 
-#: admin/assets/js/admin.js:3671
+#: admin/assets/js/admin.js:3743
 msgid "Clean:"
 msgstr ""
 
-#: admin/assets/js/admin.js:3671
+#: admin/assets/js/admin.js:3743
 msgid "0 bloat records found. Database tables are lean and optimized."
 msgstr ""
 
 #. translators: %d: total number of database bloat items
-#: admin/assets/js/admin.js:3674
+#: admin/assets/js/admin.js:3746
 #, js-format
 msgid "%d bloat items detected:"
 msgstr ""
 
 #. translators: 1: orphaned postmeta count, 2: orphaned usermeta count, 3: expired transients count, 4: excess revisions count
-#: admin/assets/js/admin.js:3674
+#: admin/assets/js/admin.js:3746
 #, js-format
 msgid "%1$d orphaned postmeta, %2$d orphaned usermeta, %3$d expired transients, %4$d excess revisions."
 msgstr ""
 
 #. translators: %s: error details
-#: admin/assets/js/admin.js:3679
+#: admin/assets/js/admin.js:3751
 #, js-format
 msgid "Unable to check database health: %s"
 msgstr ""
 
-#: admin/assets/js/admin.js:3685
+#: admin/assets/js/admin.js:3757
 msgid "Clean Database Bloat?"
 msgstr ""
 
-#: admin/assets/js/admin.js:3686
+#: admin/assets/js/admin.js:3758
 msgid "This operation will permanently delete orphaned metadata, expired transients, and excess revisions."
 msgstr ""
 
-#: admin/assets/js/admin.js:3687
+#: admin/assets/js/admin.js:3759
 msgid "Ensure you have a recent database backup before proceeding."
 msgstr ""
 
-#: admin/assets/js/admin.js:3688
+#: admin/assets/js/admin.js:3760
 msgid "Verify & Clean"
 msgstr ""
 
-#: admin/assets/js/admin.js:3699
+#: admin/assets/js/admin.js:3771
 msgid "Cleaning..."
 msgstr ""
 
 #. translators: %d: number of deleted bloat records
-#: admin/assets/js/admin.js:3717
+#: admin/assets/js/admin.js:3789
 #, js-format
 msgid "Cleanup complete! Deleted %d bloat records."
 msgstr ""
 
 #. translators: %s: error details
-#: admin/assets/js/admin.js:3725
+#: admin/assets/js/admin.js:3797
 #, js-format
 msgid "Database cleanup failed: %s"
 msgstr ""
 
-#: admin/assets/js/admin.js:3735
+#: admin/assets/js/admin.js:3807
 msgid "Scanning options and postmeta for serialized URL hazards..."
 msgstr ""
 
-#: admin/assets/js/admin.js:3744
+#: admin/assets/js/admin.js:3816
 msgid "Migration Ready:"
 msgstr ""
 
-#: admin/assets/js/admin.js:3744
+#: admin/assets/js/admin.js:3816
 msgid "0 serialized URL hazards detected. Plain SQL replacement safe."
 msgstr ""
 
-#: admin/assets/js/admin.js:3746
+#: admin/assets/js/admin.js:3818
 msgid "Serialization Risk:"
 msgstr ""
 
 #. translators: %d: number of serialized absolute URL hazards found; HTML tags are part of the formatting, do not translate them
-#: admin/assets/js/admin.js:3746
+#: admin/assets/js/admin.js:3818
 #, js-format
 msgid "Found <strong>%d serialized absolute URLs</strong>. Use <code style=\"font-size: 11px;\">wp search-replace</code> instead of raw SQL dumps."
 msgstr ""
 
 #. translators: %s: error details
-#: admin/assets/js/admin.js:3751
+#: admin/assets/js/admin.js:3823
 #, js-format
 msgid "Unable to verify migration readiness: %s"
 msgstr ""
 
-#: admin/assets/js/admin.js:3757
+#: admin/assets/js/admin.js:3829
 msgid "Compiling changelog notices from active updates..."
 msgstr ""
 
-#: admin/assets/js/admin.js:3768
+#: admin/assets/js/admin.js:3840
 msgid "Up to Date:"
 msgstr ""
 
-#: admin/assets/js/admin.js:3768
+#: admin/assets/js/admin.js:3840
 msgid "All active plugins and themes are running the latest versions."
 msgstr ""
 
 #. translators: %d: number of available plugin and theme updates
-#: admin/assets/js/admin.js:3771
+#: admin/assets/js/admin.js:3843
 #, js-format
 msgid "%d Update Available:"
 msgid_plural "%d Updates Available:"
@@ -5776,35 +5893,43 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %d: number of pending plugin/theme updates
-#: admin/assets/js/admin.js:3771
+#: admin/assets/js/admin.js:3843
 #, js-format
 msgid "%d items pending update."
 msgstr ""
 
 #. translators: %s: error details
-#: admin/assets/js/admin.js:3776
+#: admin/assets/js/admin.js:3848
 #, js-format
 msgid "Unable to check changelog digest: %s"
 msgstr ""
 
+#: admin/assets/js/admin.js:3957
+msgid "Saved — leave blank to keep, type a new key to replace"
+msgstr ""
+
+#: admin/assets/js/admin.js:3959
+msgid "A key is saved (encrypted). To remove it, clear the field and type a single space."
+msgstr ""
+
 #. translators: %s: error details
-#: admin/assets/js/admin.js:3844
+#: admin/assets/js/admin.js:3964
 #, js-format
 msgid "Could not load settings: %s"
 msgstr ""
 
-#: admin/assets/js/admin.js:3844
+#: admin/assets/js/admin.js:3964
 msgid "request failed"
 msgstr ""
 
-#: admin/assets/js/admin.js:3869
+#: admin/assets/js/admin.js:3989
 msgid "Saving…"
 msgstr ""
 
-#: admin/assets/js/admin.js:3893
+#: admin/assets/js/admin.js:4013
 msgid "Settings saved."
 msgstr ""
 
-#: admin/assets/js/admin.js:3902
+#: admin/assets/js/admin.js:4022
 msgid "Settings could not be saved."
 msgstr ""

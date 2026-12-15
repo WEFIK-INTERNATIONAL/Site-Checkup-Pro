@@ -155,7 +155,7 @@ class GENISICH_Environment_Badge {
 	 * @param WP_Admin_Bar $wp_admin_bar Admin bar object.
 	 */
 	public function add_admin_bar_badge( $wp_admin_bar ) {
-		if ( ! is_admin_bar_showing() || ! current_user_can( 'manage_options' ) ) {
+		if ( ! is_admin_bar_showing() || ! current_user_can( genisich_capability() ) ) {
 			return;
 		}
 
@@ -198,7 +198,7 @@ class GENISICH_Environment_Badge {
 	 * Output inline CSS styles for admin bar badge.
 	 */
 	public function enqueue_badge_styles() {
-		if ( ! is_admin_bar_showing() || ! current_user_can( 'manage_options' ) ) {
+		if ( ! is_admin_bar_showing() || ! current_user_can( genisich_capability() ) ) {
 			return;
 		}
 		$handle = 'genisich-environment-badge-styles';

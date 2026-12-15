@@ -286,6 +286,11 @@ class GENISICH_Task {
 		$live_message     = isset( $live['message'] ) ? $live['message'] : '';
 		$is_na            = isset( $live['is_na'] ) ? (bool) $live['is_na'] : false;
 
+		// A manual checklist item the admin marked done stays done, unless its own check found a problem.
+		if ( 'C' === $this->automation_level && $db_obj && isset( $db_obj->status ) && 'done' === $db_obj->status && in_array( $status, array( 'pending', 'needs_action', '' ), true ) ) {
+			$status = 'done';
+		}
+
 		$supports_htaccess = class_exists( 'GENISICH_Htaccess_Manager' ) ? GENISICH_Htaccess_Manager::supports_htaccess() : true;
 		$has_nginx_tier2   = class_exists( 'GENISICH_Htaccess_Manager' ) ? GENISICH_Htaccess_Manager::has_nginx_tier2() : false;
 

@@ -10,6 +10,18 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /**
+ * Capability needed to use Site Checkup.
+ *
+ * Its fixes rewrite wp-config.php and .htaccess, which every site of a multisite network shares,
+ * so on a network only super admins (manage_network_options) may use it.
+ *
+ * @return string
+ */
+function genisich_capability() {
+	return ( function_exists( 'is_multisite' ) && is_multisite() ) ? 'manage_network_options' : 'manage_options';
+}
+
+/**
  * Resolve an allowlisted WordPress or plugin table name for SQL use.
  *
  * @param string $table_key Logical table key.

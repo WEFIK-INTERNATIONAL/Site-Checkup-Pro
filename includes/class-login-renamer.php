@@ -107,8 +107,7 @@ class GENISICH_Login_Renamer {
 			return;
 		}
 
-		$request_uri = isset( $_SERVER['REQUEST_URI'] ) ? sanitize_text_field( wp_unslash( $_SERVER['REQUEST_URI'] ) ) : '';
-		$path        = trim( (string) wp_parse_url( $request_uri, PHP_URL_PATH ), '/' );
+		$path = self::request_path();
 
 		// Strip subdirectory prefix if WordPress is installed in a subfolder.
 		$site_path = trim( (string) wp_parse_url( site_url(), PHP_URL_PATH ), '/' );
@@ -136,8 +135,13 @@ class GENISICH_Login_Renamer {
 			return;
 		}
 
-		// Serve a hard 404 with no cache headers.
-		// Do NOT redirect to the custom login URL — that would reveal it to bots.
+		$this->send_404();
+	}
+
+	/**
+	 * Serve a hard 404 and stop. Never redirect to the custom login URL: that would reveal it to bots.
+	 */
+	private function send_404() {
 		status_header( 404 );
 		nocache_headers();
 		header( 'X-Robots-Tag: noindex, nofollow' );
@@ -166,6 +170,26 @@ class GENISICH_Login_Renamer {
 		if ( ! empty( $slug ) && ! is_user_logged_in() ) {
 			$this->block_wp_admin_redirect();
 		}
+	}
+
+	/**
+	 * Set while wp-login.php is being served through the custom slug.
+	 *
+	 * @var bool
+	 */
+	private static $serving_custom_login = false;
+
+	/**
+	 * Request path, percent-decoded the way the web server decodes it, without slashes at either end.
+	 *
+	 * Matching the raw REQUEST_URI let /wp-login%2ephp or /%77p-admin/ slip past the checks,
+	 * because the server decodes them to the real files.
+	 *
+	 * @return string
+	 */
+	private static function request_path() {
+		$uri = isset( $_SERVER['REQUEST_URI'] ) ? esc_url_raw( wp_unslash( $_SERVER['REQUEST_URI'] ) ) : '';
+		return trim( rawurldecode( (string) wp_parse_url( $uri, PHP_URL_PATH ) ), '/' );
 	}
 
 	/**
@@ -293,8 +317,7 @@ class GENISICH_Login_Renamer {
 			return;
 		}
 
-		$request_uri = isset( $_SERVER['REQUEST_URI'] ) ? sanitize_text_field( wp_unslash( $_SERVER['REQUEST_URI'] ) ) : '';
-		$request_uri = trim( (string) wp_parse_url( $request_uri, PHP_URL_PATH ), '/' );
+		$request_uri = self::request_path();
 
 		// Strip the home path so the slug also matches on sites installed in a subdirectory.
 		$home_path = trim( (string) wp_parse_url( home_url(), PHP_URL_PATH ), '/' );
@@ -305,6 +328,7 @@ class GENISICH_Login_Renamer {
 		if ( $request_uri === $slug ) {
 			// wp-login.php expects these as globals (it normally runs in the global scope).
 			global $error, $interim_login, $action, $user_login;
+			self::$serving_custom_login = true;
 			status_header( 200 );
 			require_once ABSPATH . 'wp-login.php';
 			exit;
@@ -320,8 +344,6 @@ class GENISICH_Login_Renamer {
 			return;
 		}
 
-		$request_uri = isset( $_SERVER['REQUEST_URI'] ) ? sanitize_text_field( wp_unslash( $_SERVER['REQUEST_URI'] ) ) : '';
-
 		// Core handles nonce/capability validation for these login actions after this routing exception.
 		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Only permits core's logout/postpass handlers to run; they validate their own requests.
 		$action = isset( $_REQUEST['action'] ) ? sanitize_key( wp_unslash( $_REQUEST['action'] ) ) : '';
@@ -329,8 +351,9 @@ class GENISICH_Login_Renamer {
 			return;
 		}
 
-		if ( false !== strpos( $request_uri, 'wp-login.php' ) ) {
-			// Redirect or 404 directly.
+		// login_init only fires inside wp-login.php, so anything not served through the slug is a direct request,
+		// however its URL was encoded.
+		if ( ! self::$serving_custom_login ) {
 			global $wp_query;
 			if ( is_object( $wp_query ) ) {
 				$wp_query->set_404();
@@ -377,17 +400,19 @@ class GENISICH_Login_Renamer {
 	 * @return string
 	 */
 	public function filter_redirect( $location, $status ) {
-		if ( false !== strpos( $location, 'wp-login.php' ) ) {
-			$slug = self::get_login_slug();
-			if ( ! empty( $slug ) ) {
-				// Prevent leak: if an unauthenticated request from wp-admin is being redirected,
-				// do not leak the secret custom login slug in the Location header. Block with 404 immediately.
-				$req_uri = isset( $_SERVER['REQUEST_URI'] ) ? sanitize_text_field( wp_unslash( $_SERVER['REQUEST_URI'] ) ) : '';
-				if ( ! is_user_logged_in() && false !== strpos( $req_uri, 'wp-admin' ) ) {
-					$this->block_wp_admin_redirect();
-				}
-				$location = str_replace( 'wp-login.php', $slug . '/', $location );
-			}
+		$slug = self::get_login_slug();
+		if ( empty( $slug ) ) {
+			return $location;
+		}
+		$to_core_login = false !== strpos( $location, 'wp-login.php' );
+		$to_slug       = 0 === strpos( $location, home_url( '/' . $slug . '/' ) );
+		// A logged-out visitor sent from wp-admin to the login page would read the secret slug in the
+		// Location header. is_admin() holds however the wp-admin URL was written (/x/../wp-admin/, %77p-admin).
+		if ( ( $to_core_login || $to_slug ) && ! is_user_logged_in() && is_admin() && ! wp_doing_ajax() ) {
+			$this->send_404();
+		}
+		if ( $to_core_login ) {
+			$location = str_replace( 'wp-login.php', $slug . '/', $location );
 		}
 		return $location;
 	}

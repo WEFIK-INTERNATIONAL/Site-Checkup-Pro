@@ -174,6 +174,16 @@ jobs:
           npx wp-env run cli -- wp plugin is-active genioussonu-site-checkup
           echo "Checking REST namespace availability..."
           npx wp-env run cli -- wp eval 'if (!in_array("genioussonu-site-checkup/v1", rest_get_server()->get_namespaces())) { echo "REST namespace missing\n"; exit(1); } else { echo "REST namespace verified: genioussonu-site-checkup/v1\n"; }'
+          echo "Checking the custom login URL cannot be bypassed with encoded or dot-segment paths..."
+          npx wp-env run cli -- wp eval 'GENISICH_Login_Renamer::set_login_slug("ci-door", "CHANGE");'
+          for p in /wp-login.php /wp-login%2ephp /wp-%6cogin.php /wp-admin/ /%77p-admin/ /wp%2dadmin/ /x/../wp-admin/; do
+            out=$(curl -s --path-as-is -o /dev/null -w '%{http_code} %{redirect_url}' "http://localhost:8888${p}")
+            case "$out" in
+              404*) echo "OK 404 ${p}" ;;
+              *) echo "Login URL bypass on ${p}: ${out}"; exit 1 ;;
+            esac
+          done
+          npx wp-env run cli -- wp eval 'GENISICH_Login_Renamer::set_login_slug("", "CHANGE");'
           echo "Checking debug.log for any PHP notices or errors..."
           npx wp-env run cli -- bash -c '[ ! -f wp-content/debug.log ] || ! grep -E "(PHP Fatal|PHP Warning|PHP Notice)" wp-content/debug.log'
 
