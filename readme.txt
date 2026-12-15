@@ -153,6 +153,9 @@ Security release: login lockouts are now enforced, the custom login URL works ag
 
 == Changelog ==
 
+= 1.5.2 =
+* Changed: Site Checkup is now published by WEFIK (https://sitecheckup.wefik.world/). Nothing else changes: your settings, history and the plugin's behaviour stay the same.
+
 = 1.5.1 =
 * Fix: Known vulnerabilities are found without a Patchstack or WPScan key. NIST NVD lookups now use the plugin's CPE record and its exact affected versions (for example, Contact Form 7 5.3.1 is flagged for CVE-2020-35489, fixed in 5.3.2), instead of loose keyword matches. OSV.dev and the GitHub Advisory Database are queried by Composer package name, and the result message no longer refers to a setting that does not exist.
 * Fix: Undo works for fixes applied before a salt rotation. Undo snapshots are signed with the site's salts and are now re-signed when Site Checkup rotates them.
@@ -308,7 +311,7 @@ Security and reliability release. All users should update.
 
 == Credits ==
 
-Site Checkup is built and maintained by **[SK Sahinur Islam](https://www.genioussonu.me/)**.
-* Author Website: [https://www.genioussonu.me/](https://www.genioussonu.me/)
+Site Checkup is built and maintained by **[WEFIK](https://sitecheckup.wefik.world/)**.
+* Author Website: [https://sitecheckup.wefik.world/](https://sitecheckup.wefik.world/)
 * GitHub: [https://github.com/GeniousSonu/](https://github.com/GeniousSonu/)
 * WordPress.org Profile: [https://profiles.wordpress.org/genioussonu/](https://profiles.wordpress.org/genioussonu/)

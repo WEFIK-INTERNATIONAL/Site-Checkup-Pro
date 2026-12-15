@@ -6,8 +6,8 @@
  * Version:           1.5.1
  * Requires at least: 5.8
  * Requires PHP:      7.4
- * Author:            SK Sahinur Islam
- * Author URI:        https://www.genioussonu.me/
+ * Author:            WEFIK
+ * Author URI:        https://sitecheckup.wefik.world/
  * License:           GPLv2 or later
  * License URI:       https://www.gnu.org/licenses/gpl-2.0.html
  * Text Domain:       genioussonu-site-checkup

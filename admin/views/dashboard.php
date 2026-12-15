@@ -1190,7 +1190,7 @@ $genisich_nav_badges = array(
 		<div class="genisich-footer-attribution">
 			<span><?php esc_html_e( 'Site Checkup', 'genioussonu-site-checkup' ); ?> v<?php echo esc_html( GENISICH_VERSION ); ?></span>
 			<span aria-hidden="true">&middot;</span>
-			<span><?php esc_html_e( 'by', 'genioussonu-site-checkup' ); ?> <a href="https://www.genioussonu.me/" target="_blank" rel="noopener noreferrer">SK Sahinur Islam</a></span>
+			<span><?php esc_html_e( 'by', 'genioussonu-site-checkup' ); ?> <a href="https://sitecheckup.wefik.world/" target="_blank" rel="noopener noreferrer">WEFIK</a></span>
 		</div>
 		<nav class="genisich-footer-links" aria-label="<?php esc_attr_e( 'Help and documentation', 'genioussonu-site-checkup' ); ?>">
 			<a href="https://www.genioussonu.me/plugin/genioussonu-site-checkup/docs/" target="_blank" rel="noopener noreferrer"><span class="dashicons dashicons-book" aria-hidden="true"></span> <?php esc_html_e( 'Docs', 'genioussonu-site-checkup' ); ?></a>

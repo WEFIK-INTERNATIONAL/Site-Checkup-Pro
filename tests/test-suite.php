@@ -1595,7 +1595,7 @@ run_test( "Plugins Screen: Action links and row meta provide Settings and Docs &
 	}
 
 	// 2. Row meta: Ensure Settings, Docs & FAQs, and Video Tutorials are appended
-	$meta = array( 'Version 1.0.0', 'By SK Sahinur Islam', 'Visit plugin site' );
+	$meta = array( 'Version 1.0.0', 'By WEFIK', 'Visit plugin site' );
 	$updated_meta = $menu->add_row_meta( $meta, $basename );
 
 	$has_settings_meta = false;

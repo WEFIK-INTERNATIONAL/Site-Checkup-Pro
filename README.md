@@ -59,4 +59,4 @@ Please report vulnerabilities privately to `security@genioussonu.me` rather than
 
 ## License
 
-GPL v2 or later. See [LICENSE](LICENSE). Developed by [SK Sahinur Islam](https://www.genioussonu.me/).
+GPL v2 or later. See [LICENSE](LICENSE). Developed by [WEFIK](https://sitecheckup.wefik.world/).

@@ -3,8 +3,8 @@
   "version": "1.0.0",
   "description": "SOP-driven security checklist & hardening orchestrator for WordPress.",
   "author": {
-    "name": "SK Sahinur Islam",
-    "url": "https://www.genioussonu.me/"
+    "name": "WEFIK",
+    "url": "https://sitecheckup.wefik.world/"
   },
   "homepage": "https://www.genioussonu.me/plugin/genioussonu-site-checkup/",
   "repository": {
