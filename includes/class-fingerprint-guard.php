@@ -113,7 +113,7 @@ class GENISICH_Fingerprint_Guard {
 	}
 
 	/**
-	 * Record a parsed CSP violation report safely in transient memory (FIFO max 50 items).
+	 * Record a parsed CSP violation report safely in transient memory (newest first, max 50 kinds).
 	 *
 	 * @param array $violation Raw violation payload.
 	 * @return bool
@@ -134,12 +134,39 @@ class GENISICH_Fingerprint_Guard {
 		$clean_entry = array(
 			'timestamp'          => current_time( 'mysql' ),
 			'document_uri'       => ! empty( $violation['document-uri'] ) ? esc_url_raw( $violation['document-uri'] ) : '',
-			'blocked_uri'        => ! empty( $violation['blocked-uri'] ) ? esc_url_raw( $violation['blocked-uri'] ) : '',
+			// Browsers send keywords ("inline", "eval", "data") as well as URLs.
+			'blocked_uri'        => ! empty( $violation['blocked-uri'] ) ? ( preg_match( '/^[a-z-]+$/', $violation['blocked-uri'] ) ? $violation['blocked-uri'] : esc_url_raw( $violation['blocked-uri'] ) ) : '',
 			'violated_directive' => ! empty( $violation['violated-directive'] ) ? sanitize_text_field( $violation['violated-directive'] ) : '',
 			'original_policy'    => ! empty( $violation['original-policy'] ) ? sanitize_text_field( substr( $violation['original-policy'], 0, 300 ) ) : '',
 		);
 
-		// Prepend and cap to 50 reports
+		// The endpoint is public, so a flood must not push real reports out of the list:
+		// only reports about this site's own pages are kept ...
+		$home_host = strtolower( (string) wp_parse_url( home_url(), PHP_URL_HOST ) );
+		$doc_host  = strtolower( (string) wp_parse_url( $clean_entry['document_uri'], PHP_URL_HOST ) );
+		if ( '' === $doc_host || $doc_host !== $home_host ) {
+			return false;
+		}
+
+		// ... a repeat of a known violation only raises its count ...
+		$signature = md5( $clean_entry['violated_directive'] . '|' . $clean_entry['blocked_uri'] . '|' . $clean_entry['document_uri'] );
+		foreach ( $reports as $i => $entry ) {
+			if ( isset( $entry['signature'] ) && $entry['signature'] === $signature ) {
+				$entry['count']     = ( isset( $entry['count'] ) ? (int) $entry['count'] : 1 ) + 1;
+				$entry['timestamp'] = $clean_entry['timestamp'];
+				unset( $reports[ $i ] );
+				array_unshift( $reports, $entry );
+				return set_transient( self::CSP_TRANSIENT, array_values( $reports ), 86400 * 7 );
+			}
+		}
+
+		// ... and at most 30 new kinds of report are added per hour, site-wide.
+		if ( class_exists( 'GENISICH_Login_Guard' ) && ! GENISICH_Login_Guard::check_rate_limit( 'csp_new_site', 30, HOUR_IN_SECONDS ) ) {
+			return false;
+		}
+
+		$clean_entry['signature'] = $signature;
+		$clean_entry['count']     = 1;
 		array_unshift( $reports, $clean_entry );
 		if ( count( $reports ) > 50 ) {
 			$reports = array_slice( $reports, 0, 50 );

@@ -2,14 +2,14 @@
 # This file is distributed under the GPLv2 or later.
 msgid ""
 msgstr ""
-"Project-Id-Version: Site Checkup 1.5.3\n"
+"Project-Id-Version: Site Checkup 1.6.0\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/genioussonu-site-checkup\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-15T09:48:49+00:00\n"
+"POT-Creation-Date: 2026-12-15T10:09:43+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: genioussonu-site-checkup\n"
@@ -3310,11 +3310,11 @@ msgstr ""
 msgid "Destination resolved to forbidden private, loopback, or metadata IP: %s"
 msgstr ""
 
-#: includes/class-ssrf-guard.php:224
+#: includes/class-ssrf-guard.php:240
 msgid "Outbound alert not sent: this server has no cURL support, so the destination address cannot be pinned safely."
 msgstr ""
 
-#: includes/class-ssrf-guard.php:229
+#: includes/class-ssrf-guard.php:245
 msgid "Outbound alert not sent: requests go through a proxy, so the destination address cannot be pinned safely."
 msgstr ""
 
@@ -5776,6 +5776,14 @@ msgstr ""
 #: admin/assets/js/admin.js:3282
 msgid "No CSP violation reports recorded yet. (Policy running clean)."
 msgstr ""
+
+#. translators: %d: how many times the same violation was reported
+#: admin/assets/js/admin.js:3288
+#, js-format
+msgid "Seen %d time"
+msgid_plural "Seen %d times"
+msgstr[0] ""
+msgstr[1] ""
 
 #: admin/assets/js/admin.js:3295
 msgid "Failed to load CSP reports:"

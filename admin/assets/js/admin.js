@@ -3285,7 +3285,7 @@
 
 			dom.cspTbody.innerHTML = reports.map(r => `
 				<tr>
-					<td style="font-variant-numeric: tabular-nums;">${escapeHtml(r.timestamp)}</td>
+					<td style="font-variant-numeric: tabular-nums;">${escapeHtml(r.timestamp)}${ r.count > 1 ? `<br><span class="genisich-text-muted">${ /* translators: %d: how many times the same violation was reported */ escapeHtml(sprintf( _n( 'Seen %d time', 'Seen %d times', r.count, 'genioussonu-site-checkup' ), r.count )) }</span>` : '' }</td>
 					<td><code>${escapeHtml(r.violated_directive || 'N/A')}</code></td>
 					<td style="word-break: break-all;"><code>${escapeHtml(r.blocked_uri || 'self')}</code></td>
 					<td style="word-break: break-all;">${escapeHtml(r.document_uri || '')}</td>

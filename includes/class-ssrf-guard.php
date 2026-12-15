@@ -190,6 +190,22 @@ class GENISICH_SSRF_Guard {
 				return self::is_ip_safe( $ipv4 );
 			}
 
+			// IPv6 forms that carry an IPv4 address are judged by that address, so a NAT64 or 6to4
+			// gateway cannot be used to reach 127.0.0.1, 10.x or the cloud metadata address:
+			// ::/96 (IPv4-compatible) and 64:ff9b::/96 (NAT64) hold it in the last 32 bits,
+			// 2002::/16 (6to4) in bits 16-47.
+			if ( 0 === strpos( $hex, '000000000000000000000000' ) || 0 === strpos( $hex, '0064ff9b0000000000000000' ) ) {
+				return self::is_ip_safe( long2ip( (int) hexdec( substr( $hex, 24 ) ) ) );
+			}
+			if ( 0 === strpos( $hex, '2002' ) ) {
+				return self::is_ip_safe( long2ip( (int) hexdec( substr( $hex, 4, 8 ) ) ) );
+			}
+			// 64:ff9b:1::/48 (local-use NAT64) and 2001::/32 (Teredo) can lead to internal hosts
+			// without a checkable IPv4 address: refuse them.
+			if ( 0 === strpos( $hex, '0064ff9b0001' ) || 0 === strpos( $hex, '20010000' ) ) {
+				return false;
+			}
+
 			// fd00:ec2::254 (AWS IMDSv6)
 			if ( 0 === strpos( strtolower( $ip ), 'fd00:ec2::254' ) ) {
 				return false;

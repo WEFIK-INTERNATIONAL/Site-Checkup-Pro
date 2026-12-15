@@ -137,6 +137,9 @@ Settings and actions require an administrator who can manage options. Each site 
 
 == Upgrade Notice ==
 
+= 1.6.1 =
+Security release: hardens the webhook address check against IPv6 forms of private addresses and stops floods of CSP reports from hiding real ones. Update as soon as possible.
+
 = 1.6.0 =
 Adds a Site Checkup widget to the WordPress Dashboard and shows Site Checkup's results in Tools > Site Health.
 
@@ -159,6 +162,11 @@ Site Checkup has a new name and a redesigned, mobile-friendly dashboard, plus ma
 Security release: login lockouts are now enforced, the custom login URL works again, and API keys are always stored encrypted. Update as soon as possible.
 
 == Changelog ==
+
+= 1.6.1 =
+* Security: the outbound request guard (alert webhooks) now also refuses IPv6 addresses that carry a private IPv4 address, such as NAT64 (64:ff9b::/96), 6to4 (2002::/16), IPv4-compatible and Teredo addresses, so a webhook cannot reach the server itself or the cloud metadata address through them.
+* Security: Content-Security-Policy reports, which anyone can send, can no longer push real reports out of the list. Only reports about this site's own pages are kept, a repeated report raises a count ("Seen 5 times") instead of adding a row, and at most 30 new kinds of report are added per hour.
+* Fixed: CSP reports showed the browser keywords "inline" and "eval" as web addresses (http://inline).
 
 = 1.6.0 =
 * New: a Site Checkup widget on the WordPress Dashboard shows how many checks are done, which checks found a problem (each links straight to that check) and how many hardening steps are left. It reads the results of the last checkup, so it never slows the Dashboard down.

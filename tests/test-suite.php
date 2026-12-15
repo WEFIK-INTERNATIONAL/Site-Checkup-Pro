@@ -2888,17 +2888,26 @@ run_test( 'Vulnerability Intelligence: never reports Done when no vulnerability 
 } );
 
 run_test( 'CSP Report: non-string fields from the public endpoint are dropped instead of fataling', function () {
+	delete_transient( GENISICH_Fingerprint_Guard::CSP_TRANSIENT );
 	try {
-		GENISICH_Fingerprint_Guard::record_csp_violation( array(
+		// A report without a usable page address is dropped ...
+		$dropped = GENISICH_Fingerprint_Guard::record_csp_violation( array(
 			'document-uri'    => array( 1 ),
 			'original-policy' => array( 'x' ),
 			'blocked-uri'     => 'https://evil.test/x.js',
+		) );
+		// ... and other non-string fields are blanked.
+		GENISICH_Fingerprint_Guard::record_csp_violation( array(
+			'document-uri'       => home_url( '/' ),
+			'original-policy'    => array( 'x' ),
+			'violated-directive' => array( 'y' ),
+			'blocked-uri'        => 'https://evil.test/x.js',
 		) );
 	} catch ( \Throwable $e ) {
 		return false;
 	}
 	$reports = get_transient( GENISICH_Fingerprint_Guard::CSP_TRANSIENT );
-	return is_array( $reports ) && '' === $reports[0]['document_uri'] && 'https://evil.test/x.js' === $reports[0]['blocked_uri'];
+	return false === $dropped && is_array( $reports ) && 1 === count( $reports ) && '' === $reports[0]['original_policy'] && '' === $reports[0]['violated_directive'] && 'https://evil.test/x.js' === $reports[0]['blocked_uri'];
 } );
 
 run_test( 'wp-config Manager: salt rotation re-encrypts stored API keys for the new salts', function () {
@@ -3008,6 +3017,38 @@ run_test( 'Site Health: summary counts and the result grade match the dashboard 
 
 	return $ok && 'recommended' === $recommended['status'] && 'critical' === $critical['status'] && 'good' === $good['status']
 		&& false !== strpos( $critical['description'], 'task=vulnerability_database_check' );
+} );
+
+run_test( 'SSRF Guard: IPv6 addresses that embed a private IPv4 (NAT64, 6to4, IPv4-compatible, Teredo) are refused', function () {
+	$unsafe = array( '64:ff9b::7f00:1', '64:ff9b::a00:1', '64:ff9b::a9fe:a9fe', '2002:7f00:1::1', '2002:a9fe:a9fe::1', '2002:c0a8:101::1', '::7f00:1', '::', '64:ff9b:1::a00:1', '2001:0:4136:e378:8000:63bf:3fff:fdd2' );
+	$safe   = array( '64:ff9b::808:808', '2002:808:808::1', '2606:4700::1111', '8.8.8.8' );
+	foreach ( $unsafe as $ip ) {
+		if ( false !== GENISICH_SSRF_Guard::is_ip_safe( $ip ) ) {
+			echo "  unsafe allowed: {$ip}\n";
+			return false;
+		}
+	}
+	foreach ( $safe as $ip ) {
+		if ( true !== GENISICH_SSRF_Guard::is_ip_safe( $ip ) ) {
+			echo "  safe refused: {$ip}\n";
+			return false;
+		}
+	}
+	return true;
+} );
+
+run_test( 'CSP reports: repeats are counted instead of evicting other reports; reports about other sites are ignored', function () {
+	delete_transient( GENISICH_Fingerprint_Guard::CSP_TRANSIENT );
+	$report = array( 'document-uri' => home_url( '/page/' ), 'blocked-uri' => 'https://cdn.example.net/x.js', 'violated-directive' => 'script-src' );
+	GENISICH_Fingerprint_Guard::record_csp_violation( $report );
+	GENISICH_Fingerprint_Guard::record_csp_violation( array( 'document-uri' => home_url( '/' ), 'blocked-uri' => 'inline', 'violated-directive' => 'style-src' ) );
+	for ( $i = 0; $i < 60; $i++ ) {
+		GENISICH_Fingerprint_Guard::record_csp_violation( $report );
+	}
+	$foreign = GENISICH_Fingerprint_Guard::record_csp_violation( array( 'document-uri' => 'https://attacker.test/', 'blocked-uri' => 'x', 'violated-directive' => 'img-src' ) );
+	$stored  = GENISICH_Fingerprint_Guard::get_csp_violations();
+	delete_transient( GENISICH_Fingerprint_Guard::CSP_TRANSIENT );
+	return false === $foreign && 2 === count( $stored ) && 61 === $stored[0]['count'] && 'style-src' === $stored[1]['violated_directive'];
 } );
 
 echo "\n=======================================================\n";
