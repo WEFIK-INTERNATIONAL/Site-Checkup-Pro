@@ -19,7 +19,7 @@ It is designed to sit next to your firewall and backup plugin, not to replace th
 = What it checks =
 
 * **Site audit:** PHP, WordPress and server versions, new or changed administrator accounts, autoloaded options, must-use plugins, file permissions (including a strict baseline for wp-config.php), dangerous PHP functions, the database prefix, exposed backups and .env files, REST API routes without permission checks, WP-Cron health, database bloat and serialized URLs before a migration.
-* **Known vulnerabilities (opt-in):** installed plugins and themes are matched against the sources you enable: WordPress.org, Patchstack, WPScan, the GitHub Advisory Database, NIST NVD, OSV.dev and the CISA Known Exploited Vulnerabilities catalog.
+* **Known vulnerabilities (opt-in):** installed plugins and themes are matched against the sources you enable. Patchstack and WPScan (with your own key) have the widest WordPress coverage. Without a key, NIST NVD matches published CVEs by their exact affected versions, the GitHub Advisory Database and OSV.dev cover plugins that are also published as Composer packages, WordPress.org flags closed plugins, and the CISA catalog marks CVEs that are being actively exploited.
 * **Integrity:** WordPress core file checksums, plugins closed on WordPress.org, and executable PHP files in the uploads folder.
 
 = What it can fix =
@@ -57,18 +57,18 @@ Site Checkup only contacts outside services that you switch on in **Site Checkup
    - Privacy policy: https://automattic.com/privacy/ - Terms: https://wpscan.com/terms/
 
 4. **GitHub Advisory Database (api.github.com)**
-   - Used for: security advisories published on GitHub. A token is optional.
-   - Data sent: plugin and theme slugs and versions, and your token if you set one.
+   - Used for: security advisories for plugins that are also published as Composer packages. A token is optional.
+   - Data sent: the Composer package names of installed plugins, and your token if you set one.
    - Privacy statement: https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement - Terms: https://docs.github.com/en/site-policy/github-terms/github-terms-of-service
 
 5. **NIST National Vulnerability Database (services.nvd.nist.gov)**
-   - Used for: CVE records and CVSS scores. An API key is optional.
-   - Data sent: plugin and theme names and versions, and your API key if you set one.
+   - Used for: published CVEs for WordPress plugins and themes, with their affected versions and CVSS scores. An API key is optional.
+   - Data sent: plugin and theme slugs, and your API key if you set one. Your installed versions are compared on your own site.
    - Privacy policy: https://www.nist.gov/privacy-policy
 
 6. **OSV.dev (api.osv.dev)**
-   - Used for: open-source vulnerability ranges matched to your installed versions.
-   - Data sent: plugin and theme names and versions.
+   - Used for: vulnerability ranges for plugins that are also published as Composer packages.
+   - Data sent: the Composer package names of installed plugins and their versions.
    - Privacy policy: https://policies.google.com/privacy - Terms: https://osv.dev/faq
 
 7. **CISA Known Exploited Vulnerabilities catalog (www.cisa.gov)**
@@ -136,6 +136,9 @@ Settings and actions require an administrator who can manage options. Each site 
 
 == Upgrade Notice ==
 
+= 1.5.1 =
+Fixes vulnerability detection without a Patchstack or WPScan key, Undo after salt rotation, turning the custom login URL off, and many dashboard issues on phones, tablets and with a keyboard.
+
 = 1.5.0 =
 The dashboard can now be translated, loads faster, and several checks are more accurate. Database cleanup now keeps the newest five revisions of every post.
 
@@ -149,6 +152,19 @@ Site Checkup has a new name and a redesigned, mobile-friendly dashboard, plus ma
 Security release: login lockouts are now enforced, the custom login URL works again, and API keys are always stored encrypted. Update as soon as possible.
 
 == Changelog ==
+
+= 1.5.1 =
+* Fix: Known vulnerabilities are found without a Patchstack or WPScan key. NIST NVD lookups now use the plugin's CPE record and its exact affected versions (for example, Contact Form 7 5.3.1 is flagged for CVE-2020-35489, fixed in 5.3.2), instead of loose keyword matches. OSV.dev and the GitHub Advisory Database are queried by Composer package name, and the result message no longer refers to a setting that does not exist.
+* Fix: Undo works for fixes applied before a salt rotation. Undo snapshots are signed with the site's salts and are now re-signed when Site Checkup rotates them.
+* Fix: "Revert to Default" for the custom login URL works. It previously failed with a server error, so the custom URL could only be removed through wp-config.php.
+* Fix: Right after a fix is undone (or applied), its status reflects the site immediately instead of a live check cached up to 30 seconds earlier.
+* Fix: Revoking an application password and cleaning up the database ask for your password even when password confirmation is off, as the server requires. Both actions previously failed. A password prompt opened over another dialog now appears on top instead of hidden behind it.
+* Fix: The REST API audit no longer reports WordPress core's /batch/v1 and /wp/v2/users/me routes or Site Checkup's CSP report endpoint as high risk: each checks access itself or is public by design. Core routes are labelled WordPress Core.
+* Fix: The "To do" and "Found a problem" status filters return checks again, and the overview's "Needs your attention" list shows every check that found something (with a "Show all" link), not only failed ones. The client report groups these the same way.
+* Fix: The diagnostic snapshot's WordPress section shows its values again instead of PHP warnings.
+* Improved: The dashboard fits every screen without sideways scrolling: the audit log and REST tables scroll inside their own box, the checklist table fits tablets, and the login URL field, filters and row menus fit phones. The floating "Run read-only checks" bar appears only once the section's own button has scrolled away, and is a single compact row on phones.
+* Improved: Accessibility: every control has a name, status text meets WCAG AA contrast, touch targets are at least 24 px, and scrollable tables can be reached with the keyboard.
+* Changed: Security Tools descriptions now say exactly what each tool does (for example, the application passwords tool lists and revokes passwords; it does not restrict who can create them).
 
 = 1.5.0 =
 * New: The whole dashboard can be translated. Its JavaScript text now uses WordPress' translation system, so language packs from translate.wordpress.org cover every screen.

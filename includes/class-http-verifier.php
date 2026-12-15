@@ -35,6 +35,9 @@ class GENISICH_HTTP_Verifier {
 	 */
 	public static function clear_memory_cache() {
 		self::$memory_cache = array();
+		// Loopback answers are also kept for 30 seconds in transients. Starting a new cache generation makes those
+		// unreachable, so a check right after a fix or an undo sees the site as it is now.
+		set_transient( 'genisich_verify_gen', wp_generate_password( 8, false, false ), 3600 );
 	}
 
 	/**
@@ -142,7 +145,7 @@ class GENISICH_HTTP_Verifier {
 
 		// Cache key by method, URL, and user-agent / query customizer
 		$ua_key    = ! empty( $custom_args['user-agent'] ) ? $custom_args['user-agent'] : 'default';
-		$cache_key = 'genisich_v_' . hash( 'sha256', "{$method}:{$url}:{$ua_key}" );
+		$cache_key = 'genisich_v_' . hash( 'sha256', "{$method}:{$url}:{$ua_key}:" . get_transient( 'genisich_verify_gen' ) );
 
 		if ( ! $force_fresh ) {
 			if ( isset( self::$memory_cache[ $cache_key ] ) ) {

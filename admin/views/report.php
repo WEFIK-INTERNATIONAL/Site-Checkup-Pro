@@ -129,7 +129,7 @@ $genisich_status_map  = array(
 				printf( esc_html__( 'Protections in place (%d)', 'genioussonu-site-checkup' ), count( $genisich_data['completed'] ) );
 				?>
 			</h3>
-			<div class="genisich-report-table-wrap">
+			<div class="genisich-report-table-wrap" tabindex="0">
 				<table class="genisich-table genisich-report-table">
 					<thead>
 						<tr>
@@ -163,7 +163,7 @@ $genisich_status_map  = array(
 					printf( esc_html__( 'Maintenance completed (%d)', 'genioussonu-site-checkup' ), count( $genisich_data['manual_done'] ) );
 					?>
 				</h3>
-				<div class="genisich-report-table-wrap">
+				<div class="genisich-report-table-wrap" tabindex="0">
 					<table class="genisich-table genisich-report-table">
 						<thead>
 							<tr>
@@ -189,7 +189,7 @@ $genisich_status_map  = array(
 		<?php if ( ! empty( $genisich_data['attention'] ) || ! empty( $genisich_data['pending'] ) ) : ?>
 			<section class="genisich-report-block">
 				<h3 class="genisich-report-block-heading"><?php esc_html_e( 'Open items and recommendations', 'genioussonu-site-checkup' ); ?></h3>
-				<div class="genisich-report-table-wrap">
+				<div class="genisich-report-table-wrap" tabindex="0">
 					<table class="genisich-table genisich-report-table">
 						<thead>
 							<tr>
@@ -217,7 +217,7 @@ $genisich_status_map  = array(
 
 		<section class="genisich-report-block">
 			<h3 class="genisich-report-block-heading"><?php esc_html_e( 'Recent activity', 'genioussonu-site-checkup' ); ?></h3>
-			<div class="genisich-report-table-wrap">
+			<div class="genisich-report-table-wrap" tabindex="0">
 				<table class="genisich-table genisich-report-table">
 					<thead>
 						<tr>

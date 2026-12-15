@@ -349,6 +349,9 @@ class GENISICH_Wp_Config_Manager {
 		if ( $updated_settings !== $settings ) {
 			update_option( 'genisich_settings', $updated_settings );
 		}
+		if ( class_exists( 'GENISICH_Task_Runner' ) ) {
+			GENISICH_Task_Runner::resign_snapshots( $new_salts['AUTH_KEY'] . $new_salts['AUTH_SALT'] );
+		}
 
 		// Record rotation timestamp only. Never log or return old or new key material.
 		update_option( 'genisich_salts_last_rotated', time() );

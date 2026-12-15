@@ -152,11 +152,13 @@ class GENISICH_Diagnostic_Snapshot {
 
 		// WordPress
 		$md .= "#### WordPress Environment\n";
-		$md .= "- **WordPress Version:** `{$data['WordPress']['version']}`\n";
-		$md .= "- **Multisite:** `{$data['WordPress']['multisite']}`\n";
-		$md .= "- **Site URL:** `{$data['WordPress']['site_url']}`\n";
-		$md .= "- **Active Theme:** `{$data['WordPress']['active_theme']}`" . ( ! empty( $data['wordpress']['parent_theme'] ) ? " (Parent: {$data['WordPress']['parent_theme']})" : '' ) . "\n";
-		$md .= "- **Locale:** `{$data['WordPress']['locale']}`\n\n";
+		// A local alias: a spell-checker once "fixed" the lowercase key inside these strings and broke them.
+		$wp_env = $data['wordpress'];
+		$md    .= "- **WordPress Version:** `{$wp_env['version']}`\n";
+		$md    .= "- **Multisite:** `{$wp_env['multisite']}`\n";
+		$md    .= "- **Site URL:** `{$wp_env['site_url']}`\n";
+		$md    .= "- **Active Theme:** `{$wp_env['active_theme']}`" . ( ! empty( $wp_env['parent_theme'] ) ? " (Parent: {$wp_env['parent_theme']})" : '' ) . "\n";
+		$md    .= "- **Locale:** `{$wp_env['locale']}`\n\n";
 
 		// Server
 		$md .= "#### Server & Database\n";

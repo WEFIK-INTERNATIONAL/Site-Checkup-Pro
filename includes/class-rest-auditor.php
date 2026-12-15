@@ -72,6 +72,11 @@ class GENISICH_Rest_Auditor {
 				$auth_assessment = self::analyze_permission_callback( $cb );
 				$source_info     = self::resolve_source( $route_pattern, $endpoint );
 				$risk_level      = self::calculate_risk_level( $methods, $auth_assessment['type'], $route_pattern );
+				$by_design       = self::public_by_design( $route_pattern );
+				if ( 'public' === $auth_assessment['type'] && '' !== $by_design ) {
+					$risk_level                = 'low';
+					$auth_assessment['detail'] = $by_design;
+				}
 
 				if ( 'public' === $auth_assessment['type'] ) {
 					++$public_count;
@@ -301,6 +306,13 @@ class GENISICH_Rest_Auditor {
 				}
 
 				if ( $file ) {
+					$normalized = wp_normalize_path( $file );
+					if ( 0 === strpos( $normalized, wp_normalize_path( ABSPATH . WPINC ) ) || 0 === strpos( $normalized, wp_normalize_path( ABSPATH . 'wp-admin' ) ) ) {
+						return array(
+							'source' => 'WordPress Core',
+							'type'   => 'core',
+						);
+					}
 					// Check plugins directory
 					$rel = plugin_basename( $file );
 					if ( $rel !== $file ) {
@@ -337,6 +349,29 @@ class GENISICH_Rest_Auditor {
 			'source' => ucwords( str_replace( array( '-', '_' ), ' ', $ns ) ),
 			'type'   => 'custom',
 		);
+	}
+
+	/**
+	 * Routes that are public on purpose and check access inside the request, so they are not risks.
+	 *
+	 * @param string $route Route pattern.
+	 * @return string Why the route is safe, or '' when it is not on the list.
+	 */
+	public static function public_by_design( $route ) {
+		$known = array(
+			'/'                                       => __( 'Public by design: the REST API index lists routes only.', 'genioussonu-site-checkup' ),
+			'/batch/v1'                               => __( 'Public by design: WordPress checks permissions for every request inside a batch.', 'genioussonu-site-checkup' ),
+			'/wp/v2/users/me'                         => __( 'Public by design: answers only for the signed-in user and refuses visitors.', 'genioussonu-site-checkup' ),
+			'/genioussonu-site-checkup/v1/csp-report' => __( 'Public by design: browsers send Content-Security-Policy reports here; input is validated and rate-limited.', 'genioussonu-site-checkup' ),
+		);
+		if ( isset( $known[ $route ] ) ) {
+			return $known[ $route ];
+		}
+		// A namespace index such as /wp/v2 or /my-plugin/v1 only lists that namespace's routes.
+		if ( preg_match( '#^/[a-z0-9._-]+/v?[0-9.]+$#i', $route ) || preg_match( '#^/[a-z0-9._-]+$#i', $route ) ) {
+			return __( 'Public by design: a namespace index that only lists routes.', 'genioussonu-site-checkup' );
+		}
+		return '';
 	}
 
 	/**

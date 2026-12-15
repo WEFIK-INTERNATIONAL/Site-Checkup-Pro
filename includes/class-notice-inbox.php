@@ -195,6 +195,7 @@ class GENISICH_Notice_Inbox {
 	 * @return bool
 	 */
 	public static function reset_dismissed_notices() {
-		return delete_option( 'genisich_dismissed_notices' );
+		delete_option( 'genisich_dismissed_notices' );
+		return true; // Nothing dismissed is still a successful reset.
 	}
 }

@@ -231,6 +231,11 @@ class GENISICH_Login_Renamer {
 			);
 		}
 
+		// An empty slug is how the dashboard turns the custom login URL off again.
+		if ( '' === trim( (string) $new_slug ) ) {
+			return self::disable_login_rename();
+		}
+
 		$conflict = self::get_conflicting_plugin();
 		if ( false !== $conflict ) {
 			return array(

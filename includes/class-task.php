@@ -372,6 +372,9 @@ class GENISICH_Task {
 
 		return array(
 			'id'                  => $this->id,
+			// What the check itself reported ('attention' = it found something), before the display mapping
+			// above folds "found a problem" and "fix not applied yet" into one 'needs_action' state.
+			'live_status'         => isset( $live['status'] ) ? (string) $live['status'] : '',
 			'plugin_capability'   => $plugin_capability,
 			'section'             => $this->section,
 			'title'               => $this->title,

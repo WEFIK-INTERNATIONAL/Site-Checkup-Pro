@@ -114,6 +114,9 @@ class GENISICH_Task_Runner {
 
 			// 6. Execute task callback (Perform).
 			$result = $task->run( $force_refresh );
+			if ( class_exists( 'GENISICH_HTTP_Verifier' ) ) {
+				GENISICH_HTTP_Verifier::clear_memory_cache(); // Live checks must see the change just made.
+			}
 
 			// Determine if the run itself succeeded (not whether the site passed the check).
 			// - Explicit 'success: true' from the callback (write/action tasks).
@@ -324,6 +327,11 @@ class GENISICH_Task_Runner {
 			$is_success = ! empty( $result['success'] );
 			$message    = isset( $result['message'] ) ? $result['message'] : '';
 
+			// The undo changed the site: forget cached live checks and this task's cached status.
+			if ( class_exists( 'GENISICH_HTTP_Verifier' ) ) {
+				GENISICH_HTTP_Verifier::clear_memory_cache();
+			}
+			delete_transient( $task->status_cache_key() );
 			$after_status = $task->get_live_status();
 
 			GENISICH_Audit_Log::log(
@@ -378,6 +386,42 @@ class GENISICH_Task_Runner {
 				$task_id
 			)
 		);
+	}
+
+	/**
+	 * Re-sign stored undo snapshots for new salts. Salt rotation calls this, because snapshots are signed with
+	 * wp_salt( 'auth' ) and would otherwise all fail their tamper check, so no earlier fix could be undone.
+	 *
+	 * @param string $new_auth_salt The value wp_salt( 'auth' ) will have after rotation (new AUTH_KEY . AUTH_SALT).
+	 * @return int Number of snapshots re-signed.
+	 */
+	public static function resign_snapshots( $new_auth_salt ) {
+		global $wpdb;
+		$table_name = genisich_get_table_name( 'task_status' );
+		if ( false === $table_name || '' === (string) $new_auth_salt ) {
+			return 0;
+		}
+		$table_name = esc_sql( $table_name );
+		$old_salt   = function_exists( 'wp_salt' ) ? (string) wp_salt( 'auth' ) : 'genisich_salt';
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, PluginCheck.Security.DirectDB.UnescapedDBParameter, WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Table identifier is allowlisted and escaped; values are prepared.
+		$rows = $wpdb->get_results( $wpdb->prepare( "SELECT task_id, metadata FROM {$table_name} WHERE metadata LIKE %s", '%snapshot_hash%' ) );
+		$done = 0;
+		foreach ( (array) $rows as $row ) {
+			$meta = json_decode( (string) $row->metadata, true );
+			if ( empty( $meta['snapshot_hash'] ) || ! isset( $meta['before_status'] ) ) {
+				continue;
+			}
+			$payload = (string) wp_json_encode( $meta['before_status'] );
+			// Only snapshots that are genuine under the current salts are carried over.
+			if ( ! hash_equals( hash_hmac( 'sha256', $payload, $old_salt ), (string) $meta['snapshot_hash'] ) ) {
+				continue;
+			}
+			$meta['snapshot_hash'] = hash_hmac( 'sha256', $payload, (string) $new_auth_salt );
+			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+			$wpdb->update( $table_name, array( 'metadata' => wp_json_encode( $meta ) ), array( 'task_id' => $row->task_id ) );
+			++$done;
+		}
+		return $done;
 	}
 
 	/**

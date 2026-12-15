@@ -52,6 +52,7 @@
 		diagnosticLoading: false,
 		previouslyFocusedElement: null,
 		modalReturnFocus: null,
+		sectionRunVisible: false,
 	};
 
 	// DOM Elements Cache
@@ -877,6 +878,13 @@
 		// Run Section Batch Button
 		if (dom.btnRunSection) {
 			dom.btnRunSection.addEventListener('click', runCurrentSectionBatch);
+			// The floating bar repeats this button, so it only appears once this one has scrolled away.
+			if ('IntersectionObserver' in window) {
+				new IntersectionObserver((entries) => {
+					state.sectionRunVisible = entries[0].isIntersecting;
+					updateStickyBulkBar();
+				}).observe(dom.btnRunSection);
+			}
 		}
 
 		// Hero Posture Banner Buttons
@@ -1502,7 +1510,10 @@
 	function renderAttentionQueue() {
 		if (!dom.overviewAttention || !dom.attentionItems) return;
 
-		const attentionTasks = state.tasks.filter(t => t.status === 'attention' || t.status === 'failed');
+		// Checks that found something (live result), not fixes that simply have not been applied yet.
+		const attentionTasks = state.tasks
+			.filter(t => t.status === 'failed' || ((t.live_status === 'attention' || t.live_status === 'failed') && t.status !== 'not_applicable' && t.status !== 'done'))
+			.sort((a, b) => (a.status === 'failed' ? 0 : 1) - (b.status === 'failed' ? 0 : 1));
 
 		if (attentionTasks.length === 0) {
 			dom.overviewAttention.style.display = 'none';
@@ -1538,6 +1549,20 @@
 				</div>
 			`;
 		}).join('');
+
+		if (attentionTasks.length > 5) {
+			const more = document.createElement('button');
+			more.type = 'button';
+			more.className = 'genisich-btn genisich-btn-sm genisich-btn-secondary genisich-attention-more';
+			/* translators: %d: number of checks that found a problem */
+			more.textContent = sprintf( __( 'Show all %d', 'genioussonu-site-checkup' ), attentionTasks.length );
+			more.addEventListener('click', () => {
+				state.filterStatus = 'attention';
+				if (dom.filterStatus) dom.filterStatus.value = 'attention';
+				switchTab('all', true);
+			});
+			dom.attentionItems.appendChild(more);
+		}
 	}
 
 	/**
@@ -1677,7 +1702,17 @@
 
 		// 4. Filter by Status
 		if (state.filterStatus) {
-			filtered = filtered.filter(t => t.status === state.filterStatus || t.id === state.justUpdatedTaskId);
+			// The API reports display states (needs_action, needs_host_or_manual, ...); map the filter onto them.
+			const matchesStatus = (t) => {
+				if (state.filterStatus === 'pending') {
+					return ['needs_action', 'needs_host_or_manual', 'pending', 'applied_unverified'].indexOf(t.status) !== -1;
+				}
+				if (state.filterStatus === 'attention') {
+					return t.status === 'failed' || ((t.live_status === 'attention' || t.live_status === 'failed') && t.status !== 'done' && t.status !== 'not_applicable');
+				}
+				return t.status === state.filterStatus;
+			};
+			filtered = filtered.filter(t => matchesStatus(t) || t.id === state.justUpdatedTaskId);
 		}
 
 		// 5. Sort
@@ -1886,7 +1921,8 @@
 				return `<span class="genisich-status-chip genisich-status-unverified" title="${ __( 'Directive applied to server/config, but independent HTTP check has not verified live response', 'genioussonu-site-checkup' ) }"><span class="dashicons dashicons-warning" aria-hidden="true"></span> <span>${ __( 'Applied, Not Verified', 'genioussonu-site-checkup' ) }</span></span>`;
 			case 'needs_action':
 			case 'attention':
-				return `<span class="genisich-status-chip genisich-status-attention"><span class="dashicons dashicons-controls-play" aria-hidden="true"></span> <span>${ __( 'Needs Action (auto-fix available)', 'genioussonu-site-checkup' ) }</span></span>`;
+				// The row's own button says whether a fix can be applied; the chip only states the result.
+				return `<span class="genisich-status-chip genisich-status-attention"><span class="dashicons dashicons-warning" aria-hidden="true"></span> <span>${ __( 'Needs action', 'genioussonu-site-checkup' ) }</span></span>`;
 			case 'needs_host_or_manual':
 				return `<span class="genisich-status-chip genisich-status-host-manual"><span class="dashicons dashicons-admin-tools" aria-hidden="true"></span> <span>${ __( 'Needs Host or Manual', 'genioussonu-site-checkup' ) }</span></span>`;
 			case 'informational':
@@ -2203,7 +2239,7 @@
 		const isTaskTab = ['overview', 'features', 'audit_trail', 'dev_toolkit', 'settings', 'rest_api'].indexOf(state.activeTab) === -1;
 		const pendingSafeTasks = state.tasks.filter(t => isScannerTask(t) && t.status !== 'done');
 
-		if (isTaskTab && (pendingSafeTasks.length > 0 || state.batchRunning)) {
+		if (state.batchRunning || (isTaskTab && pendingSafeTasks.length > 0 && !state.sectionRunVisible)) {
 			dom.stickyBulkBar.style.display = 'block';
 			if (state.batchRunning) {
 				if (dom.stickyProgressWrap) dom.stickyProgressWrap.style.display = 'flex';
@@ -2222,9 +2258,9 @@
 					dom.btnStickyBatchRun.style.display = 'inline-flex';
 					dom.btnStickyBatchRun.disabled = false;
 				}
-				if (dom.stickyBulkTitle) dom.stickyBulkTitle.textContent = __( 'Run read-only checks', 'genioussonu-site-checkup' );
-				/* translators: %d: number of checks that can run */
-				if (dom.stickyBulkDesc) dom.stickyBulkDesc.textContent = sprintf( __( '%d checks can run now. They only read your site and change nothing.', 'genioussonu-site-checkup' ), pendingSafeTasks.length );
+				/* translators: %d: number of read-only checks ready to run */
+				if (dom.stickyBulkTitle) dom.stickyBulkTitle.textContent = sprintf( _n( '%d check ready', '%d checks ready', pendingSafeTasks.length, 'genioussonu-site-checkup' ), pendingSafeTasks.length );
+				if (dom.stickyBulkDesc) dom.stickyBulkDesc.textContent = __( 'These checks only read your site and change nothing.', 'genioussonu-site-checkup' );
 			}
 		} else {
 			dom.stickyBulkBar.style.display = 'none';
@@ -2914,11 +2950,16 @@
 	/**
 	 * Re-authentication Modal Prompt
 	 */
-	function requireReauth(callback) {
-		// If password confirmation is disabled in settings (default OFF), proceed immediately without password modal
-		const reauthOn = (state.settings && typeof state.settings.require_password_confirmation !== 'undefined')
+	function requireReauthAlways(callback) {
+		requireReauth(callback, true);
+	}
+
+	function requireReauth(callback, always = false) {
+		// If password confirmation is disabled in settings (default OFF), proceed immediately without password modal.
+		// Some actions (database cleanup, revoking credentials) always need the password: the server insists on it.
+		const reauthOn = always || ((state.settings && typeof state.settings.require_password_confirmation !== 'undefined')
 			? !!state.settings.require_password_confirmation
-			: !!(window.genisichData && window.genisichData.requireReauth);
+			: !!(window.genisichData && window.genisichData.requireReauth));
 		if (!reauthOn) {
 			if (typeof callback === 'function') {
 				callback('');
@@ -3130,7 +3171,7 @@
 					});
 					if (!confirmed) return;
 
-					requireReauth(async (token) => {
+					requireReauthAlways(async (token) => {
 						btn.disabled = true;
 						try {
 							const revRes = await apiCall({
@@ -3594,14 +3635,14 @@
 				const total = sum.total_jobs || sum.total_events || (Array.isArray(data.jobs) ? data.jobs.length : 0);
 
 				if (overdue === 0 && dupes === 0) {
-				dom.devCronSummary.innerHTML = `<span style="color: var(--genisich-success); font-weight: 600;">&bull; ${ __( 'Healthy:', 'genioussonu-site-checkup' ) }</span> ${ /* translators: %d: number of scheduled cron events */ sprintf( __( '%d scheduled events active. 0 overdue, 0 duplicate hooks.', 'genioussonu-site-checkup' ), total ) }`;
+				dom.devCronSummary.innerHTML = `<span style="color: var(--genisich-success-text); font-weight: 600;">&bull; ${ __( 'Healthy:', 'genioussonu-site-checkup' ) }</span> ${ /* translators: %d: number of scheduled cron events */ sprintf( __( '%d scheduled events active. 0 overdue, 0 duplicate hooks.', 'genioussonu-site-checkup' ), total ) }`;
 				} else {
 					let issues = [];
 					/* translators: 1: count of overdue events */
 					if (overdue > 0) issues.push(`<strong>${ sprintf( __( '%d overdue events', 'genioussonu-site-checkup' ), overdue ) }</strong> (&gt;10m late)`);
 					/* translators: 1: count of duplicate hooks */
 					if (dupes > 0) issues.push(`<strong>${ sprintf( __( '%d duplicate hooks', 'genioussonu-site-checkup' ), dupes ) }</strong>`);
-					dom.devCronSummary.innerHTML = `<span style="color: var(--genisich-warning); font-weight: 600;">&bull; ${ __( 'Warning:', 'genioussonu-site-checkup' ) }</span> ${ /* translators: 1: list of issues (e.g. "3 overdue events and 2 duplicate hooks"), 2: total scheduled tasks count */ sprintf( __( '%1$s detected across %2$d scheduled tasks.', 'genioussonu-site-checkup' ), issues.join( ' ' + __( 'and', 'genioussonu-site-checkup' ) + ' ' ), total ) }`;
+					dom.devCronSummary.innerHTML = `<span style="color: var(--genisich-attention-text); font-weight: 600;">&bull; ${ __( 'Warning:', 'genioussonu-site-checkup' ) }</span> ${ /* translators: 1: list of issues (e.g. "3 overdue events and 2 duplicate hooks"), 2: total scheduled tasks count */ sprintf( __( '%1$s detected across %2$d scheduled tasks.', 'genioussonu-site-checkup' ), issues.join( ' ' + __( 'and', 'genioussonu-site-checkup' ) + ' ' ), total ) }`;
 				}
 			}
 		} catch (err) {
@@ -3627,10 +3668,10 @@
 			const revisions = (details.excess_revisions && details.excess_revisions.count !== undefined) ? details.excess_revisions.count : (sum.excess_revisions || 0);
 
 			if (bloat === 0) {
-				dom.devDbSummary.innerHTML = `<span style="color: var(--genisich-success); font-weight: 600;">&bull; ${ __( 'Clean:', 'genioussonu-site-checkup' ) }</span> ${ __( '0 bloat records found. Database tables are lean and optimized.', 'genioussonu-site-checkup' ) }`;
+				dom.devDbSummary.innerHTML = `<span style="color: var(--genisich-success-text); font-weight: 600;">&bull; ${ __( 'Clean:', 'genioussonu-site-checkup' ) }</span> ${ __( '0 bloat records found. Database tables are lean and optimized.', 'genioussonu-site-checkup' ) }`;
 				if (dom.btnCleanDb) dom.btnCleanDb.disabled = true;
 			} else {
-				dom.devDbSummary.innerHTML = `<span style="color: var(--genisich-danger); font-weight: 600;">&bull; ${ /* translators: %d: total number of database bloat items */ sprintf( __( '%d bloat items detected:', 'genioussonu-site-checkup' ), bloat ) }</span> ${ /* translators: 1: orphaned postmeta count, 2: orphaned usermeta count, 3: expired transients count, 4: excess revisions count */ sprintf( __( '%1$d orphaned postmeta, %2$d orphaned usermeta, %3$d expired transients, %4$d excess revisions.', 'genioussonu-site-checkup' ), postmeta, usermeta, transients, revisions ) }`;
+				dom.devDbSummary.innerHTML = `<span style="color: var(--genisich-critical-text); font-weight: 600;">&bull; ${ /* translators: %d: total number of database bloat items */ sprintf( __( '%d bloat items detected:', 'genioussonu-site-checkup' ), bloat ) }</span> ${ /* translators: 1: orphaned postmeta count, 2: orphaned usermeta count, 3: expired transients count, 4: excess revisions count */ sprintf( __( '%1$d orphaned postmeta, %2$d orphaned usermeta, %3$d expired transients, %4$d excess revisions.', 'genioussonu-site-checkup' ), postmeta, usermeta, transients, revisions ) }`;
 				if (dom.btnCleanDb) dom.btnCleanDb.disabled = false;
 			}
 		} catch (err) {
@@ -3651,7 +3692,7 @@
 
 		if (!confirmed) return;
 
-		requireReauth(async (reauthToken) => {
+		requireReauthAlways(async (reauthToken) => {
 			if (!dom.btnCleanDb) return;
 			const orig = dom.btnCleanDb.innerHTML;
 			dom.btnCleanDb.disabled = true;
@@ -3700,9 +3741,9 @@
 				const sum = data.summary || {};
 				const count = sum.total_findings !== undefined ? sum.total_findings : (data.serialized_url_count || 0);
 				if (count === 0) {
-					dom.devMigrationSummary.innerHTML = `<span style="color: var(--genisich-success); font-weight: 600;">&bull; ${ __( 'Migration Ready:', 'genioussonu-site-checkup' ) }</span> ${ __( '0 serialized URL hazards detected. Plain SQL replacement safe.', 'genioussonu-site-checkup' ) }`;
+					dom.devMigrationSummary.innerHTML = `<span style="color: var(--genisich-success-text); font-weight: 600;">&bull; ${ __( 'Migration Ready:', 'genioussonu-site-checkup' ) }</span> ${ __( '0 serialized URL hazards detected. Plain SQL replacement safe.', 'genioussonu-site-checkup' ) }`;
 				} else {
-					dom.devMigrationSummary.innerHTML = `<span style="color: var(--genisich-warning); font-weight: 600;">&bull; ${ __( 'Serialization Risk:', 'genioussonu-site-checkup' ) }</span> ${ /* translators: %d: number of serialized absolute URL hazards found; HTML tags are part of the formatting, do not translate them */ sprintf( __( 'Found <strong>%d serialized absolute URLs</strong>. Use <code style="font-size: 11px;">wp search-replace</code> instead of raw SQL dumps.', 'genioussonu-site-checkup' ), count ) }`;
+					dom.devMigrationSummary.innerHTML = `<span style="color: var(--genisich-attention-text); font-weight: 600;">&bull; ${ __( 'Serialization Risk:', 'genioussonu-site-checkup' ) }</span> ${ /* translators: %d: number of serialized absolute URL hazards found; HTML tags are part of the formatting, do not translate them */ sprintf( __( 'Found <strong>%d serialized absolute URLs</strong>. Use <code style="font-size: 11px;">wp search-replace</code> instead of raw SQL dumps.', 'genioussonu-site-checkup' ), count ) }`;
 				}
 			}
 		} catch (err) {
@@ -3724,7 +3765,7 @@
 				const total = sum.total_updates !== undefined ? sum.total_updates : items.length;
 
 				if (total === 0) {
-					dom.devChangelogSummary.innerHTML = `<span style="color: var(--genisich-success); font-weight: 600;">&bull; ${ __( 'Up to Date:', 'genioussonu-site-checkup' ) }</span> ${ __( 'All active plugins and themes are running the latest versions.', 'genioussonu-site-checkup' ) }`;
+					dom.devChangelogSummary.innerHTML = `<span style="color: var(--genisich-success-text); font-weight: 600;">&bull; ${ __( 'Up to Date:', 'genioussonu-site-checkup' ) }</span> ${ __( 'All active plugins and themes are running the latest versions.', 'genioussonu-site-checkup' ) }`;
 				} else {
 					const firstPlugin = items[0] ? `${escapeHtml(items[0].name)} (${escapeHtml(items[0].current_version)} &rarr; ${escapeHtml(items[0].new_version)})` : '';
 				dom.devChangelogSummary.innerHTML = `<span style="color: var(--genisich-primary); font-weight: 600;">&bull; ${ /* translators: %d: number of available plugin and theme updates */ sprintf( _n( '%d Update Available:', '%d Updates Available:', total, 'genioussonu-site-checkup' ), total ) }</span> ${ firstPlugin ? firstPlugin : /* translators: %d: number of pending plugin/theme updates */ sprintf( __( '%d items pending update.', 'genioussonu-site-checkup' ), total ) }`;
@@ -3742,8 +3783,12 @@
 	function openModal(modal) {
 		if (!modal) return;
 		// Remember where focus was before the first dialog; a dialog opened on top of another keeps that target.
-		const anyOpen = Array.from(document.querySelectorAll('.genisich-modal-overlay, .genisich-modal-backdrop')).some(m => m.style.display === 'flex');
-		if (!anyOpen) state.modalReturnFocus = document.activeElement;
+		const openModals = Array.from(document.querySelectorAll('.genisich-modal-overlay, .genisich-modal-backdrop')).filter(m => m.style.display === 'flex' && m !== modal);
+		if (openModals.length === 0) state.modalReturnFocus = document.activeElement;
+		// All dialogs share one z-index, so page order decided which was on top: a password prompt opened from
+		// the application-passwords list ended up underneath it. A newly opened dialog always goes on top.
+		const topZ = openModals.reduce((z, m) => Math.max(z, parseInt(getComputedStyle(m).zIndex, 10) || 0), 0);
+		modal.style.zIndex = openModals.length ? String(topZ + 1) : '';
 		modal.style.display = 'flex';
 		const focusable = modal.querySelector('button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex="0"]');
 		if (focusable) {

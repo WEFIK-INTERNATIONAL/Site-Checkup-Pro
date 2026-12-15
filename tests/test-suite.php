@@ -724,6 +724,50 @@ run_test( "Login Renamer: Requires typing 'CHANGE' to prevent accidental lockout
 	return ( true === $ok_res['success'] && 'new-slug' === $ok_res['slug'] );
 } );
 
+run_test( 'Login Renamer: an empty slug with CHANGE turns the custom login URL off', function () {
+	GENISICH_Login_Renamer::set_login_slug( 'qa-door', 'CHANGE' );
+	$off = GENISICH_Login_Renamer::set_login_slug( '', 'CHANGE' );
+	return ! empty( $off['success'] ) && '' === GENISICH_Login_Renamer::get_login_slug();
+} );
+
+run_test( 'Diagnostic snapshot: Markdown shows the WordPress section values', function () {
+	require_once ABSPATH . 'includes/class-diagnostic-snapshot.php';
+	$md = GENISICH_Diagnostic_Snapshot::format_markdown(
+		array(
+			'generated_at' => '2026-01-01 00:00:00',
+			'wordpress'    => array( 'version' => '9.9', 'multisite' => 'No', 'site_url' => 'https://example.test', 'active_theme' => 'Child', 'parent_theme' => 'Parent', 'locale' => 'en_US' ),
+			'server'       => array( 'php_version' => '8.3', 'server_software' => 'Apache', 'database_version' => '10.11', 'memory_limit' => '256M', 'max_execution_time' => '30', 'upload_max_filesize' => '64M' ),
+			'constants'    => array(),
+			'plugins'      => array(),
+		)
+	);
+	return false !== strpos( $md, '`9.9`' ) && false !== strpos( $md, '(Parent: Parent)' ) && false !== strpos( $md, '`en_US`' );
+} );
+
+run_test( 'Vulnerabilities: NVD CPE ranges decide whether the installed version is affected', function () {
+	require_once ABSPATH . 'includes/class-vulnerability-checker.php';
+	$cve = array(
+		'configurations' => array(
+			array(
+				'nodes' => array(
+					array(
+						'cpeMatch' => array(
+							array( 'vulnerable' => true, 'criteria' => 'cpe:2.3:a:rocklobster:contact_form_7:*:*:*:*:*:wordpress:*:*', 'versionEndExcluding' => '5.3.2' ),
+							array( 'vulnerable' => true, 'criteria' => 'cpe:2.3:a:other:contact_form_db:*:*:*:*:*:wordpress:*:*', 'versionEndExcluding' => '9.9' ),
+						),
+					),
+				),
+			),
+		),
+	);
+	$hit   = GENISICH_Vulnerability_Checker::nvd_affected_range( $cve, 'contact_form_7', '5.3.1' );
+	$fixed = GENISICH_Vulnerability_Checker::nvd_affected_range( $cve, 'contact_form_7', '5.3.2' );
+	$other = GENISICH_Vulnerability_Checker::nvd_affected_range( $cve, 'akismet', '1.0' );
+	return is_array( $hit ) && '< 5.3.2' === $hit['range'] && '5.3.2' === $hit['fixed']
+		&& GENISICH_Vulnerability_Checker::is_version_affected( '5.3.1', $hit['range'], $hit['fixed'] )
+		&& null === $fixed && null === $other;
+} );
+
 // TEST 9: Plugin Zip Backup Before Deletion
 run_test( "Plugin Deletion: Creates valid zip archive in backup directory", function () {
 	$test_plugin_dir = WP_PLUGIN_DIR . '/test-dummy-plugin';

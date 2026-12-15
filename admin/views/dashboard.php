@@ -74,7 +74,7 @@ $genisich_nav_badges = array(
 			<button type="button" class="genisich-btn genisich-btn-secondary" id="genisich-btn-update-baseline" title="<?php esc_attr_e( 'Trust the current administrators, options and mu-plugins as the known-good baseline', 'genioussonu-site-checkup' ); ?>">
 				<span class="dashicons dashicons-saved" aria-hidden="true"></span> <span class="genisich-btn-label"><?php esc_html_e( 'Trust Baseline', 'genioussonu-site-checkup' ); ?></span>
 			</button>
-			<button type="button" class="genisich-btn genisich-btn-secondary" id="genisich-btn-open-settings">
+			<button type="button" class="genisich-btn genisich-btn-secondary" id="genisich-btn-open-settings" title="<?php esc_attr_e( 'Settings', 'genioussonu-site-checkup' ); ?>">
 				<span class="dashicons dashicons-admin-generic" aria-hidden="true"></span> <span class="genisich-btn-label"><?php esc_html_e( 'Settings', 'genioussonu-site-checkup' ); ?></span>
 			</button>
 		</div>
@@ -106,8 +106,8 @@ $genisich_nav_badges = array(
 					<?php
 					echo esc_html(
 						sprintf(
-							/* translators: %d: number of completed checks */
-							_n( 'You have completed %d check. A short review on WordPress.org helps other site owners find the plugin.', 'You have completed %d checks. A short review on WordPress.org helps other site owners find the plugin.', $genisich_tasks_done, 'genioussonu-site-checkup' ),
+							/* translators: %d: number of checks run */
+							_n( 'Site Checkup has run %d check for you. A short review on WordPress.org helps other site owners find the plugin.', 'Site Checkup has run %d checks for you. A short review on WordPress.org helps other site owners find the plugin.', $genisich_tasks_done, 'genioussonu-site-checkup' ),
 							$genisich_tasks_done
 						)
 					);
@@ -310,18 +310,7 @@ $genisich_nav_badges = array(
 						</div>
 						<div class="genisich-kpi-card-body">
 							<div class="genisich-kpi-card-metric" id="genisich-kpi-reminders">0</div>
-							<p class="genisich-kpi-card-meta">
-								<?php if ( ! empty( $genisich_login_slug ) ) : ?>
-									<span class="genisich-status-indicator genisich-status-done"><span class="genisich-status-dot" aria-hidden="true"></span>
-										<?php
-										/* translators: %s: custom login slug */
-										echo esc_html( sprintf( __( 'Login URL: /%s/', 'genioussonu-site-checkup' ), $genisich_login_slug ) );
-										?>
-									</span>
-								<?php else : ?>
-									<span class="genisich-status-indicator genisich-status-attention"><span class="genisich-status-dot" aria-hidden="true"></span> <?php esc_html_e( 'Default login URL', 'genioussonu-site-checkup' ); ?></span>
-								<?php endif; ?>
-							</p>
+							<p class="genisich-kpi-card-meta"><?php esc_html_e( 'Reviews past their due date', 'genioussonu-site-checkup' ); ?></p>
 						</div>
 						<div class="genisich-kpi-card-footer"><span class="genisich-kpi-footnote"><?php esc_html_e( 'Password rotations, restore tests', 'genioussonu-site-checkup' ); ?></span><span class="dashicons dashicons-arrow-right-alt2 genisich-kpi-arrow" aria-hidden="true"></span></div>
 					</div>
@@ -456,10 +445,10 @@ $genisich_nav_badges = array(
 
 						<select id="genisich-filter-status" class="genisich-select" aria-label="<?php esc_attr_e( 'Filter by status', 'genioussonu-site-checkup' ); ?>">
 							<option value=""><?php esc_html_e( 'All Statuses', 'genioussonu-site-checkup' ); ?></option>
-							<option value="pending"><?php esc_html_e( 'Pending', 'genioussonu-site-checkup' ); ?></option>
+							<option value="pending"><?php esc_html_e( 'To do', 'genioussonu-site-checkup' ); ?></option>
 							<option value="done"><?php esc_html_e( 'Completed', 'genioussonu-site-checkup' ); ?></option>
 							<option value="applied_unverified"><?php esc_html_e( 'Applied (Unverified)', 'genioussonu-site-checkup' ); ?></option>
-							<option value="attention"><?php esc_html_e( 'Action Needed', 'genioussonu-site-checkup' ); ?></option>
+							<option value="attention"><?php esc_html_e( 'Found a problem', 'genioussonu-site-checkup' ); ?></option>
 							<option value="failed"><?php esc_html_e( 'Critical / Failed', 'genioussonu-site-checkup' ); ?></option>
 							<option value="not_applicable"><?php esc_html_e( 'Not Applicable', 'genioussonu-site-checkup' ); ?></option>
 						</select>
@@ -537,7 +526,7 @@ $genisich_nav_badges = array(
 								<h2><?php esc_html_e( 'Security Features & Controls', 'genioussonu-site-checkup' ); ?></h2>
 								<span class="genisich-section-banner-badge"><?php esc_html_e( 'Active Modules', 'genioussonu-site-checkup' ); ?></span>
 							</div>
-							<p><?php esc_html_e( 'Manage advanced built-in security features, custom endpoints, sessions, and protections.', 'genioussonu-site-checkup' ); ?></p>
+							<p><?php esc_html_e( 'Login URL, sessions, application passwords, CSP reports and the trusted baseline.', 'genioussonu-site-checkup' ); ?></p>
 						</div>
 					</div>
 				</div>
@@ -594,12 +583,12 @@ $genisich_nav_badges = array(
 							<div class="genisich-feature-card-icon"><span class="dashicons dashicons-groups"></span></div>
 							<div class="genisich-feature-card-titles">
 								<h3><?php esc_html_e( 'Active User Sessions Management', 'genioussonu-site-checkup' ); ?></h3>
-								<p><?php esc_html_e( 'Track all currently logged-in administrator and user sessions with client IP and browser device fingerprint.', 'genioussonu-site-checkup' ); ?></p>
+								<p><?php esc_html_e( 'See where your account is signed in, with the IP address and browser of each session.', 'genioussonu-site-checkup' ); ?></p>
 							</div>
 						</div>
 						<div class="genisich-feature-card-body">
 							<p class="genisich-feature-text">
-								<?php esc_html_e( 'Review active sessions across multiple devices and instantly terminate unauthorized sessions if suspicious activity is detected.', 'genioussonu-site-checkup' ); ?>
+								<?php esc_html_e( 'If you see a session you do not recognise, sign it out and change your password.', 'genioussonu-site-checkup' ); ?>
 							</p>
 							<div class="genisich-inline-actions">
 								<button type="button" class="genisich-btn genisich-btn-secondary" id="genisich-btn-feat-view-sessions">
@@ -615,10 +604,10 @@ $genisich_nav_badges = array(
 					<!-- Feature 3: Application Passwords Lockdown -->
 					<div class="genisich-feature-card">
 						<div class="genisich-feature-card-header">
-							<div class="genisich-feature-card-icon"><span class="dashicons dashicons-key"></span></div>
+							<div class="genisich-feature-card-icon"><span class="dashicons dashicons-admin-network" aria-hidden="true"></span></div>
 							<div class="genisich-feature-card-titles">
-								<h3><?php esc_html_e( 'Application Passwords Lockdown', 'genioussonu-site-checkup' ); ?></h3>
-								<p><?php esc_html_e( 'Restrict REST API application passwords to administrators only, preventing lower-privileged accounts from creating bypass keys.', 'genioussonu-site-checkup' ); ?></p>
+								<h3><?php esc_html_e( 'Application Passwords', 'genioussonu-site-checkup' ); ?></h3>
+								<p><?php esc_html_e( 'Application passwords let apps sign in without your password. List every one on this site and revoke any you do not recognise.', 'genioussonu-site-checkup' ); ?></p>
 							</div>
 						</div>
 						<div class="genisich-feature-card-body">
@@ -636,7 +625,7 @@ $genisich_nav_badges = array(
 							<div class="genisich-feature-card-icon"><span class="dashicons dashicons-bell"></span></div>
 							<div class="genisich-feature-card-titles">
 								<h3><?php esc_html_e( 'Content Security Policy (CSP) Violations', 'genioussonu-site-checkup' ); ?></h3>
-								<p><?php esc_html_e( 'Real-time telemetry listening endpoint for browser CSP violation reports to detect XSS and injected scripts.', 'genioussonu-site-checkup' ); ?></p>
+								<p><?php esc_html_e( 'With the report-only Content-Security-Policy on, browsers report scripts and resources from unexpected sources here, which can reveal injected code.', 'genioussonu-site-checkup' ); ?></p>
 							</div>
 						</div>
 						<div class="genisich-feature-card-body">
@@ -652,7 +641,7 @@ $genisich_nav_badges = array(
 							<div class="genisich-feature-card-icon"><span class="dashicons dashicons-saved"></span></div>
 							<div class="genisich-feature-card-titles">
 								<h3><?php esc_html_e( 'Administrator & Database Baseline', 'genioussonu-site-checkup' ); ?></h3>
-								<p><?php esc_html_e( 'Cryptographic anchor storing authorized administrator user IDs and database configuration to alert on rogue account creation.', 'genioussonu-site-checkup' ); ?></p>
+								<p><?php esc_html_e( 'Records the current administrators, site address and must-use plugins as known-good, so a new administrator or a changed site address is flagged.', 'genioussonu-site-checkup' ); ?></p>
 							</div>
 						</div>
 						<div class="genisich-feature-card-body">
@@ -684,7 +673,7 @@ $genisich_nav_badges = array(
 					</div>
 				</div>
 
-				<div class="genisich-table-container">
+				<div class="genisich-table-container" tabindex="0" role="region" aria-label="<?php esc_attr_e( 'Audit log', 'genioussonu-site-checkup' ); ?>">
 					<table class="genisich-table" id="genisich-audit-table">
 						<thead>
 							<tr>
@@ -781,7 +770,7 @@ $genisich_nav_badges = array(
 					</div>
 				</div>
 
-				<div class="genisich-table-container">
+				<div class="genisich-table-container" tabindex="0" role="region" aria-label="<?php esc_attr_e( 'REST API routes', 'genioussonu-site-checkup' ); ?>">
 					<table class="genisich-table" id="genisich-rest-table">
 						<thead>
 							<tr>
@@ -830,7 +819,7 @@ $genisich_nav_badges = array(
 						</div>
 						<div class="genisich-settings-card-body">
 							<div class="genisich-inline-actions">
-								<select id="genisich-dev-env-select" class="genisich-select">
+								<select id="genisich-dev-env-select" class="genisich-select" aria-label="<?php esc_attr_e( 'Environment', 'genioussonu-site-checkup' ); ?>">
 									<option value="production"><?php esc_html_e( 'Production (Red)', 'genioussonu-site-checkup' ); ?></option>
 									<option value="staging"><?php esc_html_e( 'Staging (Amber)', 'genioussonu-site-checkup' ); ?></option>
 									<option value="development"><?php esc_html_e( 'Development (Gray)', 'genioussonu-site-checkup' ); ?></option>
@@ -994,7 +983,7 @@ $genisich_nav_badges = array(
 							array(
 								'optin'  => 'ghsa_optin',
 								'name'   => __( 'GitHub Advisory Database', 'genioussonu-site-checkup' ),
-								'desc'   => __( 'Security advisories published on GitHub (api.github.com). A token is optional and raises rate limits.', 'genioussonu-site-checkup' ),
+								'desc'   => __( 'Security advisories on GitHub (api.github.com). Covers the few plugins also published as Composer packages, such as WooCommerce. A token is optional and raises rate limits.', 'genioussonu-site-checkup' ),
 								'secret' => 'ghsa_api_key',
 								'has'    => 'has_ghsa_key',
 								'label'  => __( 'GitHub token (optional)', 'genioussonu-site-checkup' ),
@@ -1002,7 +991,7 @@ $genisich_nav_badges = array(
 							array(
 								'optin'  => 'nvd_optin',
 								'name'   => __( 'NIST National Vulnerability Database', 'genioussonu-site-checkup' ),
-								'desc'   => __( 'CVE records and CVSS scores (services.nvd.nist.gov). Keyword matches are shown as leads, not confirmed findings.', 'genioussonu-site-checkup' ),
+								'desc'   => __( 'Published CVEs for WordPress plugins and themes, with the exact affected versions (services.nvd.nist.gov). A free API key is optional and allows more lookups per minute.', 'genioussonu-site-checkup' ),
 								'secret' => 'nvd_api_key',
 								'has'    => 'has_nvd_key',
 								'label'  => __( 'NVD API key (optional)', 'genioussonu-site-checkup' ),
@@ -1010,7 +999,7 @@ $genisich_nav_badges = array(
 							array(
 								'optin' => 'osv_optin',
 								'name'  => __( 'OSV.dev', 'genioussonu-site-checkup' ),
-								'desc'  => __( 'Open-source vulnerability ranges matched to your installed versions (api.osv.dev). No key needed.', 'genioussonu-site-checkup' ),
+								'desc'  => __( 'Open-source vulnerability ranges (api.osv.dev) for plugins also published as Composer packages. No key needed.', 'genioussonu-site-checkup' ),
 							),
 							array(
 								'optin' => 'cisa_kev_optin',

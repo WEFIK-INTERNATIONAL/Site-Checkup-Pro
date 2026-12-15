@@ -210,7 +210,11 @@ class GENISICH_Rest_Controller extends WP_REST_Controller {
 				'permission_callback' => array( $this, 'check_permissions' ),
 				'args'                => array(
 					'slug'    => array(
-						'sanitize_callback' => 'sanitize_title',
+						// Not 'sanitize_title' directly: REST passes the request as its second argument, which
+						// sanitize_title() returns as the fallback for an empty slug (turning "off" into a fatal error).
+						'sanitize_callback' => function ( $value ) {
+							return sanitize_title( (string) $value );
+						},
 						'required'          => true,
 					),
 					'confirm' => array(
@@ -1096,14 +1100,17 @@ class GENISICH_Rest_Controller extends WP_REST_Controller {
 		$result = GENISICH_Login_Renamer::set_login_slug( $slug, $confirm );
 
 		if ( ! empty( $result['success'] ) ) {
+			$enabled = ! empty( $result['slug'] );
 			GENISICH_Audit_Log::log(
 				'login_url_rename',
 				'rename_login',
 				null,
-				array( 'slug_configured' => true ),
+				array( 'slug_configured' => $enabled ),
 				'success',
-				/* translators: %s: custom login slug */
-				sprintf( __( 'Custom login URL activated: /%s/', 'genioussonu-site-checkup' ), $result['slug'] )
+				$enabled
+					/* translators: %s: custom login slug */
+					? sprintf( __( 'Custom login URL activated: /%s/', 'genioussonu-site-checkup' ), $result['slug'] )
+					: __( 'Custom login URL disabled; wp-login.php is the login page again.', 'genioussonu-site-checkup' )
 			);
 		}
 

@@ -875,7 +875,7 @@ body[class*="genioussonu-site-checkup"] [class*="notice"]:not(.genisich-notice):
 }
 
 .genisich-evidence-notice {
-	color: var(--genisich-attention) !important;
+	color: var(--genisich-attention-text) !important; /* text shade: 4.5:1 on light surfaces */
 	font-weight: 500;
 }
 
@@ -1833,9 +1833,6 @@ body[class*="genioussonu-site-checkup"] [class*="notice"]:not(.genisich-notice):
 	margin: 0;
 	font-size: 12px;
 	color: var(--genisich-text-secondary);
-	white-space: nowrap;
-	overflow: hidden;
-	text-overflow: ellipsis;
 }
 
 /* ==========================================================================
@@ -1975,6 +1972,24 @@ body[class*="genioussonu-site-checkup"] [class*="notice"]:not(.genisich-notice):
 	overflow: hidden;
 }
 
+.genisich-input-prefix-wrap {
+	max-width: 100%;
+	min-width: 0;
+}
+.genisich-input-prefix {
+	min-width: 0;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+	flex: 0 1 auto;
+}
+.genisich-input-prefix-wrap input.genisich-input {
+	min-width: 6em;
+	flex: 1 1 auto;
+}
+.genisich-input-suffix {
+	flex: 0 0 auto;
+}
 .genisich-input-prefix, .genisich-input-suffix {
 	padding: 6px 10px;
 	font-size: 13px;
@@ -2680,7 +2695,7 @@ body.rtl .genisich-search-clear {
 
 .genisich-status-chip.genisich-status-na {
 	background: var(--genisich-surface-hover);
-	color: var(--genisich-text-muted);
+	color: var(--genisich-text-secondary); /* muted grey fell below 4.5:1 on this background */
 	border-color: var(--genisich-border);
 }
 
@@ -3890,11 +3905,18 @@ body.folded .genisich-sticky-bulk-bar {
 	padding-bottom: 72px; /* room for the sticky bar */
 }
 
-/* Row action menus must not be clipped by the table wrapper on wide screens */
+/* Row action menus must not be clipped by the checklist table's wrapper on wide screens.
+   Other data tables keep scrolling inside their own box so the page never scrolls sideways. */
 @media (min-width: 783px) {
-	.genisich-table-container {
+	#genisich-tasks-table-wrapper {
 		overflow: visible;
 	}
+}
+
+/* Long routes, callbacks and log messages wrap instead of widening the table. */
+#genisich-rest-table td,
+#genisich-audit-table td {
+	overflow-wrap: anywhere;
 }
 
 /* ---------- Tablet ---------- */
@@ -3968,6 +3990,7 @@ body.folded .genisich-sticky-bulk-bar {
 	.genisich-search-box {
 		min-width: 0;
 		width: 100%;
+		max-width: none;
 	}
 }
 
@@ -4013,8 +4036,14 @@ body.folded .genisich-sticky-bulk-bar {
 		width: 100%;
 		justify-content: center;
 	}
+	/* Two filters per row keep the list in view; one per row wasted a whole screen. */
 	.genisich-filter-group {
-		grid-template-columns: minmax(0, 1fr);
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+	}
+	/* Row menus open towards the screen, not off its left edge. */
+	.genisich-overflow-dropdown {
+		right: auto;
+		left: 0;
 	}
 
 	/* Checklist table becomes stacked cards: no sideways scrolling on phones */
@@ -4090,10 +4119,24 @@ body.folded .genisich-sticky-bulk-bar {
 
 	.genisich-sticky-bulk-bar {
 		left: 0 !important;
-		padding: 10px 12px;
+		padding: 8px 12px;
 	}
-	.genisich-sticky-bulk-meta {
+	.genisich-sticky-bulk-meta,
+	.genisich-sticky-bulk-indicator {
 		display: none;
+	}
+	/* One compact row on phones: title on the left, action on the right. */
+	.genisich-sticky-bulk-content {
+		flex-wrap: nowrap;
+		gap: 8px;
+	}
+	.genisich-sticky-bulk-status strong {
+		font-size: 13px;
+	}
+	.genisich-sticky-bulk-actions .genisich-btn {
+		padding: 6px 12px;
+		min-height: 36px;
+		white-space: nowrap;
 	}
 	.genisich-drawer {
 		width: 100vw;
@@ -4121,8 +4164,9 @@ body.folded .genisich-sticky-bulk-bar {
 }
 
 @media (max-width: 480px) {
-	.genisich-header-actions .genisich-btn-label {
-		display: none;
+	.genisich-header-actions .genisich-btn {
+		font-size: 13px;
+		padding: 6px 10px;
 	}
 	.genisich-header-actions .genisich-btn {
 		flex: 0 0 auto;
@@ -4253,5 +4297,103 @@ body.folded .genisich-sticky-bulk-bar {
 	}
 	.genisich-wrap {
 		padding-bottom: 0;
+	}
+}
+
+/* ==========================================================================
+   1.5.1 polish: consistent controls, touch targets, readable contrast
+   ========================================================================== */
+
+/* WordPress's own ".wp-admin select" rule outranks a single class; keep our selects consistent. */
+.genisich-wrap select.genisich-select {
+	font-size: 13px;
+	line-height: 1.4;
+	min-height: 34px;
+	padding: 5px 28px 5px 10px;
+}
+@media (max-width: 782px) {
+	/* 16px stops iOS from zooming into the field; 40px is a comfortable touch height. */
+	.genisich-wrap select.genisich-select {
+		font-size: 16px;
+		min-height: 40px;
+	}
+}
+
+/* Touch targets: at least 24 x 24 px (WCAG 2.2 AA). */
+.genisich-task-title-btn {
+	min-height: 24px;
+	text-align: left;
+}
+.genisich-footer-links a {
+	display: inline-flex;
+	align-items: center;
+	min-height: 24px;
+}
+
+/* Report tables scroll inside their box; keyboard users can focus them to scroll. */
+.genisich-report-table-wrap:focus-visible {
+	outline: 2px solid var(--genisich-brand);
+	outline-offset: 2px;
+}
+
+/* Between phone cards and wide screens the plugin sidebar leaves ~580px for the checklist table.
+   Level and last-verified are also shown in the details drawer, so they step aside here. */
+@media (min-width: 783px) and (max-width: 1279px) {
+	#genisich-tasks-table .genisich-col-level,
+	#genisich-tasks-table .genisich-col-checked {
+		display: none;
+	}
+
+	.genisich-filter-group {
+		flex-wrap: wrap;
+	}
+}
+
+/* Dialog close buttons: a comfortable target on touch screens. */
+.genisich-modal-close {
+	min-width: 32px;
+	min-height: 32px;
+}
+
+/* Desktop checklist table: fixed columns, so long status names and button labels wrap instead of
+   widening the table; the check description gets the remaining width. */
+@media (min-width: 783px) {
+	#genisich-tasks-table {
+		table-layout: fixed;
+	}
+	#genisich-tasks-table .genisich-col-status {
+		width: 150px;
+	}
+	#genisich-tasks-table .genisich-col-level {
+		width: 128px; /* "Level A (Instant)" on one line */
+	}
+	#genisich-tasks-table .genisich-col-checked {
+		width: 120px;
+	}
+	#genisich-tasks-table .genisich-col-actions {
+		width: 170px;
+	}
+	#genisich-tasks-table .genisich-status-chip,
+	#genisich-tasks-table .genisich-col-actions .genisich-btn {
+		white-space: normal;
+		text-align: left;
+	}
+	#genisich-tasks-table .genisich-col-task {
+		overflow-wrap: anywhere;
+	}
+}
+
+/* Phones: the sort menu gets its own row so "Sort: Recommended" is never cut off. */
+@media (max-width: 782px) {
+	.genisich-filter-group .genisich-select:last-child {
+		grid-column: 1 / -1;
+	}
+}
+
+/* Narrow desktop sidebar: section names wrap instead of being cut off. */
+@media (max-width: 1279px) {
+	.genisich-sidebar-label {
+		white-space: normal;
+		overflow: visible;
 	}
 }

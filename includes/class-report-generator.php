@@ -87,7 +87,7 @@ class GENISICH_Report_Generator {
 				} else {
 					$completed[] = $serialized;
 				}
-			} elseif ( 'attention' === $serialized['status'] || 'failed' === $serialized['status'] ) {
+			} elseif ( 'failed' === $serialized['status'] || in_array( isset( $serialized['live_status'] ) ? $serialized['live_status'] : '', array( 'attention', 'failed' ), true ) ) {
 				$attention[] = $serialized;
 			} else {
 				$pending[] = $serialized;
