@@ -18,6 +18,7 @@
 - **Vulnerability lookups (opt-in)** – WordPress.org, Patchstack, WPScan, GitHub Advisory Database, NVD, OSV.dev and CISA KEV. Every outside service is off until you enable it.
 - **Maintenance reminders** – password rotations, backup restore tests and Search Console reviews.
 - **Client report** – a printable summary with your incident contacts.
+- **Dashboard and Site Health** – a widget on the WordPress Dashboard, a result in Tools > Site Health, and a section in Site Health > Info.
 
 Nginx sites get copy-ready server snippets instead of `.htaccess` writes.
 

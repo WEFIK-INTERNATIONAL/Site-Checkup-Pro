@@ -159,6 +159,11 @@ class GENISICH_Plugin {
 			GENISICH_Changelog_Digest::get_instance();
 		}
 
+		// Dashboard widget, Site Health test and Site Health info section.
+		if ( class_exists( 'GENISICH_Site_Health' ) ) {
+			GENISICH_Site_Health::init();
+		}
+
 		// Initialize Self-Hosted Update Checker (Excluded from WordPress.org directory releases per Guideline 8).
 		if ( file_exists( GENISICH_PLUGIN_DIR . 'includes/class-update-checker.php' ) && defined( 'GENISICH_PLUGIN_FILE' ) ) {
 			require_once GENISICH_PLUGIN_DIR . 'includes/class-update-checker.php';

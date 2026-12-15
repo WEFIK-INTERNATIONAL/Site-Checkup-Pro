@@ -36,6 +36,7 @@ On Apache and LiteSpeed, fixes are written to clearly marked blocks in .htaccess
 * Reminders for password rotations, backup restore tests, domain and SSL expiry, and Search Console reviews.
 * Session and application password reviews, an environment badge (production, staging, development) and a sanitized diagnostic snapshot for support tickets.
 * A printable client report with the checks in place, open items and your incident contacts.
+* A widget on the WordPress Dashboard with your coverage and any check that found a problem, a Site Checkup result in Tools > Site Health, and a Site Checkup section in Site Health > Info for support requests.
 
 == Third Party Services ==
 
@@ -136,6 +137,9 @@ Settings and actions require an administrator who can manage options. Each site 
 
 == Upgrade Notice ==
 
+= 1.6.0 =
+Adds a Site Checkup widget to the WordPress Dashboard and shows Site Checkup's results in Tools > Site Health.
+
 = 1.5.3 =
 Security release: fixes two ways around the custom login URL and limits Site Checkup to super admins on multisite. Also fixes manual checklist items, notes and reminders not being kept, and single-session logout. Update as soon as possible.
 
@@ -155,6 +159,12 @@ Site Checkup has a new name and a redesigned, mobile-friendly dashboard, plus ma
 Security release: login lockouts are now enforced, the custom login URL works again, and API keys are always stored encrypted. Update as soon as possible.
 
 == Changelog ==
+
+= 1.6.0 =
+* New: a Site Checkup widget on the WordPress Dashboard shows how many checks are done, which checks found a problem (each links straight to that check) and how many hardening steps are left. It reads the results of the last checkup, so it never slows the Dashboard down.
+* New: Tools > Site Health shows a Site Checkup result. It is critical for findings such as a known vulnerability or an unknown administrator account, and recommended for other findings. Results older than a day are refreshed when an administrator opens Site Health.
+* New: Site Health > Info has a Site Checkup section (also included in "Copy site info") with the version, checks done, checks that found a problem and the time of the last checkup. The custom login address is never shown.
+* New: a link with ?task= followed by a check's ID opens the dashboard filtered to that check.
 
 = 1.5.3 =
 * Security: with a custom login URL, the standard login page could still be opened with an encoded address (such as /wp-login%2ephp), and visiting /wp-admin with an encoded or dot-segment address revealed the custom login URL. Both now return "Not found".

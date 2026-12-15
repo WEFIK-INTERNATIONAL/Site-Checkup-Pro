@@ -746,6 +746,11 @@ class GENISICH_Rest_Controller extends WP_REST_Controller {
 			}
 		}
 
+		// Keep the Dashboard widget and Site Health in step with what the dashboard shows.
+		if ( class_exists( 'GENISICH_Site_Health' ) ) {
+			GENISICH_Site_Health::save_snapshot( $serialized_tasks );
+		}
+
 		$server_type       = GENISICH_Htaccess_Manager::get_server_type();
 		$supports_htaccess = GENISICH_Htaccess_Manager::supports_htaccess();
 		$backup_status     = GENISICH_Backup_Guard::get_backup_status();

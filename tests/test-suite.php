@@ -77,6 +77,8 @@ if ( ! function_exists( '_e' ) ) { function _e( $t, $d = '' ) { echo $t; } }
 if ( ! function_exists( 'esc_html__' ) ) { function esc_html__( $t, $d = '' ) { return esc_html( $t ); } }
 if ( ! function_exists( 'esc_html_e' ) ) { function esc_html_e( $t, $d = '' ) { echo esc_html( $t ); } }
 if ( ! function_exists( 'esc_attr__' ) ) { function esc_attr__( $t, $d = '' ) { return esc_attr( $t ); } }
+if ( ! function_exists( '_n' ) ) { function _n( $single, $plural, $number, $d = '' ) { return 1 === (int) $number ? $single : $plural; } }
+if ( ! function_exists( 'human_time_diff' ) ) { function human_time_diff( $from, $to = 0 ) { return max( 1, (int) round( ( ( $to ? $to : time() ) - $from ) / 60 ) ) . ' mins'; } }
 if ( ! function_exists( 'is_email' ) ) { function is_email( $e ) { return (bool) filter_var( $e, FILTER_VALIDATE_EMAIL ); } }
 if ( ! function_exists( 'wp_mail' ) ) { function wp_mail( $to, $subj, $body, $headers = '' ) { return true; } }
 if ( ! function_exists( 'get_bloginfo' ) ) { function get_bloginfo( $show = 'name' ) { return 'Test Site'; } }
@@ -563,6 +565,7 @@ require_once ABSPATH . 'includes/class-task.php';
 require_once ABSPATH . 'includes/class-task-registry.php';
 require_once ABSPATH . 'includes/class-task-runner.php';
 require_once ABSPATH . 'includes/class-report-generator.php';
+require_once ABSPATH . 'includes/class-site-health.php';
 require_once ABSPATH . 'includes/class-plugin.php';
 require_once ABSPATH . 'admin/class-admin-menu.php';
 
@@ -2979,6 +2982,32 @@ run_test( 'Core integrity: deleting readme.html, license.txt or wp-config-sample
 
 run_test( 'Capability: single sites need manage_options', function () {
 	return 'manage_options' === genisich_capability();
+} );
+
+run_test( 'Site Health: summary counts and the result grade match the dashboard rules', function () {
+	$t = function ( $id, $status, $live = '' ) {
+		return array( 'id' => $id, 'status' => $status, 'live_status' => $live );
+	};
+	// Fresh timestamps, so the test never re-runs the checklist.
+	GENISICH_Site_Health::save_snapshot( array(
+		$t( 'disable_xmlrpc', 'done', 'done' ),
+		$t( 'hsts_header', 'needs_action', 'pending' ),
+		$t( 'db_prefix_check', 'needs_action', 'attention' ),
+		$t( 'robots_txt_review', 'not_applicable', 'attention' ),
+	) );
+	$snap = GENISICH_Site_Health::get_snapshot();
+	$ok   = 1 === $snap['done'] && 4 === $snap['total'] && 25 === $snap['pct'] && array( 'db_prefix_check' ) === $snap['problems'] && 1 === $snap['todo'];
+	$recommended = GENISICH_Site_Health::run_test();
+
+	GENISICH_Site_Health::save_snapshot( array( $t( 'vulnerability_database_check', 'failed', 'failed' ), $t( 'disable_xmlrpc', 'done', 'done' ) ) );
+	$critical = GENISICH_Site_Health::run_test();
+
+	GENISICH_Site_Health::save_snapshot( array( $t( 'disable_xmlrpc', 'done', 'done' ) ) );
+	$good = GENISICH_Site_Health::run_test();
+	delete_option( GENISICH_Site_Health::SNAPSHOT_OPTION );
+
+	return $ok && 'recommended' === $recommended['status'] && 'critical' === $critical['status'] && 'good' === $good['status']
+		&& false !== strpos( $critical['description'], 'task=vulnerability_database_check' );
 } );
 
 echo "\n=======================================================\n";

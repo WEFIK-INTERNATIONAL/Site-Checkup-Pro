@@ -2,14 +2,14 @@
 # This file is distributed under the GPLv2 or later.
 msgid ""
 msgstr ""
-"Project-Id-Version: Site Checkup 1.5.2\n"
+"Project-Id-Version: Site Checkup 1.5.3\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/genioussonu-site-checkup\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-15T09:36:01+00:00\n"
+"POT-Creation-Date: 2026-12-15T09:48:49+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: genioussonu-site-checkup\n"
@@ -22,6 +22,8 @@ msgstr ""
 #: admin/views/dashboard.php:55
 #: admin/views/dashboard.php:1191
 #: admin/views/report.php:82
+#: includes/class-site-health.php:252
+#: includes/class-site-health.php:288
 msgid "Site Checkup"
 msgstr ""
 
@@ -202,7 +204,7 @@ msgid "Advanced"
 msgstr ""
 
 #: admin/views/dashboard.php:149
-#: admin/assets/js/admin.js:1281
+#: admin/assets/js/admin.js:1288
 msgid "All Checks"
 msgstr ""
 
@@ -234,7 +236,7 @@ msgstr ""
 #: admin/views/dashboard.php:412
 #: admin/views/dashboard.php:1160
 #: admin/views/dashboard.php:1176
-#: admin/assets/js/admin.js:1308
+#: admin/assets/js/admin.js:1315
 msgid "Run read-only checks"
 msgstr ""
 
@@ -333,7 +335,7 @@ msgstr ""
 
 #. translators: %d: number of checks
 #: admin/views/dashboard.php:336
-#: admin/assets/js/admin.js:1253
+#: admin/assets/js/admin.js:1260
 #, php-format,js-format
 msgid "%d check"
 msgid_plural "%d checks"
@@ -351,11 +353,12 @@ msgid "Quick tools"
 msgstr ""
 
 #: admin/views/dashboard.php:361
+#: includes/class-site-health.php:271
 msgid "Custom login URL"
 msgstr ""
 
 #: admin/views/dashboard.php:370
-#: admin/assets/js/admin.js:2082
+#: admin/assets/js/admin.js:2089
 msgid "Configure"
 msgstr ""
 
@@ -480,7 +483,7 @@ msgid "Completed"
 msgstr ""
 
 #: admin/views/dashboard.php:450
-#: admin/assets/js/admin.js:1815
+#: admin/assets/js/admin.js:1822
 msgid "Applied (Unverified)"
 msgstr ""
 
@@ -533,7 +536,7 @@ msgid "Status"
 msgstr ""
 
 #: admin/views/dashboard.php:472
-#: admin/assets/js/admin.js:1964
+#: admin/assets/js/admin.js:1971
 msgid "Level"
 msgstr ""
 
@@ -576,7 +579,7 @@ msgstr ""
 #. translators: %d: days remaining on SSL certificate
 #: admin/views/dashboard.php:546
 #: includes/class-scanner.php:464
-#: admin/assets/js/admin.js:3107
+#: admin/assets/js/admin.js:3114
 msgid "Active"
 msgstr ""
 
@@ -593,7 +596,7 @@ msgid "Save URL"
 msgstr ""
 
 #: admin/views/dashboard.php:562
-#: admin/assets/js/admin.js:1410
+#: admin/assets/js/admin.js:1417
 msgid "Revert to Default"
 msgstr ""
 
@@ -764,7 +767,7 @@ msgid "All"
 msgstr ""
 
 #: admin/views/dashboard.php:763
-#: admin/assets/js/admin.js:3523
+#: admin/assets/js/admin.js:3530
 msgid "Public"
 msgstr ""
 
@@ -775,7 +778,7 @@ msgstr ""
 #: includes/class-rest-auditor.php:205
 #: includes/class-rest-auditor.php:218
 #: includes/class-rest-auditor.php:242
-#: admin/assets/js/admin.js:3521
+#: admin/assets/js/admin.js:3528
 msgid "Protected"
 msgstr ""
 
@@ -1106,7 +1109,7 @@ msgid "Save settings"
 msgstr ""
 
 #: admin/views/dashboard.php:1138
-#: admin/assets/js/admin.js:2137
+#: admin/assets/js/admin.js:2144
 msgid "Procedure Details"
 msgstr ""
 
@@ -1119,7 +1122,7 @@ msgid "Bulk actions and progress"
 msgstr ""
 
 #: admin/views/dashboard.php:1161
-#: admin/assets/js/admin.js:2275
+#: admin/assets/js/admin.js:2282
 msgid "These checks only read your site and change nothing."
 msgstr ""
 
@@ -1168,7 +1171,7 @@ msgstr ""
 #: admin/views/modal-reauth.php:28
 #: admin/views/modal-sessions.php:27
 #: admin/views/modal-sessions.php:64
-#: admin/assets/js/admin.js:2192
+#: admin/assets/js/admin.js:2199
 msgid "Close"
 msgstr ""
 
@@ -1197,7 +1200,7 @@ msgid "Last Used"
 msgstr ""
 
 #: admin/views/modal-app-passwords.php:53
-#: admin/assets/js/admin.js:3180
+#: admin/assets/js/admin.js:3187
 msgid "Loading application passwords..."
 msgstr ""
 
@@ -1225,7 +1228,7 @@ msgid "No verified backup found within the 48-hour recency window."
 msgstr ""
 
 #: admin/views/modal-backup.php:44
-#: admin/assets/js/admin.js:2345
+#: admin/assets/js/admin.js:2352
 msgid "Backup Plugin"
 msgstr ""
 
@@ -1260,7 +1263,7 @@ msgid "Cancel"
 msgstr ""
 
 #: admin/views/modal-confirm.php:25
-#: admin/assets/js/admin.js:3346
+#: admin/assets/js/admin.js:3353
 msgid "Confirm Action"
 msgstr ""
 
@@ -1269,7 +1272,7 @@ msgid "Are you sure you want to proceed with this action?"
 msgstr ""
 
 #: admin/views/modal-confirm.php:45
-#: admin/assets/js/admin.js:3349
+#: admin/assets/js/admin.js:3356
 msgid "Confirm"
 msgstr ""
 
@@ -1298,7 +1301,7 @@ msgid "Document URI"
 msgstr ""
 
 #: admin/views/modal-csp-reports.php:47
-#: admin/assets/js/admin.js:3266
+#: admin/assets/js/admin.js:3273
 msgid "Loading CSP violation records..."
 msgstr ""
 
@@ -1354,8 +1357,8 @@ msgid "Before deletion, the entire plugin directory will be archived into a comp
 msgstr ""
 
 #: admin/views/modal-delete-plugin.php:71
-#: admin/assets/js/admin.js:2919
-#: admin/assets/js/admin.js:2942
+#: admin/assets/js/admin.js:2926
+#: admin/assets/js/admin.js:2949
 msgid "Archive to ZIP & Delete Plugin"
 msgstr ""
 
@@ -1580,7 +1583,7 @@ msgid "Enter your password..."
 msgstr ""
 
 #: admin/views/modal-reauth.php:61
-#: admin/assets/js/admin.js:3075
+#: admin/assets/js/admin.js:3082
 msgid "Verify & Proceed"
 msgstr ""
 
@@ -1605,21 +1608,21 @@ msgid "Login Time"
 msgstr ""
 
 #: admin/views/modal-sessions.php:54
-#: admin/assets/js/admin.js:3085
+#: admin/assets/js/admin.js:3092
 msgid "Loading active sessions..."
 msgstr ""
 
 #: admin/views/report.php:43
-#: admin/assets/js/admin.js:3957
+#: admin/assets/js/admin.js:3964
 msgid "Not set"
 msgstr ""
 
 #: admin/views/report.php:45
 #: includes/class-task.php:338
-#: admin/assets/js/admin.js:1540
-#: admin/assets/js/admin.js:1939
-#: admin/assets/js/admin.js:2721
-#: admin/assets/js/admin.js:3331
+#: admin/assets/js/admin.js:1547
+#: admin/assets/js/admin.js:1946
+#: admin/assets/js/admin.js:2728
+#: admin/assets/js/admin.js:3338
 msgid "Failed"
 msgstr ""
 
@@ -1685,7 +1688,7 @@ msgstr ""
 
 #. translators: 1: number of done checks, 2: total number of checks
 #: admin/views/report.php:101
-#: admin/assets/js/admin.js:1454
+#: admin/assets/js/admin.js:1461
 #, php-format,js-format
 msgid "%1$d of %2$d checks done"
 msgstr ""
@@ -1784,7 +1787,7 @@ msgid "No activity recorded yet."
 msgstr ""
 
 #: admin/views/report.php:237
-#: admin/assets/js/admin.js:3328
+#: admin/assets/js/admin.js:3335
 msgid "System"
 msgstr ""
 
@@ -1803,7 +1806,8 @@ msgid "Site Checkup requires PHP 7.4 or higher. Please upgrade your PHP version.
 msgstr ""
 
 #: includes/class-app-password-manager.php:55
-#: admin/assets/js/admin.js:3198
+#: includes/class-site-health.php:268
+#: admin/assets/js/admin.js:3205
 msgid "Never"
 msgstr ""
 
@@ -1830,7 +1834,7 @@ msgid "Application password %s revoked."
 msgstr ""
 
 #: includes/class-app-password-manager.php:119
-#: admin/assets/js/admin.js:3240
+#: admin/assets/js/admin.js:3247
 msgid "Application password revoked successfully."
 msgstr ""
 
@@ -2183,7 +2187,7 @@ msgstr ""
 #: includes/class-task-registry.php:2200
 #: includes/class-task-registry.php:2274
 #: includes/class-task.php:307
-#: admin/assets/js/admin.js:1909
+#: admin/assets/js/admin.js:1916
 msgid "Cannot be applied automatically on this hosting setup — manual step required."
 msgstr ""
 
@@ -2699,7 +2703,7 @@ msgstr ""
 msgid "All %d installed public plugins are active and verified on WordPress.org."
 msgstr ""
 
-#: includes/class-plugin.php:258
+#: includes/class-plugin.php:263
 msgid "User enumeration via REST API is disabled for unauthenticated visitors."
 msgstr ""
 
@@ -3115,7 +3119,7 @@ msgid "Permission denied."
 msgstr ""
 
 #: includes/class-session-manager.php:232
-#: admin/assets/js/admin.js:3164
+#: admin/assets/js/admin.js:3171
 msgid "All other sessions have been logged out."
 msgstr ""
 
@@ -3136,6 +3140,149 @@ msgstr ""
 #: includes/class-session-manager.php:360
 msgid "Password verified successfully."
 msgstr ""
+
+#. translators: %s: time since the last checkup, e.g. "3 hours"
+#: includes/class-site-health.php:156
+#, php-format
+msgid "Last checked %s ago."
+msgstr ""
+
+#: includes/class-site-health.php:167
+msgid "Site Checkup security checks"
+msgstr ""
+
+#: includes/class-site-health.php:185
+msgid "Security"
+msgstr ""
+
+#: includes/class-site-health.php:189
+#: includes/class-site-health.php:381
+msgid "Open Site Checkup"
+msgstr ""
+
+#: includes/class-site-health.php:195
+msgid "Site Checkup has not checked this site yet"
+msgstr ""
+
+#: includes/class-site-health.php:196
+msgid "Open Site Checkup once to run its security checks. The results then appear here."
+msgstr ""
+
+#. translators: 1: number of checks done, 2: total number of checks
+#: includes/class-site-health.php:203
+#, php-format
+msgid "%1$d of %2$d security check is done."
+msgid_plural "%1$d of %2$d security checks are done."
+msgstr[0] ""
+msgstr[1] ""
+
+#: includes/class-site-health.php:209
+msgid "Site Checkup found no security problems"
+msgstr ""
+
+#. translators: %d: number of hardening steps not applied yet
+#: includes/class-site-health.php:215
+#, php-format
+msgid "%d more hardening step is available in Site Checkup."
+msgid_plural "%d more hardening steps are available in Site Checkup."
+msgstr[0] ""
+msgstr[1] ""
+
+#. translators: %d: number of checks that found a problem
+#: includes/class-site-health.php:226
+#, php-format
+msgid "Site Checkup found %d security problem"
+msgid_plural "Site Checkup found %d security problems"
+msgstr[0] ""
+msgstr[1] ""
+
+#: includes/class-site-health.php:233
+msgid "These checks found something that needs your attention:"
+msgstr ""
+
+#: includes/class-site-health.php:255
+msgid "Version"
+msgstr ""
+
+#: includes/class-site-health.php:259
+msgid "Checks done"
+msgstr ""
+
+#: includes/class-site-health.php:260
+msgid "Not checked yet"
+msgstr ""
+
+#: includes/class-site-health.php:263
+msgid "Checks that found a problem"
+msgstr ""
+
+#: includes/class-site-health.php:264
+msgid "None"
+msgstr ""
+
+#: includes/class-site-health.php:267
+msgid "Last checkup"
+msgstr ""
+
+#: includes/class-site-health.php:272
+msgid "Enabled"
+msgstr ""
+
+#: includes/class-site-health.php:272
+msgid "Disabled"
+msgstr ""
+
+#: includes/class-site-health.php:275
+msgid "Server rules"
+msgstr ""
+
+#: includes/class-site-health.php:311
+msgid "Site Checkup has not checked this site yet. The first checkup takes a few seconds and changes nothing."
+msgstr ""
+
+#: includes/class-site-health.php:312
+msgid "Run your first checkup"
+msgstr ""
+
+#. translators: 1: number of checks done, 2: total number of checks
+#: includes/class-site-health.php:323
+#, php-format
+msgid "%1$d of %2$d security check done"
+msgid_plural "%1$d of %2$d security checks done"
+msgstr[0] ""
+msgstr[1] ""
+
+#: includes/class-site-health.php:332
+msgid "Security checks done"
+msgstr ""
+
+#. translators: %d: number of checks that found a problem
+#: includes/class-site-health.php:342
+#, php-format
+msgid "%d check found a problem"
+msgid_plural "%d checks found a problem"
+msgstr[0] ""
+msgstr[1] ""
+
+#. translators: %d: number of further checks that found a problem
+#: includes/class-site-health.php:358
+#, php-format
+msgid "and %d more"
+msgid_plural "and %d more"
+msgstr[0] ""
+msgstr[1] ""
+
+#: includes/class-site-health.php:362
+msgid "No check found a problem."
+msgstr ""
+
+#. translators: %d: number of hardening steps not applied yet
+#: includes/class-site-health.php:371
+#, php-format
+msgid "%d more hardening step is waiting."
+msgid_plural "%d more hardening steps are waiting."
+msgstr[0] ""
+msgstr[1] ""
 
 #: includes/class-ssrf-guard.php:35
 msgid "Empty or non-string URL specified."
@@ -3829,7 +3976,7 @@ msgid "Login URL is currently default (/wp-login.php)."
 msgstr ""
 
 #: includes/class-task-registry.php:1561
-#: admin/assets/js/admin.js:1361
+#: admin/assets/js/admin.js:1368
 msgid "Change Login URL"
 msgstr ""
 
@@ -4269,7 +4416,7 @@ msgid "Overdue reminder: scheduled review was due on %s."
 msgstr ""
 
 #: includes/class-task.php:334
-#: admin/assets/js/admin.js:1941
+#: admin/assets/js/admin.js:1948
 msgid "Not Applicable in this environment"
 msgstr ""
 
@@ -4291,7 +4438,7 @@ msgstr ""
 
 #: includes/class-task.php:346
 #: includes/class-vulnerability-checker.php:2014
-#: admin/assets/js/admin.js:1929
+#: admin/assets/js/admin.js:1936
 msgid "Applied, Not Verified"
 msgstr ""
 
@@ -4303,7 +4450,7 @@ msgstr ""
 #: includes/class-vulnerability-checker.php:566
 #: includes/class-vulnerability-checker.php:932
 #: includes/class-vulnerability-checker.php:1830
-#: admin/assets/js/admin.js:1937
+#: admin/assets/js/admin.js:1944
 msgid "Informational"
 msgstr ""
 
@@ -4320,7 +4467,7 @@ msgid "Can be fixed automatically: click Run to apply and verify."
 msgstr ""
 
 #: includes/class-task.php:358
-#: admin/assets/js/admin.js:1935
+#: admin/assets/js/admin.js:1942
 msgid "Needs Host or Manual"
 msgstr ""
 
@@ -4401,7 +4548,7 @@ msgstr ""
 
 #: includes/class-vulnerability-checker.php:566
 #: includes/class-vulnerability-checker.php:1970
-#: admin/assets/js/admin.js:1811
+#: admin/assets/js/admin.js:1818
 msgid "Not Applied"
 msgstr ""
 
@@ -4624,153 +4771,153 @@ msgstr ""
 msgid "Invalid or expired security token for this action."
 msgstr ""
 
-#: rest-api/class-rest-controller.php:793
+#: rest-api/class-rest-controller.php:798
 msgid "Too many task execution requests. Please pause a moment."
 msgstr ""
 
-#: rest-api/class-rest-controller.php:850
-#: rest-api/class-rest-controller.php:936
-#: rest-api/class-rest-controller.php:968
+#: rest-api/class-rest-controller.php:855
+#: rest-api/class-rest-controller.php:941
+#: rest-api/class-rest-controller.php:973
 msgid "Task not found."
 msgstr ""
 
-#: rest-api/class-rest-controller.php:902
+#: rest-api/class-rest-controller.php:907
 msgid "Access denied."
 msgstr ""
 
-#: rest-api/class-rest-controller.php:975
+#: rest-api/class-rest-controller.php:980
 msgid "Automated Level A and guided Level B tasks cannot be manually marked done. They must be executed or verified through their respective procedures."
 msgstr ""
 
-#: rest-api/class-rest-controller.php:982
+#: rest-api/class-rest-controller.php:987
 msgid "Manual checklist items can only be marked done or pending."
 msgstr ""
 
-#: rest-api/class-rest-controller.php:1002
+#: rest-api/class-rest-controller.php:1007
 msgid "Manual SOP checklist item updated."
 msgstr ""
 
-#: rest-api/class-rest-controller.php:1031
+#: rest-api/class-rest-controller.php:1036
 msgid "Manual backup confirmation recorded."
 msgstr ""
 
-#: rest-api/class-rest-controller.php:1056
+#: rest-api/class-rest-controller.php:1061
 msgid "Security baseline snapshot updated with current administrators and options."
 msgstr ""
 
-#: rest-api/class-rest-controller.php:1062
+#: rest-api/class-rest-controller.php:1067
 msgid "Baseline updated successfully."
 msgstr ""
 
-#: rest-api/class-rest-controller.php:1091
+#: rest-api/class-rest-controller.php:1096
 msgid "Administrator password confirmation is required before changing the login URL."
 msgstr ""
 
 #. translators: %s: custom login slug
-#: rest-api/class-rest-controller.php:1112
+#: rest-api/class-rest-controller.php:1117
 #, php-format
 msgid "Custom login URL activated: /%s/"
 msgstr ""
 
-#: rest-api/class-rest-controller.php:1113
+#: rest-api/class-rest-controller.php:1118
 msgid "Custom login URL disabled; wp-login.php is the login page again."
 msgstr ""
 
-#: rest-api/class-rest-controller.php:1144
+#: rest-api/class-rest-controller.php:1149
 msgid "Administrator password confirmation is required before deleting plugins."
 msgstr ""
 
-#: rest-api/class-rest-controller.php:1151
+#: rest-api/class-rest-controller.php:1156
 msgid "You are not allowed to delete plugins on this site."
 msgstr ""
 
-#: rest-api/class-rest-controller.php:1202
+#: rest-api/class-rest-controller.php:1207
 msgid "You are not allowed to install plugins on this site."
 msgstr ""
 
-#: rest-api/class-rest-controller.php:1257
+#: rest-api/class-rest-controller.php:1262
 msgid "Password is required."
 msgstr ""
 
-#: rest-api/class-rest-controller.php:1261
+#: rest-api/class-rest-controller.php:1266
 msgid "Session manager is not available."
 msgstr ""
 
-#: rest-api/class-rest-controller.php:1285
+#: rest-api/class-rest-controller.php:1290
 msgid "You cannot inspect sessions for other users."
 msgstr ""
 
-#: rest-api/class-rest-controller.php:1315
+#: rest-api/class-rest-controller.php:1320
 msgid "Session verifier required."
 msgstr ""
 
-#: rest-api/class-rest-controller.php:1400
+#: rest-api/class-rest-controller.php:1405
 msgid "Too many reports from this IP."
 msgstr ""
 
-#: rest-api/class-rest-controller.php:1412
+#: rest-api/class-rest-controller.php:1417
 msgid "CSP report payload exceeds 10KB size limit."
 msgstr ""
 
-#: rest-api/class-rest-controller.php:1421
+#: rest-api/class-rest-controller.php:1426
 msgid "Invalid JSON payload."
 msgstr ""
 
-#: rest-api/class-rest-controller.php:1664
+#: rest-api/class-rest-controller.php:1669
 msgid "Confirm your password to turn off password confirmation for destructive actions."
 msgstr ""
 
-#: rest-api/class-rest-controller.php:1701
+#: rest-api/class-rest-controller.php:1706
 msgid "The API key could not be encrypted on this server, so it was not saved. Your previous key is unchanged."
 msgstr ""
 
-#: rest-api/class-rest-controller.php:1717
+#: rest-api/class-rest-controller.php:1722
 msgid "Plugin settings updated successfully."
 msgstr ""
 
-#: rest-api/class-rest-controller.php:1733
-#: rest-api/class-rest-controller.php:1750
+#: rest-api/class-rest-controller.php:1738
+#: rest-api/class-rest-controller.php:1755
 msgid "Vulnerability module unavailable."
 msgstr ""
 
-#: rest-api/class-rest-controller.php:1769
+#: rest-api/class-rest-controller.php:1774
 msgid "Component slug is required."
 msgstr ""
 
-#: rest-api/class-rest-controller.php:1777
+#: rest-api/class-rest-controller.php:1782
 msgid "Vulnerability checker module unavailable."
 msgstr ""
 
-#: rest-api/class-rest-controller.php:1798
+#: rest-api/class-rest-controller.php:1803
 msgid "Security.txt module unavailable."
 msgstr ""
 
-#: rest-api/class-rest-controller.php:1814
+#: rest-api/class-rest-controller.php:1819
 msgid "Review prompt dismissed."
 msgstr ""
 
-#: rest-api/class-rest-controller.php:1827
+#: rest-api/class-rest-controller.php:1832
 msgid "REST API Auditor component missing."
 msgstr ""
 
-#: rest-api/class-rest-controller.php:1847
+#: rest-api/class-rest-controller.php:1852
 msgid "Diagnostic Snapshot component missing."
 msgstr ""
 
-#: rest-api/class-rest-controller.php:1867
+#: rest-api/class-rest-controller.php:1872
 msgid "Cron Auditor component missing."
 msgstr ""
 
-#: rest-api/class-rest-controller.php:1887
-#: rest-api/class-rest-controller.php:1907
+#: rest-api/class-rest-controller.php:1892
+#: rest-api/class-rest-controller.php:1912
 msgid "Database Health Scanner component missing."
 msgstr ""
 
-#: rest-api/class-rest-controller.php:1956
+#: rest-api/class-rest-controller.php:1961
 msgid "Migration Readiness component missing."
 msgstr ""
 
-#: rest-api/class-rest-controller.php:1976
+#: rest-api/class-rest-controller.php:1981
 msgid "Changelog Digest component missing."
 msgstr ""
 
@@ -4786,54 +4933,54 @@ msgstr ""
 msgid "The action did not complete."
 msgstr ""
 
-#: admin/assets/js/admin.js:1164
+#: admin/assets/js/admin.js:1171
 msgid "Error communicating with the REST API."
 msgstr ""
 
-#: admin/assets/js/admin.js:1167
+#: admin/assets/js/admin.js:1174
 msgid "Could not refresh the checks"
 msgstr ""
 
-#: admin/assets/js/admin.js:1174
-#: admin/assets/js/admin.js:1666
+#: admin/assets/js/admin.js:1181
+#: admin/assets/js/admin.js:1673
 msgid "Unable to load checklist tasks"
 msgstr ""
 
-#: admin/assets/js/admin.js:1176
-#: admin/assets/js/admin.js:1668
+#: admin/assets/js/admin.js:1183
+#: admin/assets/js/admin.js:1675
 msgid "Retry Loading Tasks"
 msgstr ""
 
 #. translators: 1: number of done checks, 2: total checks
-#: admin/assets/js/admin.js:1249
+#: admin/assets/js/admin.js:1256
 #, js-format
 msgid "%1$d / %2$d done"
 msgstr ""
 
-#: admin/assets/js/admin.js:1283
+#: admin/assets/js/admin.js:1290
 msgid "Complete system standard operating procedures and hardening checks."
 msgstr ""
 
 #. translators: 1: passed checks count, 2: total checks count, 3: percentage
-#: admin/assets/js/admin.js:1304
+#: admin/assets/js/admin.js:1311
 #, js-format
 msgid "%1$d / %2$d Passed (%3$d%%)"
 msgstr ""
 
-#: admin/assets/js/admin.js:1326
+#: admin/assets/js/admin.js:1333
 msgid "Every read-only check in this section is already up to date. Changes that write configuration are applied one by one with their own Run button."
 msgstr ""
 
-#: admin/assets/js/admin.js:1352
+#: admin/assets/js/admin.js:1359
 msgid "Please enter a login URL slug."
 msgstr ""
 
-#: admin/assets/js/admin.js:1357
+#: admin/assets/js/admin.js:1364
 msgid "Confirm Login URL Change"
 msgstr ""
 
 #. translators: 1: home URL, 2: login slug
-#: admin/assets/js/admin.js:1359
+#: admin/assets/js/admin.js:1366
 #, js-format
 msgid ""
 "Are you sure you want to change your WordPress login URL to:\n"
@@ -4842,918 +4989,918 @@ msgid ""
 "Make sure to remember this URL before proceeding!"
 msgstr ""
 
-#: admin/assets/js/admin.js:1360
+#: admin/assets/js/admin.js:1367
 msgid "Losing this URL may require manual reset via database or WP-CLI if forgotten."
 msgstr ""
 
 #. translators: %s: error message
-#: admin/assets/js/admin.js:1392
-#: admin/assets/js/admin.js:1439
-#: admin/assets/js/admin.js:2864
-#: admin/assets/js/admin.js:2963
-#: admin/assets/js/admin.js:3168
-#: admin/assets/js/admin.js:3244
+#: admin/assets/js/admin.js:1399
+#: admin/assets/js/admin.js:1446
+#: admin/assets/js/admin.js:2871
+#: admin/assets/js/admin.js:2970
+#: admin/assets/js/admin.js:3175
+#: admin/assets/js/admin.js:3251
 #, js-format
 msgid "Failed: %s"
 msgstr ""
 
 #. translators: %s: error message
-#: admin/assets/js/admin.js:1397
-#: admin/assets/js/admin.js:1443
-#: admin/assets/js/admin.js:2869
-#: admin/assets/js/admin.js:2934
-#: admin/assets/js/admin.js:2938
-#: admin/assets/js/admin.js:3688
+#: admin/assets/js/admin.js:1404
+#: admin/assets/js/admin.js:1450
+#: admin/assets/js/admin.js:2876
+#: admin/assets/js/admin.js:2941
+#: admin/assets/js/admin.js:2945
+#: admin/assets/js/admin.js:3695
 #, js-format
 msgid "Error: %s"
 msgstr ""
 
-#: admin/assets/js/admin.js:1397
-#: admin/assets/js/admin.js:2869
+#: admin/assets/js/admin.js:1404
+#: admin/assets/js/admin.js:2876
 msgid "Could not change login URL"
 msgstr ""
 
-#: admin/assets/js/admin.js:1407
+#: admin/assets/js/admin.js:1414
 msgid "Revert Login URL"
 msgstr ""
 
-#: admin/assets/js/admin.js:1408
+#: admin/assets/js/admin.js:1415
 msgid "Revert back to standard WordPress /wp-login.php?"
 msgstr ""
 
-#: admin/assets/js/admin.js:1409
+#: admin/assets/js/admin.js:1416
 msgid "This will re-enable the standard WordPress login URL."
 msgstr ""
 
-#: admin/assets/js/admin.js:1443
+#: admin/assets/js/admin.js:1450
 msgid "Could not reset login URL"
 msgstr ""
 
-#: admin/assets/js/admin.js:1479
+#: admin/assets/js/admin.js:1486
 msgid "Grade D"
 msgstr ""
 
-#: admin/assets/js/admin.js:1482
+#: admin/assets/js/admin.js:1489
 msgid "Grade A+"
 msgstr ""
 
-#: admin/assets/js/admin.js:1485
+#: admin/assets/js/admin.js:1492
 msgid "Grade A"
 msgstr ""
 
-#: admin/assets/js/admin.js:1488
+#: admin/assets/js/admin.js:1495
 msgid "Grade B"
 msgstr ""
 
-#: admin/assets/js/admin.js:1491
+#: admin/assets/js/admin.js:1498
 msgid "Grade C"
 msgstr ""
 
 #. translators: 1: number of done checks, 2: total number of checks
-#: admin/assets/js/admin.js:1511
+#: admin/assets/js/admin.js:1518
 #, js-format
 msgid "%1$d of %2$d checks are done and verified. Open a section to see what is left."
 msgstr ""
 
 #. translators: %d: number of items requiring attention
-#: admin/assets/js/admin.js:1534
+#: admin/assets/js/admin.js:1541
 #, js-format
 msgid "%d item requires attention"
 msgid_plural "%d items require attention"
 msgstr[0] ""
 msgstr[1] ""
 
-#: admin/assets/js/admin.js:1540
+#: admin/assets/js/admin.js:1547
 msgid "Action Needed"
 msgstr ""
 
-#: admin/assets/js/admin.js:1541
+#: admin/assets/js/admin.js:1548
 msgid "Verification requires administrator review."
 msgstr ""
 
-#: admin/assets/js/admin.js:1554
+#: admin/assets/js/admin.js:1561
 msgid "Inspect & Resolve"
 msgstr ""
 
 #. translators: %d: number of checks that found a problem
-#: admin/assets/js/admin.js:1566
+#: admin/assets/js/admin.js:1573
 #, js-format
 msgid "Show all %d"
 msgstr ""
 
-#: admin/assets/js/admin.js:1744
+#: admin/assets/js/admin.js:1751
 msgid "No checklist procedures found"
 msgstr ""
 
-#: admin/assets/js/admin.js:1745
+#: admin/assets/js/admin.js:1752
 msgid "No tasks match the active filters or search query. Try clearing filters or searching for another keyword."
 msgstr ""
 
-#: admin/assets/js/admin.js:1747
+#: admin/assets/js/admin.js:1754
 msgid "Clear Filters &amp; Search"
 msgstr ""
 
-#: admin/assets/js/admin.js:1801
+#: admin/assets/js/admin.js:1808
 msgid "Advisory"
 msgstr ""
 
-#: admin/assets/js/admin.js:1802
+#: admin/assets/js/admin.js:1809
 msgid "Known security vulnerability"
 msgstr ""
 
 #. translators: %s: fixed version number
-#: admin/assets/js/admin.js:1806
+#: admin/assets/js/admin.js:1813
 #, js-format
 msgid "Update immediately to version %s or higher."
 msgstr ""
 
-#: admin/assets/js/admin.js:1806
+#: admin/assets/js/admin.js:1813
 msgid "Deactivate and replace component."
 msgstr ""
 
-#: admin/assets/js/admin.js:1807
+#: admin/assets/js/admin.js:1814
 msgid "Vulnerability Database"
 msgstr ""
 
-#: admin/assets/js/admin.js:1813
+#: admin/assets/js/admin.js:1820
 msgid "Applied &amp; Verified"
 msgstr ""
 
-#: admin/assets/js/admin.js:1835
+#: admin/assets/js/admin.js:1842
 msgid "Corroborated across multiple independent advisory sources"
 msgstr ""
 
-#: admin/assets/js/admin.js:1835
+#: admin/assets/js/admin.js:1842
 msgid "2+ sources agree"
 msgstr ""
 
-#: admin/assets/js/admin.js:1847
+#: admin/assets/js/admin.js:1854
 msgid "Affected Version Range:"
 msgstr ""
 
-#: admin/assets/js/admin.js:1848
+#: admin/assets/js/admin.js:1855
 msgid "Remediation:"
 msgstr ""
 
-#: admin/assets/js/admin.js:1852
+#: admin/assets/js/admin.js:1859
 msgid "Verify Fix"
 msgstr ""
 
-#: admin/assets/js/admin.js:1869
+#: admin/assets/js/admin.js:1876
 msgid "Live check"
 msgstr ""
 
-#: admin/assets/js/admin.js:1905
+#: admin/assets/js/admin.js:1912
 msgid "Click to view full findings and evidence trail"
 msgstr ""
 
-#: admin/assets/js/admin.js:1911
+#: admin/assets/js/admin.js:1918
 msgid "Note:"
 msgstr ""
 
-#: admin/assets/js/admin.js:1927
+#: admin/assets/js/admin.js:1934
 msgid "Done &amp; Verified"
 msgstr ""
 
-#: admin/assets/js/admin.js:1929
+#: admin/assets/js/admin.js:1936
 msgid "Directive applied to server/config, but independent HTTP check has not verified live response"
 msgstr ""
 
-#: admin/assets/js/admin.js:1933
+#: admin/assets/js/admin.js:1940
 msgid "Needs action"
 msgstr ""
 
-#: admin/assets/js/admin.js:1944
+#: admin/assets/js/admin.js:1951
 msgid "Pending"
 msgstr ""
 
-#: admin/assets/js/admin.js:1954
+#: admin/assets/js/admin.js:1961
 msgid "Automated: File/Config Write"
 msgstr ""
 
-#: admin/assets/js/admin.js:1954
+#: admin/assets/js/admin.js:1961
 msgid "Level A (Config)"
 msgstr ""
 
-#: admin/assets/js/admin.js:1956
+#: admin/assets/js/admin.js:1963
 msgid "Automated: Instant Safe Runtime"
 msgstr ""
 
-#: admin/assets/js/admin.js:1956
+#: admin/assets/js/admin.js:1963
 msgid "Level A (Instant)"
 msgstr ""
 
-#: admin/assets/js/admin.js:1959
+#: admin/assets/js/admin.js:1966
 msgid "Guided Procedure"
 msgstr ""
 
-#: admin/assets/js/admin.js:1959
+#: admin/assets/js/admin.js:1966
 msgid "Level B (Guided)"
 msgstr ""
 
-#: admin/assets/js/admin.js:1962
+#: admin/assets/js/admin.js:1969
 msgid "Manual SOP Verification"
 msgstr ""
 
-#: admin/assets/js/admin.js:1962
+#: admin/assets/js/admin.js:1969
 msgid "Level C (Manual)"
 msgstr ""
 
-#: admin/assets/js/admin.js:1989
+#: admin/assets/js/admin.js:1996
 msgid "View Findings &amp; Evidence"
 msgstr ""
 
-#: admin/assets/js/admin.js:1995
-#: admin/assets/js/admin.js:2105
+#: admin/assets/js/admin.js:2002
+#: admin/assets/js/admin.js:2112
 msgid "Nginx Snippet"
 msgstr ""
 
-#: admin/assets/js/admin.js:1999
-#: admin/assets/js/admin.js:2046
+#: admin/assets/js/admin.js:2006
+#: admin/assets/js/admin.js:2053
 msgid "Verify HTTP Response"
 msgstr ""
 
 #. translators: %s: plugin name
-#: admin/assets/js/admin.js:2010
+#: admin/assets/js/admin.js:2017
 #, js-format
 msgid "Remove %s"
 msgstr ""
 
-#: admin/assets/js/admin.js:2012
-#: admin/assets/js/admin.js:2015
-#: admin/assets/js/admin.js:2025
+#: admin/assets/js/admin.js:2019
+#: admin/assets/js/admin.js:2022
+#: admin/assets/js/admin.js:2032
 msgid "Re-scan"
 msgstr ""
 
-#: admin/assets/js/admin.js:2015
+#: admin/assets/js/admin.js:2022
 msgid "Re-run"
 msgstr ""
 
-#: admin/assets/js/admin.js:2016
+#: admin/assets/js/admin.js:2023
 msgid "Task verified. Click to re-run."
 msgstr ""
 
-#: admin/assets/js/admin.js:2018
+#: admin/assets/js/admin.js:2025
 msgid "Run live HTTP verification check"
 msgstr ""
 
-#: admin/assets/js/admin.js:2018
+#: admin/assets/js/admin.js:2025
 msgid "Check Now"
 msgstr ""
 
-#: admin/assets/js/admin.js:2021
+#: admin/assets/js/admin.js:2028
 msgid "Re-apply Directive"
 msgstr ""
 
-#: admin/assets/js/admin.js:2025
+#: admin/assets/js/admin.js:2032
 msgid "Fix / Re-run"
 msgstr ""
 
-#: admin/assets/js/admin.js:2026
+#: admin/assets/js/admin.js:2033
 msgid "Action needed. Click to execute."
 msgstr ""
 
-#: admin/assets/js/admin.js:2028
+#: admin/assets/js/admin.js:2035
 msgid "Retry Scan"
 msgstr ""
 
-#: admin/assets/js/admin.js:2028
+#: admin/assets/js/admin.js:2035
 msgid "Retry"
 msgstr ""
 
-#: admin/assets/js/admin.js:2029
+#: admin/assets/js/admin.js:2036
 msgid "Task execution failed. Click to retry."
 msgstr ""
 
-#: admin/assets/js/admin.js:2031
+#: admin/assets/js/admin.js:2038
 msgid "Run Scan"
 msgstr ""
 
-#: admin/assets/js/admin.js:2031
+#: admin/assets/js/admin.js:2038
 msgid "Run"
 msgstr ""
 
-#: admin/assets/js/admin.js:2038
+#: admin/assets/js/admin.js:2045
 msgid "View File Diff"
 msgstr ""
 
-#: admin/assets/js/admin.js:2054
+#: admin/assets/js/admin.js:2061
 msgid "Revert Directive (Undo)"
 msgstr ""
 
-#: admin/assets/js/admin.js:2062
+#: admin/assets/js/admin.js:2069
 msgid "Sessions"
 msgstr ""
 
-#: admin/assets/js/admin.js:2064
+#: admin/assets/js/admin.js:2071
 msgid "Passwords"
 msgstr ""
 
-#: admin/assets/js/admin.js:2066
+#: admin/assets/js/admin.js:2073
 msgid "Check Header"
 msgstr ""
 
-#: admin/assets/js/admin.js:2069
+#: admin/assets/js/admin.js:2076
 msgid "View Reports"
 msgstr ""
 
-#: admin/assets/js/admin.js:2073
+#: admin/assets/js/admin.js:2080
 msgid "Login URL"
 msgstr ""
 
-#: admin/assets/js/admin.js:2077
+#: admin/assets/js/admin.js:2084
 msgid "Verify Live URL"
 msgstr ""
 
-#: admin/assets/js/admin.js:2084
+#: admin/assets/js/admin.js:2091
 msgid "View Steps"
 msgstr ""
 
-#: admin/assets/js/admin.js:2089
+#: admin/assets/js/admin.js:2096
 msgid "Edit Notes"
 msgstr ""
 
-#: admin/assets/js/admin.js:2089
+#: admin/assets/js/admin.js:2096
 msgid "Mark Done"
 msgstr ""
 
-#: admin/assets/js/admin.js:2096
+#: admin/assets/js/admin.js:2103
 msgid "Edit Notes &amp; Reminders"
 msgstr ""
 
-#: admin/assets/js/admin.js:2096
+#: admin/assets/js/admin.js:2103
 msgid "Add Note / Reminder"
 msgstr ""
 
 #. translators: %s: task title
-#: admin/assets/js/admin.js:2113
+#: admin/assets/js/admin.js:2120
 #, js-format
 msgid "More actions for %s"
 msgstr ""
 
-#: admin/assets/js/admin.js:2116
+#: admin/assets/js/admin.js:2123
 msgid "More actions"
 msgstr ""
 
-#: admin/assets/js/admin.js:2147
+#: admin/assets/js/admin.js:2154
 msgid "Latest result:"
 msgstr ""
 
-#: admin/assets/js/admin.js:2150
+#: admin/assets/js/admin.js:2157
 msgid "What Site Checkup can do:"
 msgstr ""
 
-#: admin/assets/js/admin.js:2154
+#: admin/assets/js/admin.js:2161
 msgid "Evidence Payload:"
 msgstr ""
 
-#: admin/assets/js/admin.js:2157
+#: admin/assets/js/admin.js:2164
 msgid "Known Vulnerabilities:"
 msgstr ""
 
-#: admin/assets/js/admin.js:2160
+#: admin/assets/js/admin.js:2167
 msgid "No live telemetry recorded yet. Run verification to generate evidence."
 msgstr ""
 
-#: admin/assets/js/admin.js:2165
+#: admin/assets/js/admin.js:2172
 msgid "Status &amp; Verification"
 msgstr ""
 
-#: admin/assets/js/admin.js:2169
+#: admin/assets/js/admin.js:2176
 msgid "Last Run:"
 msgstr ""
 
-#: admin/assets/js/admin.js:2173
+#: admin/assets/js/admin.js:2180
 msgid "Why it matters"
 msgstr ""
 
-#: admin/assets/js/admin.js:2175
+#: admin/assets/js/admin.js:2182
 msgid "No description available."
 msgstr ""
 
-#: admin/assets/js/admin.js:2179
+#: admin/assets/js/admin.js:2186
 msgid "Live Findings &amp; Evidence Trail"
 msgstr ""
 
-#: admin/assets/js/admin.js:2184
+#: admin/assets/js/admin.js:2191
 msgid "Administrator Note"
 msgstr ""
 
-#: admin/assets/js/admin.js:2194
+#: admin/assets/js/admin.js:2201
 msgid "Run Verification"
 msgstr ""
 
-#: admin/assets/js/admin.js:2260
+#: admin/assets/js/admin.js:2267
 msgid "Running Safe Verification..."
 msgstr ""
 
 #. translators: 1: completed procedures count, 2: total procedures count
-#: admin/assets/js/admin.js:2262
+#: admin/assets/js/admin.js:2269
 #, js-format
 msgid "%1$d of %2$d procedures completed"
 msgstr ""
 
 #. translators: %d: number of read-only checks ready to run
-#: admin/assets/js/admin.js:2274
+#: admin/assets/js/admin.js:2281
 #, js-format
 msgid "%d check ready"
 msgid_plural "%d checks ready"
 msgstr[0] ""
 msgstr[1] ""
 
-#: admin/assets/js/admin.js:2304
+#: admin/assets/js/admin.js:2311
 msgid "Scanning..."
 msgstr ""
 
-#: admin/assets/js/admin.js:2304
+#: admin/assets/js/admin.js:2311
 msgid "Running..."
 msgstr ""
 
-#: admin/assets/js/admin.js:2331
-#: admin/assets/js/admin.js:2430
+#: admin/assets/js/admin.js:2338
+#: admin/assets/js/admin.js:2437
 msgid "Password Required"
 msgstr ""
 
 #. translators: %s: backup plugin name
-#: admin/assets/js/admin.js:2345
+#: admin/assets/js/admin.js:2352
 #, js-format
 msgid "Open %s"
 msgstr ""
 
-#: admin/assets/js/admin.js:2376
+#: admin/assets/js/admin.js:2383
 msgid "The check could not run."
 msgstr ""
 
-#: admin/assets/js/admin.js:2407
+#: admin/assets/js/admin.js:2414
 msgid "Undoing..."
 msgstr ""
 
 #. translators: %s: error details
-#: admin/assets/js/admin.js:2450
+#: admin/assets/js/admin.js:2457
 #, js-format
 msgid "Undo failed: %s"
 msgstr ""
 
-#: admin/assets/js/admin.js:2450
-#: admin/assets/js/admin.js:2541
-#: admin/assets/js/admin.js:3602
-#: admin/assets/js/admin.js:3797
+#: admin/assets/js/admin.js:2457
+#: admin/assets/js/admin.js:2548
+#: admin/assets/js/admin.js:3609
+#: admin/assets/js/admin.js:3804
 msgid "Unknown error"
 msgstr ""
 
-#: admin/assets/js/admin.js:2466
+#: admin/assets/js/admin.js:2473
 msgid "Checking..."
 msgstr ""
 
-#: admin/assets/js/admin.js:2477
+#: admin/assets/js/admin.js:2484
 msgid "Enforcement verified live."
 msgstr ""
 
-#: admin/assets/js/admin.js:2477
+#: admin/assets/js/admin.js:2484
 msgid "Verification check could not confirm enforcement."
 msgstr ""
 
 #. translators: %s: error message
-#: admin/assets/js/admin.js:2489
+#: admin/assets/js/admin.js:2496
 #, js-format
 msgid "Verification error: %s"
 msgstr ""
 
-#: admin/assets/js/admin.js:2489
+#: admin/assets/js/admin.js:2496
 msgid "Check failed"
 msgstr ""
 
-#: admin/assets/js/admin.js:2508
+#: admin/assets/js/admin.js:2515
 msgid "Checking Fix..."
 msgstr ""
 
 #. translators: %s: vulnerable plugin/theme slug
-#: admin/assets/js/admin.js:2521
+#: admin/assets/js/admin.js:2528
 #, js-format
 msgid "Verified: Vulnerability in “%s” is resolved."
 msgstr ""
 
 #. translators: %s: vulnerable plugin/theme slug
-#: admin/assets/js/admin.js:2524
+#: admin/assets/js/admin.js:2531
 #, js-format
 msgid "Applied, Not Verified: “%s” version was updated, but live external check was unreachable."
 msgstr ""
 
 #. translators: %s: vulnerable plugin/theme slug
-#: admin/assets/js/admin.js:2527
+#: admin/assets/js/admin.js:2534
 #, js-format
 msgid "Verification Failed: “%s” remains vulnerable within the affected range."
 msgstr ""
 
-#: admin/assets/js/admin.js:2536
+#: admin/assets/js/admin.js:2543
 msgid "Fix verification failed: Unexpected response."
 msgstr ""
 
 #. translators: %s: error details
-#: admin/assets/js/admin.js:2541
+#: admin/assets/js/admin.js:2548
 #, js-format
 msgid "Fix verification error: %s"
 msgstr ""
 
-#: admin/assets/js/admin.js:2568
+#: admin/assets/js/admin.js:2575
 msgid "Read-only checks"
 msgstr ""
 
-#: admin/assets/js/admin.js:2568
+#: admin/assets/js/admin.js:2575
 msgid "Every read-only check is already up to date."
 msgstr ""
 
 #. translators: %s: task title or ID
-#: admin/assets/js/admin.js:2606
+#: admin/assets/js/admin.js:2613
 #, js-format
 msgid "Running: %s…"
 msgstr ""
 
 #. translators: %s: task title or ID
-#: admin/assets/js/admin.js:2627
+#: admin/assets/js/admin.js:2634
 #, js-format
 msgid "Paused: Task “%s” reported an issue."
 msgstr ""
 
-#: admin/assets/js/admin.js:2633
+#: admin/assets/js/admin.js:2640
 msgid "Batch Execution Paused"
 msgstr ""
 
 #. translators: %s: task title or ID
-#: admin/assets/js/admin.js:2633
+#: admin/assets/js/admin.js:2640
 #, js-format
 msgid "Task “%s” reported an issue."
 msgstr ""
 
 #. translators: %s: error message
-#: admin/assets/js/admin.js:2651
+#: admin/assets/js/admin.js:2658
 #, js-format
 msgid "Paused on error: %s"
 msgstr ""
 
-#: admin/assets/js/admin.js:2651
-#: admin/assets/js/admin.js:2657
+#: admin/assets/js/admin.js:2658
+#: admin/assets/js/admin.js:2664
 msgid "Execution failed"
 msgstr ""
 
-#: admin/assets/js/admin.js:2657
+#: admin/assets/js/admin.js:2664
 msgid "Execution Error"
 msgstr ""
 
-#: admin/assets/js/admin.js:2666
+#: admin/assets/js/admin.js:2673
 msgid "All safe tasks executed successfully!"
 msgstr ""
 
-#: admin/assets/js/admin.js:2675
+#: admin/assets/js/admin.js:2682
 msgid "Batch Verification Complete"
 msgstr ""
 
-#: admin/assets/js/admin.js:2675
+#: admin/assets/js/admin.js:2682
 msgid "All automated safe tasks verified successfully."
 msgstr ""
 
 #. translators: %s: target filename (wp-config.php or .htaccess)
-#: admin/assets/js/admin.js:2705
+#: admin/assets/js/admin.js:2712
 #, js-format
 msgid "Target: %s"
 msgstr ""
 
-#: admin/assets/js/admin.js:2706
+#: admin/assets/js/admin.js:2713
 msgid "Loading diff preview..."
 msgstr ""
 
 #. translators: %s: error details
-#: admin/assets/js/admin.js:2721
+#: admin/assets/js/admin.js:2728
 #, js-format
 msgid "Error loading diff: %s"
 msgstr ""
 
 #. translators: %s: task title
-#: admin/assets/js/admin.js:2745
+#: admin/assets/js/admin.js:2752
 #, js-format
 msgid "Audit: %s"
 msgstr ""
 
 #. translators: %s: date the current reminder is due
-#: admin/assets/js/admin.js:2753
+#: admin/assets/js/admin.js:2760
 #, js-format
 msgid "Keep current reminder (due %s)"
 msgstr ""
 
 #. translators: %s: error details
-#: admin/assets/js/admin.js:2824
+#: admin/assets/js/admin.js:2831
 #, js-format
 msgid "Failed to save: %s"
 msgstr ""
 
-#: admin/assets/js/admin.js:2824
-#: admin/assets/js/admin.js:2963
-#: admin/assets/js/admin.js:2994
-#: admin/assets/js/admin.js:3136
-#: admin/assets/js/admin.js:3168
-#: admin/assets/js/admin.js:3244
-#: admin/assets/js/admin.js:3249
+#: admin/assets/js/admin.js:2831
+#: admin/assets/js/admin.js:2970
+#: admin/assets/js/admin.js:3001
+#: admin/assets/js/admin.js:3143
+#: admin/assets/js/admin.js:3175
+#: admin/assets/js/admin.js:3251
+#: admin/assets/js/admin.js:3256
 msgid "Error"
 msgstr ""
 
-#: admin/assets/js/admin.js:2879
+#: admin/assets/js/admin.js:2886
 msgid "Remove Plugin"
 msgstr ""
 
-#: admin/assets/js/admin.js:2879
+#: admin/assets/js/admin.js:2886
 msgid "Re-scan the Unwanted Plugins check first, then choose the plugin to remove."
 msgstr ""
 
-#: admin/assets/js/admin.js:2882
+#: admin/assets/js/admin.js:2889
 msgid "Unknown plugin"
 msgstr ""
 
-#: admin/assets/js/admin.js:2896
+#: admin/assets/js/admin.js:2903
 msgid "Archiving & Deleting..."
 msgstr ""
 
 #. translators: %s: plugin name
-#: admin/assets/js/admin.js:2930
+#: admin/assets/js/admin.js:2937
 #, js-format
 msgid "Plugin “%s” successfully archived and removed."
 msgstr ""
 
-#: admin/assets/js/admin.js:2934
-#: admin/assets/js/admin.js:2938
+#: admin/assets/js/admin.js:2941
+#: admin/assets/js/admin.js:2945
 msgid "Could not delete plugin."
 msgstr ""
 
-#: admin/assets/js/admin.js:2958
+#: admin/assets/js/admin.js:2965
 msgid "Manual backup confirmation recorded. Safe file operations are now unblocked for the next 48 hours."
 msgstr ""
 
-#: admin/assets/js/admin.js:2972
+#: admin/assets/js/admin.js:2979
 msgid "Update Baseline Snapshot"
 msgstr ""
 
-#: admin/assets/js/admin.js:2973
+#: admin/assets/js/admin.js:2980
 msgid "Update the baseline snapshot to accept all current administrators and configuration settings as trusted?"
 msgstr ""
 
-#: admin/assets/js/admin.js:2974
+#: admin/assets/js/admin.js:2981
 msgid "Future integrity audits will use this current state as the trusted baseline."
 msgstr ""
 
-#: admin/assets/js/admin.js:2975
+#: admin/assets/js/admin.js:2982
 msgid "Update Baseline"
 msgstr ""
 
-#: admin/assets/js/admin.js:2990
+#: admin/assets/js/admin.js:2997
 msgid "Baseline updated."
 msgstr ""
 
 #. translators: %s: error details
-#: admin/assets/js/admin.js:2994
+#: admin/assets/js/admin.js:3001
 #, js-format
 msgid "Failed to update baseline: %s"
 msgstr ""
 
-#: admin/assets/js/admin.js:3039
+#: admin/assets/js/admin.js:3046
 msgid "Please enter your administrator password."
 msgstr ""
 
-#: admin/assets/js/admin.js:3046
+#: admin/assets/js/admin.js:3053
 msgid "Verifying..."
 msgstr ""
 
-#: admin/assets/js/admin.js:3066
+#: admin/assets/js/admin.js:3073
 msgid "Verification failed."
 msgstr ""
 
-#: admin/assets/js/admin.js:3070
+#: admin/assets/js/admin.js:3077
 msgid "Incorrect password."
 msgstr ""
 
-#: admin/assets/js/admin.js:3094
+#: admin/assets/js/admin.js:3101
 msgid "No active sessions found."
 msgstr ""
 
-#: admin/assets/js/admin.js:3100
-#: admin/assets/js/admin.js:3101
+#: admin/assets/js/admin.js:3107
+#: admin/assets/js/admin.js:3108
 msgid "Unknown"
 msgstr ""
 
-#: admin/assets/js/admin.js:3104
+#: admin/assets/js/admin.js:3111
 msgid "Current Device"
 msgstr ""
 
-#: admin/assets/js/admin.js:3104
+#: admin/assets/js/admin.js:3111
 msgid "Remote Device"
 msgstr ""
 
-#: admin/assets/js/admin.js:3107
+#: admin/assets/js/admin.js:3114
 msgid "Terminate"
 msgstr ""
 
-#: admin/assets/js/admin.js:3117
+#: admin/assets/js/admin.js:3124
 msgid "Terminate Remote Session"
 msgstr ""
 
-#: admin/assets/js/admin.js:3118
+#: admin/assets/js/admin.js:3125
 msgid "Are you sure you want to terminate this remote session?"
 msgstr ""
 
-#: admin/assets/js/admin.js:3119
+#: admin/assets/js/admin.js:3126
 msgid "The user on that device will be immediately logged out."
 msgstr ""
 
-#: admin/assets/js/admin.js:3120
+#: admin/assets/js/admin.js:3127
 msgid "Terminate Session"
 msgstr ""
 
 #. translators: %s: error details
-#: admin/assets/js/admin.js:3136
+#: admin/assets/js/admin.js:3143
 #, js-format
 msgid "Failed to terminate session: %s"
 msgstr ""
 
-#: admin/assets/js/admin.js:3142
+#: admin/assets/js/admin.js:3149
 msgid "Failed to load sessions:"
 msgstr ""
 
-#: admin/assets/js/admin.js:3148
+#: admin/assets/js/admin.js:3155
 msgid "Terminate All Other Sessions"
 msgstr ""
 
-#: admin/assets/js/admin.js:3149
+#: admin/assets/js/admin.js:3156
 msgid "Log out all other browser sessions across all devices?"
 msgstr ""
 
-#: admin/assets/js/admin.js:3150
+#: admin/assets/js/admin.js:3157
 msgid "Your current session will remain active, but all other active logins will be invalidated."
 msgstr ""
 
-#: admin/assets/js/admin.js:3151
+#: admin/assets/js/admin.js:3158
 msgid "Log Out All Others"
 msgstr ""
 
-#: admin/assets/js/admin.js:3189
+#: admin/assets/js/admin.js:3196
 msgid "No application passwords currently registered."
 msgstr ""
 
-#: admin/assets/js/admin.js:3201
+#: admin/assets/js/admin.js:3208
 msgid "Revoke"
 msgstr ""
 
-#: admin/assets/js/admin.js:3213
+#: admin/assets/js/admin.js:3220
 msgid "Revoke Application Password"
 msgstr ""
 
-#: admin/assets/js/admin.js:3214
+#: admin/assets/js/admin.js:3221
 msgid "Are you sure you want to revoke this application password?"
 msgstr ""
 
-#: admin/assets/js/admin.js:3215
+#: admin/assets/js/admin.js:3222
 msgid "WARNING: Revoking this application password will permanently break external REST API clients, third-party integrations, or mobile apps using it."
 msgstr ""
 
-#: admin/assets/js/admin.js:3216
+#: admin/assets/js/admin.js:3223
 msgid "Revoke Password"
 msgstr ""
 
 #. translators: %s: error details
-#: admin/assets/js/admin.js:3249
+#: admin/assets/js/admin.js:3256
 #, js-format
 msgid "Failed to revoke: %s"
 msgstr ""
 
-#: admin/assets/js/admin.js:3256
+#: admin/assets/js/admin.js:3263
 msgid "Failed to load application passwords:"
 msgstr ""
 
-#: admin/assets/js/admin.js:3275
+#: admin/assets/js/admin.js:3282
 msgid "No CSP violation reports recorded yet. (Policy running clean)."
 msgstr ""
 
-#: admin/assets/js/admin.js:3288
+#: admin/assets/js/admin.js:3295
 msgid "Failed to load CSP reports:"
 msgstr ""
 
-#: admin/assets/js/admin.js:3298
+#: admin/assets/js/admin.js:3305
 msgid "Loading audit trail..."
 msgstr ""
 
-#: admin/assets/js/admin.js:3314
+#: admin/assets/js/admin.js:3321
 msgid "No audit log records found"
 msgstr ""
 
-#: admin/assets/js/admin.js:3315
+#: admin/assets/js/admin.js:3322
 msgid "Security actions, file modifications, and baseline checks will appear here once executed."
 msgstr ""
 
-#: admin/assets/js/admin.js:3331
+#: admin/assets/js/admin.js:3338
 msgid "Success"
 msgstr ""
 
-#: admin/assets/js/admin.js:3338
+#: admin/assets/js/admin.js:3345
 msgid "Error loading audit log:"
 msgstr ""
 
-#: admin/assets/js/admin.js:3427
+#: admin/assets/js/admin.js:3434
 msgid "Analyzing all registered REST routes across active plugins and themes..."
 msgstr ""
 
-#: admin/assets/js/admin.js:3452
+#: admin/assets/js/admin.js:3459
 msgid "Error running REST API security audit."
 msgstr ""
 
-#: admin/assets/js/admin.js:3453
+#: admin/assets/js/admin.js:3460
 msgid "Retry Audit"
 msgstr ""
 
-#: admin/assets/js/admin.js:3496
+#: admin/assets/js/admin.js:3503
 msgid "No REST endpoints matched your filter or search criteria."
 msgstr ""
 
-#: admin/assets/js/admin.js:3514
+#: admin/assets/js/admin.js:3521
 msgid "Medium"
 msgstr ""
 
-#: admin/assets/js/admin.js:3516
+#: admin/assets/js/admin.js:3523
 msgid "Low"
 msgstr ""
 
-#: admin/assets/js/admin.js:3525
+#: admin/assets/js/admin.js:3532
 msgid "Review"
 msgstr ""
 
-#: admin/assets/js/admin.js:3578
+#: admin/assets/js/admin.js:3585
 msgid "Saving..."
 msgstr ""
 
-#: admin/assets/js/admin.js:3588
+#: admin/assets/js/admin.js:3595
 msgid "Saved!"
 msgstr ""
 
 #. translators: %s: environment type in uppercase
-#: admin/assets/js/admin.js:3591
+#: admin/assets/js/admin.js:3598
 #, js-format
 msgid "Environment badge updated to %s. Refresh page to view admin bar badge change."
 msgstr ""
 
 #. translators: %s: error details
-#: admin/assets/js/admin.js:3602
+#: admin/assets/js/admin.js:3609
 #, js-format
 msgid "Error updating environment badge: %s"
 msgstr ""
 
-#: admin/assets/js/admin.js:3615
+#: admin/assets/js/admin.js:3622
 msgid "Failed to generate diagnostic snapshot."
 msgstr ""
 
-#: admin/assets/js/admin.js:3633
+#: admin/assets/js/admin.js:3640
 msgid "Your browser blocked copying. Select the text and copy it by hand."
 msgstr ""
 
-#: admin/assets/js/admin.js:3640
+#: admin/assets/js/admin.js:3647
 msgid "Copied!"
 msgstr ""
 
-#: admin/assets/js/admin.js:3650
+#: admin/assets/js/admin.js:3657
 msgid "Generating..."
 msgstr ""
 
-#: admin/assets/js/admin.js:3657
+#: admin/assets/js/admin.js:3664
 msgid "Markdown Copied!"
 msgstr ""
 
 #. translators: %s: error details
-#: admin/assets/js/admin.js:3665
+#: admin/assets/js/admin.js:3672
 #, js-format
 msgid "Could not copy diagnostic snapshot: %s"
 msgstr ""
 
-#: admin/assets/js/admin.js:3678
+#: admin/assets/js/admin.js:3685
 msgid "Generating sanitized diagnostic report..."
 msgstr ""
 
-#: admin/assets/js/admin.js:3695
+#: admin/assets/js/admin.js:3702
 msgid "Scanning WP-Cron schedules and hooks..."
 msgstr ""
 
-#: admin/assets/js/admin.js:3707
+#: admin/assets/js/admin.js:3714
 msgid "Healthy:"
 msgstr ""
 
 #. translators: %d: number of scheduled cron events
-#: admin/assets/js/admin.js:3707
+#: admin/assets/js/admin.js:3714
 #, js-format
 msgid "%d scheduled event, none overdue or duplicated."
 msgid_plural "%d scheduled events, none overdue or duplicated."
 msgstr[0] ""
 msgstr[1] ""
 
-#: admin/assets/js/admin.js:3709
+#: admin/assets/js/admin.js:3716
 msgid "Warning:"
 msgstr ""
 
 #. translators: %d: number of scheduled events running more than 10 minutes late
-#: admin/assets/js/admin.js:3712
+#: admin/assets/js/admin.js:3719
 #, js-format
 msgid "%d event is more than 10 minutes overdue."
 msgid_plural "%d events are more than 10 minutes overdue."
@@ -5761,7 +5908,7 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %d: number of hooks scheduled more than once
-#: admin/assets/js/admin.js:3714
+#: admin/assets/js/admin.js:3721
 #, js-format
 msgid "%d hook is scheduled more than once."
 msgid_plural "%d hooks are scheduled more than once."
@@ -5769,7 +5916,7 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %d: total number of scheduled events
-#: admin/assets/js/admin.js:3716
+#: admin/assets/js/admin.js:3723
 #, js-format
 msgid "%d scheduled event in total."
 msgid_plural "%d scheduled events in total."
@@ -5777,115 +5924,115 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %s: error details
-#: admin/assets/js/admin.js:3722
+#: admin/assets/js/admin.js:3729
 #, js-format
 msgid "Unable to check cron jobs: %s"
 msgstr ""
 
-#: admin/assets/js/admin.js:3728
+#: admin/assets/js/admin.js:3735
 msgid "Scanning database for bloat and orphaned records..."
 msgstr ""
 
-#: admin/assets/js/admin.js:3743
+#: admin/assets/js/admin.js:3750
 msgid "Clean:"
 msgstr ""
 
-#: admin/assets/js/admin.js:3743
+#: admin/assets/js/admin.js:3750
 msgid "0 bloat records found. Database tables are lean and optimized."
 msgstr ""
 
 #. translators: %d: total number of database bloat items
-#: admin/assets/js/admin.js:3746
+#: admin/assets/js/admin.js:3753
 #, js-format
 msgid "%d bloat items detected:"
 msgstr ""
 
 #. translators: 1: orphaned postmeta count, 2: orphaned usermeta count, 3: expired transients count, 4: excess revisions count
-#: admin/assets/js/admin.js:3746
+#: admin/assets/js/admin.js:3753
 #, js-format
 msgid "%1$d orphaned postmeta, %2$d orphaned usermeta, %3$d expired transients, %4$d excess revisions."
 msgstr ""
 
 #. translators: %s: error details
-#: admin/assets/js/admin.js:3751
+#: admin/assets/js/admin.js:3758
 #, js-format
 msgid "Unable to check database health: %s"
 msgstr ""
 
-#: admin/assets/js/admin.js:3757
+#: admin/assets/js/admin.js:3764
 msgid "Clean Database Bloat?"
 msgstr ""
 
-#: admin/assets/js/admin.js:3758
+#: admin/assets/js/admin.js:3765
 msgid "This operation will permanently delete orphaned metadata, expired transients, and excess revisions."
 msgstr ""
 
-#: admin/assets/js/admin.js:3759
+#: admin/assets/js/admin.js:3766
 msgid "Ensure you have a recent database backup before proceeding."
 msgstr ""
 
-#: admin/assets/js/admin.js:3760
+#: admin/assets/js/admin.js:3767
 msgid "Verify & Clean"
 msgstr ""
 
-#: admin/assets/js/admin.js:3771
+#: admin/assets/js/admin.js:3778
 msgid "Cleaning..."
 msgstr ""
 
 #. translators: %d: number of deleted bloat records
-#: admin/assets/js/admin.js:3789
+#: admin/assets/js/admin.js:3796
 #, js-format
 msgid "Cleanup complete! Deleted %d bloat records."
 msgstr ""
 
 #. translators: %s: error details
-#: admin/assets/js/admin.js:3797
+#: admin/assets/js/admin.js:3804
 #, js-format
 msgid "Database cleanup failed: %s"
 msgstr ""
 
-#: admin/assets/js/admin.js:3807
+#: admin/assets/js/admin.js:3814
 msgid "Scanning options and postmeta for serialized URL hazards..."
 msgstr ""
 
-#: admin/assets/js/admin.js:3816
+#: admin/assets/js/admin.js:3823
 msgid "Migration Ready:"
 msgstr ""
 
-#: admin/assets/js/admin.js:3816
+#: admin/assets/js/admin.js:3823
 msgid "0 serialized URL hazards detected. Plain SQL replacement safe."
 msgstr ""
 
-#: admin/assets/js/admin.js:3818
+#: admin/assets/js/admin.js:3825
 msgid "Serialization Risk:"
 msgstr ""
 
 #. translators: %d: number of serialized absolute URL hazards found; HTML tags are part of the formatting, do not translate them
-#: admin/assets/js/admin.js:3818
+#: admin/assets/js/admin.js:3825
 #, js-format
 msgid "Found <strong>%d serialized absolute URLs</strong>. Use <code style=\"font-size: 11px;\">wp search-replace</code> instead of raw SQL dumps."
 msgstr ""
 
 #. translators: %s: error details
-#: admin/assets/js/admin.js:3823
+#: admin/assets/js/admin.js:3830
 #, js-format
 msgid "Unable to verify migration readiness: %s"
 msgstr ""
 
-#: admin/assets/js/admin.js:3829
+#: admin/assets/js/admin.js:3836
 msgid "Compiling changelog notices from active updates..."
 msgstr ""
 
-#: admin/assets/js/admin.js:3840
+#: admin/assets/js/admin.js:3847
 msgid "Up to Date:"
 msgstr ""
 
-#: admin/assets/js/admin.js:3840
+#: admin/assets/js/admin.js:3847
 msgid "All active plugins and themes are running the latest versions."
 msgstr ""
 
 #. translators: %d: number of available plugin and theme updates
-#: admin/assets/js/admin.js:3843
+#: admin/assets/js/admin.js:3850
 #, js-format
 msgid "%d Update Available:"
 msgid_plural "%d Updates Available:"
@@ -5893,43 +6040,43 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %d: number of pending plugin/theme updates
-#: admin/assets/js/admin.js:3843
+#: admin/assets/js/admin.js:3850
 #, js-format
 msgid "%d items pending update."
 msgstr ""
 
 #. translators: %s: error details
-#: admin/assets/js/admin.js:3848
+#: admin/assets/js/admin.js:3855
 #, js-format
 msgid "Unable to check changelog digest: %s"
 msgstr ""
 
-#: admin/assets/js/admin.js:3957
+#: admin/assets/js/admin.js:3964
 msgid "Saved — leave blank to keep, type a new key to replace"
 msgstr ""
 
-#: admin/assets/js/admin.js:3959
+#: admin/assets/js/admin.js:3966
 msgid "A key is saved (encrypted). To remove it, clear the field and type a single space."
 msgstr ""
 
 #. translators: %s: error details
-#: admin/assets/js/admin.js:3964
+#: admin/assets/js/admin.js:3971
 #, js-format
 msgid "Could not load settings: %s"
 msgstr ""
 
-#: admin/assets/js/admin.js:3964
+#: admin/assets/js/admin.js:3971
 msgid "request failed"
 msgstr ""
 
-#: admin/assets/js/admin.js:3989
+#: admin/assets/js/admin.js:3996
 msgid "Saving…"
 msgstr ""
 
-#: admin/assets/js/admin.js:4013
+#: admin/assets/js/admin.js:4020
 msgid "Settings saved."
 msgstr ""
 
-#: admin/assets/js/admin.js:4022
+#: admin/assets/js/admin.js:4029
 msgid "Settings could not be saved."
 msgstr ""

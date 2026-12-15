@@ -335,7 +335,14 @@
 		// Deep links: the "Audit Log" submenu and #tab URLs (e.g. #settings from the admin bar badge).
 		const params = new URLSearchParams(window.location.search);
 		const hashTab = (window.location.hash || '').replace('#', '');
-		if (params.get('page') === 'genioussonu-site-checkup-audit') {
+		const deepTask = params.get('task');
+		if (deepTask) {
+			// A link to one check (from the Dashboard widget or Site Health): show the full list filtered to it.
+			switchTab('all');
+			if (dom.searchTasks) dom.searchTasks.value = deepTask;
+			state.searchQuery = deepTask;
+			renderTasksTable();
+		} else if (params.get('page') === 'genioussonu-site-checkup-audit') {
 			switchTab('audit_trail');
 		} else if (hashTab && document.querySelector(`.genisich-tab[data-tab="${CSS.escape(hashTab)}"]`)) {
 			switchTab(hashTab);
