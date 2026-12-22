@@ -5,7 +5,7 @@ We provide support for **Site Checkup** to ensure smooth deployment across your 
 ## How to Get Help
 
 - **Community & Bug Tracking:** Open an issue on our [GitHub Repository](https://github.com/GeniousSonu/Site-Checkup-Pro/issues).
-- **Direct Developer Contact:** Contact **WEFIK** at [https://sitecheckup.wefik.world/](https://sitecheckup.wefik.world/) or via email at `support@genioussonu.me`.
+- **Direct Developer Contact:** Contact **WEFIK** at [https://www.wefik.world/](https://www.wefik.world/) or via email at `support@genioussonu.me`.
 - **WordPress.org Support Forum:** Visit our plugin page on WordPress.org to search existing community threads.
 
 ## When Submitting a Support Request

@@ -5,9 +5,9 @@
  * Provides step-by-step guidance to set up a proper child theme according to
  * WordPress standards without generating executable files on the filesystem.
  *
- * @package GeniousSonu_Site_Checkup
- * @author  SK Sahinur Islam <https://www.genioussonu.me/>
- * @link    https://github.com/GeniousSonu/
+ * @package Site_Checkup
+ * @author  SK Sahinur Islam
+ * @link    https://wordpress.org/plugins/genioussonu-site-checkup/
  * @since   1.0.0
  */
 

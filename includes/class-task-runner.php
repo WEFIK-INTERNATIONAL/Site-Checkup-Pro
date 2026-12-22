@@ -7,9 +7,9 @@
  * state snapshot HMAC integrity verification, redacted audit logging, and undo operations.
  *
  *
- * @package GeniousSonu_Site_Checkup
- * @author  SK Sahinur Islam <https://www.genioussonu.me/>
- * @link    https://github.com/GeniousSonu/
+ * @package Site_Checkup
+ * @author  SK Sahinur Islam
+ * @link    https://wordpress.org/plugins/genioussonu-site-checkup/
  * @since   1.0.0
  */
 
@@ -60,6 +60,14 @@ class GENISICH_Task_Runner {
 			return array(
 				'success' => false,
 				'message' => __( 'Task not found in registry.', 'genioussonu-site-checkup' ),
+			);
+		}
+
+		// Guides and manual items have nothing to run; do not record them as failed.
+		if ( ! $task->is_runnable() ) {
+			return array(
+				'success' => false,
+				'message' => __( 'This item is a guide. Open it and follow the steps.', 'genioussonu-site-checkup' ),
 			);
 		}
 

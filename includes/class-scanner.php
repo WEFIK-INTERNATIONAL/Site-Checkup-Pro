@@ -5,9 +5,9 @@
  * Checks for rogue admins, wp_options tampering, mu-plugins, exposed backup files,
  * file permissions (640 wp-config), PHP restrictions, DB prefix, TLS depth, and domain email health.
  *
- * @package GeniousSonu_Site_Checkup
- * @author  SK Sahinur Islam <https://www.genioussonu.me/>
- * @link    https://github.com/GeniousSonu/
+ * @package Site_Checkup
+ * @author  SK Sahinur Islam
+ * @link    https://wordpress.org/plugins/genioussonu-site-checkup/
  * @since   1.0.0
  */
 
@@ -797,7 +797,7 @@ class GENISICH_Scanner {
 
 		// PHP constants loaded at boot cannot change in the same request even after
 		// writing wp-config.php. Check the wp-config.php file content directly to
-		// detect whether the GeniousSonuSiteCheckup marker block has disabled the constant.
+		// detect whether the Site Checkup marker block has disabled the constant.
 		// This is the authoritative source of truth after a successful write.
 		$config_written_false = false;
 		if ( class_exists( 'GENISICH_Wp_Config_Manager' ) ) {
@@ -806,7 +806,7 @@ class GENISICH_Scanner {
 				$config_content = @file_get_contents( $config_path ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents
 				if ( false !== $config_content ) {
 					// Check if our marker block defines WP_DEBUG_DISPLAY as false.
-					if ( preg_match( '/BEGIN (GeniousSonuSiteCheckup|SiteCheckupPro)-Config[\s\S]*?define\s*\(\s*[\'"]WP_DEBUG_DISPLAY[\'"]\s*,\s*false\s*\)[\s\S]*?END \1-Config/i', $config_content ) ) {
+					if ( preg_match( '/BEGIN ([A-Za-z]*SiteCheckup(?:Pro)?)-Config[\s\S]*?define\s*\(\s*[\'"]WP_DEBUG_DISPLAY[\'"]\s*,\s*false\s*\)[\s\S]*?END \1-Config/i', $config_content ) ) {
 						$config_written_false = true;
 					}
 				}

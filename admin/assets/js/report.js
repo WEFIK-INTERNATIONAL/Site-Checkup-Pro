@@ -1,7 +1,7 @@
 /**
  * Site Checkup client report helper.
  *
- * @package GeniousSonu_Site_Checkup
+ * @package Site_Checkup
  */
 
 (function () {

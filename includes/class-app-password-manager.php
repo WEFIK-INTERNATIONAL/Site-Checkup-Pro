@@ -6,9 +6,9 @@
  * and gates revocations behind the Site Checkup capability and session-bound re-authentication.
  *
  *
- * @package GeniousSonu_Site_Checkup
- * @author  SK Sahinur Islam <https://www.genioussonu.me/>
- * @link    https://github.com/GeniousSonu/
+ * @package Site_Checkup
+ * @author  SK Sahinur Islam
+ * @link    https://wordpress.org/plugins/genioussonu-site-checkup/
  * @since   1.0.0
  */
 

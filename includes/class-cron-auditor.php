@@ -5,9 +5,9 @@
  * Inspects all scheduled WordPress WP-Cron events via _get_cron_array(), resolves
  * originating plugins/themes, detects overdue stalled events, and flags duplicate schedules.
  *
- * @package GeniousSonu_Site_Checkup
- * @author  SK Sahinur Islam <https://www.genioussonu.me/>
- * @link    https://github.com/GeniousSonu/
+ * @package Site_Checkup
+ * @author  SK Sahinur Islam
+ * @link    https://wordpress.org/plugins/genioussonu-site-checkup/
  * @since   1.2.0
  */
 

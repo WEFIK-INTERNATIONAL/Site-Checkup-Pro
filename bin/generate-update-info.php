@@ -9,8 +9,8 @@
  * Usage:
  *   php bin/generate-update-info.php
  *
- * @package GeniousSonu_Site_Checkup
- * @author  SK Sahinur Islam <https://www.genioussonu.me/>
+ * @package Site_Checkup
+ * @author  SK Sahinur Islam
  */
 
 $root_dir    = dirname( __DIR__ );
@@ -112,8 +112,8 @@ $metadata = array(
 	'slug'           => 'genioussonu-site-checkup',
 	'version'        => $version,
 	'download_url'   => "https://github.com/GeniousSonu/Site-Checkup-Pro/releases/download/v{$version}/genioussonu-site-checkup-selfhosted.zip",
-	'homepage'       => 'https://www.genioussonu.me/plugin/genioussonu-site-checkup/',
-	'author'         => '<a href="https://sitecheckup.wefik.world/">WEFIK</a>',
+	'homepage'       => 'https://wordpress.org/plugins/genioussonu-site-checkup/',
+	'author'         => '<a href="https://www.wefik.world/">WEFIK</a>',
 	'author_profile' => 'https://profiles.wordpress.org/genioussonu/',
 	'requires'       => $requires,
 	'tested'         => $tested,

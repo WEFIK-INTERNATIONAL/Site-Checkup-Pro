@@ -6,9 +6,9 @@
  * channel, fetching version metadata from update-info.json.
  * Excluded from WordPress.org directory releases per Guideline 8.
  *
- * @package GeniousSonu_Site_Checkup
- * @author  SK Sahinur Islam <https://www.genioussonu.me/>
- * @link    https://github.com/GeniousSonu/Site-Checkup-Pro
+ * @package Site_Checkup
+ * @author  SK Sahinur Islam
+ * @link    https://wordpress.org/plugins/genioussonu-site-checkup/
  * @since   1.0.0
  */
 
@@ -203,7 +203,7 @@ class GENISICH_Update_Checker {
 				'slug'          => 'genioussonu-site-checkup',
 				'plugin'        => $basename,
 				'new_version'   => defined( 'GENISICH_VERSION' ) ? GENISICH_VERSION : '1.0.0',
-				'url'           => 'https://www.genioussonu.me/plugin/genioussonu-site-checkup/',
+				'url'           => 'https://wordpress.org/plugins/genioussonu-site-checkup/',
 				'package'       => '',
 				'icons'         => array(),
 				'banners'       => array(),

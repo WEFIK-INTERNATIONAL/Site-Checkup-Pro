@@ -7,9 +7,9 @@
  * Features URL+method response caching, internal self-verification tagging,
  * synthetic non-executable probes, and dedicated probe directories.
  *
- * @package GeniousSonu_Site_Checkup
- * @author  SK Sahinur Islam <https://www.genioussonu.me/>
- * @link    https://github.com/GeniousSonu/
+ * @package Site_Checkup
+ * @author  SK Sahinur Islam
+ * @link    https://wordpress.org/plugins/genioussonu-site-checkup/
  * @since   1.0.0
  */
 
@@ -175,7 +175,7 @@ class GENISICH_HTTP_Verifier {
 
 		$headers = array(
 			self::VERIFY_HEADER => self::generate_verify_token(),
-			'User-Agent'        => ! empty( $custom_args['user-agent'] ) ? $custom_args['user-agent'] : 'GeniousSonuSiteCheckup-SelfVerifier/1.0',
+			'User-Agent'        => ! empty( $custom_args['user-agent'] ) ? $custom_args['user-agent'] : 'SiteCheckup-SelfVerifier/1.0',
 		);
 
 		if ( ! empty( $custom_args['headers'] ) && is_array( $custom_args['headers'] ) ) {

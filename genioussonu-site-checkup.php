@@ -1,21 +1,21 @@
 <?php
 /**
  * Plugin Name:       Site Checkup
- * Plugin URI:        https://www.genioussonu.me/plugin/genioussonu-site-checkup/
+ * Plugin URI:        https://wordpress.org/plugins/genioussonu-site-checkup/
  * Description:       Security hardening checklist, vulnerability scanner, and site audit for WordPress, with safe one-click fixes and client-ready reports.
  * Version:           1.6.2
  * Requires at least: 5.8
  * Requires PHP:      7.4
  * Author:            WEFIK
- * Author URI:        https://sitecheckup.wefik.world/
+ * Author URI:        https://www.wefik.world/
  * License:           GPLv2 or later
  * License URI:       https://www.gnu.org/licenses/gpl-2.0.html
  * Text Domain:       genioussonu-site-checkup
  * Domain Path:       /languages
  *
- * @package GeniousSonu_Site_Checkup
- * @author  SK Sahinur Islam <https://www.genioussonu.me/>
- * @link    https://github.com/GeniousSonu/Site-Checkup-Pro
+ * @package Site_Checkup
+ * @author  SK Sahinur Islam
+ * @link    https://wordpress.org/plugins/genioussonu-site-checkup/
  * @since   1.0.0
  */
 

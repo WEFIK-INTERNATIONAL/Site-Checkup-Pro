@@ -4,9 +4,9 @@
  * Server Detection & Staging-Safe Health Checks
  *
  *
- * @package GeniousSonu_Site_Checkup
- * @author  SK Sahinur Islam <https://www.genioussonu.me/>
- * @link    https://github.com/GeniousSonu/
+ * @package Site_Checkup
+ * @author  SK Sahinur Islam
+ * @link    https://wordpress.org/plugins/genioussonu-site-checkup/
  * @since   1.0.0
  */
 
@@ -23,7 +23,7 @@ class GENISICH_Htaccess_Manager {
 	/**
 	 * Prefix for all marker blocks inserted into .htaccess.
 	 */
-	const MARKER_PREFIX = 'GeniousSonuSiteCheckup-';
+	const MARKER_PREFIX = 'SiteCheckup-';
 
 	/**
 	 * Central registry of all named .htaccess rules.
@@ -672,10 +672,8 @@ class GENISICH_Htaccess_Manager {
 					$ext = strtolower( pathinfo( $file->getFilename(), PATHINFO_EXTENSION ) );
 					if ( in_array( $ext, array( 'php', 'phtml', 'php5', 'phar' ), true ) ) {
 						$rel = substr( $file->getPathname(), strlen( $uploads_dir ) + 1 );
-						if ( 0 === strpos( $rel, 'genisich-backups' ) ) {
-							continue;
-						}
-						if ( 'index.php' === $file->getFilename() && $file->getSize() <= 60 ) {
+						// Our own folder, and empty "Silence is golden" guards, do not rely on PHP running here.
+						if ( 0 === strpos( $rel, 'genioussonu-site-checkup' . DIRECTORY_SEPARATOR ) || ( 'index.php' === $file->getFilename() && GENISICH_Integrity_Monitor::is_inert_index( $file->getPathname() ) ) ) {
 							continue;
 						}
 						$found[] = $rel;
@@ -722,9 +720,6 @@ class GENISICH_Htaccess_Manager {
 		}
 
 		$htaccess_file = self::get_htaccess_path();
-		if ( ! function_exists( 'insert_with_markers' ) ) {
-			require_once ABSPATH . 'wp-admin/includes/misc.php';
-		}
 
 		// 2. Backup existing .htaccess.
 		$backup_path = self::backup_htaccess();
@@ -741,7 +736,7 @@ class GENISICH_Htaccess_Manager {
 
 		$full_marker = self::MARKER_PREFIX . $marker;
 
-		// 3. Write via native insert_with_markers wrapped in flock() file lock.
+		// 3. Write under a flock() file lock.
 		$lock_file = $htaccess_file . '.lock';
 		$lock_fp   = @fopen( $lock_file, 'w+' ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fopen -- File locking via flock requires direct stream resource.
 		if ( $lock_fp ) {
@@ -750,10 +745,7 @@ class GENISICH_Htaccess_Manager {
 
 		$existed_before = file_exists( $htaccess_file );
 		try {
-			$written = insert_with_markers( $htaccess_file, $full_marker, $rules );
-			if ( $written ) {
-				self::move_block_before_wordpress( $htaccess_file, $full_marker );
-			}
+			$written = self::strip_blocks( $htaccess_file, $marker ) && self::add_block( $htaccess_file, $full_marker, $rules );
 		} finally {
 			if ( $lock_fp ) {
 				flock( $lock_fp, LOCK_UN );
@@ -795,31 +787,58 @@ class GENISICH_Htaccess_Manager {
 	}
 
 	/**
-	 * Move one of our marker blocks above "# BEGIN WordPress".
+	 * Add a marker block above "# BEGIN WordPress", or at the top when there is no such block.
 	 *
-	 * insert_with_markers() appends new blocks to the end of the file, after WordPress' catch-all
-	 * rewrite to index.php, where rewrite-based rules (firewall, uploads PHP block) never run.
+	 * insert_with_markers() is not used: it appends after WordPress' catch-all rewrite to index.php, where
+	 * rewrite-based rules never run, and adds blank lines that an undo cannot tell from the site's own.
 	 *
 	 * @param string $htaccess_file Path to .htaccess.
 	 * @param string $full_marker   Marker name including prefix.
+	 * @param array  $rules         Lines to insert.
+	 * @return bool
 	 */
-	private static function move_block_before_wordpress( $htaccess_file, $full_marker ) {
+	private static function add_block( $htaccess_file, $full_marker, array $rules ) {
+		$content = file_exists( $htaccess_file ) ? file_get_contents( $htaccess_file ) : ''; // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents
+		if ( false === $content ) {
+			return false;
+		}
+		$block   = "# BEGIN {$full_marker}\n" . implode( "\n", $rules ) . "\n# END {$full_marker}\n";
+		$at      = preg_match( '/^[ \t]*# BEGIN WordPress\b/m', $content, $m, PREG_OFFSET_CAPTURE ) ? $m[0][1] : 0;
+		$updated = substr_replace( $content, $block, $at, 0 );
+		return strlen( $updated ) === file_put_contents( $htaccess_file, $updated ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_file_put_contents
+	}
+
+	/**
+	 * Regex for a rule's marker name. Earlier releases wrote other prefixes ending in "SiteCheckup" or
+	 * "SiteCheckupPro"; those blocks must stay recognisable, or they could not be undone.
+	 *
+	 * @param string $marker Rule name without prefix.
+	 * @return string
+	 */
+	private static function marker_pattern( $marker ) {
+		return '[A-Za-z]*SiteCheckup(?:Pro)?-' . preg_quote( $marker, '/' );
+	}
+
+	/**
+	 * Delete this rule's blocks and nothing else: the rest of the file stays byte for byte as it was.
+	 *
+	 * @param string $htaccess_file Path to .htaccess.
+	 * @param string $marker        Rule name without prefix.
+	 * @return bool False when the file could not be read or written.
+	 */
+	private static function strip_blocks( $htaccess_file, $marker ) {
+		if ( ! file_exists( $htaccess_file ) ) {
+			return true;
+		}
 		$content = file_get_contents( $htaccess_file ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents
 		if ( false === $content ) {
-			return;
+			return false;
 		}
-		$wp_pos = strpos( $content, '# BEGIN WordPress' );
-		if ( ! preg_match( '/#\s*BEGIN\s+' . preg_quote( $full_marker, '/' ) . '\R.*?#\s*END\s+' . preg_quote( $full_marker, '/' ) . '\R?/s', $content, $m, PREG_OFFSET_CAPTURE ) ) {
-			return;
+		$cleaned = preg_replace( '/^[ \t]*#[ \t]*BEGIN[ \t]+(' . self::marker_pattern( $marker ) . ')[ \t]*\R.*?^[ \t]*#[ \t]*END[ \t]+\1[ \t]*(?:\R|\z)/ms', '', $content );
+		if ( null === $cleaned ) {
+			return false;
 		}
-		if ( false === $wp_pos || $m[0][1] < $wp_pos ) {
-			return; // No WordPress block, or already above it.
-		}
-		$block   = rtrim( $m[0][0] ) . "\n\n";
-		$without = substr_replace( $content, '', $m[0][1], strlen( $m[0][0] ) );
-		$wp_pos  = strpos( $without, '# BEGIN WordPress' );
-		$updated = substr_replace( $without, $block, $wp_pos, 0 );
-		file_put_contents( $htaccess_file, $updated ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_file_put_contents
+		return $cleaned === $content || false !== file_put_contents( $htaccess_file, $cleaned ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_file_put_contents
 	}
 
 	/**
@@ -837,14 +856,16 @@ class GENISICH_Htaccess_Manager {
 		}
 
 		$htaccess_file = self::get_htaccess_path();
-		if ( ! function_exists( 'insert_with_markers' ) ) {
-			require_once ABSPATH . 'wp-admin/includes/misc.php';
+		if ( ! file_exists( $htaccess_file ) ) {
+			return array(
+				'success' => true,
+				'message' => __( 'Rule removed successfully.', 'genioussonu-site-checkup' ),
+			);
 		}
 
 		$backup_path = self::backup_htaccess();
-		$full_marker = self::MARKER_PREFIX . $marker;
 
-		// 3. Write via native insert_with_markers wrapped in flock() file lock.
+		// Remove the block under a flock() file lock.
 		$lock_file = $htaccess_file . '.lock';
 		$lock_fp   = @fopen( $lock_file, 'w+' ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fopen -- File locking via flock requires direct stream resource.
 		if ( $lock_fp ) {
@@ -852,17 +873,7 @@ class GENISICH_Htaccess_Manager {
 		}
 
 		try {
-			$removed = insert_with_markers( $htaccess_file, $full_marker, array() );
-			// Also excise the emptied marker block, and any legacy block for the same rule, to keep .htaccess clean.
-			if ( $removed && file_exists( $htaccess_file ) ) {
-				$c       = file_get_contents( $htaccess_file );
-				$markers = preg_quote( $full_marker, '/' ) . '|' . preg_quote( 'SiteCheckupPro-' . $marker, '/' );
-				$pattern = '/\s*#\s*BEGIN\s+(' . $markers . ')\s.*?#\s*END\s+\1\s*/s';
-				$cleaned = preg_replace( $pattern, "\n", $c );
-				if ( null !== $cleaned && $cleaned !== $c ) {
-					file_put_contents( $htaccess_file, $cleaned );
-				}
-			}
+			$removed = self::strip_blocks( $htaccess_file, $marker );
 		} finally {
 			if ( $lock_fp ) {
 				flock( $lock_fp, LOCK_UN );
@@ -906,12 +917,9 @@ class GENISICH_Htaccess_Manager {
 			return false;
 		}
 
-		$content       = file_get_contents( $htaccess_file );
-		$full_marker   = self::MARKER_PREFIX . $marker;
-		$legacy_marker = 'SiteCheckupPro-' . $marker;
-
-		$pattern = '/#\s*BEGIN\s+(' . preg_quote( $full_marker, '/' ) . '|' . preg_quote( $legacy_marker, '/' ) . ')(.*?)#\s*END\s+\1/s';
-		if ( ! preg_match( $pattern, $content, $matches ) ) {
+		$content = file_get_contents( $htaccess_file );
+		$pattern = '/#\s*BEGIN\s+(' . self::marker_pattern( $marker ) . ')\s(.*?)#\s*END\s+\1\s/s';
+		if ( ! preg_match( $pattern, $content . "\n", $matches ) ) {
 			return false;
 		}
 
@@ -966,7 +974,7 @@ class GENISICH_Htaccess_Manager {
 			'timeout'     => 10,
 			'redirection' => 0,
 			'sslverify'   => false,
-			'user-agent'  => 'GeniousSonuSiteCheckup-SelfTest/1.0',
+			'user-agent'  => 'SiteCheckup-SelfTest/1.0',
 		);
 
 		if ( isset( $_SERVER['PHP_AUTH_USER'] ) && isset( $_SERVER['PHP_AUTH_PW'] ) ) {

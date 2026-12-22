@@ -1,7 +1,7 @@
 # Standing Cross-Compatibility QA Matrix
 
 > **Site Checkup** — Pre-Release Compatibility Testing Checklist
-> Author: **WEFIK** (`https://sitecheckup.wefik.world/`)
+> Author: **WEFIK** (`https://www.wefik.world/`)
 
 Execute this matrix before every major release to verify zero regressions across WordPress themes, page builders, caching solutions, and hosting configurations.
 

@@ -4,7 +4,7 @@
  *
  * Sanitized Markdown report viewer and exporter for developer troubleshooting.
  *
- * @package GeniousSonu_Site_Checkup
+ * @package Site_Checkup
  * @since   1.2.0
  */
 

@@ -4,7 +4,7 @@
  * Handles client-driven sequential batch execution, optimistic task updates,
  * accessible status badges, diff preview modals, and Nginx snippet exports.
  *
- * @package GeniousSonu_Site_Checkup
+ * @package Site_Checkup
  * @version 1.0.0
  */
 
@@ -450,6 +450,7 @@
 		dom.modalDiff = document.getElementById('genisich-modal-diff');
 		dom.diffFileTarget = document.getElementById('genisich-diff-file-target');
 		dom.diffContent = document.getElementById('genisich-diff-content');
+		dom.diffUndoNote = document.getElementById('genisich-diff-undo-note');
 		dom.btnDiffConfirm = document.getElementById('genisich-btn-diff-confirm-run');
 
 		dom.modalNginx = document.getElementById('genisich-modal-nginx');
@@ -651,7 +652,13 @@
 			if (runBtn) {
 				e.preventDefault();
 				const id = runBtn.getAttribute('data-id');
-				if (id) runTask(id, runBtn);
+				const runTarget = state.tasks.find(t => t.id === id);
+				// Changes to server files are always shown first; the preview's own button applies them.
+				if (runTarget && runTarget.sub_type === 'writes_files' && runTarget.has_diff) {
+					openDiffModal(id);
+				} else if (id) {
+					runTask(id, runBtn);
+				}
 				return;
 			}
 
@@ -2055,7 +2062,7 @@
 				`);
 			}
 
-			if (task.has_undo && task.status === 'done') {
+			if (task.has_undo && (task.status === 'done' || task.status === 'applied_unverified')) {
 				secondaryActions.push(`
 					<button type="button" class="genisich-overflow-item genisich-overflow-danger genisich-btn-undo" data-id="${escapeHtml(task.id)}">
 						<span class="dashicons dashicons-undo" aria-hidden="true"></span> ${ __( 'Revert Directive (Undo)', 'genioussonu-site-checkup' ) }
@@ -2709,7 +2716,10 @@
 
 		state.pendingActionTask = taskId;
 		/* translators: %s: target filename (wp-config.php or .htaccess) */
-		dom.diffFileTarget.textContent = sprintf( __( 'Target: %s', 'genioussonu-site-checkup' ), task.sub_type === 'writes_files' && taskId.includes('file_edit') ? 'wp-config.php' : '.htaccess' );
+		dom.diffFileTarget.textContent = sprintf( __( 'Target: %s', 'genioussonu-site-checkup' ), '…' );
+		if (dom.diffUndoNote) {
+			dom.diffUndoNote.textContent = task.has_undo ? __( 'Yes. Use Undo in this item\'s menu at any time.', 'genioussonu-site-checkup' ) : __( 'No. This change cannot be undone.', 'genioussonu-site-checkup' );
+		}
 		dom.diffContent.textContent = __( 'Loading diff preview...', 'genioussonu-site-checkup' );
 		openModal(dom.modalDiff);
 
@@ -2718,6 +2728,10 @@
 				path: `/genioussonu-site-checkup/v1/tasks/${taskId}/diff`,
 			});
 
+			if (res.diff && res.diff.file) {
+				/* translators: %s: target filename (wp-config.php or .htaccess) */
+				dom.diffFileTarget.textContent = sprintf( __( 'Target: %s', 'genioussonu-site-checkup' ), res.diff.file );
+			}
 			if (res.diff && res.diff.insert_block) {
 				dom.diffContent.textContent = res.diff.insert_block;
 			} else {

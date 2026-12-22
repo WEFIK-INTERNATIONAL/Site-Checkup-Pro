@@ -2,7 +2,7 @@
 /**
  * Database table identifier validation.
  *
- * @package GeniousSonu_Site_Checkup
+ * @package Site_Checkup
  */
 
 if ( ! defined( 'ABSPATH' ) ) {

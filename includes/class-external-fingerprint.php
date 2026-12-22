@@ -5,9 +5,9 @@
  * Conducts safe, non-destructive loopback HTTP probes against the site's origin
  * to detect exposed sensitive files, version disclosures, backup artifacts, and debug logs.
  *
- * @package GeniousSonu_Site_Checkup
- * @author  SK Sahinur Islam <https://www.genioussonu.me/>
- * @link    https://github.com/GeniousSonu/
+ * @package Site_Checkup
+ * @author  SK Sahinur Islam
+ * @link    https://wordpress.org/plugins/genioussonu-site-checkup/
  * @since   1.2.0
  */
 
@@ -55,7 +55,7 @@ class GENISICH_External_Fingerprint {
 			'redirection' => 0, // Do not follow redirects to login/homepage
 			'sslverify'   => true,
 			'headers'     => array(
-				'User-Agent' => 'GeniousSonuSiteCheckup-FingerprintScanner/' . ( defined( 'GENISICH_VERSION' ) ? GENISICH_VERSION : '1.3.1' ),
+				'User-Agent' => 'SiteCheckup-FingerprintScanner/' . ( defined( 'GENISICH_VERSION' ) ? GENISICH_VERSION : '1.3.1' ),
 				'Accept'     => '*/*',
 			),
 		);

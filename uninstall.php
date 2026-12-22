@@ -7,11 +7,11 @@
  *
  * Hardening that the administrator applied to .htaccess or wp-config.php is intentionally left in
  * place, so deleting the plugin never silently weakens the site. Those blocks are clearly marked
- * ("GeniousSonuSiteCheckup-") and can be removed by hand.
+ * ("SiteCheckup-") and can be removed by hand.
  *
- * @package GeniousSonu_Site_Checkup
- * @author  SK Sahinur Islam <https://www.genioussonu.me/>
- * @link    https://github.com/GeniousSonu/
+ * @package Site_Checkup
+ * @author  SK Sahinur Islam
+ * @link    https://wordpress.org/plugins/genioussonu-site-checkup/
  * @since   1.0.0
  */
 

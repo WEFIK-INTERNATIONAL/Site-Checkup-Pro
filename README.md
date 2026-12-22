@@ -8,7 +8,7 @@
 **Site Checkup** is a security hardening checklist and site audit for WordPress. It checks your site against a practical checklist, applies safe fixes with a preview and an undo, tracks recurring maintenance, and produces a client-ready report. It is built for agencies, maintainers and site owners, and is designed to work alongside your firewall and backup plugins rather than replace them.
 
 - WordPress.org: <https://wordpress.org/plugins/genioussonu-site-checkup/>
-- Homepage and docs: <https://www.genioussonu.me/plugin/genioussonu-site-checkup/>
+- Homepage and docs: <https://wordpress.org/plugins/genioussonu-site-checkup/>
 
 ## What it does
 
@@ -60,4 +60,4 @@ Please report vulnerabilities privately to `security@genioussonu.me` rather than
 
 ## License
 
-GPL v2 or later. See [LICENSE](LICENSE). Developed by [WEFIK](https://sitecheckup.wefik.world/).
+GPL v2 or later. See [LICENSE](LICENSE). Developed by [WEFIK](https://www.wefik.world/).

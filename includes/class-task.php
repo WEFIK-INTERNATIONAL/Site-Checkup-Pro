@@ -3,9 +3,9 @@
 * Task Value Object
  *
  *
- * @package GeniousSonu_Site_Checkup
- * @author  SK Sahinur Islam <https://www.genioussonu.me/>
- * @link    https://github.com/GeniousSonu/
+ * @package Site_Checkup
+ * @author  SK Sahinur Islam
+ * @link    https://wordpress.org/plugins/genioussonu-site-checkup/
  * @since   1.0.0
  */
 
@@ -174,6 +174,15 @@ class GENISICH_Task {
 	}
 
 	/**
+	 * Whether this task does something when run (guides and manual items do not).
+	 *
+	 * @return bool
+	 */
+	public function is_runnable() {
+		return is_callable( $this->run_callback );
+	}
+
+	/**
 	 * Execute the task.
 	 *
 	 * @param bool $force_refresh Whether to bypass transient cache.
@@ -312,8 +321,9 @@ class GENISICH_Task {
 			}
 		}
 
-		// Support applied_unverified from database or live verification
-		if ( $db_obj && 'applied_unverified' === $db_obj->status && 'done' !== $status ) {
+		// Keep a stored "applied, not verified", except where the live check reads the server file itself and knows better.
+		$reads_file = 'writes_files' === $this->sub_type && $supports_htaccess;
+		if ( $db_obj && 'applied_unverified' === $db_obj->status && 'done' !== $status && ! $reads_file ) {
 			$status = 'applied_unverified';
 		}
 

@@ -1,5 +1,5 @@
 <?xml version="1.0"?>
-<ruleset name="GeniousSonuSiteCheckupRuleset">
+<ruleset name="SiteCheckupRuleset">
 	<description>WordPress.org Quality and Security Ruleset for Site Checkup Pro</description>
 
 	<!-- Scan all PHP files in plugin root and subdirectories -->

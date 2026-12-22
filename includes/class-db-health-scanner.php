@@ -6,9 +6,9 @@
  * expired transients, excess post revisions), calculates storage impact, and provides
  * a protected Level-B cleanup action gated by password re-auth and recent backup verification.
  *
- * @package GeniousSonu_Site_Checkup
- * @author  SK Sahinur Islam <https://www.genioussonu.me/>
- * @link    https://github.com/GeniousSonu/
+ * @package Site_Checkup
+ * @author  SK Sahinur Islam
+ * @link    https://wordpress.org/plugins/genioussonu-site-checkup/
  * @since   1.2.0
  */
 

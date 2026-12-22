@@ -6,9 +6,9 @@
  * database, active theme, plugins, and boolean wp-config constants) formatted for
  * on-screen inspection and copyable Markdown for GitHub issues / support tickets.
  *
- * @package GeniousSonu_Site_Checkup
- * @author  SK Sahinur Islam <https://www.genioussonu.me/>
- * @link    https://github.com/GeniousSonu/
+ * @package Site_Checkup
+ * @author  SK Sahinur Islam
+ * @link    https://wordpress.org/plugins/genioussonu-site-checkup/
  * @since   1.2.0
  */
 

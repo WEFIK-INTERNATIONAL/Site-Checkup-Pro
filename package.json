@@ -4,9 +4,9 @@
   "description": "SOP-driven security checklist & hardening orchestrator for WordPress.",
   "author": {
     "name": "WEFIK",
-    "url": "https://sitecheckup.wefik.world/"
+    "url": "https://www.wefik.world/"
   },
-  "homepage": "https://www.genioussonu.me/plugin/genioussonu-site-checkup/",
+  "homepage": "https://wordpress.org/plugins/genioussonu-site-checkup/",
   "repository": {
     "type": "git",
     "url": "https://github.com/GeniousSonu/Site-Checkup-Pro"

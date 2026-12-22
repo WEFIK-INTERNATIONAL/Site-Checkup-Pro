@@ -14,7 +14,7 @@ Security hardening checklist, vulnerability scanner, and site audit for WordPres
 
 Site Checkup turns WordPress security hardening into a clear checklist. It checks your site, explains what each result means, fixes what can be fixed safely, and keeps a record you can hand to a client.
 
-It is designed to sit next to your firewall and backup plugin, not to replace them. Nothing is changed until you click a fix, every change to a server file is previewed first, and every fix can be undone.
+It is designed to sit next to your firewall and backup plugin, not to replace them. Nothing is changed until you click a fix, every change to a server file is previewed first, and every fix can be undone (except replacing the security salts, which logs everyone out and says so first).
 
 = What it checks =
 
@@ -105,7 +105,7 @@ No. A firewall inspects live traffic. Site Checkup hardens your configuration, f
 Nothing until you click a fix. Fixes write clearly marked blocks to .htaccess (Apache and LiteSpeed) or wp-config.php, and never touch WordPress core files. You can preview a change before it is written and undo it afterwards.
 
 = How do I undo a change? =
-Every fix has an Undo action in its row menu. Site Checkup only removes the block it wrote (marked "GeniousSonuSiteCheckup-"), so the rest of your .htaccess and wp-config.php is left as it is.
+Every fix has an Undo action in its row menu, except replacing the security salts. Site Checkup only removes the block it wrote (marked "SiteCheckup-"), so the rest of your .htaccess and wp-config.php is left as it is.
 
 = My server runs Nginx. What happens? =
 Rules that need .htaccess are shown as copy-ready Nginx snippets for your server block, and Site Checkup verifies them with a live request once you have added them.
@@ -138,6 +138,9 @@ Settings and actions require an administrator who can manage options. Each site 
 
 == Upgrade Notice ==
 
+= 1.6.3 =
+Fixes PHP warnings that could appear at the top of every page after using a wp-config.php fix. If you see them, update and click Undo on that fix.
+
 = 1.6.2 =
 Site Checkup is now quiet by default: it no longer emails the site administration address or shows banners in wp-admin, and harmless empty index.php files are no longer reported.
 
@@ -166,6 +169,22 @@ Site Checkup has a new name and a redesigned, mobile-friendly dashboard, plus ma
 Security release: login lockouts are now enforced, the custom login URL works again, and API keys are always stored encrypted. Update as soon as possible.
 
 == Changelog ==
+
+= 1.6.3 =
+* Fixed: "Disable Front-End Debug Output" and "Disable Theme & Plugin Editor" could make PHP print "Constant already defined" warnings at the top of every page when wp-config.php already contained the same setting. A setting the site already has is never added again.
+* Fixed: Undo for these two fixes always removes the line Site Checkup added, also on sites affected by the problem above.
+* Fixed: wp-config.php is left unchanged when its layout is not recognised or when the result would not be valid PHP.
+* Fixed: every change to .htaccess or wp-config.php is now shown for review before it is applied, as this page always said. Before, "Run" applied it at once.
+* Fixed: replacing the security salts, which logs out every user, now explains this and asks first.
+* Fixed: Undo is also offered for fixes marked "Applied, Not Verified".
+* Fixed: after a wp-config.php change the site is tested, and the file is put back if the site answers with a server error.
+* Fixed: Undo restores .htaccess exactly; it used to leave or remove blank lines around the block.
+* Fixed: "Block PHP execution in uploads" no longer refuses because of harmless empty index.php files.
+* Fixed: with a custom login URL, visitors who opened /wp-admin/ could see a PHP deprecation message. They now get a plain "not found" page.
+* Fixed: "Check Now" on a fix that is not applied no longer marks it as "Applied, Not Verified".
+* Fixed: guides are no longer recorded as failed, and the changelog check no longer mentions the removed weekly digest.
+* Changed: marker blocks in .htaccess and wp-config.php are now named "SiteCheckup-". Blocks written by earlier versions still work and can still be undone.
+* Changed: plugin links point to WEFIK and WordPress.org; the previous author link no longer worked.
 
 = 1.6.2 =
 * Fixed: security alerts were emailed to the site administration address without anyone asking for them. No email is sent now unless you enter an address in Settings > Security alerts. An address you already entered there keeps working.
@@ -206,7 +225,7 @@ Security release: login lockouts are now enforced, the custom login URL works ag
 * Changed: serialized URLs in the database are normal and no longer shown as a problem; the check now explains how to migrate safely.
 
 = 1.5.2 =
-* Changed: Site Checkup is now published by WEFIK (https://sitecheckup.wefik.world/). Nothing else changes: your settings, history and the plugin's behaviour stay the same.
+* Changed: Site Checkup is now published by WEFIK (https://www.wefik.world/). Nothing else changes: your settings, history and the plugin's behaviour stay the same.
 
 = 1.5.1 =
 * Fix: Known vulnerabilities are found without a Patchstack or WPScan key. NIST NVD lookups now use the plugin's CPE record and its exact affected versions (for example, Contact Form 7 5.3.1 is flagged for CVE-2020-35489, fixed in 5.3.2), instead of loose keyword matches. OSV.dev and the GitHub Advisory Database are queried by Composer package name, and the result message no longer refers to a setting that does not exist.
@@ -245,7 +264,7 @@ Security release. All users should update.
 * Fix: Verification now recognises the user list REST route as blocked when it has been removed for visitors (a 404 answer), instead of reporting user enumeration as still open.
 
 = 1.4.0 =
-Site Checkup is the new name for GeniousSonu Site Checkup. Your settings, checklist history and audit log are kept.
+The plugin is now called Site Checkup. Your settings, checklist history and audit log are kept.
 
 * New: Redesigned dashboard that works on phones and tablets. Navigation becomes a scrollable tab strip, checklists become cards instead of sideways-scrolling tables, and overlays no longer hide under the admin bar.
 * New: One Settings screen with clear on/off switches for every outside service, including the previously missing WordPress.org switch that core checksums, closed-plugin detection and changelog checks depend on.
@@ -363,7 +382,5 @@ Security and reliability release. All users should update.
 
 == Credits ==
 
-Site Checkup is built and maintained by **[WEFIK](https://sitecheckup.wefik.world/)**.
-* Author Website: [https://sitecheckup.wefik.world/](https://sitecheckup.wefik.world/)
-* GitHub: [https://github.com/GeniousSonu/](https://github.com/GeniousSonu/)
-* WordPress.org Profile: [https://profiles.wordpress.org/genioussonu/](https://profiles.wordpress.org/genioussonu/)
+Site Checkup is built and maintained by **[WEFIK](https://www.wefik.world/)**.
+* Author Website: [https://www.wefik.world/](https://www.wefik.world/)

@@ -5,9 +5,9 @@
  * Provides safe, marker-delimited constant management and salt rotation with automatic backups.
  * Strictly writes hardcoded predefined constants; accepts no arbitrary input.
  *
- * @package GeniousSonu_Site_Checkup
- * @author  SK Sahinur Islam <https://www.genioussonu.me/>
- * @link    https://github.com/GeniousSonu/
+ * @package Site_Checkup
+ * @author  SK Sahinur Islam
+ * @link    https://wordpress.org/plugins/genioussonu-site-checkup/
  * @since   1.0.0
  */
 
@@ -24,8 +24,8 @@ class GENISICH_Wp_Config_Manager {
 	/**
 	 * Marker comment for injected constants.
 	 */
-	const MARKER_BEGIN = "/* BEGIN GeniousSonuSiteCheckup-Config */\n";
-	const MARKER_END   = "/* END GeniousSonuSiteCheckup-Config */\n";
+	const MARKER_BEGIN = "/* BEGIN SiteCheckup-Config */\n";
+	const MARKER_END   = "/* END SiteCheckup-Config */\n";
 
 	/**
 	 * Locate wp-config.php path (handles standard webroot and one level above webroot).
@@ -65,6 +65,15 @@ class GENISICH_Wp_Config_Manager {
 	 * @return bool True on success, false on failure.
 	 */
 	private static function write_atomically( $config_path, $new_content, $original_content ) {
+		// Never write a file PHP cannot parse: that would take the whole site down.
+		if ( function_exists( 'token_get_all' ) ) {
+			try {
+				token_get_all( $new_content, TOKEN_PARSE );
+			} catch ( \ParseError $e ) {
+				return false;
+			}
+		}
+
 		$dir       = dirname( $config_path );
 		$temp_path = $dir . '/.wp-config-temp-' . wp_generate_password( 16, false, false ) . '.tmp';
 
@@ -111,7 +120,48 @@ class GENISICH_Wp_Config_Manager {
 			opcache_invalidate( $config_path, true );
 		}
 
+		// Put the file back if the site now answers with a server error. A blocked loopback is not treated as one.
+		$health = GENISICH_Htaccess_Manager::run_health_check();
+		if ( ! $health['healthy'] && $health['status_code'] >= 500 ) {
+			file_put_contents( $config_path, $original_content );
+			if ( function_exists( 'opcache_invalidate' ) ) {
+				opcache_invalidate( $config_path, true );
+			}
+			return false;
+		}
+
 		return true;
+	}
+
+	/**
+	 * Constants the site defines itself, ignoring anything inside comments.
+	 *
+	 * @param string $content wp-config.php content without this plugin's block.
+	 * @param array  $names   Constant names to look for.
+	 * @return array Constant name => true, false, or null when the value is not a plain boolean.
+	 */
+	private static function get_own_constants( $content, array $names ) {
+		if ( function_exists( 'token_get_all' ) ) {
+			$code = '';
+			foreach ( token_get_all( $content ) as $token ) {
+				if ( ! is_array( $token ) ) {
+					$code .= $token;
+				} elseif ( T_COMMENT !== $token[0] && T_DOC_COMMENT !== $token[0] ) {
+					$code .= $token[1];
+				}
+			}
+			$content = $code;
+		}
+
+		$found = array();
+		foreach ( $names as $name ) {
+			$pattern = "/\\bdefine\\s*\\(\\s*['\"]{$name}['\"]\\s*,\\s*([^),]+)|\\bconst\\s+{$name}\\s*=\\s*([^;]+)/i";
+			if ( preg_match( $pattern, $content, $m ) ) {
+				$value          = strtolower( trim( end( $m ) ) );
+				$found[ $name ] = in_array( $value, array( 'true', '1' ), true ) ? true : ( in_array( $value, array( 'false', '0' ), true ) ? false : null );
+			}
+		}
+		return $found;
 	}
 
 	/**
@@ -157,36 +207,36 @@ class GENISICH_Wp_Config_Manager {
 		$content = $original_content;
 
 		// Merge with constants already managed in our block(s), so changing one never drops another.
-		$block_patterns = array(
-			'/\/\* BEGIN SiteCheckupPro-Config \*\/.*?\/\* END SiteCheckupPro-Config \*\/\r?\n?/s',
-			'/' . preg_quote( trim( self::MARKER_BEGIN ), '/' ) . '.*?' . preg_quote( trim( self::MARKER_END ), '/' ) . '\r?\n?/s',
-		);
-		$managed        = array();
-		foreach ( $block_patterns as $block_pattern ) {
-			if ( preg_match_all( $block_pattern, $content, $blocks ) ) {
-				foreach ( $blocks[0] as $existing_block ) {
-					if ( preg_match_all( "/define\(\s*'([A-Z_]+)'\s*,\s*(true|false)\s*\)/", $existing_block, $defs, PREG_SET_ORDER ) ) {
-						foreach ( $defs as $def ) {
-							if ( in_array( $def[1], $allowed, true ) ) {
-								$managed[ $def[1] ] = ( 'true' === $def[2] );
-							}
+		// Earlier releases used other marker names ending in "SiteCheckup" or "SiteCheckupPro".
+		$block_pattern = '/\/\* BEGIN ([A-Za-z]*SiteCheckup(?:Pro)?)-Config \*\/.*?\/\* END \1-Config \*\/\r?\n?/s';
+		$managed       = array();
+		if ( preg_match_all( $block_pattern, $content, $blocks ) ) {
+			foreach ( $blocks[0] as $existing_block ) {
+				if ( preg_match_all( "/define\(\s*'([A-Z_]+)'\s*,\s*(true|false)\s*\)/", $existing_block, $defs, PREG_SET_ORDER ) ) {
+					foreach ( $defs as $def ) {
+						if ( in_array( $def[1], $allowed, true ) ) {
+							$managed[ $def[1] ] = ( 'true' === $def[2] );
 						}
 					}
 				}
 			}
-			$content = preg_replace( $block_pattern, '', $content );
 		}
+		$content = preg_replace( $block_pattern, '', $content );
 
-		// The block only defines constants that are not defined yet, so a define() of the site's own earlier
-		// in the file wins. Refuse instead of reporting a change that would not take effect.
-		$conflicts = array();
+		$wp_defaults = array(
+			'DISALLOW_FILE_EDIT' => false,
+			'DISALLOW_FILE_MODS' => false,
+			'WP_DEBUG_DISPLAY'   => true,
+		);
+
+		// A constant the site sets itself must never be defined a second time: PHP would print
+		// "Constant already defined" at the top of every page. This also cleans up older blocks.
+		$own_values = self::get_own_constants( $content, $allowed );
+		$conflicts  = array();
 		foreach ( $clean as $k => $v ) {
-			if ( preg_match( "/^\\s*define\\s*\\(\\s*['\"]{$k}['\"]\\s*,\\s*([^)]+?)\\s*\\)/mi", $content, $own ) ) {
-				$own_value = strtolower( $own[1] );
-				$own_bool  = in_array( $own_value, array( 'true', '1' ), true ) ? true : ( in_array( $own_value, array( 'false', '0' ), true ) ? false : null );
-				if ( $own_bool !== $v ) {
-					$conflicts[] = $k;
-				}
+			// Asking for the WordPress default is an Undo: it only removes our own line, so it never conflicts.
+			if ( $wp_defaults[ $k ] !== $v && array_key_exists( $k, $own_values ) && $own_values[ $k ] !== $v ) {
+				$conflicts[] = $k;
 			}
 		}
 		if ( ! empty( $conflicts ) ) {
@@ -201,11 +251,6 @@ class GENISICH_Wp_Config_Manager {
 		}
 
 		// A value equal to the WordPress default means "no longer managed": drop it from the block.
-		$wp_defaults = array(
-			'DISALLOW_FILE_EDIT' => false,
-			'DISALLOW_FILE_MODS' => false,
-			'WP_DEBUG_DISPLAY'   => true,
-		);
 		foreach ( $clean as $k => $v ) {
 			if ( $wp_defaults[ $k ] === $v ) {
 				unset( $managed[ $k ] );
@@ -213,6 +258,7 @@ class GENISICH_Wp_Config_Manager {
 				$managed[ $k ] = $v;
 			}
 		}
+		$managed = array_diff_key( $managed, $own_values );
 
 		// Build new block (omitted entirely when nothing is managed).
 		$block = '';
@@ -225,16 +271,26 @@ class GENISICH_Wp_Config_Manager {
 			$block .= self::MARKER_END;
 		}
 
-		// Insert immediately before /* That's all, stop editing! Happy publishing. */
-		$stop_editing_needle = "/* That's all, stop editing!";
+		// Insert right before WordPress loads, so every define() of the site's own has already run and the
+		// "if not defined" guard works. Files without a recognisable place are left alone.
 		if ( '' === $block ) {
 			$new_content = $content;
-		} elseif ( false !== strpos( $content, $stop_editing_needle ) ) {
-			$needle_pos  = strpos( $content, $stop_editing_needle );
-			$new_content = substr_replace( $content, $block, $needle_pos, 0 );
+		} elseif ( preg_match( '/^[ \t]*(?:require|include)(?:_once)?\b[^;\r\n]*wp-settings\.php/m', $content, $place, PREG_OFFSET_CAPTURE ) ) {
+			$new_content = substr_replace( $content, $block, $place[0][1], 0 );
+		} elseif ( false !== strpos( $content, "/* That's all, stop editing!" ) ) {
+			$new_content = substr_replace( $content, $block, strpos( $content, "/* That's all, stop editing!" ), 0 );
 		} else {
-			// Fallback: insert after <?php
-			$new_content = preg_replace( '/^<\?php\s+/m', "<?php\n" . $block, $content, 1 );
+			return array(
+				'success' => false,
+				'message' => __( 'wp-config.php has an unusual layout, so it was not changed. Add the setting by hand, or ask your host.', 'genioussonu-site-checkup' ),
+			);
+		}
+
+		if ( $new_content === $original_content ) {
+			return array(
+				'success' => true,
+				'message' => __( 'No change was needed in wp-config.php.', 'genioussonu-site-checkup' ),
+			);
 		}
 
 		if ( ! self::write_atomically( $config_path, $new_content, $original_content ) ) {

@@ -4,9 +4,9 @@
  *
  * Runs comprehensive assertions on security architecture, scanners, settings allowlists, and role gates.
  *
- * @package GeniousSonu_Site_Checkup
- * @author  SK Sahinur Islam <https://www.genioussonu.me/>
- * @link    https://github.com/GeniousSonu/
+ * @package Site_Checkup
+ * @author  SK Sahinur Islam
+ * @link    https://wordpress.org/plugins/genioussonu-site-checkup/
  * @since   1.0.0
  */
 
@@ -1630,7 +1630,7 @@ run_test( "Plugins Screen: Action links and row meta provide Settings and Docs &
 		if ( false !== strpos( $item, 'page=genioussonu-site-checkup' ) && false !== strpos( $item, 'Settings' ) ) {
 			$has_settings_meta = true;
 		}
-		if ( false !== strpos( $item, 'genioussonu-site-checkup/docs/' ) && ( false !== strpos( $item, 'Docs &amp; FAQs' ) || false !== strpos( $item, 'Docs & FAQs' ) ) ) {
+		if ( false !== strpos( $item, 'wordpress.org/plugins/genioussonu-site-checkup/#faq' ) && ( false !== strpos( $item, 'Docs &amp; FAQs' ) || false !== strpos( $item, 'Docs & FAQs' ) ) ) {
 			$has_docs_meta = true;
 		}
 		if ( false !== strpos( $item, 'genioussonu-site-checkup/tutorials/' ) && false !== strpos( $item, 'Video Tutorials' ) ) {
@@ -2827,7 +2827,7 @@ run_test( 'wp-config Manager: changing one constant keeps the others and the ori
 		$ok = ! empty( $a['success'] ) && ! empty( $b['success'] )
 			&& false !== strpos( $c, "define( 'DISALLOW_FILE_EDIT', true )" )
 			&& false !== strpos( $c, "define( 'WP_DEBUG_DISPLAY', false )" )
-			&& 1 === substr_count( $c, 'BEGIN GeniousSonuSiteCheckup-Config' )
+			&& 1 === substr_count( $c, 'BEGIN SiteCheckup-Config' )
 			&& 0600 === ( fileperms( $path ) & 0777 );
 		// Undo (back to the WordPress default) removes only that constant.
 		GENISICH_Wp_Config_Manager::update_constants( array( 'DISALLOW_FILE_EDIT' => false ) );
@@ -2836,7 +2836,7 @@ run_test( 'wp-config Manager: changing one constant keeps the others and the ori
 		// Removing the last managed constant removes the whole block.
 		GENISICH_Wp_Config_Manager::update_constants( array( 'WP_DEBUG_DISPLAY' => true ) );
 		clearstatcache();
-		return $ok && false === strpos( file_get_contents( $path ), 'GeniousSonuSiteCheckup-Config' );
+		return $ok && false === strpos( file_get_contents( $path ), 'SiteCheckup-Config' );
 	} finally {
 		@unlink( $path );
 	}
@@ -2854,6 +2854,123 @@ run_test( 'wp-config Manager: refuses when the site defines the constant itself 
 	} finally {
 		@unlink( $path );
 	}
+} );
+
+run_test( 'wp-config Manager: never causes "already defined" warnings, and Undo always removes our own line', function () {
+	$path    = ABSPATH . 'wp-config.php';
+	$filler  = str_repeat( "// filler line so the size sanity check passes\n", 4 );
+	$marker  = "/* That's all, stop editing! Happy publishing. */\n";
+	$own     = "define( 'WP_DEBUG_DISPLAY', false );\n";
+	$require = "require_once ABSPATH . 'wp-settings.php';\n";
+	// Really runs the file (with an empty wp-settings.php) and returns everything PHP prints.
+	$output = function () use ( $path ) {
+		$dir = sys_get_temp_dir() . '/genisich-cfg-' . getmypid();
+		@mkdir( $dir );
+		file_put_contents( $dir . '/wp-settings.php', '<?php' );
+		file_put_contents( $dir . '/run.php', "<?php define( 'ABSPATH', '{$dir}/' ); ?>" . file_get_contents( $path ) );
+		$out = shell_exec( escapeshellarg( PHP_BINARY ) . ' -d display_errors=1 -d error_reporting=-1 ' . escapeshellarg( $dir . '/run.php' ) . ' 2>&1' );
+		array_map( 'unlink', glob( $dir . '/*' ) );
+		rmdir( $dir );
+		return trim( (string) $out );
+	};
+	$run    = function ( $value ) {
+		return GENISICH_Wp_Config_Manager::update_constants( array( 'WP_DEBUG_DISPLAY' => $value ) );
+	};
+	$old    = "/* BEGIN GeniousSonuSiteCheckup-Config */\nif ( ! defined( 'WP_DEBUG_DISPLAY' ) ) { define( 'WP_DEBUG_DISPLAY', false ); }\n/* END GeniousSonuSiteCheckup-Config */\n";
+	$cases  = array(
+		'own line after the marker'   => "<?php\n" . $filler . $marker . $own . $require,
+		'own line, no marker'         => "<?php\n" . $filler . $own . $require,
+		'own line behind other code'  => "<?php\n" . $filler . $marker . "if ( true ) { define( 'WP_DEBUG_DISPLAY', false ); }\n" . $require,
+		'own const statement'         => "<?php\n" . $filler . $marker . "const WP_DEBUG_DISPLAY = false;\n" . $require,
+		'block left by 1.6.2'         => "<?php\n" . $filler . $old . $marker . $own . $require,
+		'only a commented-out line'   => "<?php\n" . $filler . "/*\ndefine( 'WP_DEBUG_DISPLAY', true );\n*/\n" . $marker . $require,
+		'set in code we cannot read'  => "<?php\n" . $filler . $marker . "\$k = 'WP_DEBUG_DISPLAY'; define( \$k, false );\n" . $require,
+	);
+	$ok     = true;
+	try {
+		foreach ( $cases as $name => $config ) {
+			file_put_contents( $path, $config );
+			$res = $run( false );
+			$out = $output();
+			if ( empty( $res['success'] ) || '' !== $out ) {
+				echo "  {$name}: " . ( $out ? $out : $res['message'] ) . "\n";
+				$ok = false;
+			}
+		}
+		// Undo on a site already affected by 1.6.2.
+		file_put_contents( $path, $cases['block left by 1.6.2'] );
+		$undo = $run( true );
+		if ( empty( $undo['success'] ) || file_get_contents( $path ) !== $cases['own line after the marker'] ) {
+			echo "  undo did not remove the old block\n";
+			$ok = false;
+		}
+		$again = $run( true );
+		if ( empty( $again['success'] ) ) {
+			echo "  a second undo reported an error\n";
+			$ok = false;
+		}
+		// No recognisable place to insert, or a file that would not parse: leave it untouched.
+		foreach ( array( "<?php\n" . $filler . "require 'other.php';\n", "<?php\n" . $filler . "if ( {\n" . $require ) as $config ) {
+			file_put_contents( $path, $config );
+			$res = $run( false );
+			if ( ! empty( $res['success'] ) || file_get_contents( $path ) !== $config ) {
+				echo "  an unsafe file was edited\n";
+				$ok = false;
+			}
+		}
+		return $ok;
+	} finally {
+		@unlink( $path );
+	}
+} );
+
+run_test( '.htaccess: removing a rule deletes only its own block, including blocks from older versions', function () {
+	$strip = new ReflectionMethod( 'GENISICH_Htaccess_Manager', 'strip_blocks' );
+	if ( PHP_VERSION_ID < 80100 ) {
+		$strip->setAccessible( true );
+	}
+	$file   = tempnam( sys_get_temp_dir(), 'genisich' );
+	$before = "# my own rules\r\nRedirect 301 /a /b\n\n\n";
+	$after  = "# BEGIN SiteCheckup-HSTSother\nHeader set X y\n# END SiteCheckup-HSTSother\n\n# BEGIN WordPress\nRewriteEngine On\n# END WordPress";
+	$ok     = true;
+	foreach ( array( 'SiteCheckup-', 'SiteCheckupPro-', 'Genious' . 'SonuSiteCheckup-' ) as $prefix ) {
+		file_put_contents( $file, $before . "# BEGIN {$prefix}HSTS\n# comment\nHeader set A b\n# END {$prefix}HSTS\n" . $after );
+		$ok = $strip->invoke( null, $file, 'HSTS' ) && file_get_contents( $file ) === $before . $after && $ok;
+	}
+	// Adding a block and removing it again gives back the identical file.
+	$add = new ReflectionMethod( 'GENISICH_Htaccess_Manager', 'add_block' );
+	if ( PHP_VERSION_ID < 80100 ) {
+		$add->setAccessible( true );
+	}
+	foreach ( array( $before . $after, "Redirect 301 /a /b", '' ) as $original ) {
+		file_put_contents( $file, $original );
+		$add->invoke( null, $file, 'SiteCheckup-HSTS', array( 'Header set A b' ) );
+		$with = file_get_contents( $file );
+		$ok   = $ok && false !== strpos( $with, "# BEGIN SiteCheckup-HSTS\nHeader set A b\n# END SiteCheckup-HSTS\n" )
+			&& ( false === strpos( $with, '# BEGIN WordPress' ) || strpos( $with, 'SiteCheckup-HSTS' ) < strpos( $with, '# BEGIN WordPress' ) );
+		$strip->invoke( null, $file, 'HSTS' );
+		$ok = $ok && file_get_contents( $file ) === $original;
+	}
+	unlink( $file );
+	return $ok;
+} );
+
+run_test( 'Name: files shipped to sites say Site Checkup only (folder name and WordPress.org account excepted)', function () {
+	$root = dirname( __DIR__ );
+	$bad  = array();
+	$it   = new RecursiveIteratorIterator( new RecursiveDirectoryIterator( $root, FilesystemIterator::SKIP_DOTS ) );
+	foreach ( $it as $f ) {
+		$rel = substr( $f->getPathname(), strlen( $root ) + 1 );
+		if ( ! preg_match( '#^(admin|db|includes|media|rest-api)/|^(genioussonu-site-checkup\.php|readme\.txt|uninstall\.php|LICENSE)$#', $rel ) || preg_match( '#plugin-update-checker/|class-update-checker\.php$|\.(png|jpg)$#', $rel ) ) {
+			continue;
+		}
+		$text = str_replace( array( 'genioussonu-site-checkup', 'Contributors: genioussonu' ), '', file_get_contents( $f->getPathname() ) );
+		if ( false !== stripos( $text, 'genious' ) ) {
+			$bad[] = $rel;
+		}
+	}
+	echo $bad ? '  ' . implode( ', ', $bad ) . "\n" : '';
+	return array() === $bad;
 } );
 
 run_test( 'wp-config Manager: salt rotation works on CRLF files and never reports a partial rotation as success', function () {

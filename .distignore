@@ -1,4 +1,4 @@
-# Distribution Ignore for GeniousSonu Site Checkup
+# Distribution Ignore for Site Checkup
 .git/
 .github/
 .gitignore

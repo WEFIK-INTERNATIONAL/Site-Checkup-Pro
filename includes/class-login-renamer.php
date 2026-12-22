@@ -7,9 +7,9 @@
  * Zero query-string backdoor bypasses.
  *
  *
- * @package GeniousSonu_Site_Checkup
- * @author  SK Sahinur Islam <https://www.genioussonu.me/>
- * @link    https://github.com/GeniousSonu/
+ * @package Site_Checkup
+ * @author  SK Sahinur Islam
+ * @link    https://wordpress.org/plugins/genioussonu-site-checkup/
  * @since   1.0.0
  */
 
@@ -146,8 +146,8 @@ class GENISICH_Login_Renamer {
 		nocache_headers();
 		header( 'X-Robots-Tag: noindex, nofollow' );
 
-		// Try the theme's 404 template first; fall back to a minimal HTML page.
-		$template = get_404_template();
+		// Under /wp-admin/ WordPress runs in its admin context, where theme templates print warnings: use a plain page.
+		$template = is_admin() ? '' : get_404_template();
 		if ( $template && file_exists( $template ) ) {
 			// Load WordPress environment properly for the template.
 			global $wp_query;

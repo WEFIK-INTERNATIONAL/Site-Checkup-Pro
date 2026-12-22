@@ -4,9 +4,9 @@
  *
  * Registers all checklist tasks from the agency Security Check-up SOP.
  *
- * @package GeniousSonu_Site_Checkup
- * @author  SK Sahinur Islam <https://www.genioussonu.me/>
- * @link    https://github.com/GeniousSonu/
+ * @package Site_Checkup
+ * @author  SK Sahinur Islam
+ * @link    https://wordpress.org/plugins/genioussonu-site-checkup/
  * @since   1.0.0
  */
 
@@ -569,7 +569,7 @@ class GENISICH_Task_Registry {
 							return array(
 								'status'  => 'done',
 								/* translators: %s: environment name */
-								'message' => sprintf( __( 'Active environment confirmed: %s (Admin bar badge active).', 'genioussonu-site-checkup' ), ucfirst( $env ) ),
+								'message' => sprintf( __( 'Environment set to %s. It is shown in the admin bar.', 'genioussonu-site-checkup' ), ucfirst( $env ) ),
 								'data'    => array(
 									'environment' => $env,
 									'confirmed'   => true,
@@ -860,7 +860,7 @@ class GENISICH_Task_Registry {
 						}
 						return array(
 							'status'  => 'done',
-							'message' => __( 'All plugins and themes are up to date. Weekly changelog digest scheduled.', 'genioussonu-site-checkup' ),
+							'message' => __( 'All plugins and themes are up to date.', 'genioussonu-site-checkup' ),
 							'data'    => $digest['summary'],
 						);
 					},
@@ -1503,6 +1503,13 @@ class GENISICH_Task_Registry {
 						return array(
 							'status'  => 'pending',
 							'message' => __( 'Salts can be rotated on demand. Invalidates all active login sessions.', 'genioussonu-site-checkup' ),
+						);
+					},
+					'has_diff'         => true,
+					'diff_callback'    => function () {
+						return array(
+							'file'         => 'wp-config.php',
+							'insert_block' => __( "The 8 security keys in wp-config.php are replaced with new random ones.\n\nEveryone is logged out right away, including you, and has to log in again.", 'genioussonu-site-checkup' ),
 						);
 					},
 					'run_callback'     => function () {

@@ -12,8 +12,8 @@
  *   php bin/check-version-consistency.php
  *   php bin/check-version-consistency.php --tag=v1.0.0
  *
- * @package GeniousSonu_Site_Checkup
- * @author  SK Sahinur Islam <https://www.genioussonu.me/>
+ * @package Site_Checkup
+ * @author  SK Sahinur Islam
  */
 
 $root_dir = dirname( __DIR__ );

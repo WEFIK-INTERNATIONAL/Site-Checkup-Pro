@@ -5,9 +5,9 @@
  * Exposes endpoints for task listing, running, undoing, diff previews,
  * baseline updates, reports, re-authentication, session control, scoped settings, and CSP reporting.
  *
- * @package GeniousSonu_Site_Checkup
- * @author  SK Sahinur Islam <https://www.genioussonu.me/>
- * @link    https://github.com/GeniousSonu/
+ * @package Site_Checkup
+ * @author  SK Sahinur Islam
+ * @link    https://wordpress.org/plugins/genioussonu-site-checkup/
  * @since   1.0.0
  */
 
@@ -864,6 +864,16 @@ class GENISICH_Rest_Controller extends WP_REST_Controller {
 			);
 
 		$new_status = ! empty( $verification['verified'] ) ? 'done' : ( ! empty( $verification['status'] ) ? $verification['status'] : 'applied_unverified' );
+
+		// "Not confirmed" is not the same as "applied": ask the task itself whether the fix is in place.
+		if ( 'applied_unverified' === $new_status ) {
+			$live = $task->get_live_status( true );
+			if ( isset( $live['status'] ) && ! in_array( $live['status'], array( 'done', 'applied_unverified' ), true ) ) {
+				$new_status              = 'pending';
+				$verification['status']  = 'pending';
+				$verification['message'] = ! empty( $live['message'] ) ? $live['message'] : __( 'This fix is not applied.', 'genioussonu-site-checkup' );
+			}
+		}
 
 		// Update database status
 		GENISICH_Task_Runner::update_db_status(

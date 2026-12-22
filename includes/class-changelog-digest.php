@@ -5,9 +5,9 @@
  * Aggregates pending plugin and theme updates from WordPress update transients,
  * extracts available changelog notes, and shows them in the dashboard. Nothing is emailed.
  *
- * @package GeniousSonu_Site_Checkup
- * @author  SK Sahinur Islam <https://www.genioussonu.me/>
- * @link    https://github.com/GeniousSonu/
+ * @package Site_Checkup
+ * @author  SK Sahinur Islam
+ * @link    https://wordpress.org/plugins/genioussonu-site-checkup/
  * @since   1.2.0
  */
 

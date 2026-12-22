@@ -4,7 +4,7 @@
  *
  * Excluded from WordPress.org distribution packages.
  *
- * @package GeniousSonu_Site_Checkup
+ * @package Site_Checkup
  */
 
 if ( ! defined( 'ABSPATH' ) ) {

@@ -5,9 +5,9 @@
  * Scans all plugin PHP files for __(), _e(), esc_html__(), esc_attr__(), esc_html_e(),
  * and esc_attr_e() using text domain 'genioussonu-site-checkup' and compiles languages/genioussonu-site-checkup.pot.
  *
- * @package GeniousSonu_Site_Checkup
- * @author  SK Sahinur Islam <https://www.genioussonu.me/>
- * @link    https://github.com/GeniousSonu/
+ * @package Site_Checkup
+ * @author  SK Sahinur Islam
+ * @link    https://wordpress.org/plugins/genioussonu-site-checkup/
  * @since   1.0.0
  */
 
@@ -90,14 +90,14 @@ $pot  = <<<POT
 msgid ""
 msgstr ""
 "Project-Id-Version: Site Checkup 1.0.0\\n"
-"Report-Msgid-Bugs-To: https://github.com/GeniousSonu/Site-Checkup-Pro/issues\\n"
+"Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/genioussonu-site-checkup\\n"
 "POT-Creation-Date: {$date}\\n"
 "MIME-Version: 1.0\\n"
 "Content-Type: text/plain; charset=UTF-8\\n"
 "Content-Transfer-Encoding: 8bit\\n"
 "PO-Revision-Date: 2026-YEAR-MO-DA HO:MI+ZONE\\n"
-"Last-Translator: SK Sahinur Islam <https://www.genioussonu.me/>\\n"
-"Language-Team: English <support@genioussonu.me>\\n"
+"Last-Translator: SK Sahinur Islam\\n"
+"Language-Team: English\\n"
 "X-Generator: Site Checkup POT Generator\\n"
 "X-Domain: genioussonu-site-checkup\\n"
 

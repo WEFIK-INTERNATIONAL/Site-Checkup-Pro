@@ -5,9 +5,9 @@
  * Sidebar navigation plus content panels. Panels are switched client-side by admin.js; every
  * count rendered here comes from the task registry, so the page is correct before JS runs.
  *
- * @package GeniousSonu_Site_Checkup
- * @author  SK Sahinur Islam <https://www.genioussonu.me/>
- * @link    https://github.com/GeniousSonu/
+ * @package Site_Checkup
+ * @author  SK Sahinur Islam
+ * @link    https://wordpress.org/plugins/genioussonu-site-checkup/
  * @since   1.0.0
  */
 
@@ -1201,13 +1201,13 @@ $genisich_nav_badges = array(
 		<div class="genisich-footer-attribution">
 			<span><?php esc_html_e( 'Site Checkup', 'genioussonu-site-checkup' ); ?> v<?php echo esc_html( GENISICH_VERSION ); ?></span>
 			<span aria-hidden="true">&middot;</span>
-			<span><?php esc_html_e( 'by', 'genioussonu-site-checkup' ); ?> <a href="https://sitecheckup.wefik.world/" target="_blank" rel="noopener noreferrer">WEFIK</a></span>
+			<span><?php esc_html_e( 'by', 'genioussonu-site-checkup' ); ?> <a href="https://www.wefik.world/" target="_blank" rel="noopener noreferrer">WEFIK</a></span>
 		</div>
 		<nav class="genisich-footer-links" aria-label="<?php esc_attr_e( 'Help and documentation', 'genioussonu-site-checkup' ); ?>">
-			<a href="https://www.genioussonu.me/plugin/genioussonu-site-checkup/docs/" target="_blank" rel="noopener noreferrer"><span class="dashicons dashicons-book" aria-hidden="true"></span> <?php esc_html_e( 'Docs', 'genioussonu-site-checkup' ); ?></a>
+			<a href="https://wordpress.org/plugins/genioussonu-site-checkup/#faq" target="_blank" rel="noopener noreferrer"><span class="dashicons dashicons-book" aria-hidden="true"></span> <?php esc_html_e( 'Docs', 'genioussonu-site-checkup' ); ?></a>
 			<a href="https://wordpress.org/support/plugin/genioussonu-site-checkup/" target="_blank" rel="noopener noreferrer"><span class="dashicons dashicons-sos" aria-hidden="true"></span> <?php esc_html_e( 'Support', 'genioussonu-site-checkup' ); ?></a>
 			<a href="https://wordpress.org/plugins/genioussonu-site-checkup/#developers" target="_blank" rel="noopener noreferrer"><span class="dashicons dashicons-backup" aria-hidden="true"></span> <?php esc_html_e( 'Changelog', 'genioussonu-site-checkup' ); ?></a>
-			<a href="https://www.genioussonu.me/plugin/genioussonu-site-checkup/privacy-policy/" target="_blank" rel="noopener noreferrer"><span class="dashicons dashicons-shield" aria-hidden="true"></span> <?php esc_html_e( 'Privacy', 'genioussonu-site-checkup' ); ?></a>
+			<a href="https://wordpress.org/plugins/genioussonu-site-checkup/#description" target="_blank" rel="noopener noreferrer"><span class="dashicons dashicons-shield" aria-hidden="true"></span> <?php esc_html_e( 'Privacy', 'genioussonu-site-checkup' ); ?></a>
 		</nav>
 	</footer>
 

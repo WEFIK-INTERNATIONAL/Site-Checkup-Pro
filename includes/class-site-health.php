@@ -10,7 +10,7 @@
  * down the Dashboard. The summary is saved whenever the checklist is evaluated in full
  * (opening Site Checkup) and by the Site Health test when it is more than a day old.
  *
- * @package GeniousSonu_Site_Checkup
+ * @package Site_Checkup
  * @since   1.6.0
  */
 

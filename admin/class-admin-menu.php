@@ -5,9 +5,9 @@
  * Registers the top-level Site Checkup dashboard menu and loads CSS/JS assets.
  *
  *
- * @package GeniousSonu_Site_Checkup
- * @author  SK Sahinur Islam <https://www.genioussonu.me/>
- * @link    https://github.com/GeniousSonu/
+ * @package Site_Checkup
+ * @author  SK Sahinur Islam
+ * @link    https://wordpress.org/plugins/genioussonu-site-checkup/
  * @since   1.0.0
  */
 
@@ -283,7 +283,7 @@ class GENISICH_Admin_Menu {
 			return $meta;
 		}
 
-		$docs_url = apply_filters( 'genisich_docs_url', 'https://www.genioussonu.me/plugin/genioussonu-site-checkup/docs/' );
+		$docs_url = apply_filters( 'genisich_docs_url', 'https://wordpress.org/plugins/genioussonu-site-checkup/#faq' );
 
 		$links = array(
 			sprintf(

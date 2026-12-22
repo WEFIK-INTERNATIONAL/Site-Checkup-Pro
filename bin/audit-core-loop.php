@@ -12,7 +12,7 @@
  * 6. Audit log recording verification
  * 7. Level B guide/modal confirmation & Level C note/reminder persistence
  *
- * @package GeniousSonu_Site_Checkup
+ * @package Site_Checkup
  */
 
 if ( ! defined( 'ABSPATH' ) ) {
