@@ -154,11 +154,6 @@ class GENISICH_Plugin {
 			GENISICH_Environment_Badge::get_instance();
 		}
 
-		// Initialize Weekly Changelog Digest.
-		if ( class_exists( 'GENISICH_Changelog_Digest' ) ) {
-			GENISICH_Changelog_Digest::get_instance();
-		}
-
 		// Dashboard widget, Site Health test and Site Health info section.
 		if ( class_exists( 'GENISICH_Site_Health' ) ) {
 			GENISICH_Site_Health::init();

@@ -36,7 +36,8 @@ On Apache and LiteSpeed, fixes are written to clearly marked blocks in .htaccess
 * Reminders for password rotations, backup restore tests, domain and SSL expiry, and Search Console reviews.
 * Session and application password reviews, an environment badge (production, staging, development) and a sanitized diagnostic snapshot for support tickets.
 * A printable client report with the checks in place, open items and your incident contacts.
-* A widget on the WordPress Dashboard with your coverage and any check that found a problem, a Site Checkup result in Tools > Site Health, and a Site Checkup section in Site Health > Info for support requests.
+* Quiet by default: no emails, no wp-admin banners. Alert emails, a WordPress Dashboard widget and a Tools > Site Health result are available if you switch them on in Settings.
+* A Site Checkup section in Site Health > Info for support requests.
 
 == Third Party Services ==
 
@@ -78,7 +79,7 @@ Site Checkup only contacts outside services that you switch on in **Site Checkup
    - Privacy policy: https://www.cisa.gov/privacy-policy
 
 8. **Your own alert webhook (optional)**
-   - Used for: sending security alerts (lockouts, new administrators, PHP files in uploads) to an address you choose, such as Slack or Discord.
+   - Used for: sending security alerts (repeated login attacks, changed core files, PHP files in uploads) to an address you choose, such as Slack or Discord.
    - Data sent: your site's name and address, the event type, time and a sanitized message. Passwords, salts and tokens are never included.
 
 Requests to services 2 to 7 never include your site's address, and no request includes visitor data or user credentials.
@@ -137,6 +138,9 @@ Settings and actions require an administrator who can manage options. Each site 
 
 == Upgrade Notice ==
 
+= 1.6.2 =
+Site Checkup is now quiet by default: it no longer emails the site administration address or shows banners in wp-admin, and harmless empty index.php files are no longer reported.
+
 = 1.6.1 =
 Security release: hardens the webhook address check against IPv6 forms of private addresses and stops floods of CSP reports from hiding real ones. Update as soon as possible.
 
@@ -162,6 +166,15 @@ Site Checkup has a new name and a redesigned, mobile-friendly dashboard, plus ma
 Security release: login lockouts are now enforced, the custom login URL works again, and API keys are always stored encrypted. Update as soon as possible.
 
 == Changelog ==
+
+= 1.6.2 =
+* Fixed: security alerts were emailed to the site administration address without anyone asking for them. No email is sent now unless you enter an address in Settings > Security alerts. An address you already entered there keeps working.
+* Fixed: harmless index.php files that plugins such as Imagify place in uploads folders (empty, or only a comment) were reported as executable scripts. Files with real code are still found.
+* Fixed: the "Site Checkup Alert" reminder banner no longer appears across wp-admin. Due reminders are shown inside Site Checkup only.
+* Fixed: the weekly email about available plugin and theme updates is removed. The list is still in the dashboard.
+* Fixed: the environment badge appears in the admin bar only after you choose an environment in Settings, instead of showing a red "Production ?" on every site.
+* Changed: the WordPress Dashboard widget and the Site Health result are now off by default, so clients who share wp-admin do not see security findings without context. Switch them on in Settings > Visibility.
+* Changed: calmer, factual wording for file check results.
 
 = 1.6.1 =
 * Security: the outbound request guard (alert webhooks) now also refuses IPv6 addresses that carry a private IPv4 address, such as NAT64 (64:ff9b::/96), 6to4 (2002::/16), IPv4-compatible and Teredo addresses, so a webhook cannot reach the server itself or the cloud metadata address through them.

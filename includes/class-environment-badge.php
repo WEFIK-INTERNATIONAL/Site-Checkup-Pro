@@ -155,12 +155,11 @@ class GENISICH_Environment_Badge {
 	 * @param WP_Admin_Bar $wp_admin_bar Admin bar object.
 	 */
 	public function add_admin_bar_badge( $wp_admin_bar ) {
-		if ( ! is_admin_bar_showing() || ! current_user_can( genisich_capability() ) ) {
+		if ( ! self::is_confirmed() || ! is_admin_bar_showing() || ! current_user_can( genisich_capability() ) ) {
 			return;
 		}
 
-		$env       = self::get_environment();
-		$confirmed = self::is_confirmed();
+		$env = self::get_environment();
 
 		$labels = array(
 			'production'  => __( 'Production', 'genioussonu-site-checkup' ),
@@ -170,16 +169,13 @@ class GENISICH_Environment_Badge {
 
 		$label = isset( $labels[ $env ] ) ? $labels[ $env ] : ucfirst( $env );
 		/* translators: %s: environment name */
-		$confirmed_title = sprintf( __( 'Site Environment: %s', 'genioussonu-site-checkup' ), $label );
-		/* translators: %s: environment name */
-		$unconfirmed_title = sprintf( __( 'Suggested Environment: %s (Unconfirmed)', 'genioussonu-site-checkup' ), $label );
+		$badge_title = sprintf( __( 'Site Environment: %s', 'genioussonu-site-checkup' ), $label );
 
 		$title = sprintf(
-			'<span class="genisich-adminbar-badge genisich-badge-%1$s" title="%2$s"><span class="genisich-badge-dot"></span>%3$s%4$s</span>',
+			'<span class="genisich-adminbar-badge genisich-badge-%1$s" title="%2$s"><span class="genisich-badge-dot"></span>%3$s</span>',
 			esc_attr( $env ),
-			esc_attr( $confirmed ? $confirmed_title : $unconfirmed_title ),
-			esc_html( $label ),
-			$confirmed ? '' : ' <span class="genisich-unconfirmed-mark" aria-hidden="true">?</span><span class="screen-reader-text">' . esc_html__( '(unconfirmed)', 'genioussonu-site-checkup' ) . '</span>'
+			esc_attr( $badge_title ),
+			esc_html( $label )
 		);
 
 		$wp_admin_bar->add_node(
@@ -198,7 +194,7 @@ class GENISICH_Environment_Badge {
 	 * Output inline CSS styles for admin bar badge.
 	 */
 	public function enqueue_badge_styles() {
-		if ( ! is_admin_bar_showing() || ! current_user_can( genisich_capability() ) ) {
+		if ( ! self::is_confirmed() || ! is_admin_bar_showing() || ! current_user_can( genisich_capability() ) ) {
 			return;
 		}
 		$handle = 'genisich-environment-badge-styles';

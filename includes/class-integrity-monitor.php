@@ -120,7 +120,7 @@ class GENISICH_Integrity_Monitor {
 				/* translators: %d: total core files scanned */
 				? sprintf( __( 'All %d WordPress core files verified and matched official WordPress.org checksums.', 'genioussonu-site-checkup' ), $total )
 				/* translators: 1: modified file count, 2: missing file count */
-				: sprintf( __( 'Integrity Alert: %1$d modified core file(s) and %2$d missing file(s) detected!', 'genioussonu-site-checkup' ), count( $modified ), count( $missing ) ),
+				: sprintf( __( '%1$d WordPress core file(s) differ from the official release and %2$d are missing.', 'genioussonu-site-checkup' ), count( $modified ), count( $missing ) ),
 		);
 
 		// Cache for 24 hours
@@ -138,6 +138,32 @@ class GENISICH_Integrity_Monitor {
 		}
 
 		return $result;
+	}
+
+	/**
+	 * Whether an index.php is only a directory-listing guard: empty, comments only, or it just stops.
+	 *
+	 * Plugins such as Imagify put one in every folder they create. Comments are stripped by PHP's
+	 * own tokenizer and the rest must match exactly, so code hidden next to a comment is still found.
+	 *
+	 * @param string $path Absolute file path.
+	 * @return bool
+	 */
+	public static function is_inert_index( $path ) {
+		if ( ! is_readable( $path ) ) {
+			return false;
+		}
+		clearstatcache( true, $path );
+		$size = filesize( $path );
+		if ( 0 === $size ) {
+			return true;
+		}
+		if ( $size > 4096 || ! function_exists( 'php_strip_whitespace' ) ) {
+			return false;
+		}
+		$code   = strtolower( preg_replace( '/\s+/', '', php_strip_whitespace( $path ) ) );
+		$guards = array( '<?php', '<?php?>', '<?phpexit;', '<?phpexit();', '<?phpdie;', '<?phpdie();', '<?phphttp_response_code(403);', '<?phphttp_response_code(403);exit;', "<?phpdefined('abspath')||exit;", "<?phpif(!defined('abspath')){exit;}" );
+		return in_array( $code, $guards, true );
 	}
 
 	/**
@@ -175,14 +201,8 @@ class GENISICH_Integrity_Monitor {
 					continue;
 				}
 				$rel_path = substr( $file->getPathname(), strlen( $uploads_dir ) + 1 );
-				// Only a tiny index.php whose whole content is a known directory guard is benign.
-				if ( 'index.php' === $file->getFilename() && $file->getSize() <= 64 ) {
-					// Whitespace-normalised so line endings and spacing don't matter.
-					$content = preg_replace( '/\s+/', ' ', trim( (string) @file_get_contents( $file->getPathname() ) ) ); // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged, WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents
-					$guards  = array( '<?php', '<?php exit;', '<?php // Silence is golden.', '<?php // Silence is golden', '<?php http_response_code( 403 );', '<?php http_response_code( 403 ); exit;', '<?php http_response_code(403); exit;' );
-					if ( in_array( $content, $guards, true ) ) {
-						continue;
-					}
+				if ( 'index.php' === $file->getFilename() && self::is_inert_index( $file->getPathname() ) ) {
+					continue;
 				}
 				$found[] = $rel_path;
 				if ( count( $found ) >= 200 ) {
@@ -196,7 +216,7 @@ class GENISICH_Integrity_Monitor {
 		$is_clean = empty( $found );
 		if ( ! $is_clean && class_exists( 'GENISICH_Alert_Dispatcher' ) ) {
 			/* translators: %d: executable scripts count */
-			$disp_msg = sprintf( __( 'High-Severity Alert: %d executable PHP script(s) discovered inside /wp-content/uploads/!', 'genioussonu-site-checkup' ), count( $found ) );
+			$disp_msg = sprintf( __( '%d PHP file(s) found in /wp-content/uploads/. Review whether they belong there.', 'genioussonu-site-checkup' ), count( $found ) );
 			GENISICH_Alert_Dispatcher::dispatch(
 				'uploads_php_detected',
 				$disp_msg,
@@ -205,7 +225,7 @@ class GENISICH_Integrity_Monitor {
 		}
 
 		/* translators: 1: count of scripts, 2: file list */
-		$crit_msg = sprintf( __( 'Critical Alert: %1$d unauthorized executable PHP script(s) found in /wp-content/uploads/: %2$s', 'genioussonu-site-checkup' ), count( $found ), implode( ', ', $found ) );
+		$crit_msg = sprintf( __( '%1$d PHP file(s) found in /wp-content/uploads/. Review whether they belong there: %2$s', 'genioussonu-site-checkup' ), count( $found ), implode( ', ', $found ) );
 
 		return array(
 			'status'  => $is_clean ? 'done' : 'failed',

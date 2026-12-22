@@ -2,14 +2,14 @@
 # This file is distributed under the GPLv2 or later.
 msgid ""
 msgstr ""
-"Project-Id-Version: Site Checkup 1.6.0\n"
+"Project-Id-Version: Site Checkup 1.6.1\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/genioussonu-site-checkup\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-15T10:09:43+00:00\n"
+"POT-Creation-Date: 2026-12-22T07:17:34+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: genioussonu-site-checkup\n"
@@ -20,10 +20,10 @@ msgstr ""
 #: admin/class-admin-menu.php:72
 #: admin/views/dashboard.php:48
 #: admin/views/dashboard.php:55
-#: admin/views/dashboard.php:1191
+#: admin/views/dashboard.php:1202
 #: admin/views/report.php:82
-#: includes/class-site-health.php:252
-#: includes/class-site-health.php:288
+#: includes/class-site-health.php:267
+#: includes/class-site-health.php:303
 msgid "Site Checkup"
 msgstr ""
 
@@ -108,17 +108,17 @@ msgid "Docs & FAQs"
 msgstr ""
 
 #: admin/views/dashboard.php:28
-#: includes/class-environment-badge.php:166
+#: includes/class-environment-badge.php:165
 msgid "Production"
 msgstr ""
 
 #: admin/views/dashboard.php:29
-#: includes/class-environment-badge.php:167
+#: includes/class-environment-badge.php:166
 msgid "Staging"
 msgstr ""
 
 #: admin/views/dashboard.php:30
-#: includes/class-environment-badge.php:168
+#: includes/class-environment-badge.php:167
 msgid "Development"
 msgstr ""
 
@@ -155,7 +155,7 @@ msgid "Running read-only checks…"
 msgstr ""
 
 #: admin/views/dashboard.php:93
-#: admin/views/dashboard.php:1180
+#: admin/views/dashboard.php:1191
 msgid "Stop"
 msgstr ""
 
@@ -234,8 +234,8 @@ msgstr ""
 
 #: admin/views/dashboard.php:212
 #: admin/views/dashboard.php:412
-#: admin/views/dashboard.php:1160
-#: admin/views/dashboard.php:1176
+#: admin/views/dashboard.php:1171
+#: admin/views/dashboard.php:1187
 #: admin/assets/js/admin.js:1315
 msgid "Run read-only checks"
 msgstr ""
@@ -353,7 +353,7 @@ msgid "Quick tools"
 msgstr ""
 
 #: admin/views/dashboard.php:361
-#: includes/class-site-health.php:271
+#: includes/class-site-health.php:286
 msgid "Custom login URL"
 msgstr ""
 
@@ -1035,122 +1035,136 @@ msgid "Security alerts"
 msgstr ""
 
 #: admin/views/dashboard.php:1036
-msgid "When a lockout, new administrator or PHP file in uploads is detected, Site Checkup emails a short alert (event type, time, sanitized details) and can also send it to Slack, Discord or any webhook."
+msgid "Off by default: Site Checkup sends nothing until you enter an address or switch on a webhook here. Alerts cover repeated login attacks, changed WordPress core files, PHP files in uploads and sessions ended by another administrator."
 msgstr ""
 
 #: admin/views/dashboard.php:1039
 msgid "Alert email"
 msgstr ""
 
-#. translators: %s: the site's administration email address
-#: admin/views/dashboard.php:1044
-#, php-format
-msgid "Leave empty to use the site administration email, %s."
+#: admin/views/dashboard.php:1040
+msgid "No alert emails"
 msgstr ""
 
-#: admin/views/dashboard.php:1049
+#: admin/views/dashboard.php:1042
+msgid "Leave empty for no alert emails. The site administration email is never used."
+msgstr ""
+
+#: admin/views/dashboard.php:1046
 msgid "Webhook URL"
 msgstr ""
 
-#: admin/views/dashboard.php:1056
+#: admin/views/dashboard.php:1053
 msgid "Send alerts to this webhook"
 msgstr ""
 
-#: admin/views/dashboard.php:1057
+#: admin/views/dashboard.php:1054
 msgid "Requests are checked against private and internal addresses before sending."
 msgstr ""
 
-#: admin/views/dashboard.php:1064
+#: admin/views/dashboard.php:1061
+msgid "Visibility"
+msgstr ""
+
+#: admin/views/dashboard.php:1067
+msgid "Show results on the WordPress Dashboard and in Site Health"
+msgstr ""
+
+#: admin/views/dashboard.php:1068
+msgid "Off by default. When on, every administrator, including clients, sees which checks found a problem."
+msgstr ""
+
+#: admin/views/dashboard.php:1075
 msgid "Safety"
 msgstr ""
 
-#: admin/views/dashboard.php:1070
+#: admin/views/dashboard.php:1081
 msgid "Ask for my password before destructive actions"
 msgstr ""
 
-#: admin/views/dashboard.php:1071
+#: admin/views/dashboard.php:1082
 msgid "Deleting plugins, rotating salts, changing the login URL and editing server files will ask for your password (remembered for 30 minutes)."
 msgstr ""
 
-#: admin/views/dashboard.php:1078
+#: admin/views/dashboard.php:1089
 msgid "Incident contact & client reports"
 msgstr ""
 
-#: admin/views/dashboard.php:1079
+#: admin/views/dashboard.php:1090
 msgid "Shown on the client report so the right people are called when something goes wrong."
 msgstr ""
 
-#: admin/views/dashboard.php:1083
+#: admin/views/dashboard.php:1094
 msgid "Emergency contact"
 msgstr ""
 
-#: admin/views/dashboard.php:1087
+#: admin/views/dashboard.php:1098
 msgid "Emergency email"
 msgstr ""
 
-#: admin/views/dashboard.php:1091
+#: admin/views/dashboard.php:1102
 msgid "Emergency phone"
 msgstr ""
 
-#: admin/views/dashboard.php:1095
+#: admin/views/dashboard.php:1106
 msgid "Prepared by (agency or team)"
 msgstr ""
 
-#: admin/views/dashboard.php:1100
+#: admin/views/dashboard.php:1111
 msgid "Incident procedure"
 msgstr ""
 
-#: admin/views/dashboard.php:1102
+#: admin/views/dashboard.php:1113
 msgid "For example: who to call first and where credentials are kept. Do not paste passwords here."
 msgstr ""
 
-#: admin/views/dashboard.php:1109
+#: admin/views/dashboard.php:1120
 msgid "Save settings"
 msgstr ""
 
-#: admin/views/dashboard.php:1138
+#: admin/views/dashboard.php:1149
 #: admin/assets/js/admin.js:2144
 msgid "Procedure Details"
 msgstr ""
 
-#: admin/views/dashboard.php:1140
+#: admin/views/dashboard.php:1151
 msgid "Close details drawer"
 msgstr ""
 
-#: admin/views/dashboard.php:1153
+#: admin/views/dashboard.php:1164
 msgid "Bulk actions and progress"
 msgstr ""
 
-#: admin/views/dashboard.php:1161
+#: admin/views/dashboard.php:1172
 #: admin/assets/js/admin.js:2282
 msgid "These checks only read your site and change nothing."
 msgstr ""
 
-#: admin/views/dashboard.php:1166
+#: admin/views/dashboard.php:1177
 msgid "Running checks..."
 msgstr ""
 
-#: admin/views/dashboard.php:1193
+#: admin/views/dashboard.php:1204
 msgid "by"
 msgstr ""
 
-#: admin/views/dashboard.php:1195
+#: admin/views/dashboard.php:1206
 msgid "Help and documentation"
 msgstr ""
 
-#: admin/views/dashboard.php:1196
+#: admin/views/dashboard.php:1207
 msgid "Docs"
 msgstr ""
 
-#: admin/views/dashboard.php:1197
+#: admin/views/dashboard.php:1208
 msgid "Support"
 msgstr ""
 
-#: admin/views/dashboard.php:1198
+#: admin/views/dashboard.php:1209
 msgid "Changelog"
 msgstr ""
 
-#: admin/views/dashboard.php:1199
+#: admin/views/dashboard.php:1210
 msgid "Privacy"
 msgstr ""
 
@@ -1801,12 +1815,12 @@ msgstr ""
 msgid "Generated by Site Checkup on %1$s for %2$s."
 msgstr ""
 
-#: genioussonu-site-checkup.php:120
+#: genioussonu-site-checkup.php:117
 msgid "Site Checkup requires PHP 7.4 or higher. Please upgrade your PHP version."
 msgstr ""
 
 #: includes/class-app-password-manager.php:55
-#: includes/class-site-health.php:268
+#: includes/class-site-health.php:283
 #: admin/assets/js/admin.js:3205
 msgid "Never"
 msgstr ""
@@ -1860,12 +1874,6 @@ msgstr ""
 
 #: includes/class-backup-guard.php:150
 msgid "No active backup plugin or recent host backup detected within the last 48 hours."
-msgstr ""
-
-#. translators: %d: total available updates
-#: includes/class-changelog-digest.php:149
-#, php-format
-msgid "Weekly Changelog Digest: %d update(s) available for installed plugins and themes."
 msgstr ""
 
 #. translators: 1: theme name, 2: parent theme name
@@ -1995,19 +2003,9 @@ msgid "Single-author / business site detected. Safe to block author enumeration.
 msgstr ""
 
 #. translators: %s: environment name
-#: includes/class-environment-badge.php:173
+#: includes/class-environment-badge.php:172
 #, php-format
 msgid "Site Environment: %s"
-msgstr ""
-
-#. translators: %s: environment name
-#: includes/class-environment-badge.php:175
-#, php-format
-msgid "Suggested Environment: %s (Unconfirmed)"
-msgstr ""
-
-#: includes/class-environment-badge.php:182
-msgid "(unconfirmed)"
 msgstr ""
 
 #: includes/class-external-fingerprint.php:121
@@ -2464,26 +2462,26 @@ msgstr ""
 #. translators: 1: modified file count, 2: missing file count
 #: includes/class-integrity-monitor.php:123
 #, php-format
-msgid "Integrity Alert: %1$d modified core file(s) and %2$d missing file(s) detected!"
+msgid "%1$d WordPress core file(s) differ from the official release and %2$d are missing."
 msgstr ""
 
-#: includes/class-integrity-monitor.php:155
+#: includes/class-integrity-monitor.php:181
 msgid "Uploads directory does not exist."
 msgstr ""
 
 #. translators: %d: executable scripts count
-#: includes/class-integrity-monitor.php:199
+#: includes/class-integrity-monitor.php:219
 #, php-format
-msgid "High-Severity Alert: %d executable PHP script(s) discovered inside /wp-content/uploads/!"
+msgid "%d PHP file(s) found in /wp-content/uploads/. Review whether they belong there."
 msgstr ""
 
 #. translators: 1: count of scripts, 2: file list
-#: includes/class-integrity-monitor.php:208
+#: includes/class-integrity-monitor.php:228
 #, php-format
-msgid "Critical Alert: %1$d unauthorized executable PHP script(s) found in /wp-content/uploads/: %2$s"
+msgid "%1$d PHP file(s) found in /wp-content/uploads/. Review whether they belong there: %2$s"
 msgstr ""
 
-#: includes/class-integrity-monitor.php:214
+#: includes/class-integrity-monitor.php:234
 msgid "Zero executable PHP/phar scripts discovered in /wp-content/uploads/."
 msgstr ""
 
@@ -2703,7 +2701,7 @@ msgstr ""
 msgid "All %d installed public plugins are active and verified on WordPress.org."
 msgstr ""
 
-#: includes/class-plugin.php:263
+#: includes/class-plugin.php:258
 msgid "User enumeration via REST API is disabled for unauthenticated visitors."
 msgstr ""
 
@@ -3007,20 +3005,6 @@ msgstr ""
 msgid "Domain email health for %1$s: %2$s (Note: Custom DKIM selectors cannot be discovered via domain scanning. If mail is handled via third-party relays like SendGrid or Google Workspace, confirm their DNS records are configured.)"
 msgstr ""
 
-#: includes/class-scheduler.php:187
-msgid "Site Checkup Alert"
-msgstr ""
-
-#. translators: %d: count of due tasks
-#: includes/class-scheduler.php:191
-#, php-format
-msgid "You have %d recurring security task(s) or password rotations due today."
-msgstr ""
-
-#: includes/class-scheduler.php:196
-msgid "View Check-up Dashboard"
-msgstr ""
-
 #: includes/class-security-txt.php:87
 msgid "Missing /.well-known/security.txt. Generating one provides a standardized contact channel for responsible vulnerability disclosure."
 msgstr ""
@@ -3142,46 +3126,46 @@ msgid "Password verified successfully."
 msgstr ""
 
 #. translators: %s: time since the last checkup, e.g. "3 hours"
-#: includes/class-site-health.php:156
+#: includes/class-site-health.php:168
 #, php-format
 msgid "Last checked %s ago."
 msgstr ""
 
-#: includes/class-site-health.php:167
+#: includes/class-site-health.php:182
 msgid "Site Checkup security checks"
 msgstr ""
 
-#: includes/class-site-health.php:185
+#: includes/class-site-health.php:200
 msgid "Security"
 msgstr ""
 
-#: includes/class-site-health.php:189
-#: includes/class-site-health.php:381
+#: includes/class-site-health.php:204
+#: includes/class-site-health.php:396
 msgid "Open Site Checkup"
 msgstr ""
 
-#: includes/class-site-health.php:195
+#: includes/class-site-health.php:210
 msgid "Site Checkup has not checked this site yet"
 msgstr ""
 
-#: includes/class-site-health.php:196
+#: includes/class-site-health.php:211
 msgid "Open Site Checkup once to run its security checks. The results then appear here."
 msgstr ""
 
 #. translators: 1: number of checks done, 2: total number of checks
-#: includes/class-site-health.php:203
+#: includes/class-site-health.php:218
 #, php-format
 msgid "%1$d of %2$d security check is done."
 msgid_plural "%1$d of %2$d security checks are done."
 msgstr[0] ""
 msgstr[1] ""
 
-#: includes/class-site-health.php:209
+#: includes/class-site-health.php:224
 msgid "Site Checkup found no security problems"
 msgstr ""
 
 #. translators: %d: number of hardening steps not applied yet
-#: includes/class-site-health.php:215
+#: includes/class-site-health.php:230
 #, php-format
 msgid "%d more hardening step is available in Site Checkup."
 msgid_plural "%d more hardening steps are available in Site Checkup."
@@ -3189,75 +3173,75 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %d: number of checks that found a problem
-#: includes/class-site-health.php:226
+#: includes/class-site-health.php:241
 #, php-format
 msgid "Site Checkup found %d security problem"
 msgid_plural "Site Checkup found %d security problems"
 msgstr[0] ""
 msgstr[1] ""
 
-#: includes/class-site-health.php:233
+#: includes/class-site-health.php:248
 msgid "These checks found something that needs your attention:"
 msgstr ""
 
-#: includes/class-site-health.php:255
+#: includes/class-site-health.php:270
 msgid "Version"
 msgstr ""
 
-#: includes/class-site-health.php:259
+#: includes/class-site-health.php:274
 msgid "Checks done"
 msgstr ""
 
-#: includes/class-site-health.php:260
+#: includes/class-site-health.php:275
 msgid "Not checked yet"
 msgstr ""
 
-#: includes/class-site-health.php:263
+#: includes/class-site-health.php:278
 msgid "Checks that found a problem"
 msgstr ""
 
-#: includes/class-site-health.php:264
+#: includes/class-site-health.php:279
 msgid "None"
 msgstr ""
 
-#: includes/class-site-health.php:267
+#: includes/class-site-health.php:282
 msgid "Last checkup"
 msgstr ""
 
-#: includes/class-site-health.php:272
+#: includes/class-site-health.php:287
 msgid "Enabled"
 msgstr ""
 
-#: includes/class-site-health.php:272
+#: includes/class-site-health.php:287
 msgid "Disabled"
 msgstr ""
 
-#: includes/class-site-health.php:275
+#: includes/class-site-health.php:290
 msgid "Server rules"
 msgstr ""
 
-#: includes/class-site-health.php:311
+#: includes/class-site-health.php:326
 msgid "Site Checkup has not checked this site yet. The first checkup takes a few seconds and changes nothing."
 msgstr ""
 
-#: includes/class-site-health.php:312
+#: includes/class-site-health.php:327
 msgid "Run your first checkup"
 msgstr ""
 
 #. translators: 1: number of checks done, 2: total number of checks
-#: includes/class-site-health.php:323
+#: includes/class-site-health.php:338
 #, php-format
 msgid "%1$d of %2$d security check done"
 msgid_plural "%1$d of %2$d security checks done"
 msgstr[0] ""
 msgstr[1] ""
 
-#: includes/class-site-health.php:332
+#: includes/class-site-health.php:347
 msgid "Security checks done"
 msgstr ""
 
 #. translators: %d: number of checks that found a problem
-#: includes/class-site-health.php:342
+#: includes/class-site-health.php:357
 #, php-format
 msgid "%d check found a problem"
 msgid_plural "%d checks found a problem"
@@ -3265,19 +3249,19 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %d: number of further checks that found a problem
-#: includes/class-site-health.php:358
+#: includes/class-site-health.php:373
 #, php-format
 msgid "and %d more"
 msgid_plural "and %d more"
 msgstr[0] ""
 msgstr[1] ""
 
-#: includes/class-site-health.php:362
+#: includes/class-site-health.php:377
 msgid "No check found a problem."
 msgstr ""
 
 #. translators: %d: number of hardening steps not applied yet
-#: includes/class-site-health.php:371
+#: includes/class-site-health.php:386
 #, php-format
 msgid "%d more hardening step is waiting."
 msgid_plural "%d more hardening steps are waiting."
@@ -3745,7 +3729,7 @@ msgid "Update Changelog Intelligence Digest"
 msgstr ""
 
 #: includes/class-task-registry.php:841
-msgid "Aggregates changelogs and release notes for available plugin/theme updates and delivers a weekly intelligence digest via alerts and dashboard."
+msgid "Aggregates changelogs and release notes for available plugin and theme updates."
 msgstr ""
 
 #: includes/class-task-registry.php:848
@@ -4863,61 +4847,61 @@ msgstr ""
 msgid "Invalid JSON payload."
 msgstr ""
 
-#: rest-api/class-rest-controller.php:1669
+#: rest-api/class-rest-controller.php:1672
 msgid "Confirm your password to turn off password confirmation for destructive actions."
 msgstr ""
 
-#: rest-api/class-rest-controller.php:1706
+#: rest-api/class-rest-controller.php:1709
 msgid "The API key could not be encrypted on this server, so it was not saved. Your previous key is unchanged."
 msgstr ""
 
-#: rest-api/class-rest-controller.php:1722
+#: rest-api/class-rest-controller.php:1725
 msgid "Plugin settings updated successfully."
 msgstr ""
 
-#: rest-api/class-rest-controller.php:1738
-#: rest-api/class-rest-controller.php:1755
+#: rest-api/class-rest-controller.php:1741
+#: rest-api/class-rest-controller.php:1758
 msgid "Vulnerability module unavailable."
 msgstr ""
 
-#: rest-api/class-rest-controller.php:1774
+#: rest-api/class-rest-controller.php:1777
 msgid "Component slug is required."
 msgstr ""
 
-#: rest-api/class-rest-controller.php:1782
+#: rest-api/class-rest-controller.php:1785
 msgid "Vulnerability checker module unavailable."
 msgstr ""
 
-#: rest-api/class-rest-controller.php:1803
+#: rest-api/class-rest-controller.php:1806
 msgid "Security.txt module unavailable."
 msgstr ""
 
-#: rest-api/class-rest-controller.php:1819
+#: rest-api/class-rest-controller.php:1822
 msgid "Review prompt dismissed."
 msgstr ""
 
-#: rest-api/class-rest-controller.php:1832
+#: rest-api/class-rest-controller.php:1835
 msgid "REST API Auditor component missing."
 msgstr ""
 
-#: rest-api/class-rest-controller.php:1852
+#: rest-api/class-rest-controller.php:1855
 msgid "Diagnostic Snapshot component missing."
 msgstr ""
 
-#: rest-api/class-rest-controller.php:1872
+#: rest-api/class-rest-controller.php:1875
 msgid "Cron Auditor component missing."
 msgstr ""
 
-#: rest-api/class-rest-controller.php:1892
-#: rest-api/class-rest-controller.php:1912
+#: rest-api/class-rest-controller.php:1895
+#: rest-api/class-rest-controller.php:1915
 msgid "Database Health Scanner component missing."
 msgstr ""
 
-#: rest-api/class-rest-controller.php:1961
+#: rest-api/class-rest-controller.php:1964
 msgid "Migration Readiness component missing."
 msgstr ""
 
-#: rest-api/class-rest-controller.php:1981
+#: rest-api/class-rest-controller.php:1984
 msgid "Changelog Digest component missing."
 msgstr ""
 

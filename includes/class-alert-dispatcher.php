@@ -22,7 +22,10 @@ if ( ! defined( 'ABSPATH' ) ) {
 class GENISICH_Alert_Dispatcher {
 
 	/**
-	 * Dispatch a security alert.
+	 * Dispatch a security alert to the channels an administrator switched on.
+	 *
+	 * Nothing is sent by default: email needs an address typed into Settings > Security alerts
+	 * (never the site administration email, which is often a client's), and the webhook needs its opt-in.
 	 *
 	 * @param string $event_type Event key (e.g. 'rogue_admin', 'login_spike', 'uploads_php_detected').
 	 * @param string $message    Human-readable description.
@@ -35,6 +38,17 @@ class GENISICH_Alert_Dispatcher {
 			return false;
 		}
 
+		$settings        = get_option( 'genisich_alert_settings', array() ); // Pre-1.5 location of the webhook settings.
+		$plugin_settings = get_option( 'genisich_settings', array() );
+		$email_recipient = ! empty( $plugin_settings['alert_email'] ) ? sanitize_email( $plugin_settings['alert_email'] ) : '';
+		$send_email      = (bool) is_email( $email_recipient );
+		$webhook_optin   = ! empty( $plugin_settings['webhook_optin'] ) || ! empty( $settings['webhook_optin'] );
+		$raw_webhook_url = ! empty( $plugin_settings['webhook_url'] ) ? $plugin_settings['webhook_url'] : ( ! empty( $settings['webhook_url'] ) ? $settings['webhook_url'] : '' );
+		$send_webhook    = $webhook_optin && ! empty( $raw_webhook_url ) && class_exists( 'GENISICH_SSRF_Guard' );
+		if ( ! $send_email && ! $send_webhook ) {
+			return false;
+		}
+
 		// Throttle identical alerts to at most 1 every 15 minutes to prevent alert storms.
 		$throttle_key = 'genisich_alert_throt_' . sanitize_key( $event_type );
 		if ( get_transient( $throttle_key ) ) {
@@ -42,12 +56,8 @@ class GENISICH_Alert_Dispatcher {
 		}
 		set_transient( $throttle_key, true, 900 );
 
-		$settings        = get_option( 'genisich_alert_settings', array() ); // Pre-1.5 location of the webhook settings.
-		$plugin_settings = get_option( 'genisich_settings', array() );
-		$site_name       = get_bloginfo( 'name' );
-		$site_url        = home_url();
-
-		$email_recipient = ! empty( $plugin_settings['alert_email'] ) ? sanitize_email( $plugin_settings['alert_email'] ) : get_option( 'admin_email' );
+		$site_name = get_bloginfo( 'name' );
+		$site_url  = home_url();
 
 		// 1. Email notification via wp_mail
 		$subject = sprintf( '[%1$s Security Alert] %2$s', $site_name, sanitize_text_field( $event_type ) );
@@ -67,15 +77,12 @@ class GENISICH_Alert_Dispatcher {
 			wp_json_encode( $context, JSON_PRETTY_PRINT )
 		);
 
-		if ( is_email( $email_recipient ) ) {
+		if ( $send_email ) {
 			wp_mail( $email_recipient, $subject, $body );
 		}
 
 		// 2. Webhook notification (SSRF-protected & WP.org Guideline 7 consent-gated)
-		$webhook_optin   = ! empty( $plugin_settings['webhook_optin'] ) || ! empty( $settings['webhook_optin'] );
-		$raw_webhook_url = ! empty( $plugin_settings['webhook_url'] ) ? $plugin_settings['webhook_url'] : ( ! empty( $settings['webhook_url'] ) ? $settings['webhook_url'] : '' );
-
-		if ( $webhook_optin && ! empty( $raw_webhook_url ) && class_exists( 'GENISICH_SSRF_Guard' ) ) {
+		if ( $send_webhook ) {
 			$webhook_url = esc_url_raw( $raw_webhook_url );
 			$payload     = array(
 				'event'     => sanitize_key( $event_type ),

@@ -1572,6 +1572,7 @@ class GENISICH_Rest_Controller extends WP_REST_Controller {
 					'alert_email'                   => isset( $settings['alert_email'] ) ? $settings['alert_email'] : '',
 					'webhook_url'                   => isset( $settings['webhook_url'] ) ? $settings['webhook_url'] : '',
 					'webhook_optin'                 => ! empty( $settings['webhook_optin'] ),
+					'show_wp_dashboard'             => ! empty( $settings['show_wp_dashboard'] ),
 					'incident_contact_name'         => isset( $settings['incident_contact_name'] ) ? $settings['incident_contact_name'] : '',
 					'incident_contact_email'        => isset( $settings['incident_contact_email'] ) ? $settings['incident_contact_email'] : '',
 					'incident_contact_phone'        => isset( $settings['incident_contact_phone'] ) ? $settings['incident_contact_phone'] : '',
@@ -1613,6 +1614,8 @@ class GENISICH_Rest_Controller extends WP_REST_Controller {
 			'webhook_url'                   => function ( $v ) {
 				return esc_url_raw( trim( (string) $v ) ); },
 			'webhook_optin'                 => function ( $v ) {
+				return ! empty( $v ) ? 1 : 0; },
+			'show_wp_dashboard'             => function ( $v ) {
 				return ! empty( $v ) ? 1 : 0; },
 			'incident_contact_name'         => function ( $v ) {
 				return sanitize_text_field( trim( (string) $v ) ); },

@@ -472,7 +472,6 @@ class GENISICH_Task_Runner {
 			// Store reminders as UTC MySQL datetimes; anything unparseable clears the reminder.
 			$reminder_ts              = $next_reminder_at ? strtotime( (string) $next_reminder_at ) : false;
 			$data['next_reminder_at'] = $reminder_ts ? gmdate( 'Y-m-d H:i:s', $reminder_ts ) : null;
-			delete_transient( 'genisich_due_reminders_count' );
 		}
 
 		if ( null !== $metadata ) {

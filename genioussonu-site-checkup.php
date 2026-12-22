@@ -91,9 +91,6 @@ function genisich_activate() {
 	if ( class_exists( 'GENISICH_Scheduler' ) ) {
 		GENISICH_Scheduler::register_schedules();
 	}
-
-	// Set activation flag for initial welcome notice.
-	set_transient( 'genisich_activation_notice', true, 60 );
 }
 register_activation_hook( __FILE__, 'genisich_activate' );
 

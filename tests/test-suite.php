@@ -80,7 +80,7 @@ if ( ! function_exists( 'esc_attr__' ) ) { function esc_attr__( $t, $d = '' ) { 
 if ( ! function_exists( '_n' ) ) { function _n( $single, $plural, $number, $d = '' ) { return 1 === (int) $number ? $single : $plural; } }
 if ( ! function_exists( 'human_time_diff' ) ) { function human_time_diff( $from, $to = 0 ) { return max( 1, (int) round( ( ( $to ? $to : time() ) - $from ) / 60 ) ) . ' mins'; } }
 if ( ! function_exists( 'is_email' ) ) { function is_email( $e ) { return (bool) filter_var( $e, FILTER_VALIDATE_EMAIL ); } }
-if ( ! function_exists( 'wp_mail' ) ) { function wp_mail( $to, $subj, $body, $headers = '' ) { return true; } }
+if ( ! function_exists( 'wp_mail' ) ) { function wp_mail( $to, $subj, $body, $headers = '' ) { $GLOBALS['_mock_mail'][] = $to; return true; } }
 if ( ! function_exists( 'get_bloginfo' ) ) { function get_bloginfo( $show = 'name' ) { return 'Test Site'; } }
 if ( ! function_exists( 'esc_attr_e' ) ) { function esc_attr_e( $t, $d = '' ) { echo esc_attr( $t ); } }
 if ( ! function_exists( 'current_time' ) ) { function current_time( $type ) { return 'timestamp' === $type ? time() : date( 'Y-m-d H:i:s' ); } }
@@ -3049,6 +3049,64 @@ run_test( 'CSP reports: repeats are counted instead of evicting other reports; r
 	$stored  = GENISICH_Fingerprint_Guard::get_csp_violations();
 	delete_transient( GENISICH_Fingerprint_Guard::CSP_TRANSIENT );
 	return false === $foreign && 2 === count( $stored ) && 61 === $stored[0]['count'] && 'style-src' === $stored[1]['violated_directive'];
+} );
+
+run_test( 'Quiet by default: no email unless an alert address was entered, and never to the site admin address', function () {
+	$GLOBALS['_mock_mail'] = array();
+	$old_admin             = get_option( 'admin_email' );
+	update_option( 'admin_email', 'client@example.com' );
+	foreach ( array( array(), array( 'alert_email' => '' ), array( 'alert_email' => 'not-an-email' ) ) as $i => $settings ) {
+		update_option( 'genisich_settings', $settings );
+		if ( false !== GENISICH_Alert_Dispatcher::dispatch( 'quiet_test_' . $i, 'msg' ) ) {
+			return false;
+		}
+	}
+	$silent = array() === $GLOBALS['_mock_mail'];
+	update_option( 'genisich_settings', array( 'alert_email' => 'me@example.com' ) );
+	GENISICH_Alert_Dispatcher::dispatch( 'quiet_test_optin', 'msg' );
+	$sent = $GLOBALS['_mock_mail'];
+	update_option( 'genisich_settings', array() );
+	update_option( 'admin_email', $old_admin );
+	return $silent && array( 'me@example.com' ) === $sent;
+} );
+
+run_test( 'Quiet by default: no wp-admin banner, no digest email, and no Dashboard widget or Site Health result unless switched on', function () {
+	$scheduler = file_get_contents( GENISICH_PLUGIN_DIR . 'includes/class-scheduler.php' );
+	$digest    = file_get_contents( GENISICH_PLUGIN_DIR . 'includes/class-changelog-digest.php' );
+	update_option( 'genisich_settings', array() );
+	$off = GENISICH_Site_Health::register_test( array( 'direct' => array() ) );
+	update_option( 'genisich_settings', array( 'show_wp_dashboard' => 1 ) );
+	$on = GENISICH_Site_Health::register_test( array( 'direct' => array() ) );
+	update_option( 'genisich_settings', array() );
+	return false === strpos( $scheduler, 'admin_notices' ) && false === strpos( $digest, 'Alert_Dispatcher::dispatch' )
+		&& array() === $off['direct'] && isset( $on['direct']['genisich_security_checks'] );
+} );
+
+run_test( 'Uploads scan: empty and comment-only index.php guards (Imagify and others) are fine; real code is still found', function () {
+	$dir   = sys_get_temp_dir() . '/genisich-guards-' . getmypid();
+	$files = array(
+		'empty'     => array( '', true ),
+		'silence'   => array( "<?php\n// Silence is golden.\n", true ),
+		'docblock'  => array( "<?php\n/**\n * Prevent directory listing. This folder holds image backups made by a plugin.\n */\n", true ),
+		'exit'      => array( "<?php\nexit;\n", true ),
+		'shell'     => array( '<?php eval( $_POST["x"] );', false ),
+		'hidden'    => array( "<?php\n// Silence is golden.\nsystem( \$_GET['c'] );", false ),
+		'backtick'  => array( '<?php `$_GET[0]`;', false ),
+		'shorttag'  => array( '<?=`$_GET[0]`?>', false ),
+		'closetag'  => array( "<?php // x ?><?php include \$_GET['f'];", false ),
+	);
+	$ok = true;
+	mkdir( $dir );
+	foreach ( $files as $name => $case ) {
+		file_put_contents( $dir . '/index.php', $case[0] );
+		if ( GENISICH_Integrity_Monitor::is_inert_index( $dir . '/index.php' ) !== $case[1] ) {
+			echo "  wrong verdict: {$name}\n";
+			$ok = false;
+		}
+	}
+	unlink( $dir . '/index.php' );
+	rmdir( $dir );
+	return $ok;
 } );
 
 echo "\n=======================================================\n";

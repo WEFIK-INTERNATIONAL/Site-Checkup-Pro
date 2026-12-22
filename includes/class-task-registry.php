@@ -838,7 +838,7 @@ class GENISICH_Task_Registry {
 					'id'               => 'changelog_digest_check',
 					'section'          => 'general_check',
 					'title'            => __( 'Update Changelog Intelligence Digest', 'genioussonu-site-checkup' ),
-					'description'      => __( 'Aggregates changelogs and release notes for available plugin/theme updates and delivers a weekly intelligence digest via alerts and dashboard.', 'genioussonu-site-checkup' ),
+					'description'      => __( 'Aggregates changelogs and release notes for available plugin and theme updates.', 'genioussonu-site-checkup' ),
 					'automation_level' => 'A',
 					'sub_type'         => 'instant',
 					'status_callback'  => function () {

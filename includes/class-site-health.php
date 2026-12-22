@@ -3,7 +3,8 @@
  * WordPress Dashboard widget and Site Health integration.
  *
  * Shows Site Checkup's results where administrators already look: a widget on the main
- * Dashboard, a test in Tools > Site Health, and a section in Site Health > Info.
+ * Dashboard, a test in Tools > Site Health, and a section in Site Health > Info. The widget and
+ * the test are off unless switched on in Settings.
  *
  * The Dashboard widget only reads a stored summary of the last checkup, so it never slows
  * down the Dashboard. The summary is saved whenever the checklist is evaluated in full
@@ -53,6 +54,17 @@ class GENISICH_Site_Health {
 		add_filter( 'debug_information', array( __CLASS__, 'debug_information' ) );
 		add_action( 'wp_dashboard_setup', array( __CLASS__, 'register_widget' ) );
 		add_action( 'admin_enqueue_scripts', array( __CLASS__, 'enqueue_widget_style' ) );
+	}
+
+	/**
+	 * Whether results may appear outside Site Checkup's own screen. Off by default, because clients
+	 * who share wp-admin would see security findings without context.
+	 *
+	 * @return bool
+	 */
+	public static function show_in_wp_admin() {
+		$settings = get_option( 'genisich_settings', array() );
+		return is_array( $settings ) && ! empty( $settings['show_wp_dashboard'] );
 	}
 
 	/**
@@ -163,6 +175,9 @@ class GENISICH_Site_Health {
 	 * @return array
 	 */
 	public static function register_test( $tests ) {
+		if ( ! self::show_in_wp_admin() ) {
+			return $tests;
+		}
 		$tests['direct']['genisich_security_checks'] = array(
 			'label' => __( 'Site Checkup security checks', 'genioussonu-site-checkup' ),
 			'test'  => array( __CLASS__, 'run_test' ),
@@ -284,7 +299,7 @@ class GENISICH_Site_Health {
 	 * Add the widget to the main Dashboard for users who may use Site Checkup.
 	 */
 	public static function register_widget() {
-		if ( current_user_can( genisich_capability() ) ) {
+		if ( self::show_in_wp_admin() && current_user_can( genisich_capability() ) ) {
 			wp_add_dashboard_widget( 'genisich_dashboard_widget', __( 'Site Checkup', 'genioussonu-site-checkup' ), array( __CLASS__, 'render_widget' ) );
 		}
 	}
@@ -295,7 +310,7 @@ class GENISICH_Site_Health {
 	 * @param string $hook Current admin page.
 	 */
 	public static function enqueue_widget_style( $hook ) {
-		if ( 'index.php' === $hook && current_user_can( genisich_capability() ) ) {
+		if ( 'index.php' === $hook && self::show_in_wp_admin() && current_user_can( genisich_capability() ) ) {
 			wp_enqueue_style( 'genisich-dashboard-widget', GENISICH_PLUGIN_URL . 'admin/assets/css/dashboard-widget.css', array(), GENISICH_VERSION );
 		}
 	}

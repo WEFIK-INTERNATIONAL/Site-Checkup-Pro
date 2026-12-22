@@ -1033,16 +1033,13 @@ $genisich_nav_badges = array(
 					<div class="genisich-card genisich-settings-section">
 						<div class="genisich-settings-section-head">
 							<h3><?php esc_html_e( 'Security alerts', 'genioussonu-site-checkup' ); ?></h3>
-							<p><?php esc_html_e( 'When a lockout, new administrator or PHP file in uploads is detected, Site Checkup emails a short alert (event type, time, sanitized details) and can also send it to Slack, Discord or any webhook.', 'genioussonu-site-checkup' ); ?></p>
+							<p><?php esc_html_e( 'Off by default: Site Checkup sends nothing until you enter an address or switch on a webhook here. Alerts cover repeated login attacks, changed WordPress core files, PHP files in uploads and sessions ended by another administrator.', 'genioussonu-site-checkup' ); ?></p>
 						</div>
 						<div class="genisich-field">
 							<label for="genisich-setting-alert-email"><?php esc_html_e( 'Alert email', 'genioussonu-site-checkup' ); ?></label>
-							<input type="email" class="genisich-input" id="genisich-setting-alert-email" data-setting="alert_email" autocomplete="email" placeholder="<?php echo esc_attr( get_option( 'admin_email' ) ); ?>" />
+							<input type="email" class="genisich-input" id="genisich-setting-alert-email" data-setting="alert_email" autocomplete="email" placeholder="<?php esc_attr_e( 'No alert emails', 'genioussonu-site-checkup' ); ?>" />
 							<p class="genisich-input-hint">
-								<?php
-								/* translators: %s: the site's administration email address */
-								echo esc_html( sprintf( __( 'Leave empty to use the site administration email, %s.', 'genioussonu-site-checkup' ), get_option( 'admin_email' ) ) );
-								?>
+								<?php esc_html_e( 'Leave empty for no alert emails. The site administration email is never used.', 'genioussonu-site-checkup' ); ?>
 							</p>
 						</div>
 						<div class="genisich-field">
@@ -1055,6 +1052,20 @@ $genisich_nav_badges = array(
 							<span class="genisich-service-text">
 								<strong><?php esc_html_e( 'Send alerts to this webhook', 'genioussonu-site-checkup' ); ?></strong>
 								<span><?php esc_html_e( 'Requests are checked against private and internal addresses before sending.', 'genioussonu-site-checkup' ); ?></span>
+							</span>
+						</label>
+					</div>
+
+					<div class="genisich-card genisich-settings-section">
+						<div class="genisich-settings-section-head">
+							<h3><?php esc_html_e( 'Visibility', 'genioussonu-site-checkup' ); ?></h3>
+						</div>
+						<label class="genisich-switch" for="genisich-setting-show-wp-dashboard">
+							<input type="checkbox" id="genisich-setting-show-wp-dashboard" data-setting="show_wp_dashboard" />
+							<span class="genisich-switch-track" aria-hidden="true"></span>
+							<span class="genisich-service-text">
+								<strong><?php esc_html_e( 'Show results on the WordPress Dashboard and in Site Health', 'genioussonu-site-checkup' ); ?></strong>
+								<span><?php esc_html_e( 'Off by default. When on, every administrator, including clients, sees which checks found a problem.', 'genioussonu-site-checkup' ); ?></span>
 							</span>
 						</label>
 					</div>
