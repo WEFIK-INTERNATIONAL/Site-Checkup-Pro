@@ -871,7 +871,7 @@
 			let all = [];
 			const words = { public: __( 'Public', 'genioussonu-site-checkup' ), protected: __( 'Restricted', 'genioussonu-site-checkup' ), needs_review: __( 'Custom permission callback', 'genioussonu-site-checkup' ) };
 			const risky = ( e ) => [ 'high', 'critical' ].includes( e.risk_level );
-			const rows = ( list ) => table( [ __( 'IP address', 'genioussonu-site-checkup' ), __( 'Method', 'genioussonu-site-checkup' ), __( 'Source', 'genioussonu-site-checkup' ), __( 'Access', 'genioussonu-site-checkup' ) ], list.map( ( e ) => [ html`<code>${ e.route }</code>`, [].concat( e.methods || '' ).join( ', ' ), e.source || e.source_name || '', html`${ risky( e ) ? html`<b class="sc-late">${ __( 'Public write access', 'genioussonu-site-checkup' ) }</b>` : words[ e.status || e.permission_status ] || '' }<span class="sc-soft">${ e.detail || e.permission_detail || '' }</span>` ] ), __( 'No matching results.', 'genioussonu-site-checkup' ) );
+			const rows = ( list ) => table( [ __( 'Endpoint', 'genioussonu-site-checkup' ), __( 'Method', 'genioussonu-site-checkup' ), __( 'Source', 'genioussonu-site-checkup' ), __( 'Access', 'genioussonu-site-checkup' ) ], list.map( ( e ) => [ html`<code>${ e.route }</code>`, [].concat( e.methods || '' ).join( ', ' ), e.source || e.source_name || '', html`${ risky( e ) ? html`<b class="sc-late">${ __( 'Public write access', 'genioussonu-site-checkup' ) }</b>` : words[ e.status || e.permission_status ] || '' }<span class="sc-soft">${ e.detail || e.permission_detail || '' }</span>` ] ), __( 'No matching results.', 'genioussonu-site-checkup' ) );
 			return sheet( __( 'REST API Endpoints', 'genioussonu-site-checkup' ), '/developer/rest-audit', ( r ) => {
 				all = ( r.data || r ).endpoints || [];
 				const order = ( e ) => ( risky( e ) ? 0 : 'needs_review' === ( e.status || e.permission_status ) ? 1 : 'public' === ( e.status || e.permission_status ) ? 2 : 3 );
@@ -990,7 +990,7 @@
 	}
 
 	function activity() {
-		const names = { all: __( 'All', 'genioussonu-site-checkup' ), checkup: __( 'Site Checkup', 'genioussonu-site-checkup' ), site: __( 'Site', 'genioussonu-site-checkup' ), login: __( 'Failed logins', 'genioussonu-site-checkup' ) };
+		const names = { all: __( 'All', 'genioussonu-site-checkup' ), checkup: __( 'Site Checkup', 'genioussonu-site-checkup' ), site: __( 'Site changes', 'genioussonu-site-checkup' ), login: __( 'Failed logins', 'genioussonu-site-checkup' ) };
 		const logs = ( state.log || [] ).filter( ( l ) => 'all' === state.logFilter || logKind( l ) === state.logFilter );
 		let day = '';
 		paint( $( '#sc-activity' ), html`<div class="sc-title"><h2 id="sc-activity-title" tabindex="-1">${ __( 'Activity Log', 'genioussonu-site-checkup' ) }</h2>${ state.log && state.log.length ? btn( 'log-csv', __( 'Export CSV', 'genioussonu-site-checkup' ) ) : '' }</div>
