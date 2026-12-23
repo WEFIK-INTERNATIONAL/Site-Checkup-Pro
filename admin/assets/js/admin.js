@@ -161,9 +161,17 @@
 				<footer>${ buttons.map( ( b ) => html`<button type="${ b.value ? 'submit' : 'button' }" class="sc-btn ${ b.kind || '' }" ${ b.value ? new Safe( `value="${ esc( b.value ) }"` ) : new Safe( 'data-dismiss' ) }>${ b.label }</button>` ) }</footer>
 			</form>` );
 			let result = null;
+			/** A running request cannot be recalled: ask the work to stop after it, and keep the result visible. */
+			const dismiss = () => ( el.dataset.working ? ( el.dataset.stop = 1 ) : el.close() );
+			el.addEventListener( 'cancel', ( e ) => {
+				if ( e.target === el ) {
+					e.preventDefault();
+					dismiss();
+				}
+			} );
 			el.addEventListener( 'click', ( e ) => {
 				if ( e.target === el || e.target.closest( '[data-dismiss]' ) ) {
-					el.close();
+					dismiss();
 				}
 			} );
 			el.addEventListener( 'submit', async ( e ) => {
@@ -347,7 +355,7 @@
 	function overview() {
 		const panel = $( '#sc-overview' );
 		if ( ! state.loaded ) {
-			paint( panel, state.error ? failed() : html`<div class="sc-title"><h2 id="sc-overview-title">${ __( 'Security Overview', 'genioussonu-site-checkup' ) }</h2></div>${ skeleton( 6 ) }` );
+			paint( panel, state.error ? failed() : html`<div class="sc-title"><h2 id="sc-overview-title" tabindex="-1" data-key="title">${ __( 'Security Overview', 'genioussonu-site-checkup' ) }</h2></div>${ skeleton( 6 ) }` );
 			return;
 		}
 		const fixes = inGroup( 'fix' );
@@ -355,7 +363,7 @@
 		const issues = inGroup( 'problem' ).concat( due.filter( ( t ) => ! t.problem ) );
 		const figures = [ 'problem', 'fix', 'you', 'done' ];
 
-		paint( panel, html`<div class="sc-title"><h2 id="sc-overview-title" tabindex="-1">${ __( 'Security Overview', 'genioussonu-site-checkup' ) }</h2>
+		paint( panel, html`<div class="sc-title"><h2 id="sc-overview-title" tabindex="-1" data-key="title">${ __( 'Security Overview', 'genioussonu-site-checkup' ) }</h2>
 				<div class="sc-acts">${ state.run ? html`<span class="sc-running" role="status"><progress max="${ state.run.total }" value="${ state.run.at }"></progress> <span class="sc-count">${ counting() }</span></span>${ btn( 'stop', __( 'Stop', 'genioussonu-site-checkup' ) ) }` : btn( 'run-all', __( 'Run scan', 'genioussonu-site-checkup' ) ) }
 				${ fixes.length ? btn( 'fix-all', __( 'Apply recommended fixes', 'genioussonu-site-checkup' ), { kind: 'sc-btn-main', disabled: !! state.run } ) : '' }</div></div>
 			<ul class="sc-figures">${ figures.map( ( g ) => html`<li class="sc-f-${ g }"><a href="#checks/${ g }"><b>${ inGroup( g ).length }</b><span>${ GROUPS[ g ].label }</span></a></li>` ) }</ul>
@@ -404,7 +412,7 @@
 			return;
 		}
 		if ( ! $( '.sc-tools-bar', panel ) ) {
-			paint( panel, html`<div class="sc-title"><h2 id="sc-checks-title" tabindex="-1">${ __( 'Security Checks', 'genioussonu-site-checkup' ) }</h2><span id="sc-run"></span></div>
+			paint( panel, html`<div class="sc-title"><h2 id="sc-checks-title" tabindex="-1" data-key="title">${ __( 'Security Checks', 'genioussonu-site-checkup' ) }</h2><span id="sc-run"></span></div>
 				<div class="sc-tools-bar"><input type="search" id="sc-search" placeholder="${ __( 'Search checks', 'genioussonu-site-checkup' ) }" aria-label="${ __( 'Search checks', 'genioussonu-site-checkup' ) }" value="${ state.query }" />
 				<div class="sc-filters" role="group" aria-label="${ __( 'View', 'genioussonu-site-checkup' ) }"></div></div>
 				<div id="sc-sections"></div>` );
@@ -622,7 +630,7 @@
 				for ( const id of chosen ) {
 					const li = el.querySelector( `[data-pick="${ id }"]` );
 					const cell = $( '.sc-pick-state', li );
-					if ( bad || ! el.open ) {
+					if ( bad || el.dataset.stop ) {
 						break;
 					}
 					cell.textContent = __( 'Applying…', 'genioussonu-site-checkup' );
@@ -993,7 +1001,7 @@
 		const names = { all: __( 'All', 'genioussonu-site-checkup' ), checkup: __( 'Site Checkup', 'genioussonu-site-checkup' ), site: __( 'Site changes', 'genioussonu-site-checkup' ), login: __( 'Failed logins', 'genioussonu-site-checkup' ) };
 		const logs = ( state.log || [] ).filter( ( l ) => 'all' === state.logFilter || logKind( l ) === state.logFilter );
 		let day = '';
-		paint( $( '#sc-activity' ), html`<div class="sc-title"><h2 id="sc-activity-title" tabindex="-1">${ __( 'Activity Log', 'genioussonu-site-checkup' ) }</h2>${ state.log && state.log.length ? btn( 'log-csv', __( 'Export CSV', 'genioussonu-site-checkup' ) ) : '' }</div>
+		paint( $( '#sc-activity' ), html`<div class="sc-title"><h2 id="sc-activity-title" tabindex="-1" data-key="title">${ __( 'Activity Log', 'genioussonu-site-checkup' ) }</h2>${ state.log && state.log.length ? btn( 'log-csv', __( 'Export CSV', 'genioussonu-site-checkup' ) ) : '' }</div>
 			${ boot.recordActivity ? '' : html`<div class="sc-invite"><p><strong>${ __( 'Site activity logging is disabled.', 'genioussonu-site-checkup' ) }</strong> ${ __( 'Records plugin, theme, user and configuration changes, and administrator logins.', 'genioussonu-site-checkup' ) }</p>${ btn( 'record-on', __( 'Enable logging', 'genioussonu-site-checkup' ) ) }</div>` }
 			<div class="sc-filters" role="group" aria-label="${ __( 'View', 'genioussonu-site-checkup' ) }">${ Object.keys( names ).map( ( k ) => html`<button type="button" data-act="log-filter" data-id="${ k }" data-key="log:${ k }" aria-pressed="${ String( k === state.logFilter ) }">${ names[ k ] }</button>` ) }</div>
 			${ ! state.log ? skeleton( 6 ) : logs.length ? html`<ol class="sc-log">${ logs.map( ( l ) => {

@@ -50,7 +50,8 @@
 
 /* The app fills the content area edge to edge, whatever WordPress puts around it. */
 .sc-wrap {
-	margin: 0 0 0 -20px;
+	margin: 0;
+	margin-inline-start: -20px;
 }
 
 .sc-wrap > .notice,
@@ -332,7 +333,6 @@
 	display: inline-flex;
 	align-items: center;
 	gap: 10px;
-	font-variant-numeric: tabular-nums;
 }
 
 .sc-running progress {
@@ -376,7 +376,6 @@
 	font-weight: 680;
 	line-height: 1.15;
 	letter-spacing: -0.02em;
-	font-variant-numeric: tabular-nums;
 }
 
 .sc-f-problem b { color: var(--amber); }
@@ -396,7 +395,6 @@
 	padding: 12px 16px 12px 0;
 	border-bottom: 1px solid var(--line);
 	text-align: start;
-	font-variant-numeric: tabular-nums;
 }
 
 .sc-cats thead th {
@@ -726,7 +724,6 @@
 }
 
 .sc-filters span {
-	font-variant-numeric: tabular-nums;
 }
 
 /* ------------------------------------------------------------------ Forms */
@@ -966,7 +963,6 @@
 
 .sc-log time {
 	color: var(--soft);
-	font-variant-numeric: tabular-nums;
 }
 
 .sc-log span > .sc-soft {

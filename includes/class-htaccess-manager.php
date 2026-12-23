@@ -797,6 +797,14 @@ class GENISICH_Htaccess_Manager {
 			if ( ! $restored ) {
 				return self::rollback_failed( $backup_path );
 			}
+			if ( ! $before['healthy'] ) {
+				// Without a working test a bad rule could take the site down unnoticed, so nothing is applied.
+				return array(
+					'success' => false,
+					/* translators: %s: error message */
+					'message' => sprintf( __( 'Not applied: the site could not be verified before the change (%s). Verify that the server allows loopback requests.', 'genioussonu-site-checkup' ), $before['message'] ),
+				);
+			}
 			return array(
 				'success' => false,
 				'message' => sprintf(

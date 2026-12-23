@@ -53,6 +53,7 @@ Per **WordPress.org Guideline 13**, plugins must use WordPress core's bundled li
 | `media/icon.svg` | Main plugin icon | GPLv2 or later | SK Sahinur Islam | **YES** |
 | `media/logo.svg` | Header brand logo | GPLv2 or later | SK Sahinur Islam | **YES** |
 | `media/menu-icon.svg` | Admin menu sidebar icon | GPLv2 or later | SK Sahinur Islam | **YES** |
+| `admin/assets/fonts/mona-sans-*.woff2` | Interface font (Mona Sans, GitHub) | SIL Open Font License 1.1 (`admin/assets/fonts/OFL.txt`) | The Mona Sans Project Authors | **YES** |
 
 *Note: High-resolution raster concept mockups (`media/*.png`) are excluded from release archives via `.distignore` to prevent distribution bloat.*
 

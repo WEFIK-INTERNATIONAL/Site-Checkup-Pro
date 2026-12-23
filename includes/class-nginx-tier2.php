@@ -231,7 +231,7 @@ class GENISICH_Nginx_Tier2 {
 
 		return array(
 			'success' => true,
-			'message' => __( 'Rule applied and verified.', 'genioussonu-site-checkup' ),
+			'message' => $health['healthy'] ? __( 'Rule applied and verified.', 'genioussonu-site-checkup' ) : __( 'Rule applied. The site could not be verified because loopback requests are blocked.', 'genioussonu-site-checkup' ),
 		);
 	}
 

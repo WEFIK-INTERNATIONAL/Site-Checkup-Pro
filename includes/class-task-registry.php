@@ -1279,7 +1279,7 @@ class GENISICH_Task_Registry {
 					'has_diff'         => true,
 					'nginx_snippet'    => $hsts_nginx,
 					'status_callback'  => function () {
-						if ( ! is_ssl() ) {
+						if ( ! GENISICH_Scanner::uses_https() ) {
 							return array(
 								'status'  => 'not_applicable',
 								'message' => __( 'Requires HTTPS.', 'genioussonu-site-checkup' ),

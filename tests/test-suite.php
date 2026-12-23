@@ -3298,6 +3298,16 @@ run_test( 'Running a check again never turns advice into a problem', function ()
 	return in_array( 'informational', GENISICH_Task_Runner::CHECK_RESULTS, true ) && 'informational' === $stale['status'] && ! $stale['problem'];
 } );
 
+run_test( 'HTTPS is read from the site address, so WP-CLI and proxies do not cause a false alarm', function () {
+	$home = get_option( 'home' );
+	update_option( 'home', 'https://example.com' );
+	$secure = GENISICH_Scanner::uses_https();
+	update_option( 'home', 'http://example.com' );
+	$plain = GENISICH_Scanner::uses_https();
+	update_option( 'home', $home );
+	return $secure && $plain === is_ssl();
+} );
+
 run_test( 'Every check has plain wording and no internal jargon', function () {
 	foreach ( GENISICH_Task_Registry::get_instance()->get_all() as $task ) {
 		$text = $task->title . ' ' . $task->description . ' ' . $task->caution;

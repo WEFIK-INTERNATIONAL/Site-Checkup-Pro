@@ -88,7 +88,7 @@ class GENISICH_Auto_Check {
 			if ( in_array( $task['id'], self::PERSONAL_CHECKS, true ) ) {
 				continue;
 			}
-			if ( 'done' === $task['status'] ) {
+			if ( in_array( $task['status'], array( 'done', 'informational' ), true ) ) {
 				$done[] = $task['id'];
 			} elseif ( GENISICH_Task::found_problem( $task ) ) {
 				$problems[] = $task['id'];

@@ -164,6 +164,16 @@ class GENISICH_Scanner {
 	}
 
 	/**
+	 * Whether the site runs on HTTPS. is_ssl() only describes the current request, so it is wrong in WP-CLI
+	 * and behind a proxy that ends HTTPS itself.
+	 *
+	 * @return bool
+	 */
+	public static function uses_https() {
+		return is_ssl() || 0 === stripos( (string) get_option( 'home' ), 'https://' );
+	}
+
+	/**
 	 * Find administrators whose username is easy to guess or shown in public.
 	 *
 	 * @return array
@@ -487,7 +497,7 @@ class GENISICH_Scanner {
 		}
 
 		// Check SSL.
-		$is_ssl = is_ssl();
+		$is_ssl = self::uses_https();
 		if ( ! $is_ssl ) {
 			$issues[] = __( 'HTTPS is not enabled.', 'genioussonu-site-checkup' );
 		} elseif ( false !== $ssl_expiry && $ssl_expiry <= 14 ) {
@@ -908,7 +918,7 @@ class GENISICH_Scanner {
 			}
 		}
 
-		if ( ! $host || ! is_ssl() || $is_local ) {
+		if ( ! $host || ! self::uses_https() || $is_local ) {
 			$result = array(
 				'status'       => 'not_applicable',
 				'is_na'        => true,
@@ -1061,7 +1071,7 @@ class GENISICH_Scanner {
 			}
 		}
 
-		if ( ! $host || ! is_ssl() || $is_local ) {
+		if ( ! $host || ! self::uses_https() || $is_local ) {
 			$result = array(
 				'status'       => 'not_applicable',
 				'is_na'        => true,
