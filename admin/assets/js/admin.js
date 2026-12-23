@@ -117,7 +117,7 @@
 			state.loaded = true;
 			state.error = '';
 		} catch ( e ) {
-			state.error = e.message || __( 'The results could not be loaded.', 'genioussonu-site-checkup' );
+			state.error = e.message || __( 'Results could not be loaded.', 'genioussonu-site-checkup' );
 			if ( state.loaded ) {
 				toast( state.error, true );
 			}
@@ -214,8 +214,8 @@
 
 	async function askPassword() {
 		const token = await dialog( {
-			title: __( 'Confirm it is you', 'genioussonu-site-checkup' ),
-			body: html`<p>${ __( 'Enter your WordPress password to continue.', 'genioussonu-site-checkup' ) }</p>
+			title: __( 'Password Confirmation', 'genioussonu-site-checkup' ),
+			body: html`<p>${ __( 'Enter your WordPress password to authorize this action.', 'genioussonu-site-checkup' ) }</p>
 				<p class="sc-field"><label for="sc-pass">${ __( 'Password', 'genioussonu-site-checkup' ) }</label><input type="password" id="sc-pass" autocomplete="current-password" autofocus /></p><p class="sc-error" role="alert"></p>`,
 			buttons: [ cancel(), { label: __( 'Continue', 'genioussonu-site-checkup' ), value: 'yes', kind: 'sc-btn-main' } ],
 			onAct: async ( v, el ) => {
@@ -226,7 +226,7 @@
 					}
 					throw new Error( res.message );
 				} catch ( e ) {
-					$( '.sc-error', el ).textContent = e.message || __( 'That did not work. Try again.', 'genioussonu-site-checkup' );
+					$( '.sc-error', el ).textContent = e.message || __( 'The request failed. Please try again.', 'genioussonu-site-checkup' );
 					$( '#sc-pass', el ).select();
 					return false;
 				}
@@ -240,11 +240,11 @@
 
 	async function askBackup( info ) {
 		const ok = await dialog( {
-			title: __( 'Is there a recent backup?', 'genioussonu-site-checkup' ),
-			body: html`<p>${ __( 'This changes a server file or deletes data. Site Checkup can undo its own file changes, but a backup from the last 48 hours protects you from everything else.', 'genioussonu-site-checkup' ) }</p>
+			title: __( 'Backup Required', 'genioussonu-site-checkup' ),
+			body: html`<p>${ __( 'This action modifies server files or deletes data. A backup created within the last 48 hours is required.', 'genioussonu-site-checkup' ) }</p>
 				${ info.trigger_url ? html`<p><a class="sc-btn" href="${ info.trigger_url }" target="_blank" rel="noopener">${ /* translators: %s: backup plugin */ sprintf( __( 'Open %s', 'genioussonu-site-checkup' ), info.plugin_name || '' ) }</a></p>` : '' }
-				<p>${ __( 'If your host made one, or you made one yourself, confirm it here.', 'genioussonu-site-checkup' ) }</p>`,
-			buttons: [ cancel(), { label: __( 'Yes, I have a backup', 'genioussonu-site-checkup' ), value: 'yes', kind: 'sc-btn-main' } ],
+				<p>${ __( 'If a backup was created by the hosting provider or manually, confirm it below.', 'genioussonu-site-checkup' ) }</p>`,
+			buttons: [ cancel(), { label: __( 'Confirm backup', 'genioussonu-site-checkup' ), value: 'yes', kind: 'sc-btn-main' } ],
 		} );
 		if ( ! ok ) {
 			throw new Cancelled();
@@ -255,12 +255,12 @@
 	/* ------------------------------------------------- What a result means */
 
 	const GROUPS = {
-		problem: { label: __( 'Problems', 'genioussonu-site-checkup' ), one: __( 'Problem', 'genioussonu-site-checkup' ) },
+		problem: { label: __( 'Issues', 'genioussonu-site-checkup' ), one: __( 'Issue', 'genioussonu-site-checkup' ) },
 		fix: { label: __( 'Recommended fixes', 'genioussonu-site-checkup' ), one: __( 'Fix available', 'genioussonu-site-checkup' ) },
-		you: { label: __( 'For you to do', 'genioussonu-site-checkup' ), one: __( 'For you to do', 'genioussonu-site-checkup' ) },
+		you: { label: __( 'Manual review', 'genioussonu-site-checkup' ), one: __( 'Manual review', 'genioussonu-site-checkup' ) },
 		optional: { label: __( 'Optional', 'genioussonu-site-checkup' ), one: __( 'Optional', 'genioussonu-site-checkup' ) },
-		done: { label: __( 'In place', 'genioussonu-site-checkup' ), one: __( 'In place', 'genioussonu-site-checkup' ) },
-		info: { label: __( 'Nothing to do', 'genioussonu-site-checkup' ), one: __( 'For your information', 'genioussonu-site-checkup' ) },
+		done: { label: __( 'Passed', 'genioussonu-site-checkup' ), one: __( 'Passed', 'genioussonu-site-checkup' ) },
+		info: { label: __( 'Informational', 'genioussonu-site-checkup' ), one: __( 'Informational', 'genioussonu-site-checkup' ) },
 	};
 
 	function group( t ) {
@@ -280,12 +280,12 @@
 	}
 	function stateLabel( t ) {
 		if ( 'applied_unverified' === t.status ) {
-			return __( 'Not confirmed', 'genioussonu-site-checkup' );
+			return __( 'Unverified', 'genioussonu-site-checkup' );
 		}
 		if ( 'not_applicable' === t.status ) {
-			return __( 'Does not apply', 'genioussonu-site-checkup' );
+			return __( 'Not applicable', 'genioussonu-site-checkup' );
 		}
-		return 'check' === t.kind && 'needs_action' === t.status && ! t.problem ? __( 'Not checked yet', 'genioussonu-site-checkup' ) : GROUPS[ group( t ) ].one;
+		return 'check' === t.kind && 'needs_action' === t.status && ! t.problem ? __( 'Not scanned', 'genioussonu-site-checkup' ) : GROUPS[ group( t ) ].one;
 	}
 	const inGroup = ( g ) => state.tasks.filter( ( t ) => group( t ) === g );
 	const applied = ( t ) => 'done' === t.status || 'applied_unverified' === t.status;
@@ -295,43 +295,43 @@
 	function mainAction( t ) {
 		const o = { id: t.id, context: t.title, disabled: state.busy.has( t.id ) || !! state.run };
 		const hot = Object.assign( { kind: 'sc-btn-main' }, o );
-		if ( byHand( t ) && ! applied( t ) ) {
-			return btn( 'rule', __( 'Show the rule', 'genioussonu-site-checkup' ), o );
+		if ( byHand( t ) && ! applied( t ) && 'not_applicable' !== t.status ) {
+			return btn( 'rule', __( 'View snippet', 'genioussonu-site-checkup' ), o );
 		}
 		switch ( t.id ) {
 			case 'trigger_backup':
-				return applied( t ) ? '' : btn( 'backup', __( 'I have a backup', 'genioussonu-site-checkup' ), hot );
+				return applied( t ) ? '' : btn( 'backup', __( 'Confirm backup', 'genioussonu-site-checkup' ), hot );
 			case 'session_governance':
-				return btn( 'devices', __( 'Show devices', 'genioussonu-site-checkup' ), o );
+				return btn( 'devices', __( 'View sessions', 'genioussonu-site-checkup' ), o );
 			case 'audit_app_passwords':
-				return btn( 'app-passwords', __( 'Show list', 'genioussonu-site-checkup' ), o );
+				return btn( 'app-passwords', __( 'View', 'genioussonu-site-checkup' ), o );
 			case 'login_url_rename':
-				return btn( 'login', __( 'Choose address', 'genioussonu-site-checkup' ), o );
+				return btn( 'login', __( 'Configure', 'genioussonu-site-checkup' ), o );
 			case 'environment_badge_check':
 				return applied( t ) ? '' : btn( 'run', __( 'Confirm', 'genioussonu-site-checkup' ), o );
 			case 'diagnostic_snapshot_check':
-				return btn( 'support', __( 'Show', 'genioussonu-site-checkup' ), o );
+				return btn( 'support', __( 'View', 'genioussonu-site-checkup' ), o );
 			case 'incident_response_contact':
 				return html`<a class="sc-btn" href="#settings">${ __( 'Open Settings', 'genioussonu-site-checkup' ) }</a>`;
 			case 'rotate_salts':
-				return btn( 'preview', __( 'Replace keys', 'genioussonu-site-checkup' ), o );
+				return btn( 'preview', __( 'Rotate keys', 'genioussonu-site-checkup' ), o );
 			case 'gsc_bing_audit':
 				return html`<a class="sc-btn" href="${ t.guide_data.gsc_url }" target="_blank" rel="noopener noreferrer">${ __( 'Open Search Console', 'genioussonu-site-checkup' ) }</a>`;
 		}
 		if ( 'vulnerability_database_check' === t.id || 'plugin_integrity_check' === t.id || 'core_checksum_integrity' === t.id ) {
 			if ( 'needs_action' === t.status && 'pending' === t.live_status && ! t.last_run_at ) {
-				return html`<a class="sc-btn" href="#settings">${ __( 'Choose a source', 'genioussonu-site-checkup' ) }</a>`;
+				return html`<a class="sc-btn" href="#settings">${ __( 'Configure', 'genioussonu-site-checkup' ) }</a>`;
 			}
 		}
 		const style = t.recommended || t.problem ? hot : o;
 		if ( 'file' === t.kind ) {
-			return 'not_applicable' === t.status ? '' : applied( t ) ? ( 'applied_unverified' === t.status ? btn( 'verify', __( 'Test again', 'genioussonu-site-checkup' ), o ) : '' ) : btn( 'preview', __( 'Preview', 'genioussonu-site-checkup' ), style );
+			return 'not_applicable' === t.status ? '' : applied( t ) ? ( 'applied_unverified' === t.status ? btn( 'verify', __( 'Verify', 'genioussonu-site-checkup' ), o ) : '' ) : btn( 'preview', __( 'Preview changes', 'genioussonu-site-checkup' ), style );
 		}
 		if ( 'switch' === t.kind ) {
-			return applied( t ) ? '' : btn( 'run', 'security_txt_check' === t.id ? __( 'Create', 'genioussonu-site-checkup' ) : __( 'Switch on', 'genioussonu-site-checkup' ), style );
+			return applied( t ) ? '' : btn( 'run', 'security_txt_check' === t.id ? __( 'Generate', 'genioussonu-site-checkup' ) : __( 'Enable', 'genioussonu-site-checkup' ), style );
 		}
 		if ( 'check' === t.kind ) {
-			return btn( 'run', __( 'Check again', 'genioussonu-site-checkup' ), o );
+			return btn( 'run', __( 'Re-scan', 'genioussonu-site-checkup' ), o );
 		}
 		if ( 'guide' === t.kind && t.guide_data && t.guide_data.link ) {
 			return html`<a class="sc-btn" href="${ t.guide_data.link }" target="_blank" rel="noopener">${ __( 'Open', 'genioussonu-site-checkup' ) }<span class="screen-reader-text"> ${ t.title }</span></a>`;
@@ -341,60 +341,48 @@
 
 	/* -------------------------------------------------------------- Overview */
 
-	const skeleton = ( n ) => html`<div class="sc-loading" role="status"><span class="screen-reader-text">${ __( 'Loading results…', 'genioussonu-site-checkup' ) }</span>${ Array.from( { length: n }, () => html`<i></i>` ) }</div>`;
-	const failed = () => html`<div class="sc-page"><h2>${ __( 'The results could not be loaded', 'genioussonu-site-checkup' ) }</h2><p class="sc-lead">${ state.error }</p>${ btn( 'reload', __( 'Try again', 'genioussonu-site-checkup' ), { kind: 'sc-btn-main' } ) }</div>`;
+	const skeleton = ( n ) => html`<div class="sc-loading" role="status"><span class="screen-reader-text">${ __( 'Loading…', 'genioussonu-site-checkup' ) }</span>${ Array.from( { length: n }, () => html`<i></i>` ) }</div>`;
+	const failed = () => html`<div><h2>${ __( 'Results could not be loaded', 'genioussonu-site-checkup' ) }</h2><p class="sc-lead">${ state.error }</p>${ btn( 'reload', __( 'Try again', 'genioussonu-site-checkup' ), { kind: 'sc-btn-main' } ) }</div>`;
 
 	function overview() {
 		const panel = $( '#sc-overview' );
 		if ( ! state.loaded ) {
-			paint( panel, state.error ? failed() : html`<div class="sc-hero"><div class="sc-hero-in"><h2 id="sc-overview-title">${ __( 'Looking at your site…', 'genioussonu-site-checkup' ) }</h2>${ skeleton( 3 ) }</div></div>` );
+			paint( panel, state.error ? failed() : html`<div class="sc-title"><h2 id="sc-overview-title">${ __( 'Security Overview', 'genioussonu-site-checkup' ) }</h2></div>${ skeleton( 6 ) }` );
 			return;
 		}
-		const problems = inGroup( 'problem' );
 		const fixes = inGroup( 'fix' );
-		const done = inGroup( 'done' );
 		const due = state.tasks.filter( ( t ) => t.next_reminder_at && utcDate( t.next_reminder_at ) <= new Date() );
-		const next = problems.concat( due.filter( ( t ) => ! t.problem ) );
-		/* translators: %d: number of problems */
-		const title = problems.length ? sprintf( _n( '%d thing needs a look', '%d things need a look', problems.length, 'genioussonu-site-checkup' ), problems.length ) : __( 'No problems found', 'genioussonu-site-checkup' );
-		/* translators: 1: protections in place, 2: all checks */
-		const sub = sprintf( __( '%1$d of %2$d checks are in place.', 'genioussonu-site-checkup' ), done.length, state.tasks.length );
+		const issues = inGroup( 'problem' ).concat( due.filter( ( t ) => ! t.problem ) );
+		const figures = [ 'problem', 'fix', 'you', 'done' ];
 
-		paint( panel, html`<div class="sc-hero"><div class="sc-hero-in">
-				<h2 id="sc-overview-title" tabindex="-1">${ title }</h2>
-				<p>${ sub } ${ fixes.length ? /* translators: %d: number of fixes */ sprintf( _n( '%d recommended fix is ready for you to review.', '%d recommended fixes are ready for you to review.', fixes.length, 'genioussonu-site-checkup' ), fixes.length ) : '' }</p>
-				<div class="sc-hero-acts">
-					${ fixes.length ? btn( 'fix-all', __( 'Review recommended fixes', 'genioussonu-site-checkup' ), { kind: 'sc-btn-light', disabled: !! state.run } ) : '' }
-					${ state.run ? html`<span class="sc-running" role="status"><progress max="${ state.run.total }" value="${ state.run.at }"></progress> <span class="sc-count">${ counting() }</span></span>${ btn( 'stop', __( 'Stop', 'genioussonu-site-checkup' ), { kind: 'sc-btn-ghost' } ) }` : btn( 'run-all', __( 'Check everything again', 'genioussonu-site-checkup' ), { kind: fixes.length ? 'sc-btn-ghost' : 'sc-btn-light' } ) }
-				</div>
-				${ strip() }
-			</div></div>
-			<div class="sc-page sc-cols">
-				<div>
-					<h3>${ __( 'What to do next', 'genioussonu-site-checkup' ) }</h3>
-					${ next.length ? html`<ul class="sc-list">${ next.slice( 0, 6 ).map( ( t ) => row( t ) ) }</ul>
-						${ next.length > 6 ? html`<p><a href="#checks/problem">${ /* translators: %d: number of problems */ sprintf( __( 'See all %d', 'genioussonu-site-checkup' ), next.length ) }</a></p>` : '' }` : html`<p class="sc-calm">${ fixes.length ? __( 'Nothing is wrong. The recommended fixes above make the site harder to attack.', 'genioussonu-site-checkup' ) : __( 'Nothing. Come back after your next round of updates.', 'genioussonu-site-checkup' ) }</p>` }
-					${ changes() }
-				</div>
-				${ facts( due.length ) }
-			</div>` );
+		paint( panel, html`<div class="sc-title"><h2 id="sc-overview-title" tabindex="-1">${ __( 'Security Overview', 'genioussonu-site-checkup' ) }</h2>
+				<div class="sc-acts">${ state.run ? html`<span class="sc-running" role="status"><progress max="${ state.run.total }" value="${ state.run.at }"></progress> <span class="sc-count">${ counting() }</span></span>${ btn( 'stop', __( 'Stop', 'genioussonu-site-checkup' ) ) }` : btn( 'run-all', __( 'Run scan', 'genioussonu-site-checkup' ) ) }
+				${ fixes.length ? btn( 'fix-all', __( 'Apply recommended fixes', 'genioussonu-site-checkup' ), { kind: 'sc-btn-main', disabled: !! state.run } ) : '' }</div></div>
+			<ul class="sc-figures">${ figures.map( ( g ) => html`<li class="sc-f-${ g }"><a href="#checks/${ g }"><b>${ inGroup( g ).length }</b><span>${ GROUPS[ g ].label }</span></a></li>` ) }</ul>
+			<div class="sc-cols"><div>
+				<h3>${ __( 'Open Issues', 'genioussonu-site-checkup' ) }</h3>
+				${ issues.length ? html`<ul class="sc-list">${ issues.slice( 0, 6 ).map( ( t ) => row( t ) ) }</ul>${ issues.length > 6 ? html`<p class="sc-more"><a href="#checks/problem">${ /* translators: %d: number of issues */ sprintf( __( 'View all issues (%d)', 'genioussonu-site-checkup' ), issues.length ) }</a></p>` : '' }` : html`<p class="sc-calm">${ __( 'No issues detected', 'genioussonu-site-checkup' ) }</p>` }
+				${ changes() }
+				<h3>${ __( 'Status by Category', 'genioussonu-site-checkup' ) }</h3>
+				${ categories() }
+			</div>${ facts( due.length ) }</div>` );
 	}
 
-	/** One mark per check, in the order of the Checks page. The buttons below it say the same in words. */
-	function strip() {
-		const order = Object.keys( state.sections );
-		const sorted = state.tasks.slice().sort( ( a, b ) => order.indexOf( a.section ) - order.indexOf( b.section ) );
-		return html`<div class="sc-strip" aria-hidden="true">${ sorted.map( ( t, i ) => html`<i class="sc-m-${ group( t ) }${ i && sorted[ i - 1 ].section !== t.section ? ' sc-gap' : '' }" title="${ t.title }" data-act="show" data-id="${ t.id }"></i>` ) }</div>
-			<ul class="sc-key">${ Object.keys( GROUPS ).map( ( g ) => [ g, inGroup( g ).length ] ).filter( ( x ) => x[ 1 ] ).map( ( [ g, n ] ) => html`<li><a href="#checks/${ g }"><i class="sc-m-${ g }" aria-hidden="true"></i><b>${ n }</b> ${ GROUPS[ g ].label }</a></li>` ) }</ul>`;
+	function categories() {
+		return html`<table class="sc-cats"><thead><tr><th scope="col">${ __( 'Category', 'genioussonu-site-checkup' ) }</th><th scope="col">${ GROUPS.done.label }</th><th scope="col">${ GROUPS.problem.label }</th><th scope="col">${ GROUPS.fix.label }</th></tr></thead><tbody>
+			${ Object.entries( state.sections ).map( ( [ id, s ] ) => [ s, state.tasks.filter( ( t ) => t.section === id ) ] ).filter( ( x ) => x[ 1 ].length ).map( ( [ s, list ] ) => {
+				const n = ( g ) => list.filter( ( t ) => group( t ) === g ).length;
+				return html`<tr><th scope="row">${ s.label }</th><td><meter min="0" max="${ list.length }" value="${ n( 'done' ) }" aria-hidden="true"></meter> ${ /* translators: 1: passed checks, 2: all checks */ sprintf( __( '%1$d of %2$d', 'genioussonu-site-checkup' ), n( 'done' ), list.length ) }</td><td class="${ n( 'problem' ) ? 'sc-late' : '' }">${ n( 'problem' ) }</td><td>${ n( 'fix' ) }</td></tr>`;
+			} ) }</tbody></table>`;
 	}
 
 	function facts( due ) {
 		const b = state.backup;
-		return html`<aside class="sc-facts" aria-label="${ __( 'Site details', 'genioussonu-site-checkup' ) }"><dl>
-			<div><dt>${ __( 'Backup', 'genioussonu-site-checkup' ) }</dt><dd>${ b.is_recent ? html`${ b.has_backup_plugin ? b.plugin_name : __( 'Confirmed by you', 'genioussonu-site-checkup' ) }<span class="sc-soft">${ ago( b.last_backup_time ) }</span>` : html`${ __( 'None in the last 48 hours', 'genioussonu-site-checkup' ) }${ btn( 'backup', __( 'I have a backup', 'genioussonu-site-checkup' ), { kind: 'sc-link', key: 'facts-backup' } ) }` }</dd></div>
-			<div><dt>${ __( 'Daily check', 'genioussonu-site-checkup' ) }</dt><dd>${ state.auto.on ? html`${ __( 'On', 'genioussonu-site-checkup' ) }<span class="sc-soft">${ state.auto.ran_at ? /* translators: %s: time, such as "2 hours ago" */ sprintf( __( 'Last ran %s', 'genioussonu-site-checkup' ), ago( state.auto.ran_at ) ) : __( 'Starts within a day', 'genioussonu-site-checkup' ) }</span>` : html`${ __( 'Off', 'genioussonu-site-checkup' ) }${ btn( 'auto-on', __( 'Switch on', 'genioussonu-site-checkup' ), { kind: 'sc-link' } ) }` }</dd></div>
-			<div><dt>${ __( 'Reminders', 'genioussonu-site-checkup' ) }</dt><dd>${ due ? /* translators: %d: number of reminders */ sprintf( _n( '%d is due', '%d are due', due, 'genioussonu-site-checkup' ), due ) : __( 'None due', 'genioussonu-site-checkup' ) }</dd></div>
-			<div><dt>${ __( 'Web server', 'genioussonu-site-checkup' ) }</dt><dd>${ { apache: 'Apache', litespeed: 'LiteSpeed', nginx: 'Nginx', iis: 'IIS' }[ state.server ] || __( 'Unknown', 'genioussonu-site-checkup' ) }<span class="sc-soft">${ [ 'apache', 'litespeed' ].includes( state.server ) ? __( 'Fixes can be applied for you', 'genioussonu-site-checkup' ) : __( 'Server rules are copied by hand', 'genioussonu-site-checkup' ) }</span></dd></div>
+		return html`<aside class="sc-facts" aria-label="${ __( 'System information', 'genioussonu-site-checkup' ) }"><dl>
+			<div><dt>${ __( 'Backup', 'genioussonu-site-checkup' ) }</dt><dd>${ b.is_recent ? html`${ b.has_backup_plugin ? b.plugin_name : __( 'Confirmed manually', 'genioussonu-site-checkup' ) }<span class="sc-soft">${ ago( b.last_backup_time ) }</span>` : html`${ __( 'Not detected', 'genioussonu-site-checkup' ) }${ btn( 'backup', __( 'Confirm backup', 'genioussonu-site-checkup' ), { kind: 'sc-link', key: 'facts-backup' } ) }` }</dd></div>
+			<div><dt>${ __( 'Scheduled scan', 'genioussonu-site-checkup' ) }</dt><dd>${ state.auto.on ? html`${ __( 'Enabled', 'genioussonu-site-checkup' ) }<span class="sc-soft">${ state.auto.ran_at ? /* translators: %s: time, such as "2 hours ago" */ sprintf( __( 'Last scan: %s', 'genioussonu-site-checkup' ), ago( state.auto.ran_at ) ) : __( 'First scan pending', 'genioussonu-site-checkup' ) }</span>` : html`${ __( 'Disabled', 'genioussonu-site-checkup' ) }${ btn( 'auto-on', __( 'Enable', 'genioussonu-site-checkup' ), { kind: 'sc-link' } ) }` }</dd></div>
+			<div><dt>${ __( 'Scheduled reviews', 'genioussonu-site-checkup' ) }</dt><dd>${ due ? /* translators: %d: number of reminders */ sprintf( _n( '%d overdue', '%d overdue', due, 'genioussonu-site-checkup' ), due ) : __( 'None overdue', 'genioussonu-site-checkup' ) }</dd></div>
+			<div><dt>${ __( 'Web server', 'genioussonu-site-checkup' ) }</dt><dd>${ { apache: 'Apache', litespeed: 'LiteSpeed', nginx: 'Nginx', iis: 'IIS' }[ state.server ] || __( 'Unknown', 'genioussonu-site-checkup' ) }<span class="sc-soft">${ [ 'apache', 'litespeed' ].includes( state.server ) ? __( 'Automated fixes supported', 'genioussonu-site-checkup' ) : __( 'Manual configuration required', 'genioussonu-site-checkup' ) }</span></dd></div>
 		</dl></aside>`;
 	}
 
@@ -403,8 +391,8 @@
 		if ( ! state.auto.on || ! state.auto.ran_at ) {
 			return '';
 		}
-		return html`<h3>${ __( 'What changed', 'genioussonu-site-checkup' ) }</h3>
-			${ list.length ? html`<ul class="sc-changes">${ list.map( ( c ) => html`<li><i class="sc-m-${ 'new' === c.type ? 'problem' : 'done' }" aria-hidden="true"></i><span>${ 'new' === c.type ? __( 'New problem:', 'genioussonu-site-checkup' ) : __( 'Solved:', 'genioussonu-site-checkup' ) } <a href="#checks" data-act="show" data-id="${ c.id }">${ task( c.id ).title }</a></span><time>${ ago( c.at ) }</time></li>` ) }</ul>` : html`<p class="sc-calm">${ __( 'Nothing since the daily check was switched on.', 'genioussonu-site-checkup' ) }</p>` }`;
+		return html`<h3>${ __( 'Recent Changes', 'genioussonu-site-checkup' ) }</h3>
+			${ list.length ? html`<ul class="sc-changes">${ list.map( ( c ) => html`<li><i class="sc-m-${ 'new' === c.type ? 'problem' : 'done' }" aria-hidden="true"></i><span>${ 'new' === c.type ? __( 'New issue:', 'genioussonu-site-checkup' ) : __( 'Resolved:', 'genioussonu-site-checkup' ) } <a href="#checks" data-act="show" data-id="${ c.id }">${ task( c.id ).title }</a></span><time>${ ago( c.at ) }</time></li>` ) }</ul>` : html`<p class="sc-calm">${ __( 'No changes detected.', 'genioussonu-site-checkup' ) }</p>` }`;
 	}
 
 	/* ---------------------------------------------------------------- Checks */
@@ -416,18 +404,18 @@
 			return;
 		}
 		if ( ! $( '.sc-tools-bar', panel ) ) {
-			paint( panel, html`<div class="sc-title"><h2 id="sc-checks-title" tabindex="-1">${ __( 'Checks', 'genioussonu-site-checkup' ) }</h2><span id="sc-run"></span></div>
+			paint( panel, html`<div class="sc-title"><h2 id="sc-checks-title" tabindex="-1">${ __( 'Security Checks', 'genioussonu-site-checkup' ) }</h2><span id="sc-run"></span></div>
 				<div class="sc-tools-bar"><input type="search" id="sc-search" placeholder="${ __( 'Search checks', 'genioussonu-site-checkup' ) }" aria-label="${ __( 'Search checks', 'genioussonu-site-checkup' ) }" value="${ state.query }" />
-				<div class="sc-filters" role="group" aria-label="${ __( 'Show', 'genioussonu-site-checkup' ) }"></div></div>
+				<div class="sc-filters" role="group" aria-label="${ __( 'View', 'genioussonu-site-checkup' ) }"></div></div>
 				<div id="sc-sections"></div>` );
 		}
-		paint( $( '#sc-run', panel ), state.run ? html`<span class="sc-count sc-soft" role="status">${ counting() }</span> ${ btn( 'stop', __( 'Stop', 'genioussonu-site-checkup' ) ) }` : btn( 'run-all', __( 'Check everything again', 'genioussonu-site-checkup' ) ) );
+		paint( $( '#sc-run', panel ), state.run ? html`<span class="sc-count sc-soft" role="status">${ counting() }</span> ${ btn( 'stop', __( 'Stop', 'genioussonu-site-checkup' ) ) }` : btn( 'run-all', __( 'Run scan', 'genioussonu-site-checkup' ) ) );
 		paint( $( '.sc-filters', panel ), [ [ 'all', __( 'All', 'genioussonu-site-checkup' ), state.tasks.length ] ].concat( Object.keys( GROUPS ).map( ( g ) => [ g, GROUPS[ g ].label, inGroup( g ).length ] ) ).filter( ( f ) => f[ 2 ] || f[ 0 ] === state.filter ).map( ( [ id, label, n ] ) => html`<button type="button" data-act="filter" data-id="${ id }" data-key="filter:${ id }" aria-pressed="${ String( id === state.filter ) }">${ label } <span>${ n }</span></button>` ) );
 
 		const q = state.query.toLowerCase();
 		const match = ( t ) => ( 'all' === state.filter || group( t ) === state.filter || state.keep === t.id ) && ( ! q || [ t.id, t.title, t.description, t.live_message ].some( ( s ) => String( s ).toLowerCase().includes( q ) ) );
 		const blocks = Object.entries( state.sections ).map( ( [ id, s ] ) => [ s, state.tasks.filter( ( t ) => t.section === id && match( t ) ) ] ).filter( ( b ) => b[ 1 ].length );
-		paint( $( '#sc-sections', panel ), blocks.length ? blocks.map( ( [ s, list ] ) => html`<div class="sc-section"><div class="sc-section-head"><h3>${ s.label }</h3><p class="sc-soft">${ s.desc }</p></div><ul class="sc-list">${ list.map( ( t ) => row( t ) ) }</ul></div>` ) : html`<p class="sc-calm">${ __( 'Nothing matches.', 'genioussonu-site-checkup' ) } ${ btn( 'clear', __( 'Show everything', 'genioussonu-site-checkup' ), { kind: 'sc-link' } ) }</p>` );
+		paint( $( '#sc-sections', panel ), blocks.length ? blocks.map( ( [ s, list ] ) => html`<div class="sc-section"><div class="sc-section-head"><h3>${ s.label }</h3><p class="sc-soft">${ s.desc }</p></div><ul class="sc-list">${ list.map( ( t ) => row( t ) ) }</ul></div>` ) : html`<p class="sc-calm">${ __( 'No matching results.', 'genioussonu-site-checkup' ) } ${ btn( 'clear', __( 'Clear filters', 'genioussonu-site-checkup' ), { kind: 'sc-link' } ) }</p>` );
 	}
 
 	function row( t ) {
@@ -451,28 +439,28 @@
 		const o = { id: t.id, context: t.title, disabled: state.busy.has( t.id ) || !! state.run };
 		const more = [];
 		if ( 'file' === t.kind && 'done' === t.status ) {
-			more.push( btn( 'verify', __( 'Test again', 'genioussonu-site-checkup' ), o ) );
+			more.push( btn( 'verify', __( 'Verify', 'genioussonu-site-checkup' ), o ) );
 		}
 		if ( t.has_diff && applied( t ) && 'rotate_salts' !== t.id ) {
-			more.push( btn( 'preview', __( 'Show what was written', 'genioussonu-site-checkup' ), o ) );
+			more.push( btn( 'preview', __( 'View applied rule', 'genioussonu-site-checkup' ), o ) );
 		}
 		if ( t.has_undo && applied( t ) ) {
-			more.push( btn( 'undo', 'file' === t.kind || 'security_txt_check' === t.id ? __( 'Undo', 'genioussonu-site-checkup' ) : __( 'Switch off', 'genioussonu-site-checkup' ), Object.assign( { kind: 'sc-btn-danger' }, o ) ) );
+			more.push( btn( 'undo', 'file' === t.kind || 'security_txt_check' === t.id ? __( 'Undo', 'genioussonu-site-checkup' ) : __( 'Disable', 'genioussonu-site-checkup' ), Object.assign( { kind: 'sc-btn-danger' }, o ) ) );
 		}
 		if ( 'gsc_bing_audit' === t.id ) {
 			more.push( html`<a class="sc-btn" href="${ t.guide_data.bing_url }" target="_blank" rel="noopener noreferrer">${ __( 'Open Bing Webmaster Tools', 'genioussonu-site-checkup' ) }</a>` );
 		}
 		if ( 'security_headers_csp' === t.id && applied( t ) ) {
-			more.push( btn( 'csp', __( 'Show reports', 'genioussonu-site-checkup' ), o ) );
+			more.push( btn( 'csp', __( 'View reports', 'genioussonu-site-checkup' ), o ) );
 		}
 		if ( [ 'scan_rogue_admins', 'scan_mu_plugins', 'scan_options_integrity' ].includes( t.id ) && t.problem ) {
-			more.push( btn( 'approve', __( 'These are fine, approve them', 'genioussonu-site-checkup' ), o ) );
+			more.push( btn( 'approve', __( 'Approve', 'genioussonu-site-checkup' ), o ) );
 		}
 		return html`<p>${ t.description }</p>
-			${ t.caution && ! applied( t ) ? html`<p class="sc-note"><strong>${ __( 'Good to know', 'genioussonu-site-checkup' ) }</strong> ${ t.caution }</p>` : '' }
+			${ t.caution && ! applied( t ) ? html`<p class="sc-note"><strong>${ __( 'Compatibility', 'genioussonu-site-checkup' ) }</strong> ${ t.caution }</p>` : '' }
 			${ findings( t ) }
 			${ 'manual' === t.kind ? noteForm( t ) : '' }
-			${ t.last_run_at ? html`<p class="sc-soft">${ /* translators: %s: date and time */ sprintf( 'manual' === t.kind ? __( 'Last saved %s', 'genioussonu-site-checkup' ) : __( 'Last run %s', 'genioussonu-site-checkup' ), show( siteDate( t.last_run_at ) ) ) }</p>` : '' }
+			${ t.last_run_at ? html`<p class="sc-soft">${ /* translators: %s: date and time */ sprintf( 'manual' === t.kind ? __( 'Last updated: %s', 'genioussonu-site-checkup' ) : __( 'Last run: %s', 'genioussonu-site-checkup' ), show( siteDate( t.last_run_at ) ) ) }</p>` : '' }
 			${ more.length ? html`<div class="sc-acts">${ more }</div>` : '' }`;
 	}
 
@@ -481,8 +469,8 @@
 		if ( d.vulnerable && d.vulnerable.length ) {
 			return html`<ul class="sc-finds">${ d.vulnerable.map( ( v ) => html`<li><strong>${ v.component_name || v.name || v.slug } ${ v.installed_version || v.version || '' }</strong>
 				<span>${ v.advisory_title || v.title || '' }${ v.advisory_id || v.cve ? ' (' + ( v.advisory_id || v.cve ) + ')' : '' }</span>
-				<span>${ v.fixed_version ? /* translators: %s: version */ sprintf( __( 'Update to %s or newer.', 'genioussonu-site-checkup' ), v.fixed_version ) : v.remediation || __( 'There is no fixed version yet. Look for a replacement.', 'genioussonu-site-checkup' ) }</span>
-				<span class="sc-soft">${ /* translators: %s: names of the sources */ sprintf( __( 'Reported by %s', 'genioussonu-site-checkup' ), [].concat( v.sources_matched || v.source || [] ).join( ', ' ) ) }</span></li>` ) }</ul><p><a href="${ boot.adminUrl }update-core.php">${ __( 'Open Updates', 'genioussonu-site-checkup' ) }</a></p>`;
+				<span>${ v.fixed_version ? /* translators: %s: version */ sprintf( __( 'Update to version %s or later.', 'genioussonu-site-checkup' ), v.fixed_version ) : v.remediation || __( 'No patched version is available. Replacement recommended.', 'genioussonu-site-checkup' ) }</span>
+				<span class="sc-soft">${ /* translators: %s: names of the sources */ sprintf( __( 'Source: %s', 'genioussonu-site-checkup' ), [].concat( v.sources_matched || v.source || [] ).join( ', ' ) ) }</span></li>` ) }</ul><p><a href="${ boot.adminUrl }update-core.php">${ __( 'Open Updates', 'genioussonu-site-checkup' ) }</a></p>`;
 		}
 		if ( 'detect_unwanted_plugins' === t.id && d.plugins && d.plugins.length ) {
 			return html`<ul class="sc-finds">${ d.plugins.map( ( p ) => html`<li><strong>${ p.name }</strong>${ btn( 'remove-plugin', __( 'Remove', 'genioussonu-site-checkup' ), { id: p.slug, data: JSON.stringify( [ p.name, p.file || p.path || '' ] ), kind: 'sc-btn-danger', context: p.name } ) }</li>` ) }</ul>`;
@@ -497,10 +485,10 @@
 		const due = utcDate( t.next_reminder_at );
 		return html`<form class="sc-noteform" data-note="${ t.id }">
 			<p class="sc-field"><label for="sc-n-${ t.id }">${ __( 'Note', 'genioussonu-site-checkup' ) }</label><textarea id="sc-n-${ t.id }" name="note" rows="2" data-key="note:${ t.id }">${ t.note || '' }</textarea></p>
-			<p class="sc-field"><label for="sc-r-${ t.id }">${ __( 'Remind me here', 'genioussonu-site-checkup' ) }</label><select id="sc-r-${ t.id }" name="remind">
-				${ due ? html`<option value="keep">${ /* translators: %s: date */ sprintf( __( 'On %s', 'genioussonu-site-checkup' ), due.toLocaleDateString() ) }</option>` : '' }
-				<option value="">${ __( 'No reminder', 'genioussonu-site-checkup' ) }</option><option value="1">${ __( 'In a month', 'genioussonu-site-checkup' ) }</option><option value="3">${ __( 'In 3 months', 'genioussonu-site-checkup' ) }</option><option value="6">${ __( 'In 6 months', 'genioussonu-site-checkup' ) }</option><option value="12">${ __( 'In a year', 'genioussonu-site-checkup' ) }</option></select></p>
-			<label class="sc-tick"><input type="checkbox" name="done" ${ 'done' === t.status ? new Safe( 'checked' ) : '' } /> ${ __( 'I have done this', 'genioussonu-site-checkup' ) }</label>
+			<p class="sc-field"><label for="sc-r-${ t.id }">${ __( 'Review reminder', 'genioussonu-site-checkup' ) }</label><select id="sc-r-${ t.id }" name="remind">
+				${ due ? html`<option value="keep">${ /* translators: %s: date */ sprintf( __( '%s', 'genioussonu-site-checkup' ), due.toLocaleDateString() ) }</option>` : '' }
+				<option value="">${ __( 'None', 'genioussonu-site-checkup' ) }</option><option value="1">${ __( '1 month', 'genioussonu-site-checkup' ) }</option><option value="3">${ __( '3 months', 'genioussonu-site-checkup' ) }</option><option value="6">${ __( '6 months', 'genioussonu-site-checkup' ) }</option><option value="12">${ __( '12 months', 'genioussonu-site-checkup' ) }</option></select></p>
+			<label class="sc-tick"><input type="checkbox" name="done" ${ 'done' === t.status ? new Safe( 'checked' ) : '' } /> ${ __( 'Completed', 'genioussonu-site-checkup' ) }</label>
 			<button type="submit" class="sc-btn sc-btn-main">${ __( 'Save', 'genioussonu-site-checkup' ) }</button>
 		</form>`;
 	}
@@ -545,7 +533,7 @@
 		}
 	}
 
-	const counting = () => /* translators: 1: current, 2: total */ sprintf( __( 'Checking %1$d of %2$d', 'genioussonu-site-checkup' ), state.run.at + 1, state.run.total );
+	const counting = () => /* translators: 1: current, 2: total */ sprintf( __( 'Scanning %1$d of %2$d', 'genioussonu-site-checkup' ), state.run.at + 1, state.run.total );
 
 	/** Show progress without redrawing the page, so the Stop button stays the same button under the pointer. */
 	function tick( id ) {
@@ -580,7 +568,7 @@
 		state.run = null;
 		await load();
 		/* translators: %d: number of checks */
-		toast( bad ? sprintf( _n( '%d check could not run. Try it again on its own.', '%d checks could not run. Try them again on their own.', bad, 'genioussonu-site-checkup' ), bad ) : __( 'Everything has been checked again.', 'genioussonu-site-checkup' ), !! bad );
+		toast( bad ? sprintf( _n( '%d check could not be completed.', '%d checks could not be completed.', bad, 'genioussonu-site-checkup' ), bad ) : __( 'Scan completed.', 'genioussonu-site-checkup' ), !! bad );
 	}
 
 	/** Show exactly what will be written, then write it. */
@@ -592,17 +580,17 @@
 		const ok = await dialog( {
 			title: t.title,
 			wide: true,
-			body: html`<p>${ view ? /* translators: %s: file name */ sprintf( __( 'This block is in %s:', 'genioussonu-site-checkup' ), diff.file ) : salts ? __( 'The eight security keys in wp-config.php are replaced. The new values are never shown or stored anywhere else.', 'genioussonu-site-checkup' ) : /* translators: %s: file name */ sprintf( __( 'Only this is added to %s. The rest of the file stays as it is.', 'genioussonu-site-checkup' ), diff.file ) }</p>
+			body: html`<p>${ view ? /* translators: %s: file name */ sprintf( __( 'Applied block in %s:', 'genioussonu-site-checkup' ), diff.file ) : salts ? __( 'All eight authentication keys and salts in wp-config.php will be replaced. Key values are never displayed or logged.', 'genioussonu-site-checkup' ) : /* translators: %s: file name */ sprintf( __( 'The following block will be added to %s. Existing content is not modified.', 'genioussonu-site-checkup' ), diff.file ) }</p>
 				${ salts ? '' : html`<pre tabindex="0"><code>${ diff.insert_block || '' }</code></pre>` }
-				${ view ? '' : html`${ t.caution ? html`<p class="sc-note"><strong>${ __( 'Good to know', 'genioussonu-site-checkup' ) }</strong> ${ t.caution }</p>` : '' }
-				<p>${ salts ? __( 'If your site stops working, the old file is put back at once. Afterwards everyone has to sign in again.', 'genioussonu-site-checkup' ) : __( 'Your site is tested before and after. If it stops working, the file is put back at once. You can undo this later.', 'genioussonu-site-checkup' ) }</p>` }`,
-			buttons: view ? [ close() ] : [ cancel(), { label: salts ? __( 'Replace keys and sign everyone out', 'genioussonu-site-checkup' ) : __( 'Apply', 'genioussonu-site-checkup' ), value: 'yes', kind: salts ? 'sc-btn-danger' : 'sc-btn-main' } ],
+				${ view ? '' : html`${ t.caution ? html`<p class="sc-note"><strong>${ __( 'Compatibility', 'genioussonu-site-checkup' ) }</strong> ${ t.caution }</p>` : '' }
+				<p>${ salts ? __( 'The site is verified after the change and the previous file is restored automatically on failure. All users will be signed out.', 'genioussonu-site-checkup' ) : __( 'The site is verified before and after the change. The previous file is restored automatically on failure. This change can be undone.', 'genioussonu-site-checkup' ) }</p>` }`,
+			buttons: view ? [ close() ] : [ cancel(), { label: salts ? __( 'Rotate keys', 'genioussonu-site-checkup' ) : __( 'Apply', 'genioussonu-site-checkup' ), value: 'yes', kind: salts ? 'sc-btn-danger' : 'sc-btn-main' } ],
 		} );
 		if ( ! ok ) {
 			return;
 		}
 		const res = await run( id );
-		toast( 'applied_unverified' === res.status ? __( 'Saved, but a test of your live site could not confirm it yet.', 'genioussonu-site-checkup' ) : __( 'Done, and tested on your live site.', 'genioussonu-site-checkup' ) );
+		toast( 'applied_unverified' === res.status ? __( 'Fix applied. Verification on the live site was inconclusive.', 'genioussonu-site-checkup' ) : __( 'Fix applied and verified.', 'genioussonu-site-checkup' ) );
 		if ( salts ) {
 			window.location.reload();
 		}
@@ -616,10 +604,10 @@
 		await dialog( {
 			title: __( 'Recommended fixes', 'genioussonu-site-checkup' ),
 			wide: true,
-			body: html`<p>${ __( 'These suit practically every site. They are applied one at a time, and your site is tested after each. If a test fails, that change is taken back and the rest is not applied.', 'genioussonu-site-checkup' ) }</p>
+			body: html`<p>${ __( 'Fixes are applied sequentially and verified individually. If verification fails, the change is rolled back and the process stops.', 'genioussonu-site-checkup' ) }</p>
 				<ul class="sc-picks">${ list.map( ( t, i ) => html`<li data-pick="${ t.id }"><label><input type="checkbox" value="${ t.id }" checked /><span><strong>${ t.title }</strong><span class="sc-soft">${ t.description }</span>${ t.caution ? html`<span class="sc-pick-note">${ t.caution }</span>` : '' }</span></label><span class="sc-pick-state" role="status"></span>
-				${ blocks[ i ] ? html`<details><summary>${ /* translators: %s: file name */ sprintf( __( 'What is added to %s', 'genioussonu-site-checkup' ), blocks[ i ].file ) }</summary><pre tabindex="0"><code>${ blocks[ i ].insert_block }</code></pre></details>` : '' }</li>` ) }</ul>`,
-			buttons: [ cancel(), { label: __( 'Apply the selected fixes', 'genioussonu-site-checkup' ), value: 'yes', kind: 'sc-btn-main' } ],
+				${ blocks[ i ] ? html`<details><summary>${ /* translators: %s: file name */ sprintf( __( 'Changes to %s', 'genioussonu-site-checkup' ), blocks[ i ].file ) }</summary><pre tabindex="0"><code>${ blocks[ i ].insert_block }</code></pre></details>` : '' }</li>` ) }</ul>`,
+			buttons: [ cancel(), { label: __( 'Apply selected fixes', 'genioussonu-site-checkup' ), value: 'yes', kind: 'sc-btn-main' } ],
 			onAct: async ( v, el ) => {
 				if ( finished ) {
 					return 'done';
@@ -637,14 +625,14 @@
 					if ( bad || ! el.open ) {
 						break;
 					}
-					cell.textContent = __( 'Working…', 'genioussonu-site-checkup' );
+					cell.textContent = __( 'Applying…', 'genioussonu-site-checkup' );
 					try {
 						const res = await change( `/tasks/${ id }/run`, 'run_task', { force: true } );
 						replace( res.task );
 						if ( false === res.success || 'failed' === res.status ) {
 							throw new Error( res.live_message || res.message );
 						}
-						cell.textContent = 'applied_unverified' === res.status ? __( 'Saved, not confirmed', 'genioussonu-site-checkup' ) : __( 'Done', 'genioussonu-site-checkup' );
+						cell.textContent = 'applied_unverified' === res.status ? __( 'Applied, unverified', 'genioussonu-site-checkup' ) : __( 'Applied', 'genioussonu-site-checkup' );
 						li.classList.add( 'sc-picked' );
 					} catch ( e ) {
 						if ( e instanceof Cancelled ) {
@@ -671,22 +659,22 @@
 	/* ----------------------------------------------------------------- Tools */
 
 	const TOOLS = () => [
-		[ __( 'Signing in', 'genioussonu-site-checkup' ), [
-			[ 'login', __( 'Login address', 'genioussonu-site-checkup' ), boot.loginSlug ? /* translators: %s: address */ sprintf( __( 'Your login page is at %s', 'genioussonu-site-checkup' ), boot.homeUrl + boot.loginSlug + '/' ) : __( 'Give wp-login.php an address only your team knows.', 'genioussonu-site-checkup' ), __( 'Change', 'genioussonu-site-checkup' ) ],
-			[ 'devices', __( 'Your devices', 'genioussonu-site-checkup' ), __( 'See where you are signed in and sign the others out.', 'genioussonu-site-checkup' ), __( 'Show', 'genioussonu-site-checkup' ) ],
-			[ 'app-passwords', __( 'Application passwords', 'genioussonu-site-checkup' ), __( 'Passwords that let apps sign in. Revoke the ones you do not know.', 'genioussonu-site-checkup' ), __( 'Show', 'genioussonu-site-checkup' ) ],
-			[ 'approve', __( 'Approve administrators', 'genioussonu-site-checkup' ), __( 'Saves today\'s administrators, site address and must-use plugins as known, so later changes stand out.', 'genioussonu-site-checkup' ), __( 'Approve', 'genioussonu-site-checkup' ) ],
+		[ __( 'Access', 'genioussonu-site-checkup' ), [
+			[ 'login', __( 'Custom Login URL', 'genioussonu-site-checkup' ), boot.loginSlug ? /* translators: %s: address */ sprintf( __( 'Current login URL: %s', 'genioussonu-site-checkup' ), boot.homeUrl + boot.loginSlug + '/' ) : __( 'Replaces wp-login.php with a custom URL.', 'genioussonu-site-checkup' ), __( 'Configure', 'genioussonu-site-checkup' ) ],
+			[ 'devices', __( 'Active Sessions', 'genioussonu-site-checkup' ), __( 'Review and terminate login sessions for the current account.', 'genioussonu-site-checkup' ), __( 'View', 'genioussonu-site-checkup' ) ],
+			[ 'app-passwords', __( 'Application Passwords', 'genioussonu-site-checkup' ), __( 'Review and revoke application passwords.', 'genioussonu-site-checkup' ), __( 'View', 'genioussonu-site-checkup' ) ],
+			[ 'approve', __( 'Administrator Baseline', 'genioussonu-site-checkup' ), __( 'Saves the current administrators, site URL and must-use plugins as the approved state.', 'genioussonu-site-checkup' ), __( 'Approve', 'genioussonu-site-checkup' ) ],
 		] ],
-		[ __( 'Looking deeper', 'genioussonu-site-checkup' ), [
-			[ 'rest', __( 'REST API addresses', 'genioussonu-site-checkup' ), __( 'Everything your plugins open to the outside, and who may use it.', 'genioussonu-site-checkup' ), __( 'Show', 'genioussonu-site-checkup' ) ],
-			[ 'cron', __( 'Scheduled tasks', 'genioussonu-site-checkup' ), __( 'What WordPress runs in the background, and whether it is late.', 'genioussonu-site-checkup' ), __( 'Show', 'genioussonu-site-checkup' ) ],
-			[ 'csp', __( 'Unexpected scripts', 'genioussonu-site-checkup' ), __( 'Reports from visitors\' browsers, if you switched that check on.', 'genioussonu-site-checkup' ), __( 'Show', 'genioussonu-site-checkup' ) ],
+		[ __( 'Diagnostics', 'genioussonu-site-checkup' ), [
+			[ 'rest', __( 'REST API Endpoints', 'genioussonu-site-checkup' ), __( 'Lists registered endpoints and their access restrictions.', 'genioussonu-site-checkup' ), __( 'View', 'genioussonu-site-checkup' ) ],
+			[ 'cron', __( 'Scheduled Events', 'genioussonu-site-checkup' ), __( 'Lists WP-Cron events and their status.', 'genioussonu-site-checkup' ), __( 'View', 'genioussonu-site-checkup' ) ],
+			[ 'csp', __( 'CSP Violations', 'genioussonu-site-checkup' ), __( 'Displays Content Security Policy violations.', 'genioussonu-site-checkup' ), __( 'View', 'genioussonu-site-checkup' ) ],
 		] ],
-		[ __( 'Upkeep', 'genioussonu-site-checkup' ), [
-			[ 'database', __( 'Clean the database', 'genioussonu-site-checkup' ), __( 'Removes old revisions, expired temporary data and details of deleted posts and users. You see the numbers first.', 'genioussonu-site-checkup' ), __( 'Look', 'genioussonu-site-checkup' ) ],
-			[ 'updates', __( 'Pending updates', 'genioussonu-site-checkup' ), __( 'What is waiting, and which updates mention a security fix.', 'genioussonu-site-checkup' ), __( 'Show', 'genioussonu-site-checkup' ) ],
-			[ 'support', __( 'Support information', 'genioussonu-site-checkup' ), __( 'Versions, plugins and settings to paste into a support request. No passwords or keys.', 'genioussonu-site-checkup' ), __( 'Show', 'genioussonu-site-checkup' ) ],
-			[ 'environment', __( 'Environment label', 'genioussonu-site-checkup' ), __( 'Marks this as the live, staging or development site in the admin bar.', 'genioussonu-site-checkup' ), __( 'Choose', 'genioussonu-site-checkup' ) ],
+		[ __( 'Maintenance', 'genioussonu-site-checkup' ), [
+			[ 'database', __( 'Database Optimization', 'genioussonu-site-checkup' ), __( 'Removes excess revisions, expired transients and orphaned metadata.', 'genioussonu-site-checkup' ), __( 'Review', 'genioussonu-site-checkup' ) ],
+			[ 'updates', __( 'Pending Updates', 'genioussonu-site-checkup' ), __( 'Lists available updates and upgrade notices.', 'genioussonu-site-checkup' ), __( 'View', 'genioussonu-site-checkup' ) ],
+			[ 'support', __( 'System Report', 'genioussonu-site-checkup' ), __( 'Sanitized environment and configuration data for support requests.', 'genioussonu-site-checkup' ), __( 'View', 'genioussonu-site-checkup' ) ],
+			[ 'environment', __( 'Environment Type', 'genioussonu-site-checkup' ), __( 'Sets the environment type displayed in the admin bar.', 'genioussonu-site-checkup' ), __( 'Configure', 'genioussonu-site-checkup' ) ],
 		] ],
 	];
 
@@ -759,47 +747,47 @@
 		preview,
 		run: async ( id ) => {
 			const t = task( id );
-			if ( 'switch' === t.kind && t.caution && ! ( await confirm( t.title, t.caution, 'security_txt_check' === id ? __( 'Create', 'genioussonu-site-checkup' ) : __( 'Switch on', 'genioussonu-site-checkup' ) ) ) ) {
+			if ( 'switch' === t.kind && t.caution && ! ( await confirm( t.title, t.caution, 'security_txt_check' === id ? __( 'Generate', 'genioussonu-site-checkup' ) : __( 'Enable', 'genioussonu-site-checkup' ) ) ) ) {
 				return;
 			}
 			await run( id );
 			if ( 'check' !== t.kind ) {
-				toast( __( 'Done.', 'genioussonu-site-checkup' ) );
+				toast( __( 'Setting updated.', 'genioussonu-site-checkup' ) );
 			}
 		},
 		verify: ( id ) => run( id, 'verify' ),
 		undo: async ( id ) => {
 			await run( id, 'undo' );
-			toast( __( 'Undone. Everything is as it was before.', 'genioussonu-site-checkup' ) );
+			toast( __( 'Change reverted.', 'genioussonu-site-checkup' ) );
 		},
 		backup: async () => {
-			if ( await confirm( __( 'Confirm a backup', 'genioussonu-site-checkup' ), __( 'Confirm only if you know there is a backup from the last 48 hours that you could restore. Site Checkup relies on your answer.', 'genioussonu-site-checkup' ), __( 'Yes, I have a backup', 'genioussonu-site-checkup' ) ) ) {
+			if ( await confirm( __( 'Confirm Backup', 'genioussonu-site-checkup' ), __( 'Confirm that a complete, restorable backup was created within the last 48 hours.', 'genioussonu-site-checkup' ), __( 'Confirm backup', 'genioussonu-site-checkup' ) ) ) {
 				await change( '/tasks/confirm-backup', 'confirm_backup' );
 				await load();
-				toast( __( 'Noted for the next 48 hours.', 'genioussonu-site-checkup' ) );
+				toast( __( 'Backup confirmed. Valid for 48 hours.', 'genioussonu-site-checkup' ) );
 			}
 		},
 		'auto-on': async () => {
 			await change( '/settings', '', { auto_check: 1 } );
 			$( '[data-setting=auto_check]' ).checked = true;
 			await load();
-			toast( __( 'The read-only checks now run once a day. Changes appear here.', 'genioussonu-site-checkup' ) );
+			toast( __( 'Scheduled scan enabled.', 'genioussonu-site-checkup' ) );
 		},
 		approve: async () => {
-			if ( await confirm( __( 'Approve administrators', 'genioussonu-site-checkup' ), __( 'Look at Users > Administrators first. Approving saves the accounts, site address and must-use plugins as they are now, so only later changes are reported.', 'genioussonu-site-checkup' ), __( 'I know them all, approve', 'genioussonu-site-checkup' ) ) ) {
+			if ( await confirm( __( 'Administrator Baseline', 'genioussonu-site-checkup' ), __( 'Saves the current administrator accounts, site URL and must-use plugins as the approved state. Review the accounts under Users before continuing.', 'genioussonu-site-checkup' ), __( 'Approve', 'genioussonu-site-checkup' ) ) ) {
 				await change( '/tasks/update-baseline', 'update_baseline' );
 				await load();
-				toast( __( 'Approved.', 'genioussonu-site-checkup' ) );
+				toast( __( 'Administrator accounts approved.', 'genioussonu-site-checkup' ) );
 			}
 		},
 		rule: async ( id ) => {
 			const t = task( id );
-			await dialog( { title: t.title, wide: true, body: html`<p>${ __( 'Add this inside the server block of your Nginx settings and reload Nginx, or send it to your host. Then press Test again.', 'genioussonu-site-checkup' ) }</p><pre tabindex="0"><code>${ t.nginx_snippet }</code></pre>${ t.caution ? html`<p class="sc-note"><strong>${ __( 'Good to know', 'genioussonu-site-checkup' ) }</strong> ${ t.caution }</p>` : '' }`, buttons: [ close(), { label: __( 'Copy', 'genioussonu-site-checkup' ), value: 'copy' }, { label: __( 'Test again', 'genioussonu-site-checkup' ), value: 'test', kind: 'sc-btn-main' } ], onAct: async ( v ) => ( 'copy' === v ? ( await copy( t.nginx_snippet ), false ) : v ) } ) && ( await run( id, 'verify' ) );
+			await dialog( { title: t.title, wide: true, body: html`<p>${ __( 'Add this directive to the server block and reload Nginx, then verify.', 'genioussonu-site-checkup' ) }</p><pre tabindex="0"><code>${ t.nginx_snippet }</code></pre>${ t.caution ? html`<p class="sc-note"><strong>${ __( 'Compatibility', 'genioussonu-site-checkup' ) }</strong> ${ t.caution }</p>` : '' }`, buttons: [ close(), { label: __( 'Copy', 'genioussonu-site-checkup' ), value: 'copy' }, { label: __( 'Verify', 'genioussonu-site-checkup' ), value: 'test', kind: 'sc-btn-main' } ], onAct: async ( v ) => ( 'copy' === v ? ( await copy( t.nginx_snippet ), false ) : v ) } ) && ( await run( id, 'verify' ) );
 		},
 		'remove-plugin': async ( slug, el ) => {
 			const [ name, path ] = JSON.parse( el.dataset.value );
 			/* translators: %s: plugin name */
-			if ( await confirm( sprintf( __( 'Remove %s?', 'genioussonu-site-checkup' ), name ), __( 'A zip copy is saved in the uploads folder first, so it can be put back. Settings the plugin keeps in the database may be deleted by its own uninstaller.', 'genioussonu-site-checkup' ), __( 'Save a copy and remove', 'genioussonu-site-checkup' ), true ) ) {
+			if ( await confirm( sprintf( __( 'Remove %s?', 'genioussonu-site-checkup' ), name ), __( 'A ZIP archive is created in the uploads directory before removal. The plugin may delete its own database settings when uninstalled.', 'genioussonu-site-checkup' ), __( 'Archive and remove', 'genioussonu-site-checkup' ), true ) ) {
 				const res = await change( '/tasks/delete-plugin', 'delete_plugin', { slug, plugin_path: path } );
 				if ( ! res.success ) {
 					throw new Error( res.message );
@@ -811,20 +799,20 @@
 		login: async () => {
 			const active = boot.loginSlug;
 			await dialog( {
-				title: __( 'Login address', 'genioussonu-site-checkup' ),
-				body: html`<p>${ __( 'wp-login.php stops answering and your login page moves to the address below. Tell everyone who signs in.', 'genioussonu-site-checkup' ) }</p>
-					<p class="sc-field"><label for="sc-slug">${ __( 'New address', 'genioussonu-site-checkup' ) }</label><span class="sc-prefix"><span>${ boot.homeUrl }</span><input id="sc-slug" type="text" value="${ active || '' }" autocomplete="off" spellcheck="false" autofocus /></span></p>
-					<p class="sc-note"><strong>${ __( 'If you ever get locked out', 'genioussonu-site-checkup' ) }</strong> ${ __( 'add this line to wp-config.php and wp-login.php works again:', 'genioussonu-site-checkup' ) }<br /><code>define( 'GENISICH_DISABLE_LOGIN_RENAME', true );</code></p>
-					<label class="sc-tick"><input type="checkbox" id="sc-noted" /> ${ __( 'I have saved the new address and this line', 'genioussonu-site-checkup' ) }</label><p class="sc-error" role="alert"></p>`,
-				buttons: [ cancel() ].concat( active ? [ { label: __( 'Use wp-login.php again', 'genioussonu-site-checkup' ), value: 'reset' } ] : [], [ { label: __( 'Move the login page', 'genioussonu-site-checkup' ), value: 'save', kind: 'sc-btn-main' } ] ),
+				title: __( 'Custom Login URL', 'genioussonu-site-checkup' ),
+				body: html`<p>${ __( 'wp-login.php will be disabled and the login page will be available at the following URL.', 'genioussonu-site-checkup' ) }</p>
+					<p class="sc-field"><label for="sc-slug">${ __( 'Login URL', 'genioussonu-site-checkup' ) }</label><span class="sc-prefix"><span>${ boot.homeUrl }</span><input id="sc-slug" type="text" value="${ active || '' }" autocomplete="off" spellcheck="false" autofocus /></span></p>
+					<p class="sc-note"><strong>${ __( 'Recovery', 'genioussonu-site-checkup' ) }</strong> ${ __( 'To restore wp-login.php, add this constant to wp-config.php:', 'genioussonu-site-checkup' ) }<br /><code>define( 'GENISICH_DISABLE_LOGIN_RENAME', true );</code></p>
+					<label class="sc-tick"><input type="checkbox" id="sc-noted" /> ${ __( 'I have recorded the new login URL and the recovery constant', 'genioussonu-site-checkup' ) }</label><p class="sc-error" role="alert"></p>`,
+				buttons: [ cancel() ].concat( active ? [ { label: __( 'Restore default', 'genioussonu-site-checkup' ), value: 'reset' } ] : [], [ { label: __( 'Save login URL', 'genioussonu-site-checkup' ), value: 'save', kind: 'sc-btn-main' } ] ),
 				onAct: async ( v, el ) => {
 					const slug = 'reset' === v ? '' : $( '#sc-slug', el ).value.trim();
 					const fail = ( m ) => ( ( $( '.sc-error', el ).textContent = plain( m ) ), false );
 					if ( 'save' === v && ! slug ) {
-						return fail( __( 'Type an address first.', 'genioussonu-site-checkup' ) );
+						return fail( __( 'Enter a login URL.', 'genioussonu-site-checkup' ) );
 					}
 					if ( 'save' === v && ! $( '#sc-noted', el ).checked ) {
-						return fail( __( 'Save the address and the line first, then tick the box.', 'genioussonu-site-checkup' ) );
+						return fail( __( 'Confirm that the new login URL and recovery constant have been recorded.', 'genioussonu-site-checkup' ) );
 					}
 					try {
 						const res = await change( '/tasks/set-login-slug', 'set_login_slug', { slug, confirm: 'CHANGE' } );
@@ -842,11 +830,11 @@
 			} );
 		},
 		devices: async () => {
-			await sheet( __( 'Your devices', 'genioussonu-site-checkup' ), '/sessions', ( r ) => table( [ __( 'Browser', 'genioussonu-site-checkup' ), __( 'Address', 'genioussonu-site-checkup' ), __( 'Signed in', 'genioussonu-site-checkup' ), '' ], ( r.sessions || [] ).map( ( s ) => [ html`<span title="${ s.ua }">${ browser( s.ua ) }</span>`, s.ip, show( utcDate( s.login_time ) ), s.is_current ? __( 'This device', 'genioussonu-site-checkup' ) : btn( 'sign-out', __( 'Sign out', 'genioussonu-site-checkup' ), { data: s.verifier, context: browser( s.ua ) } ) ] ), __( 'No devices found.', 'genioussonu-site-checkup' ) ), {
-				buttons: [ close(), { label: __( 'Sign out all other devices', 'genioussonu-site-checkup' ), value: 'others', kind: 'sc-btn-danger' } ],
+			await sheet( __( 'Active Sessions', 'genioussonu-site-checkup' ), '/sessions', ( r ) => table( [ __( 'Browser', 'genioussonu-site-checkup' ), __( 'IP address', 'genioussonu-site-checkup' ), __( 'Login time', 'genioussonu-site-checkup' ), '' ], ( r.sessions || [] ).map( ( s ) => [ html`<span title="${ s.ua }">${ browser( s.ua ) }</span>`, s.ip, show( utcDate( s.login_time ) ), s.is_current ? __( 'Current session', 'genioussonu-site-checkup' ) : btn( 'sign-out', __( 'Terminate', 'genioussonu-site-checkup' ), { data: s.verifier, context: browser( s.ua ) } ) ] ), __( 'No active sessions.', 'genioussonu-site-checkup' ) ), {
+				buttons: [ close(), { label: __( 'Terminate all other sessions', 'genioussonu-site-checkup' ), value: 'others', kind: 'sc-btn-danger' } ],
 				onAct: async () => {
 					await change( '/sessions/destroy-others', 'destroy_session' );
-					toast( __( 'All other devices are signed out.', 'genioussonu-site-checkup' ) );
+					toast( __( 'All other sessions have been terminated.', 'genioussonu-site-checkup' ) );
 					load();
 					return 'done';
 				},
@@ -855,14 +843,14 @@
 		'sign-out': async ( id, el ) => {
 			await change( '/sessions/destroy', 'destroy_session', { verifier: el.dataset.value } );
 			el.closest( 'tr' ).remove();
-			toast( __( 'Signed out.', 'genioussonu-site-checkup' ) );
+			toast( __( 'Session terminated.', 'genioussonu-site-checkup' ) );
 			load();
 		},
 		'app-passwords': async () => {
-			await sheet( __( 'Application passwords', 'genioussonu-site-checkup' ), '/app-passwords', ( r ) => table( [ __( 'App', 'genioussonu-site-checkup' ), __( 'Account', 'genioussonu-site-checkup' ), __( 'Created', 'genioussonu-site-checkup' ), __( 'Last used', 'genioussonu-site-checkup' ), '' ], ( r.passwords || [] ).map( ( p ) => [ p.name, p.user_login, show( utcDate( p.created ) ), show( utcDate( p.last_used ) ) || p.last_used, btn( 'revoke', __( 'Revoke', 'genioussonu-site-checkup' ), { id: p.uuid, data: p.user_id, kind: 'sc-btn-danger', context: p.name } ) ] ), __( 'There are none.', 'genioussonu-site-checkup' ) ) );
+			await sheet( __( 'Application Passwords', 'genioussonu-site-checkup' ), '/app-passwords', ( r ) => table( [ __( 'Name', 'genioussonu-site-checkup' ), __( 'User', 'genioussonu-site-checkup' ), __( 'Created', 'genioussonu-site-checkup' ), __( 'Last used', 'genioussonu-site-checkup' ), '' ], ( r.passwords || [] ).map( ( p ) => [ p.name, p.user_login, show( utcDate( p.created ) ), show( utcDate( p.last_used ) ) || p.last_used, btn( 'revoke', __( 'Revoke', 'genioussonu-site-checkup' ), { id: p.uuid, data: p.user_id, kind: 'sc-btn-danger', context: p.name } ) ] ), __( 'No application passwords in use.', 'genioussonu-site-checkup' ) ) );
 		},
 		revoke: async ( uuid, el ) => {
-			if ( ! ( await confirm( __( 'Revoke this password?', 'genioussonu-site-checkup' ), __( 'The app that uses it stops working until it gets a new one.', 'genioussonu-site-checkup' ), __( 'Revoke', 'genioussonu-site-checkup' ), true ) ) ) {
+			if ( ! ( await confirm( __( 'Revoke Application Password', 'genioussonu-site-checkup' ), __( 'Applications using this password will lose access immediately.', 'genioussonu-site-checkup' ), __( 'Revoke', 'genioussonu-site-checkup' ), true ) ) ) {
 				return;
 			}
 			const res = await change( '/app-passwords/revoke', 'revoke_app_pass', { uuid, user_id: el.dataset.value }, true );
@@ -870,25 +858,25 @@
 				throw new Error( res.message );
 			}
 			el.closest( 'tr' ).remove();
-			toast( __( 'Revoked.', 'genioussonu-site-checkup' ) );
+			toast( __( 'Application password revoked.', 'genioussonu-site-checkup' ) );
 			load();
 		},
-		csp: () => sheet( __( 'Unexpected scripts', 'genioussonu-site-checkup' ), '/csp-reports', ( r ) => table( [ __( 'When', 'genioussonu-site-checkup' ), __( 'Type', 'genioussonu-site-checkup' ), __( 'Loaded from', 'genioussonu-site-checkup' ), __( 'On page', 'genioussonu-site-checkup' ) ], ( r.reports || [] ).map( ( x ) => [ show( siteDate( x.timestamp ) ) + ( x.count > 1 ? ` (${ x.count }×)` : '' ), x.violated_directive || '', x.blocked_uri || '', x.document_uri || '' ] ), __( 'No reports. Browsers send them only while "Watch for unexpected scripts" is on.', 'genioussonu-site-checkup' ) ) ),
-		cron: () => sheet( __( 'Scheduled tasks', 'genioussonu-site-checkup' ), '/developer/cron-audit', ( r ) => {
+		csp: () => sheet( __( 'CSP Violations', 'genioussonu-site-checkup' ), '/csp-reports', ( r ) => table( [ __( 'Time', 'genioussonu-site-checkup' ), __( 'Type', 'genioussonu-site-checkup' ), __( 'Blocked URI', 'genioussonu-site-checkup' ), __( 'Document URI', 'genioussonu-site-checkup' ) ], ( r.reports || [] ).map( ( x ) => [ show( siteDate( x.timestamp ) ) + ( x.count > 1 ? ` (${ x.count }×)` : '' ), x.violated_directive || '', x.blocked_uri || '', x.document_uri || '' ] ), __( 'No violation reports. Requires Content Security Policy (Report-Only) to be enabled.', 'genioussonu-site-checkup' ) ) ),
+		cron: () => sheet( __( 'Scheduled Events', 'genioussonu-site-checkup' ), '/developer/cron-audit', ( r ) => {
 			const jobs = ( r.data || r ).jobs || [];
-			return table( [ __( 'Task', 'genioussonu-site-checkup' ), __( 'From', 'genioussonu-site-checkup' ), __( 'Next run', 'genioussonu-site-checkup' ), __( 'Repeats', 'genioussonu-site-checkup' ) ], jobs.map( ( j ) => [ html`<code>${ j.hook }</code>`, j.source, html`${ show( new Date( j.next_run_ts * 1000 ) ) }${ j.is_overdue ? html` <b class="sc-late">${ __( 'late', 'genioussonu-site-checkup' ) }</b>` : '' }${ j.is_duplicate ? html` <b class="sc-late">${ __( 'scheduled twice', 'genioussonu-site-checkup' ) }</b>` : '' }`, j.schedule_display ] ), __( 'Nothing is scheduled.', 'genioussonu-site-checkup' ) );
+			return table( [ __( 'Hook', 'genioussonu-site-checkup' ), __( 'Source', 'genioussonu-site-checkup' ), __( 'Next run', 'genioussonu-site-checkup' ), __( 'Recurrence', 'genioussonu-site-checkup' ) ], jobs.map( ( j ) => [ html`<code>${ j.hook }</code>`, j.source, html`${ show( new Date( j.next_run_ts * 1000 ) ) }${ j.is_overdue ? html` <b class="sc-late">${ __( 'Overdue', 'genioussonu-site-checkup' ) }</b>` : '' }${ j.is_duplicate ? html` <b class="sc-late">${ __( 'Duplicate', 'genioussonu-site-checkup' ) }</b>` : '' }`, j.schedule_display ] ), __( 'No scheduled events.', 'genioussonu-site-checkup' ) );
 		} ),
-		updates: () => sheet( __( 'Pending updates', 'genioussonu-site-checkup' ), '/developer/changelog-digest', ( r ) => html`${ table( [ __( 'Name', 'genioussonu-site-checkup' ), __( 'Installed', 'genioussonu-site-checkup' ), __( 'Available', 'genioussonu-site-checkup' ), __( 'Note from the author', 'genioussonu-site-checkup' ) ], ( ( r.data || r ).items || [] ).map( ( u ) => [ u.name, u.current_version, u.new_version, u.upgrade_notice || '' ] ), __( 'Everything is up to date.', 'genioussonu-site-checkup' ) ) }<p><a href="${ boot.adminUrl }update-core.php">${ __( 'Open Updates', 'genioussonu-site-checkup' ) }</a></p>` ),
+		updates: () => sheet( __( 'Pending Updates', 'genioussonu-site-checkup' ), '/developer/changelog-digest', ( r ) => html`${ table( [ __( 'Name', 'genioussonu-site-checkup' ), __( 'Installed', 'genioussonu-site-checkup' ), __( 'Available', 'genioussonu-site-checkup' ), __( 'Upgrade notice', 'genioussonu-site-checkup' ) ], ( ( r.data || r ).items || [] ).map( ( u ) => [ u.name, u.current_version, u.new_version, u.upgrade_notice || '' ] ), __( 'No updates available.', 'genioussonu-site-checkup' ) ) }<p><a href="${ boot.adminUrl }update-core.php">${ __( 'Open Updates', 'genioussonu-site-checkup' ) }</a></p>` ),
 		rest: () => {
 			let all = [];
-			const words = { public: __( 'Everyone', 'genioussonu-site-checkup' ), protected: __( 'Restricted', 'genioussonu-site-checkup' ), needs_review: __( 'Decided by the plugin itself', 'genioussonu-site-checkup' ) };
+			const words = { public: __( 'Public', 'genioussonu-site-checkup' ), protected: __( 'Restricted', 'genioussonu-site-checkup' ), needs_review: __( 'Custom permission callback', 'genioussonu-site-checkup' ) };
 			const risky = ( e ) => [ 'high', 'critical' ].includes( e.risk_level );
-			const rows = ( list ) => table( [ __( 'Address', 'genioussonu-site-checkup' ), __( 'Method', 'genioussonu-site-checkup' ), __( 'From', 'genioussonu-site-checkup' ), __( 'Open to', 'genioussonu-site-checkup' ) ], list.map( ( e ) => [ html`<code>${ e.route }</code>`, [].concat( e.methods || '' ).join( ', ' ), e.source || e.source_name || '', html`${ risky( e ) ? html`<b class="sc-late">${ __( 'Everyone can change something', 'genioussonu-site-checkup' ) }</b>` : words[ e.status || e.permission_status ] || '' }<span class="sc-soft">${ e.detail || e.permission_detail || '' }</span>` ] ), __( 'Nothing matches.', 'genioussonu-site-checkup' ) );
-			return sheet( __( 'REST API addresses', 'genioussonu-site-checkup' ), '/developer/rest-audit', ( r ) => {
+			const rows = ( list ) => table( [ __( 'IP address', 'genioussonu-site-checkup' ), __( 'Method', 'genioussonu-site-checkup' ), __( 'Source', 'genioussonu-site-checkup' ), __( 'Access', 'genioussonu-site-checkup' ) ], list.map( ( e ) => [ html`<code>${ e.route }</code>`, [].concat( e.methods || '' ).join( ', ' ), e.source || e.source_name || '', html`${ risky( e ) ? html`<b class="sc-late">${ __( 'Public write access', 'genioussonu-site-checkup' ) }</b>` : words[ e.status || e.permission_status ] || '' }<span class="sc-soft">${ e.detail || e.permission_detail || '' }</span>` ] ), __( 'No matching results.', 'genioussonu-site-checkup' ) );
+			return sheet( __( 'REST API Endpoints', 'genioussonu-site-checkup' ), '/developer/rest-audit', ( r ) => {
 				all = ( r.data || r ).endpoints || [];
 				const order = ( e ) => ( risky( e ) ? 0 : 'needs_review' === ( e.status || e.permission_status ) ? 1 : 'public' === ( e.status || e.permission_status ) ? 2 : 3 );
 				all.sort( ( a, b ) => order( a ) - order( b ) );
-				return html`<input type="search" id="sc-rest-q" placeholder="${ __( 'Search addresses or plugins', 'genioussonu-site-checkup' ) }" aria-label="${ __( 'Search addresses or plugins', 'genioussonu-site-checkup' ) }" /><div id="sc-rest-list">${ rows( all ) }</div>`;
+				return html`<input type="search" id="sc-rest-q" placeholder="${ __( 'Search endpoints or plugins', 'genioussonu-site-checkup' ) }" aria-label="${ __( 'Search endpoints or plugins', 'genioussonu-site-checkup' ) }" /><div id="sc-rest-list">${ rows( all ) }</div>`;
 			}, {
 				onReady: ( el ) => {
 					const q = $( '#sc-rest-q', el );
@@ -905,11 +893,11 @@
 			const scan = ( r ) => {
 				const d = ( r.data || r ).details || {};
 				total = Object.values( d ).reduce( ( n, x ) => n + Number( x.count ), 0 );
-				return html`${ table( [ __( 'What', 'genioussonu-site-checkup' ), __( 'How many', 'genioussonu-site-checkup' ), __( 'About', 'genioussonu-site-checkup' ) ], Object.values( d ).map( ( x ) => [ html`${ x.label }<span class="sc-soft">${ x.description }</span>`, x.count, x.estimated_kb + ' KB' ] ), '' ) }
-					<p>${ total ? __( 'Cleaning up deletes these for good. The five newest revisions of every post are kept. You will be asked for your password.', 'genioussonu-site-checkup' ) : __( 'There is nothing to clean up.', 'genioussonu-site-checkup' ) }</p>`;
+				return html`${ table( [ __( 'Item', 'genioussonu-site-checkup' ), __( 'Count', 'genioussonu-site-checkup' ), __( 'Size', 'genioussonu-site-checkup' ) ], Object.values( d ).map( ( x ) => [ html`${ x.label }<span class="sc-soft">${ x.description }</span>`, x.count, x.estimated_kb + ' KB' ] ), '' ) }
+					<p>${ total ? __( 'This permanently deletes the items listed above. The five most recent revisions of each post are retained. Password confirmation is required.', 'genioussonu-site-checkup' ) : __( 'No removable data detected.', 'genioussonu-site-checkup' ) }</p>`;
 			};
-			await sheet( __( 'Clean the database', 'genioussonu-site-checkup' ), '/developer/db-health', scan, {
-				buttons: [ close(), { label: __( 'Delete these for good', 'genioussonu-site-checkup' ), value: 'clean', kind: 'sc-btn-danger' } ],
+			await sheet( __( 'Database Optimization', 'genioussonu-site-checkup' ), '/developer/db-health', scan, {
+				buttons: [ close(), { label: __( 'Delete permanently', 'genioussonu-site-checkup' ), value: 'clean', kind: 'sc-btn-danger' } ],
 				onReady: ( el ) => ( $( 'footer .sc-btn-danger', el ).hidden = ! total ),
 				onAct: async ( v, el ) => {
 					try {
@@ -932,17 +920,17 @@
 		},
 		support: () => {
 			let text = '';
-			return sheet( __( 'Support information', 'genioussonu-site-checkup' ), '/developer/diagnostic-snapshot', ( r ) => {
+			return sheet( __( 'System Report', 'genioussonu-site-checkup' ), '/developer/diagnostic-snapshot', ( r ) => {
 				text = ( r.data || r ).markdown || '';
 				return html`<pre tabindex="0"><code>${ text }</code></pre>`;
 			}, { buttons: [ close(), { label: __( 'Copy', 'genioussonu-site-checkup' ), value: 'copy', kind: 'sc-btn-main' } ], onAct: async () => ( await copy( text ), false ) } );
 		},
 		environment: async () => {
-			const names = { production: __( 'Live site', 'genioussonu-site-checkup' ), staging: __( 'Staging site', 'genioussonu-site-checkup' ), development: __( 'Development site', 'genioussonu-site-checkup' ) };
+			const names = { production: __( 'Production', 'genioussonu-site-checkup' ), staging: __( 'Staging', 'genioussonu-site-checkup' ), development: __( 'Development', 'genioussonu-site-checkup' ) };
 			let picked = '';
 			const ok = await dialog( {
-				title: __( 'Environment label', 'genioussonu-site-checkup' ),
-				body: html`<fieldset class="sc-radios"><legend class="screen-reader-text">${ __( 'This is the', 'genioussonu-site-checkup' ) }</legend>${ Object.keys( names ).map( ( k ) => html`<label class="sc-tick"><input type="radio" name="env" value="${ k }" ${ k === boot.environmentType ? new Safe( 'checked' ) : '' } /> ${ names[ k ] }</label>` ) }</fieldset><p class="sc-soft">${ __( 'The label appears in the admin bar for people who can use Site Checkup.', 'genioussonu-site-checkup' ) }</p>`,
+				title: __( 'Environment Type', 'genioussonu-site-checkup' ),
+				body: html`<fieldset class="sc-radios"><legend class="screen-reader-text">${ __( 'Environment type', 'genioussonu-site-checkup' ) }</legend>${ Object.keys( names ).map( ( k ) => html`<label class="sc-tick"><input type="radio" name="env" value="${ k }" ${ k === boot.environmentType ? new Safe( 'checked' ) : '' } /> ${ names[ k ] }</label>` ) }</fieldset><p class="sc-soft">${ __( 'Displayed in the admin bar for Site Checkup users only.', 'genioussonu-site-checkup' ) }</p>`,
 				buttons: [ cancel(), { label: __( 'Save', 'genioussonu-site-checkup' ), value: 'yes', kind: 'sc-btn-main' } ],
 				onAct: ( v, el ) => ( picked = el.querySelector( '[name=env]:checked' ).value ),
 			} );
@@ -950,7 +938,7 @@
 				await change( '/settings', '', { environment_type: picked } );
 				boot.environmentType = picked;
 				await load();
-				toast( __( 'Saved. The admin bar shows it on the next page.', 'genioussonu-site-checkup' ) );
+				toast( __( 'Environment type updated.', 'genioussonu-site-checkup' ) );
 			}
 		},
 		'record-on': async () => {
@@ -958,7 +946,7 @@
 			$( '[data-setting=record_activity]' ).checked = true;
 			boot.recordActivity = 1;
 			activity();
-			toast( __( 'Changes are recorded from now on.', 'genioussonu-site-checkup' ) );
+			toast( __( 'Activity logging enabled.', 'genioussonu-site-checkup' ) );
 		},
 		'log-filter': ( id ) => {
 			state.logFilter = id;
@@ -980,11 +968,11 @@
 			const ok = document.execCommand( 'copy' );
 			area.remove();
 			if ( ! ok ) {
-				toast( __( 'Your browser blocked copying. Select the text and copy it by hand.', 'genioussonu-site-checkup' ), true );
+				toast( __( 'Clipboard access was denied by the browser. Copy the text manually.', 'genioussonu-site-checkup' ), true );
 				return;
 			}
 		}
-		toast( __( 'Copied.', 'genioussonu-site-checkup' ) );
+		toast( __( 'Copied to clipboard.', 'genioussonu-site-checkup' ) );
 	}
 
 	/* -------------------------------------------------------------- Activity */
@@ -1002,21 +990,21 @@
 	}
 
 	function activity() {
-		const names = { all: __( 'All', 'genioussonu-site-checkup' ), checkup: __( 'Site Checkup', 'genioussonu-site-checkup' ), site: __( 'Site changes', 'genioussonu-site-checkup' ), login: __( 'Failed logins', 'genioussonu-site-checkup' ) };
+		const names = { all: __( 'All', 'genioussonu-site-checkup' ), checkup: __( 'Site Checkup', 'genioussonu-site-checkup' ), site: __( 'Site', 'genioussonu-site-checkup' ), login: __( 'Failed logins', 'genioussonu-site-checkup' ) };
 		const logs = ( state.log || [] ).filter( ( l ) => 'all' === state.logFilter || logKind( l ) === state.logFilter );
 		let day = '';
-		paint( $( '#sc-activity' ), html`<div class="sc-title"><h2 id="sc-activity-title" tabindex="-1">${ __( 'Activity', 'genioussonu-site-checkup' ) }</h2>${ state.log && state.log.length ? btn( 'log-csv', __( 'Download as CSV', 'genioussonu-site-checkup' ) ) : '' }</div>
-			${ boot.recordActivity ? '' : html`<div class="sc-invite"><p><strong>${ __( 'Want to know who changed what?', 'genioussonu-site-checkup' ) }</strong> ${ __( 'Site Checkup can also record plugin, theme, account and setting changes, and when administrators sign in.', 'genioussonu-site-checkup' ) }</p>${ btn( 'record-on', __( 'Start recording', 'genioussonu-site-checkup' ) ) }</div>` }
-			<div class="sc-filters" role="group" aria-label="${ __( 'Show', 'genioussonu-site-checkup' ) }">${ Object.keys( names ).map( ( k ) => html`<button type="button" data-act="log-filter" data-id="${ k }" data-key="log:${ k }" aria-pressed="${ String( k === state.logFilter ) }">${ names[ k ] }</button>` ) }</div>
+		paint( $( '#sc-activity' ), html`<div class="sc-title"><h2 id="sc-activity-title" tabindex="-1">${ __( 'Activity Log', 'genioussonu-site-checkup' ) }</h2>${ state.log && state.log.length ? btn( 'log-csv', __( 'Export CSV', 'genioussonu-site-checkup' ) ) : '' }</div>
+			${ boot.recordActivity ? '' : html`<div class="sc-invite"><p><strong>${ __( 'Site activity logging is disabled.', 'genioussonu-site-checkup' ) }</strong> ${ __( 'Records plugin, theme, user and configuration changes, and administrator logins.', 'genioussonu-site-checkup' ) }</p>${ btn( 'record-on', __( 'Enable logging', 'genioussonu-site-checkup' ) ) }</div>` }
+			<div class="sc-filters" role="group" aria-label="${ __( 'View', 'genioussonu-site-checkup' ) }">${ Object.keys( names ).map( ( k ) => html`<button type="button" data-act="log-filter" data-id="${ k }" data-key="log:${ k }" aria-pressed="${ String( k === state.logFilter ) }">${ names[ k ] }</button>` ) }</div>
 			${ ! state.log ? skeleton( 6 ) : logs.length ? html`<ol class="sc-log">${ logs.map( ( l ) => {
 				const d = siteDate( l.created_at );
 				const label = d ? d.toLocaleDateString( undefined, { dateStyle: 'full' } ) : '';
 				const head = label !== day ? html`<li class="sc-day"><h3>${ label }</h3></li>` : '';
 				day = label;
 				const site = 'site' === logKind( l );
-				return html`${ head }<li class="${ 'success' === l.result ? '' : 'sc-bad' }"><time>${ d ? d.toLocaleTimeString( undefined, { timeStyle: 'short' } ) : '' }</time><span><strong>${ site ? l.message : l.title }</strong>${ site ? '' : html`<span class="sc-soft">${ l.action_label }${ 'success' === l.result ? '' : ' · ' + __( 'did not succeed', 'genioussonu-site-checkup' ) }${ l.message ? ' · ' + plain( l.message ) : '' }</span>` }</span><span class="sc-soft">${ 'signed_in' === l.action ? '' : l.display_name || l.user_login || ( 'login' === logKind( l ) ? __( 'Visitor', 'genioussonu-site-checkup' ) : __( 'Automatic', 'genioussonu-site-checkup' ) ) }</span></li>`;
-			} ) }</ol>` : html`<p class="sc-calm">${ __( 'Nothing here yet.', 'genioussonu-site-checkup' ) }</p>` }
-			${ state.logMore ? html`<p>${ btn( 'log-more', __( 'Show older entries', 'genioussonu-site-checkup' ) ) }</p>` : '' }` );
+				return html`${ head }<li class="${ 'success' === l.result ? '' : 'sc-bad' }"><time>${ d ? d.toLocaleTimeString( undefined, { timeStyle: 'short' } ) : '' }</time><span><strong>${ site ? l.message : l.title }</strong>${ site ? '' : html`<span class="sc-soft">${ l.action_label }${ 'success' === l.result ? '' : ' · ' + __( 'Failed', 'genioussonu-site-checkup' ) }${ l.message ? ' · ' + plain( l.message ) : '' }</span>` }</span><span class="sc-soft">${ 'signed_in' === l.action ? '' : l.display_name || l.user_login || ( 'login' === logKind( l ) ? __( 'Guest', 'genioussonu-site-checkup' ) : __( 'System', 'genioussonu-site-checkup' ) ) }</span></li>`;
+			} ) }</ol>` : html`<p class="sc-calm">${ __( 'No activity recorded.', 'genioussonu-site-checkup' ) }</p>` }
+			${ state.logMore ? html`<p>${ btn( 'log-more', __( 'Load more', 'genioussonu-site-checkup' ) ) }</p>` : '' }` );
 	}
 
 	async function exportLog() {
@@ -1065,7 +1053,7 @@
 				const removed = '' === data[ el.dataset.secret ];
 				if ( el.dataset.secret in data ) {
 					el.value = '';
-					el.placeholder = removed ? __( 'Paste your key', 'genioussonu-site-checkup' ) : __( 'Key saved. Type to replace it.', 'genioussonu-site-checkup' );
+					el.placeholder = removed ? __( 'API key', 'genioussonu-site-checkup' ) : __( 'Key saved. Enter a new key to replace it.', 'genioussonu-site-checkup' );
 				}
 			} );
 			$$( '[data-remove]', form ).forEach( ( el ) => ( el.checked = false ) );
@@ -1073,7 +1061,7 @@
 			status.textContent = __( 'Saved.', 'genioussonu-site-checkup' );
 			load();
 		} catch ( e ) {
-			status.textContent = e instanceof Cancelled ? __( 'Not saved.', 'genioussonu-site-checkup' ) : e.message;
+			status.textContent = e instanceof Cancelled ? __( 'Changes not saved.', 'genioussonu-site-checkup' ) : e.message;
 			status.className = 'sc-error';
 		}
 	}
@@ -1133,7 +1121,7 @@
 			await acts[ el.dataset.act ]( el.dataset.id, el );
 		} catch ( err ) {
 			if ( ! ( err instanceof Cancelled ) ) {
-				toast( err.message || __( 'That did not work. Try again.', 'genioussonu-site-checkup' ), true );
+				toast( err.message || __( 'The request failed. Please try again.', 'genioussonu-site-checkup' ), true );
 			}
 		}
 		el.removeAttribute( 'aria-busy' );

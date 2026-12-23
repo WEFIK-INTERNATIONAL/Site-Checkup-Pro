@@ -33,7 +33,7 @@ if (demo) {
 		row.classList.toggle('is-bad', !ok);
 		msg(row).textContent = ok ? msg(row).dataset.ok : msg(row).dataset.bad;
 		const b = $('[data-preview] span', row);
-		if (b) b.textContent = ok ? 'Undo' : 'Preview fix';
+		if (b) b.textContent = ok ? 'Undo' : 'Preview changes';
 	};
 	for (const row of rows) {
 		const open = $('[data-preview]', row);
@@ -112,7 +112,7 @@ if (switches.length) {
 	const sum = $('[data-src-sum]');
 	const draw = () => {
 		const on = switches.filter((s) => s.getAttribute('aria-checked') === 'true').length;
-		sum.textContent = on ? `${on} of ${switches.length} on. Only what is listed below is sent.` : `0 of ${switches.length} on. Nothing leaves your site.`;
+		sum.textContent = on ? `${on} of ${switches.length} enabled. Only the data listed below is transmitted.` : `0 of ${switches.length} enabled. No data is transmitted.`;
 		for (const s of switches) {
 			const v = s.getAttribute('aria-checked') === 'true';
 			const li = s.closest('li');

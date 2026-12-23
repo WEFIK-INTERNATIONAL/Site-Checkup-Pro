@@ -62,7 +62,7 @@ class GENISICH_Child_Theme {
 			'child_slug'  => $child_slug,
 			'message'     => sprintf(
 				/* translators: 1: theme name, 2: child folder name, 3: parent theme folder (Template value) */
-				__( 'Active theme "%1$s" is not a child theme, so edits to it are lost on update. Create a folder named %2$s in wp-content/themes, add a style.css with "Template: %3$s", enqueue the parent stylesheet in functions.php, then activate it under Appearance > Themes.', 'genioussonu-site-checkup' ),
+				__( 'Active theme "%1$s" is not a child theme. A child theme (%2$s, Template: %3$s) is required only if theme files are customized.', 'genioussonu-site-checkup' ),
 				$theme->get( 'Name' ),
 				$child_slug,
 				$parent_slug

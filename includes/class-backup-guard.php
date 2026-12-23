@@ -53,7 +53,7 @@ class GENISICH_Backup_Guard {
 			if ( $age_hours <= $max_age_hours ) {
 				return array(
 					'has_backup_plugin' => false,
-					'plugin_name'       => __( 'Manual Host/cPanel Backup', 'genioussonu-site-checkup' ),
+					'plugin_name'       => __( 'Confirmed manually', 'genioussonu-site-checkup' ),
 					'last_backup_time'  => $manual_ts,
 					'last_backup_date'  => gmdate( 'Y-m-d H:i:s', $manual_ts ),
 					'age_hours'         => $age_hours,
@@ -147,7 +147,7 @@ class GENISICH_Backup_Guard {
 			'last_backup_time'  => null,
 			'is_recent'         => false,
 			'trigger_url'       => admin_url( 'plugin-install.php?s=updraftplus&tab=search&type=term' ),
-			'message'           => __( 'No backup from the last 48 hours was found. If your host makes them, press "I have a backup".', 'genioussonu-site-checkup' ),
+			'message'           => __( 'No backup detected within the last 48 hours.', 'genioussonu-site-checkup' ),
 		);
 	}
 

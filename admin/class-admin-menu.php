@@ -88,8 +88,8 @@ class GENISICH_Admin_Menu {
 
 		add_submenu_page(
 			'genioussonu-site-checkup',
-			__( 'Site Checkup Activity', 'genioussonu-site-checkup' ),
-			__( 'Activity', 'genioussonu-site-checkup' ),
+			__( 'Site Checkup Activity Log', 'genioussonu-site-checkup' ),
+			__( 'Activity Log', 'genioussonu-site-checkup' ),
 			genisich_capability(),
 			'genioussonu-site-checkup-audit',
 			array( $this, 'render_audit_log' )

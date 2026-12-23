@@ -2706,7 +2706,7 @@ run_test( 'Honest Statuses: Evaluates tasks across the 7 honest states and retur
 	) );
 	$guided_data = $task_guided->to_array();
 	if ( 'needs_host_or_manual' !== $guided_data['status'] ) return false;
-	if ( 'Do it yourself' !== $guided_data['status_label'] ) return false;
+	if ( 'Manual review' !== $guided_data['status_label'] ) return false;
 	if ( empty( $guided_data['plugin_capability'] ) ) return false;
 
 	// 3. Informational Level D task -> informational
@@ -2731,7 +2731,7 @@ run_test( 'Honest Statuses: Evaluates tasks across the 7 honest states and retur
 	) );
 	$na_data = $task_na->to_array();
 	if ( 'not_applicable' !== $na_data['status'] ) return false;
-	if ( 'Does not apply here' !== $na_data['status_label'] ) return false;
+	if ( 'Not applicable' !== $na_data['status_label'] ) return false;
 
 	// 5. Done & Verified
 	$task_done = new GENISICH_Task( array(
@@ -2743,7 +2743,7 @@ run_test( 'Honest Statuses: Evaluates tasks across the 7 honest states and retur
 	) );
 	$done_data = $task_done->to_array();
 	if ( 'done' !== $done_data['status'] ) return false;
-	if ( 'In place' !== $done_data['status_label'] ) return false;
+	if ( 'Passed' !== $done_data['status_label'] ) return false;
 
 	// 6. Applied, Not Verified
 	$task_unverified = new GENISICH_Task( array(
@@ -2755,7 +2755,7 @@ run_test( 'Honest Statuses: Evaluates tasks across the 7 honest states and retur
 	) );
 	$unverified_data = $task_unverified->to_array();
 	if ( 'applied_unverified' !== $unverified_data['status'] ) return false;
-	if ( 'Applied, not confirmed' !== $unverified_data['status_label'] ) return false;
+	if ( 'Unverified' !== $unverified_data['status_label'] ) return false;
 
 	// 7. Failed task
 	$task_failed = new GENISICH_Task( array(
@@ -2783,7 +2783,7 @@ run_test( 'Environment Sensitivity: Treats .local, localhost, and non-HTTPS site
 	if ( 'not_applicable' !== $tls_check['status'] || empty( $tls_check['is_na'] ) ) {
 		return false;
 	}
-	if ( false === strpos( $tls_check['message'], 'Only checked on a live site with HTTPS' ) ) {
+	if ( false === strpos( $tls_check['message'], 'Available on public HTTPS sites only' ) ) {
 		return false;
 	}
 
@@ -2791,7 +2791,7 @@ run_test( 'Environment Sensitivity: Treats .local, localhost, and non-HTTPS site
 	if ( 'not_applicable' !== $email_check['status'] || empty( $email_check['is_na'] ) ) {
 		return false;
 	}
-	if ( false === strpos( $email_check['message'], 'Only checked on a live site with HTTPS' ) ) {
+	if ( false === strpos( $email_check['message'], 'Available on public HTTPS sites only' ) ) {
 		return false;
 	}
 

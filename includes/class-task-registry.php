@@ -42,32 +42,32 @@ class GENISICH_Task_Registry {
 	public static function get_sections() {
 		return array(
 			'security_update'     => array(
-				'label' => __( 'Updates and backups', 'genioussonu-site-checkup' ),
+				'label' => __( 'Updates and Backups', 'genioussonu-site-checkup' ),
 				'icon'  => 'dashicons-shield',
-				'desc'  => __( 'Backups, update policy and known vulnerabilities in your plugins and themes.', 'genioussonu-site-checkup' ),
+				'desc'  => __( 'Backups, update policy, firewall and known vulnerabilities.', 'genioussonu-site-checkup' ),
 			),
 			'general_check'       => array(
-				'label' => __( 'Site condition', 'genioussonu-site-checkup' ),
+				'label' => __( 'Site Audit', 'genioussonu-site-checkup' ),
 				'icon'  => 'dashicons-visibility',
 				'desc'  => __( 'Environment, administrator accounts, file permissions, exposed files and database health.', 'genioussonu-site-checkup' ),
 			),
 			'hardening'           => array(
-				'label' => __( 'Server protection', 'genioussonu-site-checkup' ),
+				'label' => __( 'Hardening', 'genioussonu-site-checkup' ),
 				'icon'  => 'dashicons-lock',
 				'desc'  => __( 'Security headers, .htaccess and wp-config.php protections, and the login URL.', 'genioussonu-site-checkup' ),
 			),
 			'advanced_protection' => array(
-				'label' => __( 'Login and access', 'genioussonu-site-checkup' ),
+				'label' => __( 'Access and Integrity', 'genioussonu-site-checkup' ),
 				'icon'  => 'dashicons-shield-alt',
-				'desc'  => __( 'Login limits, usernames, sessions, original files and simple firewall rules.', 'genioussonu-site-checkup' ),
+				'desc'  => __( 'Login protection, user enumeration, sessions, file integrity and request filtering.', 'genioussonu-site-checkup' ),
 			),
 			'regular_checks'      => array(
 				'label' => __( 'Maintenance', 'genioussonu-site-checkup' ),
 				'icon'  => 'dashicons-calendar-alt',
-				'desc'  => __( 'Things only a person can check: passwords, restore tests and renewals.', 'genioussonu-site-checkup' ),
+				'desc'  => __( 'Recurring manual reviews: credentials, backup restore tests and renewals.', 'genioussonu-site-checkup' ),
 			),
 			'seo_sop'             => array(
-				'label' => __( 'Search engines', 'genioussonu-site-checkup' ),
+				'label' => __( 'SEO', 'genioussonu-site-checkup' ),
 				'icon'  => 'dashicons-search',
 				'desc'  => __( 'Search engine visibility, robots.txt and Search Console reviews.', 'genioussonu-site-checkup' ),
 			),
@@ -129,8 +129,8 @@ class GENISICH_Task_Registry {
 				array(
 					'id'               => 'trigger_backup',
 					'section'          => 'security_update',
-					'title'            => __( 'Recent backup', 'genioussonu-site-checkup' ),
-					'description'      => __( 'Looks for a full backup from the last 48 hours (UpdraftPlus, WPvivid or one you confirm yourself). Fixes that edit server files wait until there is one.', 'genioussonu-site-checkup' ),
+					'title'            => __( 'Recent Backup', 'genioussonu-site-checkup' ),
+					'description'      => __( 'Verifies that a full backup was created within the last 48 hours (UpdraftPlus, WPvivid, or manually confirmed). Required before fixes that modify server files.', 'genioussonu-site-checkup' ),
 					'automation_level' => 'A',
 					'sub_type'         => 'instant',
 					'status_callback'  => function () {
@@ -139,7 +139,7 @@ class GENISICH_Task_Registry {
 							'status'  => $b['is_recent'] ? 'done' : 'attention',
 							'message' => $b['is_recent']
 								/* translators: 1: backup plugin name, 2: hours ago */
-								? sprintf( __( 'Verified recent backup (%1$s, %2$s hours ago).', 'genioussonu-site-checkup' ), $b['plugin_name'], $b['age_hours'] )
+								? sprintf( __( 'Last backup: %1$s, %2$s hours ago.', 'genioussonu-site-checkup' ), $b['plugin_name'], $b['age_hours'] )
 								: ( isset( $b['message'] ) ? $b['message'] : __( 'No recent backup found within the last 48 hours.', 'genioussonu-site-checkup' ) ),
 						);
 					},
@@ -169,9 +169,9 @@ class GENISICH_Task_Registry {
 				array(
 					'id'               => 'toggle_auto_updates',
 					'section'          => 'security_update',
-					'title'            => __( 'Pause automatic updates (optional)', 'genioussonu-site-checkup' ),
-					'description'      => __( 'For sites where someone tests and applies updates by hand: pauses automatic plugin, theme and major WordPress updates. WordPress security releases and translations still install automatically.', 'genioussonu-site-checkup' ),
-					'caution'          => __( 'Only do this if someone updates the site by hand at least once a week. Outdated plugins are the most common way sites get hacked.', 'genioussonu-site-checkup' ),
+					'title'            => __( 'Pause Automatic Updates', 'genioussonu-site-checkup' ),
+					'description'      => __( 'Pauses automatic plugin, theme and major WordPress updates for sites with a managed update process. WordPress security releases and translations continue to install automatically.', 'genioussonu-site-checkup' ),
+					'caution'          => __( 'Pausing updates increases exposure to known vulnerabilities. Enable only if updates are applied manually at least once a week.', 'genioussonu-site-checkup' ),
 					'automation_level' => 'A',
 					'sub_type'         => 'instant',
 					'has_undo'         => true,
@@ -180,7 +180,7 @@ class GENISICH_Task_Registry {
 						// Leaving automatic updates on is the safe default, so it is not an open to-do.
 						return array(
 							'status'  => $active ? 'done' : 'informational',
-							'message' => $active ? __( 'Automatic plugin, theme and major WordPress updates are paused. Security releases still install automatically.', 'genioussonu-site-checkup' ) : __( 'Automatic updates are allowed. Keep it that way unless someone updates this site by hand at least weekly.', 'genioussonu-site-checkup' ),
+							'message' => $active ? __( 'Automatic plugin, theme and major WordPress updates are paused. Security releases still install automatically.', 'genioussonu-site-checkup' ) : __( 'Automatic updates are enabled.', 'genioussonu-site-checkup' ),
 						);
 					},
 					'run_callback'     => function () {
@@ -205,8 +205,8 @@ class GENISICH_Task_Registry {
 				array(
 					'id'               => 'wordfence_config',
 					'section'          => 'security_update',
-					'title'            => __( 'Firewall and malware scanner', 'genioussonu-site-checkup' ),
-					'description'      => __( 'Checks whether the Wordfence firewall is installed and switched on. Site Checkup is not a firewall, so it works well next to one.', 'genioussonu-site-checkup' ),
+					'title'            => __( 'Web Application Firewall', 'genioussonu-site-checkup' ),
+					'description'      => __( 'Detects whether the Wordfence firewall is installed and enabled.', 'genioussonu-site-checkup' ),
 					'automation_level' => 'B',
 					'sub_type'         => 'guided',
 					'status_callback'  => array( 'GENISICH_Wordfence_Bridge', 'get_status' ),
@@ -224,8 +224,8 @@ class GENISICH_Task_Registry {
 				array(
 					'id'               => 'two_factor_auth',
 					'section'          => 'security_update',
-					'title'            => __( 'Two-step login for administrators', 'genioussonu-site-checkup' ),
-					'description'      => __( 'Checks for a plugin that asks administrators for a code as well as a password. This stops most stolen passwords from being useful.', 'genioussonu-site-checkup' ),
+					'title'            => __( 'Two-Factor Authentication', 'genioussonu-site-checkup' ),
+					'description'      => __( 'Detects an active two-factor authentication plugin and, where supported, whether every administrator has enrolled.', 'genioussonu-site-checkup' ),
 					'automation_level' => 'B',
 					'sub_type'         => 'guided',
 					'status_callback'  => array( 'GENISICH_2fa_Bridge', 'get_status' ),
@@ -243,8 +243,8 @@ class GENISICH_Task_Registry {
 				array(
 					'id'               => 'vulnerability_database_check',
 					'section'          => 'security_update',
-					'title'            => __( 'Known vulnerabilities in plugins and themes', 'genioussonu-site-checkup' ),
-					'description'      => __( 'Compares your installed plugins and themes with the vulnerability sources you switch on in Settings. Results are kept for 24 hours.', 'genioussonu-site-checkup' ),
+					'title'            => __( 'Known Vulnerabilities', 'genioussonu-site-checkup' ),
+					'description'      => __( 'Matches installed plugins and themes against the enabled vulnerability databases. Results are cached for 24 hours.', 'genioussonu-site-checkup' ),
 					'automation_level' => 'A',
 					'sub_type'         => 'instant',
 					'status_callback'  => array( 'GENISICH_Vulnerability_Checker', 'get_vulnerability_status' ),
@@ -265,8 +265,8 @@ class GENISICH_Task_Registry {
 				array(
 					'id'               => 'system_environment_check',
 					'section'          => 'general_check',
-					'title'            => __( 'PHP, WordPress and HTTPS', 'genioussonu-site-checkup' ),
-					'description'      => __( 'Checks that PHP and WordPress still get security updates and that your SSL certificate is valid and not about to run out.', 'genioussonu-site-checkup' ),
+					'title'            => __( 'PHP, WordPress and SSL', 'genioussonu-site-checkup' ),
+					'description'      => __( 'Checks PHP and WordPress versions against current support status, and SSL certificate validity and expiry.', 'genioussonu-site-checkup' ),
 					'automation_level' => 'A',
 					'sub_type'         => 'instant',
 					'status_cache_ttl' => 6 * HOUR_IN_SECONDS, // Slow check: refreshed when you click Run.
@@ -282,8 +282,8 @@ class GENISICH_Task_Registry {
 				array(
 					'id'               => 'scan_rogue_admins',
 					'section'          => 'general_check',
-					'title'            => __( 'Administrator accounts', 'genioussonu-site-checkup' ),
-					'description'      => __( 'Compares today\'s administrators with the list you approved, so an account added by an attacker stands out.', 'genioussonu-site-checkup' ),
+					'title'            => __( 'Administrator Accounts', 'genioussonu-site-checkup' ),
+					'description'      => __( 'Compares current administrator accounts with the approved list and reports new or modified accounts.', 'genioussonu-site-checkup' ),
 					'automation_level' => 'A',
 					'sub_type'         => 'instant',
 					'status_callback'  => array( 'GENISICH_Scanner', 'scan_rogue_admins' ),
@@ -298,8 +298,8 @@ class GENISICH_Task_Registry {
 				array(
 					'id'               => 'admin_account_names',
 					'section'          => 'general_check',
-					'title'            => __( 'Easy-to-guess administrator names', 'genioussonu-site-checkup' ),
-					'description'      => __( 'Finds administrators called "admin" and administrators whose public name is also their username, which gives attackers half of the login.', 'genioussonu-site-checkup' ),
+					'title'            => __( 'Administrator Usernames', 'genioussonu-site-checkup' ),
+					'description'      => __( 'Detects predictable administrator usernames and accounts whose public display name exposes the username.', 'genioussonu-site-checkup' ),
 					'automation_level' => 'A',
 					'sub_type'         => 'instant',
 					'status_callback'  => array( 'GENISICH_Scanner', 'check_admin_names' ),
@@ -314,8 +314,8 @@ class GENISICH_Task_Registry {
 				array(
 					'id'               => 'scan_options_integrity',
 					'section'          => 'general_check',
-					'title'            => __( 'Site address and slow settings', 'genioussonu-site-checkup' ),
-					'description'      => __( 'Notices if your site address was changed, and finds very large settings that WordPress loads on every page.', 'genioussonu-site-checkup' ),
+					'title'            => __( 'Site URL and Autoloaded Options', 'genioussonu-site-checkup' ),
+					'description'      => __( 'Detects changes to the site URL and autoloaded options larger than 100 KB.', 'genioussonu-site-checkup' ),
 					'automation_level' => 'A',
 					'sub_type'         => 'instant',
 					'status_callback'  => array( 'GENISICH_Scanner', 'scan_options_integrity' ),
@@ -330,8 +330,8 @@ class GENISICH_Task_Registry {
 				array(
 					'id'               => 'scan_mu_plugins',
 					'section'          => 'general_check',
-					'title'            => __( 'Must-use plugins', 'genioussonu-site-checkup' ),
-					'description'      => __( 'Lists files in the mu-plugins folder. They run on every page but do not appear on the normal Plugins screen, which makes the folder a good hiding place.', 'genioussonu-site-checkup' ),
+					'title'            => __( 'Must-Use Plugins', 'genioussonu-site-checkup' ),
+					'description'      => __( 'Reports new or modified files in the mu-plugins directory, which load on every request and cannot be deactivated from the Plugins screen.', 'genioussonu-site-checkup' ),
 					'automation_level' => 'A',
 					'sub_type'         => 'instant',
 					'status_callback'  => array( 'GENISICH_Scanner', 'scan_mu_plugins' ),
@@ -346,8 +346,8 @@ class GENISICH_Task_Registry {
 				array(
 					'id'               => 'scan_exposed_files',
 					'section'          => 'general_check',
-					'title'            => __( 'Backups and passwords left in public', 'genioussonu-site-checkup' ),
-					'description'      => __( 'Looks for database dumps, .env files and copies of wp-config.php that anyone could download.', 'genioussonu-site-checkup' ),
+					'title'            => __( 'Exposed Backup and Configuration Files', 'genioussonu-site-checkup' ),
+					'description'      => __( 'Scans the web root for database dumps, .env files and copies of wp-config.php.', 'genioussonu-site-checkup' ),
 					'automation_level' => 'A',
 					'sub_type'         => 'instant',
 					'status_callback'  => array( 'GENISICH_Scanner', 'scan_exposed_files' ),
@@ -362,8 +362,8 @@ class GENISICH_Task_Registry {
 				array(
 					'id'               => 'detect_unwanted_plugins',
 					'section'          => 'general_check',
-					'title'            => __( 'Leftover tools', 'genioussonu-site-checkup' ),
-					'description'      => __( 'Finds file managers, database editors and migration tools that are useful for an hour and risky to keep. A copy is saved before anything is removed.', 'genioussonu-site-checkup' ),
+					'title'            => __( 'High-Risk Plugins', 'genioussonu-site-checkup' ),
+					'description'      => __( 'Detects file managers, database tools and migration plugins left installed. A ZIP archive is created before removal.', 'genioussonu-site-checkup' ),
 					'automation_level' => 'A',
 					'sub_type'         => 'instant',
 					'has_undo'         => false,
@@ -380,8 +380,8 @@ class GENISICH_Task_Registry {
 				array(
 					'id'               => 'plugin_integrity_check',
 					'section'          => 'general_check',
-					'title'            => __( 'Closed plugins', 'genioussonu-site-checkup' ),
-					'description'      => __( 'Finds plugins that WordPress.org has closed, often because of an unfixed security problem.', 'genioussonu-site-checkup' ),
+					'title'            => __( 'Closed Plugins', 'genioussonu-site-checkup' ),
+					'description'      => __( 'Detects installed plugins that have been closed on WordPress.org and no longer receive updates.', 'genioussonu-site-checkup' ),
 					'automation_level' => 'A',
 					'sub_type'         => 'instant',
 					'status_callback'  => array( 'GENISICH_Plugin_Integrity', 'check_plugin_integrity' ),
@@ -398,8 +398,8 @@ class GENISICH_Task_Registry {
 				array(
 					'id'               => 'scaffold_child_theme',
 					'section'          => 'general_check',
-					'title'            => __( 'Child theme', 'genioussonu-site-checkup' ),
-					'description'      => __( 'Tells you whether your theme is a child theme. It only matters if someone edits theme files directly: those edits are lost when the theme updates.', 'genioussonu-site-checkup' ),
+					'title'            => __( 'Child Theme', 'genioussonu-site-checkup' ),
+					'description'      => __( 'Reports whether a child theme is active. Direct changes to a parent theme are overwritten by theme updates.', 'genioussonu-site-checkup' ),
 					'automation_level' => 'B',
 					'sub_type'         => 'guided',
 					'has_undo'         => false,
@@ -418,8 +418,8 @@ class GENISICH_Task_Registry {
 				array(
 					'id'               => 'file_permissions_audit',
 					'section'          => 'general_check',
-					'title'            => __( 'File permissions', 'genioussonu-site-checkup' ),
-					'description'      => __( 'Checks that important files and folders cannot be read or changed by other accounts on the same server.', 'genioussonu-site-checkup' ),
+					'title'            => __( 'File Permissions', 'genioussonu-site-checkup' ),
+					'description'      => __( 'Audits permissions of wp-config.php, core files and key directories.', 'genioussonu-site-checkup' ),
 					'automation_level' => 'A',
 					'sub_type'         => 'instant',
 					'status_callback'  => array( 'GENISICH_Scanner', 'audit_file_permissions' ),
@@ -436,8 +436,8 @@ class GENISICH_Task_Registry {
 				array(
 					'id'               => 'php_server_restrictions',
 					'section'          => 'general_check',
-					'title'            => __( 'PHP safety limits', 'genioussonu-site-checkup' ),
-					'description'      => __( 'Checks whether your host has switched off the PHP functions attackers use to run commands. Only your host can change this.', 'genioussonu-site-checkup' ),
+					'title'            => __( 'PHP Execution Restrictions', 'genioussonu-site-checkup' ),
+					'description'      => __( 'Reports disable_functions and open_basedir settings. These are configured by the hosting provider.', 'genioussonu-site-checkup' ),
 					'automation_level' => 'A',
 					'sub_type'         => 'instant',
 					'status_callback'  => array( 'GENISICH_Scanner', 'check_php_server_restrictions' ),
@@ -454,8 +454,8 @@ class GENISICH_Task_Registry {
 				array(
 					'id'               => 'db_prefix_check',
 					'section'          => 'general_check',
-					'title'            => __( 'Database table prefix', 'genioussonu-site-checkup' ),
-					'description'      => __( 'Tells you whether the database uses the standard "wp_" prefix. Changing it adds very little protection, so there is no need to.', 'genioussonu-site-checkup' ),
+					'title'            => __( 'Database Table Prefix', 'genioussonu-site-checkup' ),
+					'description'      => __( 'Reports whether the default database table prefix is in use.', 'genioussonu-site-checkup' ),
 					'automation_level' => 'A',
 					'sub_type'         => 'instant',
 					'status_callback'  => array( 'GENISICH_Scanner', 'check_db_prefix' ),
@@ -472,8 +472,8 @@ class GENISICH_Task_Registry {
 				array(
 					'id'               => 'tls_cert_depth_check',
 					'section'          => 'general_check',
-					'title'            => __( 'HTTPS quality', 'genioussonu-site-checkup' ),
-					'description'      => __( 'Checks that the server refuses old, breakable encryption (TLS 1.0 and 1.1) and sends its complete certificate chain.', 'genioussonu-site-checkup' ),
+					'title'            => __( 'TLS Configuration', 'genioussonu-site-checkup' ),
+					'description'      => __( 'Tests the server for deprecated TLS 1.0 and 1.1 support and an incomplete certificate chain.', 'genioussonu-site-checkup' ),
 					'automation_level' => 'A',
 					'sub_type'         => 'instant',
 					'status_callback'  => array( 'GENISICH_Scanner', 'check_tls_and_cert_depth' ),
@@ -490,8 +490,8 @@ class GENISICH_Task_Registry {
 				array(
 					'id'               => 'email_domain_auth_check',
 					'section'          => 'general_check',
-					'title'            => __( 'Email sender records', 'genioussonu-site-checkup' ),
-					'description'      => __( 'Looks up the SPF and DMARC records that stop others from sending email in your name and keep yours out of spam folders.', 'genioussonu-site-checkup' ),
+					'title'            => __( 'Email Authentication (SPF and DMARC)', 'genioussonu-site-checkup' ),
+					'description'      => __( 'Checks the SPF and DMARC DNS records of the site domain.', 'genioussonu-site-checkup' ),
 					'automation_level' => 'A',
 					'sub_type'         => 'instant',
 					'status_callback'  => array( 'GENISICH_Scanner', 'check_domain_email_auth' ),
@@ -508,8 +508,8 @@ class GENISICH_Task_Registry {
 				array(
 					'id'               => 'rest_api_security_audit',
 					'section'          => 'general_check',
-					'title'            => __( 'REST API access', 'genioussonu-site-checkup' ),
-					'description'      => __( 'Goes through every REST API address your plugins add and points out any that let strangers change something.', 'genioussonu-site-checkup' ),
+					'title'            => __( 'REST API Permissions', 'genioussonu-site-checkup' ),
+					'description'      => __( 'Audits registered REST API routes and reports public endpoints that accept write requests.', 'genioussonu-site-checkup' ),
 					'automation_level' => 'A',
 					'sub_type'         => 'instant',
 					'status_cache_ttl' => 6 * HOUR_IN_SECONDS, // Slow check: refreshed when you click Run.
@@ -527,14 +527,14 @@ class GENISICH_Task_Registry {
 							return array(
 								'status'  => 'attention',
 								/* translators: 1: count of high-risk endpoints, 2: total endpoints */
-								'message' => sprintf( __( '%1$d of %2$d REST API addresses may let strangers change something. See the list under Tools.', 'genioussonu-site-checkup' ), $high, $total ),
+								'message' => sprintf( __( '%1$d of %2$d REST API endpoints accept public write requests. See Tools > REST API Endpoints.', 'genioussonu-site-checkup' ), $high, $total ),
 								'data'    => $audit['summary'],
 							);
 						}
 						return array(
 							'status'  => 'done',
 							/* translators: %d: total endpoints */
-							'message' => sprintf( __( 'None of the %d REST API addresses let strangers change something they should not.', 'genioussonu-site-checkup' ), $total ),
+							'message' => sprintf( __( '%d endpoints audited. No unprotected write endpoints detected.', 'genioussonu-site-checkup' ), $total ),
 							'data'    => $audit['summary'],
 						);
 					},
@@ -549,9 +549,9 @@ class GENISICH_Task_Registry {
 						$high  = isset( $audit['summary']['high_risk'] ) ? $audit['summary']['high_risk'] : 0;
 						$total = isset( $audit['summary']['total_endpoints'] ) ? $audit['summary']['total_endpoints'] : 0;
 						/* translators: 1: count of high-risk endpoints, 2: total endpoints */
-						$high_msg = sprintf( __( '%1$d of %2$d REST API addresses may let strangers change something. See the list under Tools.', 'genioussonu-site-checkup' ), $high, $total );
+						$high_msg = sprintf( __( '%1$d of %2$d REST API endpoints accept public write requests. See Tools > REST API Endpoints.', 'genioussonu-site-checkup' ), $high, $total );
 						/* translators: %d: total endpoints */
-						$clean_msg = sprintf( __( 'None of the %d REST API addresses let strangers change something they should not.', 'genioussonu-site-checkup' ), $total );
+						$clean_msg = sprintf( __( '%d endpoints audited. No unprotected write endpoints detected.', 'genioussonu-site-checkup' ), $total );
 						return array(
 							'success' => true,
 							'status'  => $high > 0 ? 'attention' : 'done',
@@ -569,8 +569,8 @@ class GENISICH_Task_Registry {
 				array(
 					'id'               => 'environment_badge_check',
 					'section'          => 'general_check',
-					'title'            => __( 'Environment label', 'genioussonu-site-checkup' ),
-					'description'      => __( 'Shows whether this is the live, staging or development site, so nobody edits the wrong one.', 'genioussonu-site-checkup' ),
+					'title'            => __( 'Environment Type', 'genioussonu-site-checkup' ),
+					'description'      => __( 'Identifies the site as production, staging or development and displays the type in the admin bar.', 'genioussonu-site-checkup' ),
 					'automation_level' => 'A',
 					'sub_type'         => 'instant',
 					'status_callback'  => function () {
@@ -586,7 +586,7 @@ class GENISICH_Task_Registry {
 							return array(
 								'status'  => 'done',
 								/* translators: %s: environment name */
-								'message' => sprintf( __( 'Environment set to %s. It is shown in the admin bar.', 'genioussonu-site-checkup' ), ucfirst( $env ) ),
+								'message' => sprintf( __( 'Environment type: %s.', 'genioussonu-site-checkup' ), ucfirst( $env ) ),
 								'data'    => array(
 									'environment' => $env,
 									'confirmed'   => true,
@@ -596,7 +596,7 @@ class GENISICH_Task_Registry {
 						return array(
 							'status'  => 'pending',
 							/* translators: %s: environment name */
-							'message' => sprintf( __( 'This looks like: %s. Confirm it, or choose another label under Tools.', 'genioussonu-site-checkup' ), ucfirst( $env ) ),
+							'message' => sprintf( __( 'Detected environment: %s. Confirmation required.', 'genioussonu-site-checkup' ), ucfirst( $env ) ),
 							'data'    => array(
 								'environment' => $env,
 								'confirmed'   => false,
@@ -633,8 +633,8 @@ class GENISICH_Task_Registry {
 				array(
 					'id'               => 'diagnostic_snapshot_check',
 					'section'          => 'general_check',
-					'title'            => __( 'Support information', 'genioussonu-site-checkup' ),
-					'description'      => __( 'Collects versions, plugins and settings for a support request, without passwords or keys.', 'genioussonu-site-checkup' ),
+					'title'            => __( 'System Report', 'genioussonu-site-checkup' ),
+					'description'      => __( 'Generates a sanitized report of versions, plugins and configuration for support requests.', 'genioussonu-site-checkup' ),
 					'automation_level' => 'A',
 					'sub_type'         => 'instant',
 					'status_callback'  => function () {
@@ -646,7 +646,7 @@ class GENISICH_Task_Registry {
 						}
 						return array(
 							'status'  => 'done',
-							'message' => __( 'Ready. You can copy it under Tools.', 'genioussonu-site-checkup' ),
+							'message' => __( 'Available under Tools > System Report.', 'genioussonu-site-checkup' ),
 						);
 					},
 					'run_callback'     => function () {
@@ -675,8 +675,8 @@ class GENISICH_Task_Registry {
 				array(
 					'id'               => 'cron_job_audit',
 					'section'          => 'general_check',
-					'title'            => __( 'Scheduled tasks', 'genioussonu-site-checkup' ),
-					'description'      => __( 'Checks that WordPress runs its scheduled tasks (backups, updates, planned posts) on time.', 'genioussonu-site-checkup' ),
+					'title'            => __( 'Scheduled Events (WP-Cron)', 'genioussonu-site-checkup' ),
+					'description'      => __( 'Detects overdue and duplicate WP-Cron events.', 'genioussonu-site-checkup' ),
 					'automation_level' => 'A',
 					'sub_type'         => 'instant',
 					'status_callback'  => function () {
@@ -694,14 +694,14 @@ class GENISICH_Task_Registry {
 							return array(
 								'status'  => 'attention',
 								/* translators: 1: overdue count, 2: duplicate count, 3: total jobs */
-								'message' => sprintf( __( '%1$d scheduled task(s) are more than an hour late and %2$d are scheduled twice, out of %3$d.', 'genioussonu-site-checkup' ), $overdue, $dupes, $total ),
+								'message' => sprintf( __( '%1$d overdue and %2$d duplicate event(s) detected in %3$d scheduled events.', 'genioussonu-site-checkup' ), $overdue, $dupes, $total ),
 								'data'    => $audit['summary'],
 							);
 						}
 						return array(
 							'status'  => 'done',
 							/* translators: %d: total scheduled jobs */
-							'message' => sprintf( __( 'All %d scheduled tasks are on time.', 'genioussonu-site-checkup' ), $total ),
+							'message' => sprintf( __( '%d scheduled events, none overdue.', 'genioussonu-site-checkup' ), $total ),
 							'data'    => $audit['summary'],
 						);
 					},
@@ -717,9 +717,9 @@ class GENISICH_Task_Registry {
 						$dupes   = $audit['summary']['duplicate_count'];
 						$total   = $audit['summary']['total_jobs'];
 						/* translators: 1: overdue count, 2: duplicate count */
-						$overdue_msg = sprintf( __( '%1$d scheduled task(s) are more than an hour late and %2$d are scheduled twice.', 'genioussonu-site-checkup' ), $overdue, $dupes );
+						$overdue_msg = sprintf( __( '%1$d overdue and %2$d duplicate event(s) detected.', 'genioussonu-site-checkup' ), $overdue, $dupes );
 						/* translators: %d: total scheduled jobs */
-						$clean_msg   = sprintf( __( 'All %d scheduled tasks are on time.', 'genioussonu-site-checkup' ), $total );
+						$clean_msg   = sprintf( __( '%d scheduled events, none overdue.', 'genioussonu-site-checkup' ), $total );
 						return array(
 							'success' => true,
 							'status'  => ( $overdue > 0 || $dupes > 0 ) ? 'attention' : 'done',
@@ -737,8 +737,8 @@ class GENISICH_Task_Registry {
 				array(
 					'id'               => 'db_health_scanner',
 					'section'          => 'general_check',
-					'title'            => __( 'Database leftovers', 'genioussonu-site-checkup' ),
-					'description'      => __( 'Counts old revisions, expired temporary data and details of deleted posts and users that can be cleaned up.', 'genioussonu-site-checkup' ),
+					'title'            => __( 'Database Optimization', 'genioussonu-site-checkup' ),
+					'description'      => __( 'Reports excess revisions, expired transients and orphaned metadata.', 'genioussonu-site-checkup' ),
 					'automation_level' => 'A',
 					'sub_type'         => 'instant',
 					'status_cache_ttl' => 6 * HOUR_IN_SECONDS, // Slow check: refreshed when you click Run.
@@ -756,13 +756,13 @@ class GENISICH_Task_Registry {
 							return array(
 								'status'  => 'informational',
 								/* translators: 1: bloat items count, 2: estimated megabytes */
-								'message' => sprintf( __( '%1$d leftover item(s) could be cleaned up, about %2$s MB. You can do that under Tools.', 'genioussonu-site-checkup' ), $bloat, $mb ),
+								'message' => sprintf( __( '%1$d item(s) can be removed (approx. %2$s MB). See Tools > Database Optimization.', 'genioussonu-site-checkup' ), $bloat, $mb ),
 								'data'    => $scan['summary'],
 							);
 						}
 						return array(
 							'status'  => 'done',
-							'message' => __( 'Nothing to clean up.', 'genioussonu-site-checkup' ),
+							'message' => __( 'No removable data detected.', 'genioussonu-site-checkup' ),
 							'data'    => $scan['summary'],
 						);
 					},
@@ -777,11 +777,11 @@ class GENISICH_Task_Registry {
 						$bloat = $scan['summary']['total_bloat_items'];
 						$mb    = $scan['summary']['estimated_savings_mb'];
 						/* translators: 1: bloat items count, 2: estimated megabytes */
-						$bloat_msg = sprintf( __( '%1$d leftover item(s) could be cleaned up, about %2$s MB. You can do that under Tools.', 'genioussonu-site-checkup' ), $bloat, $mb );
+						$bloat_msg = sprintf( __( '%1$d item(s) can be removed (approx. %2$s MB). See Tools > Database Optimization.', 'genioussonu-site-checkup' ), $bloat, $mb );
 						return array(
 							'success' => true,
 							'status'  => $bloat > 0 ? 'informational' : 'done',
-							'message' => $bloat > 0 ? $bloat_msg : __( 'Nothing to clean up.', 'genioussonu-site-checkup' ),
+							'message' => $bloat > 0 ? $bloat_msg : __( 'No removable data detected.', 'genioussonu-site-checkup' ),
 							'summary' => $scan['summary'],
 							'details' => $scan['details'],
 						);
@@ -796,8 +796,8 @@ class GENISICH_Task_Registry {
 				array(
 					'id'               => 'migration_readiness_check',
 					'section'          => 'general_check',
-					'title'            => __( 'Ready to move to a new address', 'genioussonu-site-checkup' ),
-					'description'      => __( 'Finds stored web addresses that would break if the domain changed. It only matters when you plan to move the site.', 'genioussonu-site-checkup' ),
+					'title'            => __( 'Migration Readiness', 'genioussonu-site-checkup' ),
+					'description'      => __( 'Reports serialized data containing the site URL, which requires a serialization-safe search and replace during a migration.', 'genioussonu-site-checkup' ),
 					'automation_level' => 'A',
 					'sub_type'         => 'instant',
 					'status_cache_ttl' => 6 * HOUR_IN_SECONDS, // Slow check: refreshed when you click Run.
@@ -815,13 +815,13 @@ class GENISICH_Task_Registry {
 							return array(
 								'status'  => 'done',
 								/* translators: %d: number of serialized database rows */
-								'message' => sprintf( _n( '%d serialized database row contains your site address, which is normal. When you move the site, change the address with WP-CLI search-replace or a migration plugin, never a plain SQL find-and-replace.', '%d serialized database rows contain your site address, which is normal. When you move the site, change the address with WP-CLI search-replace or a migration plugin, never a plain SQL find-and-replace.', $count, 'genioussonu-site-checkup' ), $count ),
+								'message' => sprintf( _n( '%d serialized value contains the site URL. Use "wp search-replace" or a migration plugin when changing the domain.', '%d serialized values contain the site URL. Use "wp search-replace" or a migration plugin when changing the domain.', $count, 'genioussonu-site-checkup' ), $count ),
 								'data'    => $scan['summary'],
 							);
 						}
 						return array(
 							'status'  => 'done',
-							'message' => __( 'Zero serialized URL risks detected. Database is ready for safe migration.', 'genioussonu-site-checkup' ),
+							'message' => __( 'No serialized site URLs detected.', 'genioussonu-site-checkup' ),
 							'data'    => $scan['summary'],
 						);
 					},
@@ -835,11 +835,11 @@ class GENISICH_Task_Registry {
 						$scan  = GENISICH_Migration_Readiness::scan();
 						$count = $scan['summary']['total_findings'];
 						/* translators: %d: number of serialized database rows */
-						$risk_msg = sprintf( __( '%d stored item(s) contain your web address in a form a simple search-and-replace would break. Use "wp search-replace" or a migration plugin if you ever move the site.', 'genioussonu-site-checkup' ), $count );
+						$risk_msg = sprintf( __( '%d serialized value(s) contain the site URL. Use "wp search-replace" or a migration plugin when changing the domain.', 'genioussonu-site-checkup' ), $count );
 						return array(
 							'success'  => true,
 							'status'   => $count > 0 ? 'informational' : 'done',
-							'message'  => $count > 0 ? $risk_msg : __( 'Nothing stored in the database would break when the address changes.', 'genioussonu-site-checkup' ),
+							'message'  => $count > 0 ? $risk_msg : __( 'No serialized site URLs detected.', 'genioussonu-site-checkup' ),
 							'summary'  => $scan['summary'],
 							'guidance' => $scan['guidance'],
 						);
@@ -854,8 +854,8 @@ class GENISICH_Task_Registry {
 				array(
 					'id'               => 'changelog_digest_check',
 					'section'          => 'general_check',
-					'title'            => __( 'What is in the pending updates', 'genioussonu-site-checkup' ),
-					'description'      => __( 'Lists the updates that are waiting and highlights the ones that mention a security fix.', 'genioussonu-site-checkup' ),
+					'title'            => __( 'Pending Updates', 'genioussonu-site-checkup' ),
+					'description'      => __( 'Lists available plugin and theme updates and identifies security releases.', 'genioussonu-site-checkup' ),
 					'automation_level' => 'A',
 					'sub_type'         => 'instant',
 					'status_callback'  => function () {
@@ -871,7 +871,7 @@ class GENISICH_Task_Registry {
 							return array(
 								'status'  => empty( $digest['summary']['security_updates'] ) ? 'informational' : 'attention',
 								/* translators: %d: number of updates */
-								'message' => sprintf( __( '%d update(s) are waiting. The notes are under Tools.', 'genioussonu-site-checkup' ), $total ),
+								'message' => sprintf( __( '%d update(s) available. See Tools > Pending Updates.', 'genioussonu-site-checkup' ), $total ),
 								'data'    => $digest['summary'],
 							);
 						}
@@ -891,7 +891,7 @@ class GENISICH_Task_Registry {
 						$digest = GENISICH_Changelog_Digest::compile_digest();
 						$total  = $digest['summary']['total_updates'];
 						/* translators: %d: number of updates */
-						$up_msg = sprintf( __( '%d update(s) are waiting. The notes are under Tools.', 'genioussonu-site-checkup' ), $total );
+						$up_msg = sprintf( __( '%d update(s) available. See Tools > Pending Updates.', 'genioussonu-site-checkup' ), $total );
 						return array(
 							'success' => true,
 							'status'  => $total > 0 ? ( empty( $digest['summary']['security_updates'] ) ? 'informational' : 'attention' ) : 'done',
@@ -910,8 +910,8 @@ class GENISICH_Task_Registry {
 				array(
 					'id'               => 'external_fingerprint_check',
 					'section'          => 'general_check',
-					'title'            => __( 'What strangers can see', 'genioussonu-site-checkup' ),
-					'description'      => __( 'Opens your site the way a visitor would and looks for files, version numbers and error logs that should not be public.', 'genioussonu-site-checkup' ),
+					'title'            => __( 'Public Information Disclosure', 'genioussonu-site-checkup' ),
+					'description'      => __( 'Tests the public site for exposed files, version numbers and debug logs.', 'genioussonu-site-checkup' ),
 					'automation_level' => 'A',
 					'sub_type'         => 'instant',
 					'status_callback'  => function () {
@@ -961,9 +961,9 @@ class GENISICH_Task_Registry {
 				array(
 					'id'               => 'disable_xmlrpc',
 					'section'          => 'hardening',
-					'title'            => __( 'Turn off XML-RPC', 'genioussonu-site-checkup' ),
-					'description'      => __( 'XML-RPC is an old way for apps to connect. Attackers use it to try many passwords in one request.', 'genioussonu-site-checkup' ),
-					'caution'          => __( 'Jetpack, the WordPress mobile app and some publishing tools need XML-RPC. Leave it on if you use one of them.', 'genioussonu-site-checkup' ),
+					'title'            => __( 'Disable XML-RPC', 'genioussonu-site-checkup' ),
+					'description'      => __( 'Disables authenticated XML-RPC methods, which are commonly used for brute-force amplification.', 'genioussonu-site-checkup' ),
+					'caution'          => __( 'Required by Jetpack, the WordPress mobile app and some remote publishing tools.', 'genioussonu-site-checkup' ),
 					'automation_level' => 'A',
 					'sub_type'         => 'instant',
 					'has_undo'         => true,
@@ -971,7 +971,7 @@ class GENISICH_Task_Registry {
 						$active = GENISICH_Plugin::get_instance()->is_task_active( 'disable_xmlrpc' );
 						return array(
 							'status'  => $active ? 'done' : 'pending',
-							'message' => $active ? __( 'XML-RPC is disabled via core filters.', 'genioussonu-site-checkup' ) : __( 'XML-RPC is on.', 'genioussonu-site-checkup' ),
+							'message' => $active ? __( 'XML-RPC is disabled.', 'genioussonu-site-checkup' ) : __( 'XML-RPC is enabled.', 'genioussonu-site-checkup' ),
 						);
 					},
 					'run_callback'     => function () {
@@ -996,9 +996,9 @@ class GENISICH_Task_Registry {
 				array(
 					'id'               => 'restrict_rest_api',
 					'section'          => 'hardening',
-					'title'            => __( 'Hide usernames in the REST API', 'genioussonu-site-checkup' ),
-					'description'      => __( 'Stops visitors from listing your authors\' usernames through the REST API. People who are signed in are not affected.', 'genioussonu-site-checkup' ),
-					'caution'          => __( 'A separate front end or app that shows author details without signing in would stop getting them.', 'genioussonu-site-checkup' ),
+					'title'            => __( 'Restrict REST API User Endpoint', 'genioussonu-site-checkup' ),
+					'description'      => __( 'Requires authentication for the REST API users endpoint.', 'genioussonu-site-checkup' ),
+					'caution'          => __( 'Affects headless front ends and integrations that read author data without authentication.', 'genioussonu-site-checkup' ),
 					'automation_level' => 'A',
 					'sub_type'         => 'instant',
 					'has_undo'         => true,
@@ -1006,7 +1006,7 @@ class GENISICH_Task_Registry {
 						$active = GENISICH_Plugin::get_instance()->is_task_active( 'restrict_rest_api' );
 						return array(
 							'status'  => $active ? 'done' : 'pending',
-							'message' => $active ? __( 'REST user enumeration restricted for visitors.', 'genioussonu-site-checkup' ) : __( 'Anyone can list your authors through the REST API.', 'genioussonu-site-checkup' ),
+							'message' => $active ? __( 'The REST API users endpoint requires authentication.', 'genioussonu-site-checkup' ) : __( 'The REST API users endpoint is public.', 'genioussonu-site-checkup' ),
 						);
 					},
 					'run_callback'     => function () {
@@ -1034,8 +1034,8 @@ class GENISICH_Task_Registry {
 				array(
 					'id'               => 'hide_php_version',
 					'section'          => 'hardening',
-					'title'            => __( 'Hide the PHP version', 'genioussonu-site-checkup' ),
-					'description'      => __( 'Removes the header that tells every visitor which PHP version you run.', 'genioussonu-site-checkup' ),
+					'title'            => __( 'Remove X-Powered-By Header', 'genioussonu-site-checkup' ),
+					'description'      => __( 'Removes the response header that discloses the PHP version.', 'genioussonu-site-checkup' ),
 					'recommended'      => true,
 					'automation_level' => 'A',
 					'sub_type'         => 'writes_files',
@@ -1056,14 +1056,14 @@ class GENISICH_Task_Registry {
 						if ( $has ) {
 							return array(
 								'status'  => 'applied_unverified',
-								'message' => __( 'The rule is saved, but a test of your live site could not confirm it yet.', 'genioussonu-site-checkup' ),
+								'message' => __( 'The rule was applied, but could not be verified on the live site.', 'genioussonu-site-checkup' ),
 							);
 						}
 						if ( ! GENISICH_Htaccess_Manager::supports_htaccess() && ! GENISICH_Htaccess_Manager::has_nginx_tier2() ) {
 							return array(
 								'status'  => 'pending',
 								'is_na'   => false,
-								'message' => __( 'Your server does not read .htaccess, so this rule has to be added to the server settings by hand.', 'genioussonu-site-checkup' ),
+								'message' => __( 'This server does not support .htaccess. Manual configuration required.', 'genioussonu-site-checkup' ),
 							);
 						}
 						return array(
@@ -1093,9 +1093,9 @@ class GENISICH_Task_Registry {
 				array(
 					'id'               => 'clickjacking_protection',
 					'section'          => 'hardening',
-					'title'            => __( 'Stop other sites from framing yours', 'genioussonu-site-checkup' ),
-					'description'      => __( 'Prevents other websites from loading yours inside an invisible frame to trick people into clicking.', 'genioussonu-site-checkup' ),
-					'caution'          => __( 'Pages you show inside a frame on another domain will stop loading there.', 'genioussonu-site-checkup' ),
+					'title'            => __( 'X-Frame-Options Header', 'genioussonu-site-checkup' ),
+					'description'      => __( 'Prevents the site from being embedded in frames on other domains (clickjacking protection).', 'genioussonu-site-checkup' ),
+					'caution'          => __( 'Pages embedded in frames on other domains will no longer load.', 'genioussonu-site-checkup' ),
 					'recommended'      => true,
 					'automation_level' => 'A',
 					'sub_type'         => 'writes_files',
@@ -1116,14 +1116,14 @@ class GENISICH_Task_Registry {
 						if ( $has ) {
 							return array(
 								'status'  => 'applied_unverified',
-								'message' => __( 'The rule is saved, but a test of your live site could not confirm it yet.', 'genioussonu-site-checkup' ),
+								'message' => __( 'The rule was applied, but could not be verified on the live site.', 'genioussonu-site-checkup' ),
 							);
 						}
 						if ( ! GENISICH_Htaccess_Manager::supports_htaccess() && ! GENISICH_Htaccess_Manager::has_nginx_tier2() ) {
 							return array(
 								'status'  => 'pending',
 								'is_na'   => false,
-								'message' => __( 'Your server does not read .htaccess, so this rule has to be added to the server settings by hand.', 'genioussonu-site-checkup' ),
+								'message' => __( 'This server does not support .htaccess. Manual configuration required.', 'genioussonu-site-checkup' ),
 							);
 						}
 						return array(
@@ -1153,8 +1153,8 @@ class GENISICH_Task_Registry {
 				array(
 					'id'               => 'nosniff_header',
 					'section'          => 'hardening',
-					'title'            => __( 'Stop browsers guessing file types', 'genioussonu-site-checkup' ),
-					'description'      => __( 'Tells browsers to trust the declared file type, so an uploaded file cannot be run as a script.', 'genioussonu-site-checkup' ),
+					'title'            => __( 'X-Content-Type-Options Header', 'genioussonu-site-checkup' ),
+					'description'      => __( 'Prevents browsers from interpreting files as a different content type (MIME sniffing).', 'genioussonu-site-checkup' ),
 					'recommended'      => true,
 					'automation_level' => 'A',
 					'sub_type'         => 'writes_files',
@@ -1175,14 +1175,14 @@ class GENISICH_Task_Registry {
 						if ( $has ) {
 							return array(
 								'status'  => 'applied_unverified',
-								'message' => __( 'The rule is saved, but a test of your live site could not confirm it yet.', 'genioussonu-site-checkup' ),
+								'message' => __( 'The rule was applied, but could not be verified on the live site.', 'genioussonu-site-checkup' ),
 							);
 						}
 						if ( ! GENISICH_Htaccess_Manager::supports_htaccess() && ! GENISICH_Htaccess_Manager::has_nginx_tier2() ) {
 							return array(
 								'status'  => 'pending',
 								'is_na'   => false,
-								'message' => __( 'Your server does not read .htaccess, so this rule has to be added to the server settings by hand.', 'genioussonu-site-checkup' ),
+								'message' => __( 'This server does not support .htaccess. Manual configuration required.', 'genioussonu-site-checkup' ),
 							);
 						}
 						return array(
@@ -1209,8 +1209,8 @@ class GENISICH_Task_Registry {
 				array(
 					'id'               => 'referrer_policy',
 					'section'          => 'hardening',
-					'title'            => __( 'Share less about where visitors came from', 'genioussonu-site-checkup' ),
-					'description'      => __( 'When someone follows a link to another website, only your domain is passed on and not the full page address.', 'genioussonu-site-checkup' ),
+					'title'            => __( 'Referrer-Policy Header', 'genioussonu-site-checkup' ),
+					'description'      => __( 'Limits the referrer sent to other websites to the site origin.', 'genioussonu-site-checkup' ),
 					'recommended'      => true,
 					'automation_level' => 'A',
 					'sub_type'         => 'writes_files',
@@ -1231,14 +1231,14 @@ class GENISICH_Task_Registry {
 						if ( $has ) {
 							return array(
 								'status'  => 'applied_unverified',
-								'message' => __( 'The rule is saved, but a test of your live site could not confirm it yet.', 'genioussonu-site-checkup' ),
+								'message' => __( 'The rule was applied, but could not be verified on the live site.', 'genioussonu-site-checkup' ),
 							);
 						}
 						if ( ! GENISICH_Htaccess_Manager::supports_htaccess() && ! GENISICH_Htaccess_Manager::has_nginx_tier2() ) {
 							return array(
 								'status'  => 'pending',
 								'is_na'   => false,
-								'message' => __( 'Your server does not read .htaccess, so this rule has to be added to the server settings by hand.', 'genioussonu-site-checkup' ),
+								'message' => __( 'This server does not support .htaccess. Manual configuration required.', 'genioussonu-site-checkup' ),
 							);
 						}
 						return array(
@@ -1268,9 +1268,9 @@ class GENISICH_Task_Registry {
 				array(
 					'id'               => 'hsts_header',
 					'section'          => 'hardening',
-					'title'            => __( 'Always use HTTPS', 'genioussonu-site-checkup' ),
-					'description'      => __( 'Tells browsers to open your site only over HTTPS, even when someone types http://.', 'genioussonu-site-checkup' ),
-					'caution'          => __( 'Browsers remember this. Only switch it on if HTTPS will keep working on this domain.', 'genioussonu-site-checkup' ),
+					'title'            => __( 'HTTP Strict Transport Security (HSTS)', 'genioussonu-site-checkup' ),
+					'description'      => __( 'Instructs browsers to connect over HTTPS only.', 'genioussonu-site-checkup' ),
+					'caution'          => __( 'Browsers cache this policy. Enable only if HTTPS is permanently available on this domain and its subdomains.', 'genioussonu-site-checkup' ),
 					'automation_level' => 'A',
 					'sub_type'         => 'writes_files',
 					'requires_backup'  => true,
@@ -1282,7 +1282,7 @@ class GENISICH_Task_Registry {
 						if ( ! is_ssl() ) {
 							return array(
 								'status'  => 'not_applicable',
-								'message' => __( 'This needs HTTPS. Set up a certificate first.', 'genioussonu-site-checkup' ),
+								'message' => __( 'Requires HTTPS.', 'genioussonu-site-checkup' ),
 							);
 						}
 						$http = class_exists( 'GENISICH_HTTP_Verifier' ) ? GENISICH_HTTP_Verifier::verify_task( 'hsts_header' ) : array( 'verified' => false );
@@ -1296,14 +1296,14 @@ class GENISICH_Task_Registry {
 						if ( $has ) {
 							return array(
 								'status'  => 'applied_unverified',
-								'message' => __( 'The rule is saved, but a test of your live site could not confirm it yet.', 'genioussonu-site-checkup' ),
+								'message' => __( 'The rule was applied, but could not be verified on the live site.', 'genioussonu-site-checkup' ),
 							);
 						}
 						if ( ! GENISICH_Htaccess_Manager::supports_htaccess() && ! GENISICH_Htaccess_Manager::has_nginx_tier2() ) {
 							return array(
 								'status'  => 'pending',
 								'is_na'   => false,
-								'message' => __( 'Your server does not read .htaccess, so this rule has to be added to the server settings by hand.', 'genioussonu-site-checkup' ),
+								'message' => __( 'This server does not support .htaccess. Manual configuration required.', 'genioussonu-site-checkup' ),
 							);
 						}
 						return array(
@@ -1333,8 +1333,8 @@ class GENISICH_Task_Registry {
 				array(
 					'id'               => 'disable_directory_listing',
 					'section'          => 'hardening',
-					'title'            => __( 'Hide folder contents', 'genioussonu-site-checkup' ),
-					'description'      => __( 'Stops visitors from browsing the list of files in folders without an index page.', 'genioussonu-site-checkup' ),
+					'title'            => __( 'Disable Directory Listing', 'genioussonu-site-checkup' ),
+					'description'      => __( 'Prevents public browsing of directories without an index file.', 'genioussonu-site-checkup' ),
 					'recommended'      => true,
 					'automation_level' => 'A',
 					'sub_type'         => 'writes_files',
@@ -1355,14 +1355,14 @@ class GENISICH_Task_Registry {
 						if ( $has ) {
 							return array(
 								'status'  => 'applied_unverified',
-								'message' => __( 'The rule is saved, but a test of your live site could not confirm it yet.', 'genioussonu-site-checkup' ),
+								'message' => __( 'The rule was applied, but could not be verified on the live site.', 'genioussonu-site-checkup' ),
 							);
 						}
 						if ( ! GENISICH_Htaccess_Manager::supports_htaccess() && ! GENISICH_Htaccess_Manager::has_nginx_tier2() ) {
 							return array(
 								'status'  => 'pending',
 								'is_na'   => false,
-								'message' => __( 'Your server does not read .htaccess, so this rule has to be added to the server settings by hand.', 'genioussonu-site-checkup' ),
+								'message' => __( 'This server does not support .htaccess. Manual configuration required.', 'genioussonu-site-checkup' ),
 							);
 						}
 						return array(
@@ -1392,8 +1392,8 @@ class GENISICH_Task_Registry {
 				array(
 					'id'               => 'protect_sensitive_files',
 					'section'          => 'hardening',
-					'title'            => __( 'Block private files', 'genioussonu-site-checkup' ),
-					'description'      => __( 'Blocks public access to files such as .env, .git, backups, readme.html and wp-config.php.', 'genioussonu-site-checkup' ),
+					'title'            => __( 'Protect Sensitive Files', 'genioussonu-site-checkup' ),
+					'description'      => __( 'Blocks public access to .env, .git, backup files, readme.html and wp-config.php.', 'genioussonu-site-checkup' ),
 					'recommended'      => true,
 					'automation_level' => 'A',
 					'sub_type'         => 'writes_files',
@@ -1414,14 +1414,14 @@ class GENISICH_Task_Registry {
 						if ( $has ) {
 							return array(
 								'status'  => 'applied_unverified',
-								'message' => __( 'The rule is saved, but a test of your live site could not confirm it yet.', 'genioussonu-site-checkup' ),
+								'message' => __( 'The rule was applied, but could not be verified on the live site.', 'genioussonu-site-checkup' ),
 							);
 						}
 						if ( ! GENISICH_Htaccess_Manager::supports_htaccess() && ! GENISICH_Htaccess_Manager::has_nginx_tier2() ) {
 							return array(
 								'status'  => 'pending',
 								'is_na'   => false,
-								'message' => __( 'Your server does not read .htaccess, so this rule has to be added to the server settings by hand.', 'genioussonu-site-checkup' ),
+								'message' => __( 'This server does not support .htaccess. Manual configuration required.', 'genioussonu-site-checkup' ),
 							);
 						}
 						return array(
@@ -1451,9 +1451,9 @@ class GENISICH_Task_Registry {
 				array(
 					'id'               => 'block_xmlrpc_htaccess',
 					'section'          => 'hardening',
-					'title'            => __( 'Block XML-RPC on the server', 'genioussonu-site-checkup' ),
-					'description'      => __( 'Refuses requests to xmlrpc.php before WordPress starts, which also saves server work during an attack.', 'genioussonu-site-checkup' ),
-					'caution'          => __( 'Jetpack, the WordPress mobile app and some publishing tools need XML-RPC. Leave it on if you use one of them.', 'genioussonu-site-checkup' ),
+					'title'            => __( 'Block xmlrpc.php at Server Level', 'genioussonu-site-checkup' ),
+					'description'      => __( 'Rejects requests to xmlrpc.php before WordPress loads.', 'genioussonu-site-checkup' ),
+					'caution'          => __( 'Required by Jetpack, the WordPress mobile app and some remote publishing tools.', 'genioussonu-site-checkup' ),
 					'automation_level' => 'A',
 					'sub_type'         => 'writes_files',
 					'requires_backup'  => true,
@@ -1473,14 +1473,14 @@ class GENISICH_Task_Registry {
 						if ( $has ) {
 							return array(
 								'status'  => 'applied_unverified',
-								'message' => __( 'The rule is saved, but a test of your live site could not confirm it yet.', 'genioussonu-site-checkup' ),
+								'message' => __( 'The rule was applied, but could not be verified on the live site.', 'genioussonu-site-checkup' ),
 							);
 						}
 						if ( ! GENISICH_Htaccess_Manager::supports_htaccess() && ! GENISICH_Htaccess_Manager::has_nginx_tier2() ) {
 							return array(
 								'status'  => 'pending',
 								'is_na'   => false,
-								'message' => __( 'Your server does not read .htaccess, so this rule has to be added to the server settings by hand.', 'genioussonu-site-checkup' ),
+								'message' => __( 'This server does not support .htaccess. Manual configuration required.', 'genioussonu-site-checkup' ),
 							);
 						}
 						return array(
@@ -1507,9 +1507,9 @@ class GENISICH_Task_Registry {
 				array(
 					'id'               => 'disable_file_edit',
 					'section'          => 'hardening',
-					'title'            => __( 'Remove the file editors from wp-admin', 'genioussonu-site-checkup' ),
-					'description'      => __( 'Turns off the built-in theme and plugin file editors, so a stolen administrator login cannot be used to add code there.', 'genioussonu-site-checkup' ),
-					'caution'          => __( 'Anyone who edits theme files inside wp-admin will need FTP or their host\'s file manager instead.', 'genioussonu-site-checkup' ),
+					'title'            => __( 'Disable File Editor', 'genioussonu-site-checkup' ),
+					'description'      => __( 'Disables the theme and plugin file editors in wp-admin (DISALLOW_FILE_EDIT).', 'genioussonu-site-checkup' ),
+					'caution'          => __( 'Theme and plugin files can no longer be edited from wp-admin.', 'genioussonu-site-checkup' ),
 					'recommended'      => true,
 					'automation_level' => 'A',
 					'sub_type'         => 'writes_files',
@@ -1540,7 +1540,7 @@ class GENISICH_Task_Registry {
 						}
 						return array(
 							'status'  => 'pending',
-							'message' => __( 'The file editors are switched on.', 'genioussonu-site-checkup' ),
+							'message' => __( 'The file editor is enabled.', 'genioussonu-site-checkup' ),
 						);
 					},
 					'diff_callback'    => function () {
@@ -1562,9 +1562,9 @@ class GENISICH_Task_Registry {
 				array(
 					'id'               => 'rotate_salts',
 					'section'          => 'hardening',
-					'title'            => __( 'Replace the security keys', 'genioussonu-site-checkup' ),
-					'description'      => __( 'Creates eight new secret keys in wp-config.php. Do this after a break-in or when someone with server access leaves.', 'genioussonu-site-checkup' ),
-					'caution'          => __( 'Everyone is signed out, including you, and this cannot be undone.', 'genioussonu-site-checkup' ),
+					'title'            => __( 'Rotate Security Keys', 'genioussonu-site-checkup' ),
+					'description'      => __( 'Generates new authentication keys and salts in wp-config.php.', 'genioussonu-site-checkup' ),
+					'caution'          => __( 'Signs out all users, including the current session. This action cannot be undone.', 'genioussonu-site-checkup' ),
 					'automation_level' => 'A',
 					'sub_type'         => 'writes_files',
 					'requires_backup'  => true,
@@ -1588,7 +1588,7 @@ class GENISICH_Task_Registry {
 						}
 						return array(
 							'status'  => 'pending',
-							'message' => __( 'Only needed after a break-in or when someone with server access leaves.', 'genioussonu-site-checkup' ),
+							'message' => __( 'Rotate after a security incident or staff change.', 'genioussonu-site-checkup' ),
 						);
 					},
 					'has_diff'         => true,
@@ -1611,9 +1611,9 @@ class GENISICH_Task_Registry {
 				array(
 					'id'               => 'login_url_rename',
 					'section'          => 'hardening',
-					'title'            => __( 'Move the login page', 'genioussonu-site-checkup' ),
-					'description'      => __( 'Gives the login page an address of your choice, so automated attacks on wp-login.php find nothing.', 'genioussonu-site-checkup' ),
-					'caution'          => __( 'Tell everyone who signs in about the new address, and save it somewhere safe.', 'genioussonu-site-checkup' ),
+					'title'            => __( 'Custom Login URL', 'genioussonu-site-checkup' ),
+					'description'      => __( 'Replaces wp-login.php with a custom login URL.', 'genioussonu-site-checkup' ),
+					'caution'          => __( 'All users must sign in through the new URL.', 'genioussonu-site-checkup' ),
 					'automation_level' => 'B',
 					'sub_type'         => 'guided',
 					'status_callback'  => function () {
@@ -1648,7 +1648,7 @@ class GENISICH_Task_Registry {
 						}
 						return array(
 							'status'  => 'pending',
-							'message' => __( 'The login page is at the standard address, /wp-login.php.', 'genioussonu-site-checkup' ),
+							'message' => __( 'Default login URL in use (/wp-login.php).', 'genioussonu-site-checkup' ),
 						);
 					},
 					'guide_data'       => array(
@@ -1665,8 +1665,8 @@ class GENISICH_Task_Registry {
 				array(
 					'id'               => 'wp_debug_display_check',
 					'section'          => 'hardening',
-					'title'            => __( 'Hide PHP errors from visitors', 'genioussonu-site-checkup' ),
-					'description'      => __( 'Keeps error messages off your pages. They can reveal file paths and look alarming to visitors.', 'genioussonu-site-checkup' ),
+					'title'            => __( 'Disable Debug Output', 'genioussonu-site-checkup' ),
+					'description'      => __( 'Prevents PHP errors and warnings from being displayed on public pages (WP_DEBUG_DISPLAY).', 'genioussonu-site-checkup' ),
 					'recommended'      => true,
 					'automation_level' => 'A',
 					'sub_type'         => 'writes_files',
@@ -1713,8 +1713,8 @@ class GENISICH_Task_Registry {
 				array(
 					'id'               => 'security_txt_check',
 					'section'          => 'hardening',
-					'title'            => __( 'Security contact file', 'genioussonu-site-checkup' ),
-					'description'      => __( 'Publishes a small standard file (security.txt) that tells researchers how to report a problem to you.', 'genioussonu-site-checkup' ),
+					'title'            => __( 'security.txt', 'genioussonu-site-checkup' ),
+					'description'      => __( 'Publishes a security contact file at /.well-known/security.txt (RFC 9116).', 'genioussonu-site-checkup' ),
 					'automation_level' => 'A',
 					'sub_type'         => 'instant',
 					'has_undo'         => true,
@@ -1754,8 +1754,8 @@ class GENISICH_Task_Registry {
 				array(
 					'id'               => 'robots_txt_review',
 					'section'          => 'seo_sop',
-					'title'            => __( 'Search engines are allowed in', 'genioussonu-site-checkup' ),
-					'description'      => __( 'Makes sure neither the Reading settings nor robots.txt tell search engines to ignore your site.', 'genioussonu-site-checkup' ),
+					'title'            => __( 'Search Engine Visibility', 'genioussonu-site-checkup' ),
+					'description'      => __( 'Checks the Reading settings and robots.txt for rules that block search engines.', 'genioussonu-site-checkup' ),
 					'automation_level' => 'C',
 					'sub_type'         => 'manual',
 					'status_callback'  => function () {
@@ -1763,7 +1763,7 @@ class GENISICH_Task_Registry {
 						if ( 0 === $blog_public ) {
 							return array(
 								'status'  => 'attention',
-								'message' => __( 'Search engines are asked to stay away. Change this under Settings > Reading when the site goes live.', 'genioussonu-site-checkup' ),
+								'message' => __( 'Search engine indexing is discouraged under Settings > Reading.', 'genioussonu-site-checkup' ),
 							);
 						}
 						// Locates physical robots.txt if present in webroot; no dedicated core function exists for physical robots.txt inspection.
@@ -1773,13 +1773,13 @@ class GENISICH_Task_Registry {
 							if ( self::robots_blocks_everyone( (string) $content ) ) {
 								return array(
 									'status'  => 'attention',
-									'message' => __( 'Your robots.txt file tells every search engine to stay away ("Disallow: /").', 'genioussonu-site-checkup' ),
+									'message' => __( 'robots.txt blocks all search engines ("Disallow: /").', 'genioussonu-site-checkup' ),
 								);
 							}
 						}
 						return array(
 							'status'  => 'done',
-							'message' => __( 'Search engines may visit the whole site.', 'genioussonu-site-checkup' ),
+							'message' => __( 'No indexing restrictions detected.', 'genioussonu-site-checkup' ),
 						);
 					},
 					'guide_data'       => array(
@@ -1796,8 +1796,8 @@ class GENISICH_Task_Registry {
 				array(
 					'id'               => 'gsc_bing_audit',
 					'section'          => 'seo_sop',
-					'title'            => __( 'Search Console and Bing', 'genioussonu-site-checkup' ),
-					'description'      => __( 'Opens Google Search Console and Bing Webmaster Tools, where hacked pages and indexing problems show up first.', 'genioussonu-site-checkup' ),
+					'title'            => __( 'Search Console Review', 'genioussonu-site-checkup' ),
+					'description'      => __( 'Review security issues and indexing in Google Search Console and Bing Webmaster Tools.', 'genioussonu-site-checkup' ),
 					'automation_level' => 'B',
 					'sub_type'         => 'guided',
 					'guide_data'       => array(
@@ -1814,8 +1814,8 @@ class GENISICH_Task_Registry {
 				array(
 					'id'               => 'gsc_removal_reminder',
 					'section'          => 'seo_sop',
-					'title'            => __( 'Google removal requests', 'genioussonu-site-checkup' ),
-					'description'      => __( 'Google hides a removed page for only about six months. Note your requests here and set a reminder.', 'genioussonu-site-checkup' ),
+					'title'            => __( 'URL Removal Requests', 'genioussonu-site-checkup' ),
+					'description'      => __( 'Temporary removals in Google Search Console expire after about six months. Record active requests and set a reminder.', 'genioussonu-site-checkup' ),
 					'automation_level' => 'C',
 					'sub_type'         => 'manual',
 				)
@@ -1832,8 +1832,8 @@ class GENISICH_Task_Registry {
 				array(
 					'id'               => 'cpanel_password_rotation',
 					'section'          => 'regular_checks',
-					'title'            => __( 'Hosting account passwords', 'genioussonu-site-checkup' ),
-					'description'      => __( 'Review who can sign in to hosting, FTP and the database. Change a password when someone leaves, when it was shared, or when it may have leaked.', 'genioussonu-site-checkup' ),
+					'title'            => __( 'Hosting Credentials', 'genioussonu-site-checkup' ),
+					'description'      => __( 'Review access to hosting, FTP and database accounts. Rotate credentials after staff changes or suspected exposure.', 'genioussonu-site-checkup' ),
 					'automation_level' => 'C',
 					'sub_type'         => 'manual',
 				)
@@ -1846,8 +1846,8 @@ class GENISICH_Task_Registry {
 				array(
 					'id'               => 'admin_password_rotation',
 					'section'          => 'regular_checks',
-					'title'            => __( 'Administrator passwords', 'genioussonu-site-checkup' ),
-					'description'      => __( 'Make sure every administrator uses a long password that is not used anywhere else. Change it when someone leaves or it may have leaked.', 'genioussonu-site-checkup' ),
+					'title'            => __( 'Administrator Credentials', 'genioussonu-site-checkup' ),
+					'description'      => __( 'Verify that all administrators use strong, unique passwords. Rotate passwords after staff changes or suspected exposure.', 'genioussonu-site-checkup' ),
 					'automation_level' => 'C',
 					'sub_type'         => 'manual',
 				)
@@ -1860,8 +1860,8 @@ class GENISICH_Task_Registry {
 				array(
 					'id'               => 'staging_site_protection',
 					'section'          => 'regular_checks',
-					'title'            => __( 'Staging site is private', 'genioussonu-site-checkup' ),
-					'description'      => __( 'A public copy of your site can be found by search engines and is often less protected. Put a password in front of it.', 'genioussonu-site-checkup' ),
+					'title'            => __( 'Staging Site Protection', 'genioussonu-site-checkup' ),
+					'description'      => __( 'Verifies that staging environments require authentication.', 'genioussonu-site-checkup' ),
 					'automation_level' => 'C',
 					'sub_type'         => 'manual',
 					'status_callback'  => function () {
@@ -1871,7 +1871,7 @@ class GENISICH_Task_Registry {
 						if ( $is_staging && ! $has_auth ) {
 							return array(
 								'status'  => 'attention',
-								'message' => __( 'This looks like a staging site that anyone can open. Ask your host to put a password in front of it.', 'genioussonu-site-checkup' ),
+								'message' => __( 'This staging site is publicly accessible. Enable HTTP authentication on the server.', 'genioussonu-site-checkup' ),
 							);
 						} elseif ( $has_auth ) {
 							return array(
@@ -1881,7 +1881,7 @@ class GENISICH_Task_Registry {
 						}
 						return array(
 							'status'  => 'pending',
-							'message' => __( 'If you keep a staging copy of this site, check that it asks for a password.', 'genioussonu-site-checkup' ),
+							'message' => __( 'No staging environment detected. Review manually if one exists.', 'genioussonu-site-checkup' ),
 						);
 					},
 				)
@@ -1894,8 +1894,8 @@ class GENISICH_Task_Registry {
 				array(
 					'id'               => 'wordfence_email_alert',
 					'section'          => 'regular_checks',
-					'title'            => __( 'Security emails reach someone', 'genioussonu-site-checkup' ),
-					'description'      => __( 'If your security plugin sends alerts, check that they go to an inbox a person reads.', 'genioussonu-site-checkup' ),
+					'title'            => __( 'Security Alert Recipients', 'genioussonu-site-checkup' ),
+					'description'      => __( 'Verify that security alerts are delivered to a monitored mailbox.', 'genioussonu-site-checkup' ),
 					'automation_level' => 'C',
 					'sub_type'         => 'manual',
 				)
@@ -1908,8 +1908,8 @@ class GENISICH_Task_Registry {
 				array(
 					'id'               => 'backup_restore_test',
 					'section'          => 'regular_checks',
-					'title'            => __( 'Try restoring a backup', 'genioussonu-site-checkup' ),
-					'description'      => __( 'A backup is only useful if it works. Every few months, restore one to a test site and check it.', 'genioussonu-site-checkup' ),
+					'title'            => __( 'Backup Restore Test', 'genioussonu-site-checkup' ),
+					'description'      => __( 'Restore a backup to a test environment periodically to verify its integrity.', 'genioussonu-site-checkup' ),
 					'automation_level' => 'C',
 					'sub_type'         => 'manual',
 				)
@@ -1922,8 +1922,8 @@ class GENISICH_Task_Registry {
 				array(
 					'id'               => 'domain_ssl_hosting_expiry',
 					'section'          => 'regular_checks',
-					'title'            => __( 'Domain and hosting renewals', 'genioussonu-site-checkup' ),
-					'description'      => __( 'Check that the domain, SSL certificate and hosting renew automatically and that the payment card is still valid.', 'genioussonu-site-checkup' ),
+					'title'            => __( 'Domain and Hosting Renewal', 'genioussonu-site-checkup' ),
+					'description'      => __( 'Verify renewal dates and payment details for the domain, SSL certificate and hosting plan.', 'genioussonu-site-checkup' ),
 					'automation_level' => 'C',
 					'sub_type'         => 'manual',
 				)
@@ -1936,8 +1936,8 @@ class GENISICH_Task_Registry {
 				array(
 					'id'               => 'incident_response_contact',
 					'section'          => 'regular_checks',
-					'title'            => __( 'Who to call in an emergency', 'genioussonu-site-checkup' ),
-					'description'      => __( 'Saves the person to contact if the site is hacked or down. It appears on the client report.', 'genioussonu-site-checkup' ),
+					'title'            => __( 'Incident Contact', 'genioussonu-site-checkup' ),
+					'description'      => __( 'Records the emergency contact shown on the client report.', 'genioussonu-site-checkup' ),
 					'automation_level' => 'C',
 					'sub_type'         => 'manual',
 					'status_callback'  => function () {
@@ -1945,10 +1945,10 @@ class GENISICH_Task_Registry {
 						$has_contact = ! empty( $s['incident_contact_email'] ) || ! empty( $s['incident_contact_phone'] );
 						$contact_val = ! empty( $s['incident_contact_name'] ) ? $s['incident_contact_name'] : ( ! empty( $s['incident_contact_email'] ) ? $s['incident_contact_email'] : '' );
 						/* translators: %s: contact details */
-						$msg_contact = sprintf( __( 'Incident contact configured: %s', 'genioussonu-site-checkup' ), esc_html( $contact_val ) );
+						$msg_contact = sprintf( __( 'Incident contact: %s', 'genioussonu-site-checkup' ), esc_html( $contact_val ) );
 						return array(
 							'status'  => $has_contact ? 'done' : 'pending',
-							'message' => $has_contact ? $msg_contact : __( 'No contact saved yet. Add one in Settings and it appears on the client report.', 'genioussonu-site-checkup' ),
+							'message' => $has_contact ? $msg_contact : __( 'No incident contact configured.', 'genioussonu-site-checkup' ),
 						);
 					},
 				)
@@ -1965,9 +1965,9 @@ class GENISICH_Task_Registry {
 				array(
 					'id'               => 'block_user_enumeration',
 					'section'          => 'advanced_protection',
-					'title'            => __( 'Hide usernames from scanners', 'genioussonu-site-checkup' ),
-					'description'      => __( 'Stops bots from finding usernames through author links and the REST API.', 'genioussonu-site-checkup' ),
-					'caution'          => __( 'A separate front end or app that shows author details without signing in would stop getting them.', 'genioussonu-site-checkup' ),
+					'title'            => __( 'Block User Enumeration', 'genioussonu-site-checkup' ),
+					'description'      => __( 'Blocks username discovery through author archives and the REST API.', 'genioussonu-site-checkup' ),
+					'caution'          => __( 'Affects headless front ends and integrations that read author data without authentication.', 'genioussonu-site-checkup' ),
 					'recommended'      => true,
 					'automation_level' => 'A',
 					'sub_type'         => 'instant',
@@ -1989,7 +1989,7 @@ class GENISICH_Task_Registry {
 						}
 						return array(
 							'status'  => 'pending',
-							'message' => __( 'Usernames can be found through author links.', 'genioussonu-site-checkup' ),
+							'message' => __( 'User enumeration is possible.', 'genioussonu-site-checkup' ),
 						);
 					},
 					'run_callback'     => function () {
@@ -2016,9 +2016,9 @@ class GENISICH_Task_Registry {
 				array(
 					'id'               => 'login_hardening',
 					'section'          => 'advanced_protection',
-					'title'            => __( 'Limit login attempts', 'genioussonu-site-checkup' ),
-					'description'      => __( 'Makes someone wait after 3 wrong passwords, and longer after 5 and 10. Also catches simple bots and does not reveal which usernames exist.', 'genioussonu-site-checkup' ),
-					'caution'          => __( 'People who mistype their password three times wait one minute. If your site is behind a proxy such as Cloudflare, set the trusted proxy address first (see the FAQ).', 'genioussonu-site-checkup' ),
+					'title'            => __( 'Login Rate Limiting', 'genioussonu-site-checkup' ),
+					'description'      => __( 'Applies progressive lockouts after 3, 5 and 10 failed login attempts, with a honeypot field and generic error messages.', 'genioussonu-site-checkup' ),
+					'caution'          => __( 'Three failed attempts cause a one-minute lockout. Behind a reverse proxy such as Cloudflare, configure trusted proxies first.', 'genioussonu-site-checkup' ),
 					'automation_level' => 'A',
 					'sub_type'         => 'instant',
 					'has_undo'         => true,
@@ -2026,7 +2026,7 @@ class GENISICH_Task_Registry {
 						$active = get_option( 'genisich_login_hardening', false );
 						return array(
 							'status'  => $active ? 'done' : 'pending',
-							'message' => $active ? __( 'Repeated wrong passwords are slowed down.', 'genioussonu-site-checkup' ) : __( 'There is no limit on wrong passwords.', 'genioussonu-site-checkup' ),
+							'message' => $active ? __( 'Login rate limiting is enabled.', 'genioussonu-site-checkup' ) : __( 'Login attempts are not limited.', 'genioussonu-site-checkup' ),
 						);
 					},
 					'run_callback'     => function () {
@@ -2053,8 +2053,8 @@ class GENISICH_Task_Registry {
 				array(
 					'id'               => 'session_governance',
 					'section'          => 'advanced_protection',
-					'title'            => __( 'Where you are signed in', 'genioussonu-site-checkup' ),
-					'description'      => __( 'Shows every device signed in to your account and lets you sign the others out.', 'genioussonu-site-checkup' ),
+					'title'            => __( 'Active Sessions', 'genioussonu-site-checkup' ),
+					'description'      => __( 'Lists active login sessions for the current account.', 'genioussonu-site-checkup' ),
 					'automation_level' => 'B',
 					'sub_type'         => 'guided',
 					'guide_data'       => array( 'action' => 'open_sessions_modal' ),
@@ -2064,7 +2064,7 @@ class GENISICH_Task_Registry {
 						return array(
 							'status'  => ( $count <= 2 ) ? 'done' : 'informational',
 							/* translators: %d: number of devices */
-							'message' => sprintf( _n( 'You are signed in on %d device or browser.', 'You are signed in on %d devices or browsers. Check that you know them all.', $count, 'genioussonu-site-checkup' ), $count ),
+							'message' => sprintf( _n( '%d active session.', '%d active sessions.', $count, 'genioussonu-site-checkup' ), $count ),
 						);
 					},
 				)
@@ -2077,8 +2077,8 @@ class GENISICH_Task_Registry {
 				array(
 					'id'               => 'hide_wordpress_fingerprint',
 					'section'          => 'advanced_protection',
-					'title'            => __( 'Hide the WordPress version', 'genioussonu-site-checkup' ),
-					'description'      => __( 'Removes the WordPress version number from your pages and feeds.', 'genioussonu-site-checkup' ),
+					'title'            => __( 'Hide WordPress Version', 'genioussonu-site-checkup' ),
+					'description'      => __( 'Removes the WordPress version from page source and feeds.', 'genioussonu-site-checkup' ),
 					'recommended'      => true,
 					'automation_level' => 'A',
 					'sub_type'         => 'instant',
@@ -2100,7 +2100,7 @@ class GENISICH_Task_Registry {
 						}
 						return array(
 							'status'  => 'pending',
-							'message' => __( 'The WordPress version is shown in the page source.', 'genioussonu-site-checkup' ),
+							'message' => __( 'The WordPress version is publicly visible.', 'genioussonu-site-checkup' ),
 						);
 					},
 					'run_callback'     => function () {
@@ -2127,9 +2127,9 @@ class GENISICH_Task_Registry {
 				array(
 					'id'               => 'strip_script_versions',
 					'section'          => 'advanced_protection',
-					'title'            => __( 'Remove version numbers from file addresses', 'genioussonu-site-checkup' ),
-					'description'      => __( 'Removes "?ver=" from script and style addresses.', 'genioussonu-site-checkup' ),
-					'caution'          => __( 'Visitors may keep seeing old styles after an update, because the address of the file no longer changes. Most sites should leave this off.', 'genioussonu-site-checkup' ),
+					'title'            => __( 'Remove Asset Version Strings', 'genioussonu-site-checkup' ),
+					'description'      => __( 'Removes the ver parameter from script and stylesheet URLs.', 'genioussonu-site-checkup' ),
+					'caution'          => __( 'Disables cache busting. Visitors may receive outdated styles and scripts after updates.', 'genioussonu-site-checkup' ),
 					'automation_level' => 'A',
 					'sub_type'         => 'instant',
 					'has_undo'         => true,
@@ -2137,7 +2137,7 @@ class GENISICH_Task_Registry {
 						$active = get_option( 'genisich_strip_ver', false );
 						return array(
 							'status'  => $active ? 'done' : 'pending',
-							'message' => $active ? __( 'Version strings stripped from enqueued assets.', 'genioussonu-site-checkup' ) : __( 'Version numbers are shown. That is fine for most sites.', 'genioussonu-site-checkup' ),
+							'message' => $active ? __( 'Version strings are removed.', 'genioussonu-site-checkup' ) : __( 'Version strings are present.', 'genioussonu-site-checkup' ),
 						);
 					},
 					'run_callback'     => function () {
@@ -2164,8 +2164,8 @@ class GENISICH_Task_Registry {
 				array(
 					'id'               => 'deny_uploads_php',
 					'section'          => 'advanced_protection',
-					'title'            => __( 'Block scripts in the uploads folder', 'genioussonu-site-checkup' ),
-					'description'      => __( 'The uploads folder should hold pictures and documents. This stops PHP files there from running, which defeats many break-ins.', 'genioussonu-site-checkup' ),
+					'title'            => __( 'Block PHP Execution in Uploads', 'genioussonu-site-checkup' ),
+					'description'      => __( 'Prevents PHP files in the uploads directory from being executed.', 'genioussonu-site-checkup' ),
 					'recommended'      => true,
 					'automation_level' => 'A',
 					'sub_type'         => 'writes_files',
@@ -2186,19 +2186,19 @@ class GENISICH_Task_Registry {
 						if ( $has ) {
 							return array(
 								'status'  => 'applied_unverified',
-								'message' => __( 'The rule is saved, but a test of your live site could not confirm it yet.', 'genioussonu-site-checkup' ),
+								'message' => __( 'The rule was applied, but could not be verified on the live site.', 'genioussonu-site-checkup' ),
 							);
 						}
 						if ( ! GENISICH_Htaccess_Manager::supports_htaccess() && ! GENISICH_Htaccess_Manager::has_nginx_tier2() ) {
 							return array(
 								'status'  => 'pending',
 								'is_na'   => false,
-								'message' => __( 'Your server does not read .htaccess, so this rule has to be added to the server settings by hand.', 'genioussonu-site-checkup' ),
+								'message' => __( 'This server does not support .htaccess. Manual configuration required.', 'genioussonu-site-checkup' ),
 							);
 						}
 						return array(
 							'status'  => 'pending',
-							'message' => __( 'PHP files in the uploads folder would run.', 'genioussonu-site-checkup' ),
+							'message' => __( 'PHP execution is permitted in the uploads directory.', 'genioussonu-site-checkup' ),
 						);
 					},
 					'diff_callback'    => function () {
@@ -2220,8 +2220,8 @@ class GENISICH_Task_Registry {
 				array(
 					'id'               => 'core_checksum_integrity',
 					'section'          => 'advanced_protection',
-					'title'            => __( 'WordPress files are original', 'genioussonu-site-checkup' ),
-					'description'      => __( 'Compares every WordPress core file with the official version. Plugins and themes are not included.', 'genioussonu-site-checkup' ),
+					'title'            => __( 'WordPress Core Integrity', 'genioussonu-site-checkup' ),
+					'description'      => __( 'Verifies core files against the official WordPress.org checksums. Plugins and themes are not included.', 'genioussonu-site-checkup' ),
 					'automation_level' => 'A',
 					'sub_type'         => 'instant',
 					'status_callback'  => function () {
@@ -2240,8 +2240,8 @@ class GENISICH_Task_Registry {
 				array(
 					'id'               => 'scan_uploads_executables',
 					'section'          => 'advanced_protection',
-					'title'            => __( 'No scripts in the uploads folder', 'genioussonu-site-checkup' ),
-					'description'      => __( 'Looks for PHP files among your uploads. There is almost never a good reason for one to be there.', 'genioussonu-site-checkup' ),
+					'title'            => __( 'PHP Files in Uploads', 'genioussonu-site-checkup' ),
+					'description'      => __( 'Scans the uploads directory for PHP files.', 'genioussonu-site-checkup' ),
 					'automation_level' => 'A',
 					'sub_type'         => 'instant',
 					'status_callback'  => function () {
@@ -2260,9 +2260,9 @@ class GENISICH_Task_Registry {
 				array(
 					'id'               => 'basic_firewall_rules',
 					'section'          => 'advanced_protection',
-					'title'            => __( 'Block obvious attack addresses', 'genioussonu-site-checkup' ),
-					'description'      => __( 'Refuses web addresses that contain typical attack text. It is a simple filter and does not replace a firewall.', 'genioussonu-site-checkup' ),
-					'caution'          => __( 'A real search for text such as "union select" would be refused. Try your search, filters and payment pages afterwards.', 'genioussonu-site-checkup' ),
+					'title'            => __( 'Query String Filtering', 'genioussonu-site-checkup' ),
+					'description'      => __( 'Blocks requests containing common SQL injection, cross-site scripting and path traversal patterns. Does not replace a web application firewall.', 'genioussonu-site-checkup' ),
+					'caution'          => __( 'Legitimate requests containing these patterns are also blocked. Test search and checkout after enabling.', 'genioussonu-site-checkup' ),
 					'automation_level' => 'A',
 					'sub_type'         => 'writes_files',
 					'requires_backup'  => true,
@@ -2285,7 +2285,7 @@ class GENISICH_Task_Registry {
 						if ( 4 === $present ) {
 							return array(
 								'status'  => 'applied_unverified',
-								'message' => __( 'The rule is saved, but a test of your live site could not confirm it yet.', 'genioussonu-site-checkup' ),
+								'message' => __( 'The rule was applied, but could not be verified on the live site.', 'genioussonu-site-checkup' ),
 							);
 						}
 						if ( $present > 0 ) {
@@ -2299,12 +2299,12 @@ class GENISICH_Task_Registry {
 							return array(
 								'status'  => 'pending',
 								'is_na'   => false,
-								'message' => __( 'Your server does not read .htaccess, so this rule has to be added to the server settings by hand.', 'genioussonu-site-checkup' ),
+								'message' => __( 'This server does not support .htaccess. Manual configuration required.', 'genioussonu-site-checkup' ),
 							);
 						}
 						return array(
 							'status'  => 'pending',
-							'message' => __( 'Not switched on.', 'genioussonu-site-checkup' ),
+							'message' => __( 'Disabled.', 'genioussonu-site-checkup' ),
 						);
 					},
 					'diff_callback'    => function () {
@@ -2349,9 +2349,9 @@ class GENISICH_Task_Registry {
 				array(
 					'id'               => 'bad_bots_noise_reduction',
 					'section'          => 'advanced_protection',
-					'title'            => __( 'Block known scanning tools', 'genioussonu-site-checkup' ),
-					'description'      => __( 'Refuses requests from tools that announce themselves, such as sqlmap and nikto. It mainly keeps your logs shorter.', 'genioussonu-site-checkup' ),
-					'caution'          => __( 'If a security company scans your site with WPScan, let them know.', 'genioussonu-site-checkup' ),
+					'title'            => __( 'Block Vulnerability Scanners', 'genioussonu-site-checkup' ),
+					'description'      => __( 'Blocks requests from known scanner user agents such as sqlmap and Nikto.', 'genioussonu-site-checkup' ),
+					'caution'          => __( 'Also blocks authorized WPScan audits.', 'genioussonu-site-checkup' ),
 					'automation_level' => 'A',
 					'sub_type'         => 'writes_files',
 					'requires_backup'  => true,
@@ -2371,19 +2371,19 @@ class GENISICH_Task_Registry {
 						if ( $has ) {
 							return array(
 								'status'  => 'applied_unverified',
-								'message' => __( 'The rule is saved, but a test of your live site could not confirm it yet.', 'genioussonu-site-checkup' ),
+								'message' => __( 'The rule was applied, but could not be verified on the live site.', 'genioussonu-site-checkup' ),
 							);
 						}
 						if ( ! GENISICH_Htaccess_Manager::supports_htaccess() && ! GENISICH_Htaccess_Manager::has_nginx_tier2() ) {
 							return array(
 								'status'  => 'pending',
 								'is_na'   => false,
-								'message' => __( 'Your server does not read .htaccess, so this rule has to be added to the server settings by hand.', 'genioussonu-site-checkup' ),
+								'message' => __( 'This server does not support .htaccess. Manual configuration required.', 'genioussonu-site-checkup' ),
 							);
 						}
 						return array(
 							'status'  => 'pending',
-							'message' => __( 'Not switched on.', 'genioussonu-site-checkup' ),
+							'message' => __( 'Disabled.', 'genioussonu-site-checkup' ),
 						);
 					},
 					'diff_callback'    => function () {
@@ -2405,9 +2405,9 @@ class GENISICH_Task_Registry {
 				array(
 					'id'               => 'security_headers_csp',
 					'section'          => 'advanced_protection',
-					'title'            => __( 'Watch for unexpected scripts', 'genioussonu-site-checkup' ),
-					'description'      => __( 'Asks browsers to report scripts and files from unexpected places. It only reports; nothing is blocked.', 'genioussonu-site-checkup' ),
-					'caution'          => __( 'Each visitor\'s browser may send small reports to your site, which adds some requests on busy sites.', 'genioussonu-site-checkup' ),
+					'title'            => __( 'Content Security Policy (Report-Only)', 'genioussonu-site-checkup' ),
+					'description'      => __( 'Collects reports of scripts and resources loaded from unexpected sources. No content is blocked.', 'genioussonu-site-checkup' ),
+					'caution'          => __( 'Violation reports generate additional requests on high-traffic sites.', 'genioussonu-site-checkup' ),
 					'automation_level' => 'A',
 					'sub_type'         => 'instant',
 					'has_undo'         => true,
@@ -2428,7 +2428,7 @@ class GENISICH_Task_Registry {
 						}
 						return array(
 							'status'  => 'pending',
-							'message' => __( 'Not switched on.', 'genioussonu-site-checkup' ),
+							'message' => __( 'Disabled.', 'genioussonu-site-checkup' ),
 						);
 					},
 					'run_callback'     => function () {
@@ -2455,8 +2455,8 @@ class GENISICH_Task_Registry {
 				array(
 					'id'               => 'admin_notice_focus_mode',
 					'section'          => 'advanced_protection',
-					'title'            => __( 'Quieter wp-admin', 'genioussonu-site-checkup' ),
-					'description'      => __( 'Moves advertising notices from plugins into one place. WordPress updates and security warnings always stay visible.', 'genioussonu-site-checkup' ),
+					'title'            => __( 'Admin Notice Management', 'genioussonu-site-checkup' ),
+					'description'      => __( 'Consolidates promotional plugin notices in wp-admin. WordPress update and security notices remain visible.', 'genioussonu-site-checkup' ),
 					'automation_level' => 'A',
 					'sub_type'         => 'instant',
 					'has_undo'         => true,
@@ -2464,7 +2464,7 @@ class GENISICH_Task_Registry {
 						$active = get_option( 'genisich_focus_mode', false );
 						return array(
 							'status'  => $active ? 'done' : 'pending',
-							'message' => $active ? __( 'Notice Focus Mode and dashboard declutter active.', 'genioussonu-site-checkup' ) : __( 'Plugins can show their notices everywhere in wp-admin.', 'genioussonu-site-checkup' ),
+							'message' => $active ? __( 'Enabled.', 'genioussonu-site-checkup' ) : __( 'Disabled.', 'genioussonu-site-checkup' ),
 						);
 					},
 					'run_callback'     => function () {
@@ -2493,8 +2493,8 @@ class GENISICH_Task_Registry {
 				array(
 					'id'               => 'audit_app_passwords',
 					'section'          => 'advanced_protection',
-					'title'            => __( 'Application passwords', 'genioussonu-site-checkup' ),
-					'description'      => __( 'Lists the passwords that let apps sign in to this site, so you can revoke the ones you do not know.', 'genioussonu-site-checkup' ),
+					'title'            => __( 'Application Passwords', 'genioussonu-site-checkup' ),
+					'description'      => __( 'Lists application passwords for all users with publishing access.', 'genioussonu-site-checkup' ),
 					'automation_level' => 'B',
 					'sub_type'         => 'guided',
 					'guide_data'       => array( 'action' => 'open_app_passwords_modal' ),
@@ -2504,9 +2504,9 @@ class GENISICH_Task_Registry {
 						return array(
 							'status'  => ( 0 === $count ) ? 'done' : 'informational',
 							'message' => 0 === $count
-								? __( 'No application passwords exist on this site.', 'genioussonu-site-checkup' )
+								? __( 'No application passwords in use.', 'genioussonu-site-checkup' )
 								/* translators: %d: number of application passwords */
-								: sprintf( _n( '%d application password exists. Check that you recognise it.', '%d application passwords exist. Check that you recognise them all.', $count, 'genioussonu-site-checkup' ), $count ),
+								: sprintf( _n( '%d application password in use.', '%d application passwords in use.', $count, 'genioussonu-site-checkup' ), $count ),
 						);
 					},
 				)
@@ -2522,8 +2522,8 @@ class GENISICH_Task_Registry {
 				array(
 					'id'               => 'client_security_report',
 					'section'          => 'report',
-					'title'            => __( 'Client report', 'genioussonu-site-checkup' ),
-					'description'      => __( 'Creates a printable report of the protections in place and what is still open.', 'genioussonu-site-checkup' ),
+					'title'            => __( 'Client Report', 'genioussonu-site-checkup' ),
+					'description'      => __( 'Printable security report.', 'genioussonu-site-checkup' ),
 					'automation_level' => 'D',
 					'sub_type'         => 'report',
 				)

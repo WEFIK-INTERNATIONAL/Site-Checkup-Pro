@@ -93,7 +93,7 @@ class GENISICH_Plugin_Integrity {
 		return array(
 			'status'  => 'done',
 			'plugins' => array(),
-			'message' => __( 'No leftover tools were found.', 'genioussonu-site-checkup' ),
+			'message' => __( 'No high-risk plugins detected.', 'genioussonu-site-checkup' ),
 		);
 	}
 
@@ -439,7 +439,7 @@ class GENISICH_Plugin_Integrity {
 		if ( empty( $settings['wporg_api_optin'] ) ) {
 			return array(
 				'status'  => 'pending',
-				'message' => __( 'Not checked yet: this needs WordPress.org switched on in Settings.', 'genioussonu-site-checkup' ),
+				'message' => __( 'Not scanned: the WordPress.org integration is disabled.', 'genioussonu-site-checkup' ),
 				'details' => array(),
 			);
 		}
@@ -522,14 +522,14 @@ class GENISICH_Plugin_Integrity {
 			$status  = 'attention';
 			$message = sprintf(
 				/* translators: %d: count */
-				_n( '%d plugin has been closed on WordPress.org and will get no more updates. Look for a replacement.', '%d plugins have been closed on WordPress.org and will get no more updates. Look for replacements.', count( $closed ), 'genioussonu-site-checkup' ),
+				_n( '%d installed plugin is closed on WordPress.org and no longer receives updates. Replacement recommended.', '%d installed plugins are closed on WordPress.org and no longer receive updates. Replacement recommended.', count( $closed ), 'genioussonu-site-checkup' ),
 				count( $closed )
 			);
 		} elseif ( $remaining > 0 ) {
 			$status  = 'pending';
 			$message = sprintf(
 				/* translators: 1: plugins checked so far, 2: total plugins */
-				__( 'Checked %1$d of %2$d plugins so far. Run it again to finish.', 'genioussonu-site-checkup' ),
+				__( 'Partial scan: %1$d of %2$d plugins processed. Run the scan again to continue.', 'genioussonu-site-checkup' ),
 				$total - $remaining,
 				$total
 			);
@@ -545,7 +545,7 @@ class GENISICH_Plugin_Integrity {
 			$status  = 'done';
 			$message = sprintf(
 				/* translators: %d: count */
-				__( 'All %d installed public plugins are active and verified on WordPress.org.', 'genioussonu-site-checkup' ),
+				__( '%d plugins checked. No closed plugins detected.', 'genioussonu-site-checkup' ),
 				$total
 			);
 		}

@@ -79,9 +79,9 @@ class GENISICH_Audit_Log {
 	 */
 	public static function item_label( $task_id ) {
 		$other = array(
-			'login_guard'   => __( 'Login protection', 'genioussonu-site-checkup' ),
-			'site_activity' => __( 'Site change', 'genioussonu-site-checkup' ),
-			'baseline_update' => __( 'Approved administrators', 'genioussonu-site-checkup' ),
+			'login_guard'   => __( 'Login Rate Limiting', 'genioussonu-site-checkup' ),
+			'site_activity' => __( 'Site', 'genioussonu-site-checkup' ),
+			'baseline_update' => __( 'Approved Administrators', 'genioussonu-site-checkup' ),
 		);
 		if ( isset( $other[ $task_id ] ) ) {
 			return $other[ $task_id ];
@@ -98,14 +98,14 @@ class GENISICH_Audit_Log {
 	 */
 	public static function action_label( $action ) {
 		$labels = array(
-			'run'            => __( 'Ran', 'genioussonu-site-checkup' ),
-			'undo'           => __( 'Undone', 'genioussonu-site-checkup' ),
+			'run'            => __( 'Scan', 'genioussonu-site-checkup' ),
+			'undo'           => __( 'Reverted', 'genioussonu-site-checkup' ),
 			'update_baseline' => __( 'Saved', 'genioussonu-site-checkup' ),
 			'mark_done'      => __( 'Saved', 'genioussonu-site-checkup' ),
 			'failed_attempt' => __( 'Failed login', 'genioussonu-site-checkup' ),
 			'delete_plugin'  => __( 'Plugin removed', 'genioussonu-site-checkup' ),
 			'rename_login'   => __( 'Changed', 'genioussonu-site-checkup' ),
-			'cleanup'        => __( 'Cleaned up', 'genioussonu-site-checkup' ),
+			'cleanup'        => __( 'Cleanup', 'genioussonu-site-checkup' ),
 		);
 		return isset( $labels[ $action ] ) ? $labels[ $action ] : ucfirst( str_replace( '_', ' ', (string) $action ) );
 	}

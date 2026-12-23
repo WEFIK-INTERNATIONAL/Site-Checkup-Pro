@@ -419,7 +419,7 @@ class GENISICH_Htaccess_Manager {
 
 		return array(
 			'success' => false,
-			'message' => __( 'Your server does not read .htaccess, so this rule has to be added to the server settings by hand.', 'genioussonu-site-checkup' ),
+			'message' => __( 'This server does not support .htaccess. Manual configuration required.', 'genioussonu-site-checkup' ),
 		);
 	}
 
@@ -571,7 +571,7 @@ class GENISICH_Htaccess_Manager {
 			return array(
 				'success' => false,
 				'is_na'   => true,
-				'message' => __( 'Your server does not read .htaccess, so this rule has to be added to the server settings by hand.', 'genioussonu-site-checkup' ),
+				'message' => __( 'This server does not support .htaccess. Manual configuration required.', 'genioussonu-site-checkup' ),
 			);
 		}
 
@@ -801,7 +801,7 @@ class GENISICH_Htaccess_Manager {
 				'success' => false,
 				'message' => sprintf(
 					/* translators: %s: health check error message */
-					__( 'Self-test failed: %s. Rule was automatically rolled back to prevent site downtime.', 'genioussonu-site-checkup' ),
+					__( 'Verification failed: %s. The change was rolled back.', 'genioussonu-site-checkup' ),
 					$health['message']
 				),
 			);
@@ -809,7 +809,7 @@ class GENISICH_Htaccess_Manager {
 
 		return array(
 			'success' => true,
-			'message' => __( 'Rule applied and verified successfully.', 'genioussonu-site-checkup' ),
+			'message' => __( 'Rule applied and verified.', 'genioussonu-site-checkup' ),
 		);
 	}
 
@@ -825,7 +825,7 @@ class GENISICH_Htaccess_Manager {
 		if ( $after['healthy'] && $before['healthy'] && $before['status_code'] < 400 && $after['status_code'] >= 400 ) {
 			$after['healthy'] = false;
 			/* translators: 1: HTTP status after the change, 2: HTTP status before the change */
-			$after['message'] = sprintf( __( 'your homepage answered HTTP %1$d after the change (HTTP %2$d before)', 'genioussonu-site-checkup' ), $after['status_code'], $before['status_code'] );
+			$after['message'] = sprintf( __( 'homepage returned HTTP %1$d (previously HTTP %2$d)', 'genioussonu-site-checkup' ), $after['status_code'], $before['status_code'] );
 		}
 		return $after;
 	}
@@ -856,7 +856,7 @@ class GENISICH_Htaccess_Manager {
 			'success' => false,
 			'status'  => 'failed',
 			/* translators: %s: backup file name */
-			'message' => sprintf( __( 'The change made your site fail its test, and .htaccess could not be put back (the disk may be full or the file locked). Restore it by hand from the backup %s in wp-content/uploads/genioussonu-site-checkup/backups/.', 'genioussonu-site-checkup' ), basename( (string) $backup_path ) ),
+			'message' => sprintf( __( 'Verification failed and the automatic rollback of .htaccess was unsuccessful. Restore the file manually from the backup %s in wp-content/uploads/genioussonu-site-checkup/backups/.', 'genioussonu-site-checkup' ), basename( (string) $backup_path ) ),
 		);
 	}
 

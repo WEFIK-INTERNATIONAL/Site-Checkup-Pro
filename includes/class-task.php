@@ -320,7 +320,7 @@ class GENISICH_Task {
 				return array(
 					'status'  => 'attention',
 					/* translators: %s: environmental notice / error message */
-					'message' => sprintf( __( 'This check could not finish: %s', 'genioussonu-site-checkup' ), $e->getMessage() ),
+					'message' => sprintf( __( 'Scan error: %s', 'genioussonu-site-checkup' ), $e->getMessage() ),
 				);
 			}
 		}
@@ -382,12 +382,12 @@ class GENISICH_Task {
 				$is_na               = false;
 			} else {
 				$can_apply_automated = false;
-				$is_na               = false;
-				if ( empty( $live_message ) || 'not_applicable' === $status ) {
-					$live_message = __( 'Your server does not read .htaccess, so this rule has to be added to the server settings by hand.', 'genioussonu-site-checkup' );
+				if ( empty( $live_message ) ) {
+					$live_message = __( 'This server does not support .htaccess. Manual configuration required.', 'genioussonu-site-checkup' );
 				}
-				if ( 'not_applicable' === $status || 'pending' === $status ) {
-					$status = ( $db_obj && in_array( $db_obj->status, array( 'done', 'applied_unverified' ), true ) ) ? $db_obj->status : 'needs_host_or_manual';
+				if ( 'pending' === $status ) {
+					// The live test did not confirm it now, so a rule confirmed earlier is unverified, not passed.
+					$status = ( $db_obj && in_array( $db_obj->status, array( 'done', 'applied_unverified' ), true ) ) ? 'applied_unverified' : 'needs_host_or_manual';
 				}
 			}
 		}
@@ -402,7 +402,7 @@ class GENISICH_Task {
 		if ( $next_reminder_at && strtotime( $next_reminder_at ) <= time() ) {
 			$status = 'needs_action';
 			/* translators: %s: due date/time string */
-			$live_message = sprintf( __( 'Your reminder for this was due on %s.', 'genioussonu-site-checkup' ), $next_reminder_at );
+			$live_message = sprintf( __( 'Review overdue since %s.', 'genioussonu-site-checkup' ), $next_reminder_at );
 		}
 
 		// Resolve into the 7 Honest Task Result States
@@ -412,37 +412,37 @@ class GENISICH_Task {
 
 		if ( $is_na || 'not_applicable' === $status ) {
 			$honest_status     = 'not_applicable';
-			$status_label      = __( 'Does not apply here', 'genioussonu-site-checkup' );
-			$plugin_capability = __( 'This does not apply here (for example on a test site or without HTTPS).', 'genioussonu-site-checkup' );
+			$status_label      = __( 'Not applicable', 'genioussonu-site-checkup' );
+			$plugin_capability = __( 'Not applicable in this environment.', 'genioussonu-site-checkup' );
 		} elseif ( 'failed' === $status || ( $db_obj && 'failed' === $db_obj->status && 'done' !== $status && 'check' !== $this->get_kind() ) ) {
 			$honest_status     = 'failed';
 			$status_label      = __( 'Failed', 'genioussonu-site-checkup' );
-			$plugin_capability = __( 'Something went wrong. Read the result above, then try again.', 'genioussonu-site-checkup' );
+			$plugin_capability = __( 'The operation failed. Review the result and try again.', 'genioussonu-site-checkup' );
 		} elseif ( 'done' === $status ) {
 			$honest_status     = 'done';
-			$status_label      = __( 'In place', 'genioussonu-site-checkup' );
-			$plugin_capability = __( 'In place. This is checked again every time you open Site Checkup.', 'genioussonu-site-checkup' );
+			$status_label      = __( 'Passed', 'genioussonu-site-checkup' );
+			$plugin_capability = __( 'Passed. Verified each time the dashboard is loaded.', 'genioussonu-site-checkup' );
 		} elseif ( 'applied_unverified' === $status ) {
 			$honest_status     = 'applied_unverified';
-			$status_label      = __( 'Applied, not confirmed', 'genioussonu-site-checkup' );
-			$plugin_capability = __( 'The change was made, but a test of your live site could not confirm it yet.', 'genioussonu-site-checkup' );
+			$status_label      = __( 'Unverified', 'genioussonu-site-checkup' );
+			$plugin_capability = __( 'The change was applied, but could not be verified on the live site.', 'genioussonu-site-checkup' );
 		} elseif ( 'informational' === $status || 'D' === $this->automation_level || 'report' === $this->sub_type || ! empty( $live['is_info_only'] ) ) {
 			$honest_status     = 'informational';
 			$status_label      = __( 'Informational', 'genioussonu-site-checkup' );
-			$plugin_capability = __( 'For your information. Nothing needs to be fixed.', 'genioussonu-site-checkup' );
+			$plugin_capability = __( 'Informational. No action required.', 'genioussonu-site-checkup' );
 		} elseif ( $can_apply_automated ) {
 			$honest_status     = 'needs_action';
 			$status_label      = __( 'Fix available', 'genioussonu-site-checkup' );
-			$plugin_capability = __( 'Site Checkup can do this for you and test the result.', 'genioussonu-site-checkup' );
+			$plugin_capability = __( 'Not enabled. An automated fix is available.', 'genioussonu-site-checkup' );
 		} else {
 			$honest_status = 'needs_host_or_manual';
-			$status_label  = __( 'Do it yourself', 'genioussonu-site-checkup' );
+			$status_label  = __( 'Manual review', 'genioussonu-site-checkup' );
 			if ( ! $supports_htaccess && ! empty( $this->nginx_snippet ) && ! $has_nginx_tier2 ) {
-				$plugin_capability = __( 'Your server uses Nginx. Copy the ready-made rule, or send it to your host. Site Checkup then tests it.', 'genioussonu-site-checkup' );
+				$plugin_capability = __( 'An Nginx configuration snippet is available.', 'genioussonu-site-checkup' );
 			} elseif ( 'B' === $this->automation_level ) {
-				$plugin_capability = __( 'Open the guide and follow the steps.', 'genioussonu-site-checkup' );
+				$plugin_capability = __( 'Manual configuration required.', 'genioussonu-site-checkup' );
 			} else {
-				$plugin_capability = __( 'You check this yourself. Add a note and a reminder if you like.', 'genioussonu-site-checkup' );
+				$plugin_capability = __( 'Manual review required.', 'genioussonu-site-checkup' );
 			}
 		}
 

@@ -573,8 +573,8 @@ class GENISICH_Login_Guard {
 	 */
 	private static function reject_honeypot() {
 		wp_die(
-			esc_html__( 'This form was filled in by an automatic tool, so it was not sent. Go back, clear the form and type your details by hand.', 'genioussonu-site-checkup' ),
-			esc_html__( 'Form not sent', 'genioussonu-site-checkup' ),
+			esc_html__( 'This submission was identified as automated and was blocked. Go back, disable form autofill and try again.', 'genioussonu-site-checkup' ),
+			esc_html__( 'Submission blocked', 'genioussonu-site-checkup' ),
 			array(
 				'response'  => 403,
 				'back_link' => true,

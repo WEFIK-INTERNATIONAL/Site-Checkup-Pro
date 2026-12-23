@@ -1,8 +1,7 @@
 /**
  * Site Checkup screens: the app, its dialogs and the printable client report.
  *
- * One dark opening band, then white space and thin lines. Colour always means something: teal is in place,
- * amber needs a look, blue is something you can do.
+ * Colour carries status only: teal is passed, amber is an issue, blue is an available action.
  */
 
 @font-face {
@@ -87,8 +86,8 @@
 }
 
 .sc-app h2 {
-	font-size: 28px;
-	font-weight: 720;
+	font-size: 24px;
+	font-weight: 700;
 	line-height: 1.15;
 	letter-spacing: -0.02em;
 	color: inherit;
@@ -312,30 +311,6 @@
 	color: #fff;
 }
 
-.sc-app .sc-btn-light {
-	min-height: 44px;
-	padding-inline: 20px;
-	border-color: #fff;
-}
-
-.sc-app .sc-btn-light:hover {
-	background: #dce6ff;
-	border-color: #dce6ff;
-}
-
-.sc-app .sc-btn-ghost {
-	min-height: 44px;
-	padding-inline: 20px;
-	border-color: #4a5a80;
-	background: transparent;
-	color: #fff;
-}
-
-.sc-app .sc-btn-ghost:hover {
-	border-color: #fff;
-	color: #fff;
-}
-
 .sc-app .sc-link {
 	min-height: 24px;
 	padding: 0;
@@ -353,127 +328,117 @@
 
 /* --------------------------------------------------------------- Overview */
 
-.sc-hero {
-	background: var(--ink);
-	color: #fff;
-}
-
-.sc-hero-in {
-	max-width: 1120px;
-	padding: 44px 32px 32px;
-}
-
-.sc-app .sc-hero h2 {
-	font-size: clamp(32px, 4.4vw, 52px);
-	font-weight: 760;
-	line-height: 1.04;
-	letter-spacing: -0.032em;
-}
-
-.sc-app .sc-hero h2 + p {
-	max-width: 60ch;
-	margin-top: 12px;
-	color: #b9c5e0;
-	font-size: 16px;
-}
-
-.sc-hero-acts {
-	display: flex;
-	flex-wrap: wrap;
-	align-items: center;
-	gap: 10px;
-	margin-top: 24px;
-}
-
 .sc-running {
 	display: inline-flex;
 	align-items: center;
 	gap: 10px;
-	min-height: 44px;
 	font-variant-numeric: tabular-nums;
 }
 
 .sc-running progress {
-	width: 140px;
+	width: 120px;
 	height: 6px;
-	accent-color: var(--teal-mark);
+	accent-color: var(--blue);
 }
 
-.sc-app .sc-hero :is(a, button):focus-visible {
-	outline-color: #fff;
+.sc-figures {
+	display: grid;
+	grid-template-columns: repeat(4, minmax(0, 1fr));
+	margin: 24px 0 36px !important;
+	border: 1px solid var(--line);
+	border-radius: 8px;
 }
 
-.sc-strip {
-	display: flex;
-	align-items: flex-end;
-	gap: 3px;
-	height: 64px;
-	margin-top: 40px;
+.sc-app .sc-figures li {
+	margin: 0;
 }
 
-.sc-strip i {
-	flex: 1 1 0;
-	max-width: 14px;
-	min-width: 2px;
-	border-radius: 2px;
-	cursor: pointer;
-	transform-origin: 50% 100%;
-	transition: transform 0.2s;
+.sc-figures li + li {
+	border-inline-start: 1px solid var(--line);
 }
 
-.sc-strip i:hover {
-	transform: scaleY(1.12);
-}
-
-.sc-strip .sc-gap {
-	margin-inline-start: 10px;
-}
-
-.sc-strip .sc-m-done { height: 78%; }
-.sc-strip .sc-m-problem { height: 100%; }
-.sc-strip .sc-m-fix { height: 52%; }
-.sc-strip .sc-m-you { height: 34%; }
-.sc-strip .sc-m-optional,
-.sc-strip .sc-m-info { height: 18%; }
-
-.sc-m-done { background: var(--teal-mark); }
-.sc-m-problem { background: var(--amber-mark); }
-.sc-m-fix { background: #6d9bff; }
-.sc-m-you { background: #9aa9c9; }
-.sc-m-optional { background: #62729a; }
-.sc-m-info { background: #44527a; }
-
-.sc-key {
-	display: flex;
-	flex-wrap: wrap;
-	gap: 4px 22px;
-	margin-top: 16px !important;
-}
-
-.sc-key i {
-	display: inline-block;
-	width: 9px;
-	height: 9px;
-	margin-inline-end: 6px;
-	border-radius: 2px;
-}
-
-.sc-app .sc-key a {
-	display: inline-block;
-	padding: 5px 0;
-	color: #b9c5e0;
+.sc-app .sc-figures a {
+	display: block;
+	padding: 18px 20px;
+	color: var(--soft);
 	text-decoration: none;
 }
 
-.sc-app .sc-key a:hover {
-	color: #fff;
+.sc-app .sc-figures a:hover span {
+	color: var(--ink);
 	text-decoration: underline;
 }
 
-.sc-key b {
-	color: #fff;
+.sc-figures b {
+	display: block;
+	color: var(--ink);
+	font-size: 30px;
 	font-weight: 680;
+	line-height: 1.15;
+	letter-spacing: -0.02em;
 	font-variant-numeric: tabular-nums;
+}
+
+.sc-f-problem b { color: var(--amber); }
+.sc-f-fix b { color: var(--blue-dark); }
+.sc-f-done b { color: var(--teal); }
+
+.sc-m-done { background: var(--teal-mark); }
+.sc-m-problem { background: var(--amber-mark); }
+
+.sc-cats {
+	width: 100%;
+	margin-top: 8px;
+	border-collapse: collapse;
+}
+
+.sc-cats :is(th, td) {
+	padding: 12px 16px 12px 0;
+	border-bottom: 1px solid var(--line);
+	text-align: start;
+	font-variant-numeric: tabular-nums;
+}
+
+.sc-cats thead th {
+	color: var(--soft);
+	font-size: 13px;
+	font-weight: 600;
+}
+
+.sc-cats tbody th {
+	font-weight: 600;
+}
+
+.sc-cats meter {
+	width: 110px;
+	height: 6px;
+	margin-inline-end: 10px;
+	vertical-align: 2px;
+	border: 0;
+	border-radius: 3px;
+	background: var(--line);
+}
+
+.sc-cats meter::-webkit-meter-inner-element,
+.sc-cats meter::-webkit-meter-bar {
+	height: 6px;
+	border: 0;
+	border-radius: 3px;
+	background: var(--line);
+}
+
+.sc-cats meter::-webkit-meter-optimum-value {
+	border-radius: 3px;
+	background: var(--teal-mark);
+}
+
+.sc-cats meter::-moz-meter-bar {
+	border-radius: 3px;
+	background: var(--teal-mark);
+}
+
+.sc-app .sc-more {
+	margin-top: 12px;
 }
 
 .sc-cols {
@@ -1278,9 +1243,25 @@
 		grid-template-columns: minmax(0, 1fr);
 		gap: 36px;
 	}
+
+	.sc-figures {
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+	}
+
+	.sc-figures li:nth-child(3) {
+		border-inline-start: 0;
+	}
+
+	.sc-figures li:nth-child(n + 3) {
+		border-top: 1px solid var(--line);
+	}
 }
 
 @media (max-width: 782px) {
+	.sc-cats meter {
+		display: none;
+	}
+
 	.sc-wrap {
 		margin-inline-start: -10px;
 	}
@@ -1301,22 +1282,8 @@
 		font-size: 15px;
 	}
 
-	.sc-page,
-	.sc-hero-in {
+	.sc-page {
 		padding-inline: 18px;
-	}
-
-	.sc-hero-in {
-		padding-top: 32px;
-	}
-
-	.sc-strip {
-		gap: 2px;
-		height: 52px;
-	}
-
-	.sc-strip .sc-gap {
-		margin-inline-start: 5px;
 	}
 
 	.sc-row-head {

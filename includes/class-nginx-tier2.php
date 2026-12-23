@@ -188,7 +188,7 @@ class GENISICH_Nginx_Tier2 {
 			@unlink( $staging_file );
 			return array(
 				'success' => false,
-				'message' => __( 'Could not move the new rule into the live Nginx directory.', 'genioussonu-site-checkup' ),
+				'message' => __( 'The rule could not be written to the Nginx configuration directory.', 'genioussonu-site-checkup' ),
 			);
 		}
 
@@ -225,13 +225,13 @@ class GENISICH_Nginx_Tier2 {
 			return array(
 				'success' => false,
 				/* translators: %s: health check error message */
-				'message' => sprintf( __( 'Self-test failed: %s. Rule was automatically rolled back to prevent site downtime.', 'genioussonu-site-checkup' ), $health['message'] ),
+				'message' => sprintf( __( 'Verification failed: %s. The change was rolled back.', 'genioussonu-site-checkup' ), $health['message'] ),
 			);
 		}
 
 		return array(
 			'success' => true,
-			'message' => __( 'The rule is active in Nginx and your site still answers normally.', 'genioussonu-site-checkup' ),
+			'message' => __( 'Rule applied and verified.', 'genioussonu-site-checkup' ),
 		);
 	}
 
@@ -294,7 +294,7 @@ class GENISICH_Nginx_Tier2 {
 				return array(
 					'success' => false,
 					/* translators: %s: reload error output */
-					'message' => sprintf( __( 'Nginx could not be reloaded, so the rule is still active and was kept: %s', 'genioussonu-site-checkup' ), $reload_res['output'] ),
+					'message' => sprintf( __( 'Nginx reload failed. The rule remains active: %s', 'genioussonu-site-checkup' ), $reload_res['output'] ),
 				);
 			}
 			@unlink( $staging_file );

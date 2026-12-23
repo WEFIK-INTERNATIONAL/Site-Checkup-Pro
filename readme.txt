@@ -12,28 +12,32 @@ Security hardening checklist, vulnerability scanner, and site audit for WordPres
 
 == Description ==
 
-Site Checkup turns WordPress security hardening into a clear checklist. It checks your site, explains what each result means, fixes what can be fixed safely, and keeps a record you can hand to a client.
+Site Checkup is a security hardening and audit plugin for WordPress. It scans the site against 65 checks, applies verified and reversible fixes, and generates client-ready reports.
 
-It is designed to sit next to your firewall and backup plugin, not to replace them. Nothing is changed until you click a fix, every change to a server file is previewed first, and every fix can be undone (except replacing the security salts, which logs everyone out and says so first).
+It is designed to sit next to your firewall and backup plugin, not to replace them. No changes are made until a fix is applied. Every server file change is displayed before it is written, verified on the live site and rolled back automatically on failure. All fixes can be undone except security key rotation. Known compatibility effects are listed for each fix.
 
 = What it checks =
 
-* **Site audit:** PHP, WordPress and server versions, new or changed administrator accounts, autoloaded options, must-use plugins, file permissions (including a strict baseline for wp-config.php), dangerous PHP functions, the database prefix, exposed backups and .env files, REST API routes without permission checks, WP-Cron health, database bloat and serialized URLs before a migration.
+* **Site condition:** PHP, WordPress and server versions, new or changed administrator accounts, predictable administrator usernames, autoloaded options, must-use plugins, file permissions (including a strict baseline for wp-config.php), dangerous PHP functions, the database prefix, exposed backups and .env files, REST API routes without permission checks, WP-Cron health, database bloat and serialized URLs before a migration.
 * **Known vulnerabilities (opt-in):** installed plugins and themes are matched against the sources you enable. Patchstack and WPScan (with your own key) have the widest WordPress coverage. Without a key, NIST NVD matches published CVEs by their exact affected versions, the GitHub Advisory Database and OSV.dev cover plugins that are also published as Composer packages, WordPress.org flags closed plugins, and the CISA catalog marks CVEs that are being actively exploited.
 * **Integrity:** WordPress core file checksums, plugins closed on WordPress.org, and executable PHP files in the uploads folder.
 
 = What it can fix =
 
 * Disable XML-RPC, block user enumeration, hide version strings, and stop file editing in wp-admin (DISALLOW_FILE_EDIT).
-* Add security headers (X-Frame-Options, X-Content-Type-Options, HSTS, an optional Content-Security-Policy in report-only mode), turn off directory listing, protect sensitive files and block PHP in uploads.
+* Apply all recommended fixes in a single operation, with individual selection, verification and undo.
+* Add security headers (X-Frame-Options, X-Content-Type-Options, Referrer-Policy, HSTS, an optional Content-Security-Policy in report-only mode), turn off directory listing, protect sensitive files and block PHP in uploads.
 * Rotate the security salts in wp-config.php (saved API keys stay usable), and publish an RFC 9116 security.txt file.
-* Login protection: progressive lockouts per IP address and username, a honeypot, generic error messages, and an optional custom login URL.
+* Login protection (disabled by default): progressive lockouts, a honeypot field, generic error messages and an optional custom login URL.
 
 On Apache and LiteSpeed, fixes are written to clearly marked blocks in .htaccess and checked with a live request; if the site stops responding the change is rolled back automatically. On Nginx, Site Checkup shows copy-ready server snippets instead.
 
 = Maintenance and reports =
 
-* Reminders for password rotations, backup restore tests, domain and SSL expiry, and Search Console reviews.
+* Optional daily scheduled scan with a list of new and resolved issues.
+* Optional site activity logging for plugin, theme, user and configuration changes, with CSV export.
+* Notes and review reminders for manual tasks such as restore tests, renewals and access reviews.
+* WP-CLI support: `wp site-checkup status`.
 * Session and application password reviews, an environment badge (production, staging, development) and a sanitized diagnostic snapshot for support tickets.
 * A printable client report with the checks in place, open items and your incident contacts.
 * Quiet by default: no emails, no wp-admin banners. Alert emails, a WordPress Dashboard widget and a Tools > Site Health result are available if you switch them on in Settings.
@@ -88,13 +92,15 @@ Requests to services 2 to 7 never include your site's address, and no request in
 
 All JavaScript and CSS in this plugin is shipped as readable, unminified source. Nothing is compiled or bundled, so the code in the plugin is the source code.
 
+The interface uses the Mona Sans font by GitHub (https://github.com/github/mona-sans), included under the SIL Open Font License 1.1. It is loaded from your own site, never from an outside server.
+
 == Installation ==
 
 1. In your dashboard go to **Plugins > Add New**, search for "Site Checkup", then install and activate it. You can also upload the zip under **Plugins > Add New > Upload Plugin**.
 2. Open **Site Checkup** in the admin menu.
-3. Click **Run read-only checks**. They only read your site and change nothing.
-4. Open any section to review results. Fixes that change settings or server files are applied one at a time with their own Run button.
-5. Optional: in **Settings**, enable the vulnerability sources you want and add your incident contact for client reports.
+3. Review open issues on the Overview. Scans are read-only.
+4. Select **Apply recommended fixes**, or open **Security Checks** to manage individual fixes.
+5. Optional: configure integrations, scheduled scans, notifications and report details under **Settings**.
 
 == Frequently Asked Questions ==
 
@@ -102,10 +108,10 @@ All JavaScript and CSS in this plugin is shipped as readable, unminified source.
 No. A firewall inspects live traffic. Site Checkup hardens your configuration, finds known weaknesses and keeps a record. Use both.
 
 = What does it change on my server? =
-Nothing until you click a fix. Fixes write clearly marked blocks to .htaccess (Apache and LiteSpeed) or wp-config.php, and never touch WordPress core files. You can preview a change before it is written and undo it afterwards.
+Nothing until you apply a fix. Fixes write clearly marked blocks to .htaccess (Apache and LiteSpeed) or wp-config.php, and never touch WordPress core files. You can preview a change before it is written and undo it afterwards.
 
 = How do I undo a change? =
-Every fix has an Undo action in its row menu, except replacing the security salts. Site Checkup only removes the block it wrote (marked "SiteCheckup-"), so the rest of your .htaccess and wp-config.php is left as it is.
+Open the fix under **Security Checks** and select Undo or Disable. Security key rotation cannot be undone. Site Checkup only removes the block it wrote (marked "SiteCheckup-"), so the rest of your .htaccess and wp-config.php is left as it is.
 
 = My server runs Nginx. What happens? =
 Rules that need .htaccess are shown as copy-ready Nginx snippets for your server block, and Site Checkup verifies them with a live request once you have added them.
@@ -131,12 +137,15 @@ Settings and actions require an administrator who can manage options. Each site 
 
 == Screenshots ==
 
-1. Overview: checklist coverage, items that need attention, and every section at a glance.
-2. A checklist section with each check's status, last result and Run or Undo actions.
-3. Settings: outside services (all off by default), alerts, password confirmation and incident contacts.
+1. Security overview with open issues, status by category and system information.
+2. Recommended fixes with a preview of every change.
+3. Security checks with results, details and actions.
 4. The printable client report.
 
 == Upgrade Notice ==
+
+= 1.7.0 =
+Redesigned interface, single-step application of recommended fixes, optional scheduled scans and activity logging, and fewer false positives. Settings, applied fixes and logs are retained.
 
 = 1.6.3 =
 Fixes PHP warnings that could appear at the top of every page after using a wp-config.php fix. If you see them, update and click Undo on that fix.
@@ -169,6 +178,31 @@ Site Checkup has a new name and a redesigned, mobile-friendly dashboard, plus ma
 Security release: login lockouts are now enforced, the custom login URL works again, and API keys are always stored encrypted. Update as soon as possible.
 
 == Changelog ==
+
+= 1.7.0 =
+* New: redesigned interface with a security overview, status by category, searchable checks and full keyboard and mobile support.
+* New: apply recommended fixes in a single operation. Each change is displayed beforehand, applied sequentially, verified individually and rolled back automatically on failure.
+* New: compatibility notes for fixes that may affect other functionality, including detection of Wordfence, Solid Security and All-In-One Security.
+* New: optional daily scheduled scan with a list of new and resolved issues.
+* New: optional site activity logging for plugin, theme, user and configuration changes and administrator logins, with CSV export.
+* New: checks for predictable administrator usernames, and a Referrer-Policy header fix.
+* New: WP-CLI command "wp site-checkup status" with --problems and --format options.
+* Changed: login rate limiting is now disabled by default on new installations. It was previously active immediately after installation. Existing installations keep their current behavior.
+* Changed: informational results, host-level settings and checks that do not apply to the site are no longer reported as issues.
+* Changed: fixed-interval password rotation is no longer recommended, in line with current NIST guidance.
+* Changed: redesigned client report with descriptive check names instead of internal identifiers.
+* Fixed: the query string filtering preview displayed only one of the four rule blocks.
+* Fixed: a .htaccess change that caused the homepage to return a 4xx error was not rolled back.
+* Fixed: a failed rollback of .htaccess was reported as successful.
+* Fixed: the public information disclosure check reported a passed result when the site could not be reached.
+* Fixed: a failed undo operation was displayed as completed.
+* Fixed: robots.txt rules for individual crawlers were reported as blocking all search engines.
+* Fixed: domains containing words such as "test" or "dev" were identified as staging sites.
+* Fixed: the debug output check reported an issue when WP_DEBUG was disabled.
+* Fixed: a login form submission blocked by the honeypot field returned an empty page.
+* Fixed: the closed plugins check could exceed the PHP time limit on sites with many plugins.
+* Fixed: Nginx rules are now validated in place and verified after the reload, and reload failures are reported.
+* Fixed: modified administrator usernames are detected, and log retention accounts for the site time zone.
 
 = 1.6.3 =
 * Fixed: "Disable Front-End Debug Output" and "Disable Theme & Plugin Editor" could make PHP print "Constant already defined" warnings at the top of every page when wp-config.php already contained the same setting. A setting the site already has is never added again.

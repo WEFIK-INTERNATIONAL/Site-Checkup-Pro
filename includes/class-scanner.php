@@ -130,13 +130,13 @@ class GENISICH_Scanner {
 		foreach ( $current as $user_id => $admin_data ) {
 			if ( ! isset( $trusted_admins[ $user_id ] ) ) {
 				// Brand new admin account created since baseline.
-				$rogue_admins[] = array_merge( $admin_data, array( 'reason' => __( 'Created after baseline snapshot', 'genioussonu-site-checkup' ) ) );
+				$rogue_admins[] = array_merge( $admin_data, array( 'reason' => __( 'Added since the last approval', 'genioussonu-site-checkup' ) ) );
 			} elseif ( $trusted_admins[ $user_id ]['email'] !== $admin_data['email'] ) {
 				// Admin email was altered.
-				$rogue_admins[] = array_merge( $admin_data, array( 'reason' => __( 'Email address was changed', 'genioussonu-site-checkup' ) ) );
+				$rogue_admins[] = array_merge( $admin_data, array( 'reason' => __( 'Email address changed', 'genioussonu-site-checkup' ) ) );
 			} elseif ( isset( $trusted_admins[ $user_id ]['login'] ) && $trusted_admins[ $user_id ]['login'] !== $admin_data['login'] ) {
 				// WordPress never changes a username, so this was done directly in the database.
-				$rogue_admins[] = array_merge( $admin_data, array( 'reason' => __( 'Username was changed', 'genioussonu-site-checkup' ) ) );
+				$rogue_admins[] = array_merge( $admin_data, array( 'reason' => __( 'Username changed', 'genioussonu-site-checkup' ) ) );
 			}
 		}
 
@@ -146,7 +146,7 @@ class GENISICH_Scanner {
 				'rogue_admins' => $rogue_admins,
 				'message'      => sprintf(
 					/* translators: %d: count of administrators */
-					_n( '%d administrator account is new or changed since you last approved the list. Check that you know it.', '%d administrator accounts are new or changed since you last approved the list. Check that you know them.', count( $rogue_admins ), 'genioussonu-site-checkup' ),
+					_n( '%d administrator account was added or modified since the last approval.', '%d administrator accounts were added or modified since the last approval.', count( $rogue_admins ), 'genioussonu-site-checkup' ),
 					count( $rogue_admins )
 				),
 			);
@@ -157,7 +157,7 @@ class GENISICH_Scanner {
 			'rogue_admins' => array(),
 			'message'      => sprintf(
 				/* translators: %d: count of admins */
-				_n( 'The %d administrator account is one you approved.', 'All %d administrator accounts are ones you approved.', count( $current ), 'genioussonu-site-checkup' ),
+				_n( '%d administrator account. No changes since the last approval.', '%d administrator accounts. No changes since the last approval.', count( $current ), 'genioussonu-site-checkup' ),
 				count( $current )
 			),
 		);
@@ -182,15 +182,15 @@ class GENISICH_Scanner {
 		$notes = array();
 		if ( $common ) {
 			/* translators: %s: usernames */
-			$notes[] = sprintf( __( 'Attackers try this username first: %s. Create a new administrator with another name, sign in with it, then delete the old one and give its posts to the new one.', 'genioussonu-site-checkup' ), implode( ', ', $common ) );
+			$notes[] = sprintf( __( 'Predictable administrator username: %s. Create a replacement administrator account, reassign content and delete this account.', 'genioussonu-site-checkup' ), implode( ', ', $common ) );
 		}
 		if ( $public ) {
 			/* translators: %s: usernames */
-			$notes[] = sprintf( __( 'The public name is the same as the username for: %s. Choose another "Display name publicly as" under Users > Profile.', 'genioussonu-site-checkup' ), implode( ', ', $public ) );
+			$notes[] = sprintf( __( 'Display name matches the username: %s. Change "Display name publicly as" in the user profile.', 'genioussonu-site-checkup' ), implode( ', ', $public ) );
 		}
 		return array(
 			'status'  => $notes ? 'attention' : 'done',
-			'message' => $notes ? implode( ' ', $notes ) : __( 'No administrator has a username that is easy to guess.', 'genioussonu-site-checkup' ),
+			'message' => $notes ? implode( ' ', $notes ) : __( 'No predictable administrator usernames detected.', 'genioussonu-site-checkup' ),
 		);
 	}
 
@@ -270,7 +270,7 @@ class GENISICH_Scanner {
 				'status'  => 'attention',
 				'message' => sprintf(
 					/* translators: 1: count of oversized options, 2: sample list of option names */
-					__( '%1$d setting(s) larger than 100 KB are loaded on every page and can slow the site down: %2$s', 'genioussonu-site-checkup' ),
+					__( '%1$d autoloaded option(s) exceed 100 KB: %2$s', 'genioussonu-site-checkup' ),
 					count( $large_options ),
 					implode( ', ', array_slice( $large_options, 0, 3 ) )
 				),
@@ -279,7 +279,7 @@ class GENISICH_Scanner {
 
 		return array(
 			'status'  => 'done',
-			'message' => __( 'The site address is unchanged and no setting is unusually large.', 'genioussonu-site-checkup' ),
+			'message' => __( 'No URL changes or oversized options detected.', 'genioussonu-site-checkup' ),
 		);
 	}
 
@@ -326,7 +326,7 @@ class GENISICH_Scanner {
 			return array(
 				'status'  => 'done',
 				'files'   => array(),
-				'message' => __( 'There are no must-use plugins.', 'genioussonu-site-checkup' ),
+				'message' => __( 'No must-use plugins installed.', 'genioussonu-site-checkup' ),
 			);
 		}
 
@@ -346,7 +346,7 @@ class GENISICH_Scanner {
 				'files'   => array_keys( $current ),
 				'message' => sprintf(
 					/* translators: 1: count of total files, 2: list of new files */
-					__( 'New or changed must-use plugin files since you last approved them: %2$s. (%1$d in total.) Check that you know them.', 'genioussonu-site-checkup' ),
+					__( '%1$d must-use plugin(s) installed. Added or modified since the last approval: %2$s', 'genioussonu-site-checkup' ),
 					count( $current ),
 					implode( ', ', $unrecognized )
 				),
@@ -438,7 +438,7 @@ class GENISICH_Scanner {
 				'exposed' => $exposed,
 				'message' => sprintf(
 					/* translators: 1: count of exposed files, 2: list of exposed files */
-					__( '%1$d private file(s) may be downloadable by anyone: %2$s. Delete them or move them out of the website folder.', 'genioussonu-site-checkup' ),
+					__( '%1$d publicly accessible file(s) detected: %2$s. Remove these files or move them outside the web root.', 'genioussonu-site-checkup' ),
 					count( $exposed ),
 					implode( ', ', $exposed )
 				),
@@ -452,7 +452,7 @@ class GENISICH_Scanner {
 				'exposed' => array(),
 				'message' => sprintf(
 					/* translators: %s: list of files */
-					__( 'These private files are in the website folder, but your server refuses to show them: %s. Moving them somewhere else is safer.', 'genioussonu-site-checkup' ),
+					__( 'Sensitive files detected in the web root (public access blocked): %s', 'genioussonu-site-checkup' ),
 					implode( ', ', $found )
 				),
 			);
@@ -461,7 +461,7 @@ class GENISICH_Scanner {
 		return array(
 			'status'  => 'done',
 			'found'   => array(),
-			'message' => __( 'No backups, database dumps or password files were found in the website folder.', 'genioussonu-site-checkup' ),
+			'message' => __( 'No exposed files detected.', 'genioussonu-site-checkup' ),
 		);
 	}
 
@@ -480,19 +480,19 @@ class GENISICH_Scanner {
 		// Check PHP.
 		if ( version_compare( $php_version, '7.4', '<' ) ) {
 			/* translators: %s: PHP version */
-			$issues[] = sprintf( __( 'PHP %s has had no security updates for years. Ask your host for a newer version.', 'genioussonu-site-checkup' ), $php_version );
+			$issues[] = sprintf( __( 'PHP %s is unsupported. Upgrade to PHP 8.3 or later.', 'genioussonu-site-checkup' ), $php_version );
 		} elseif ( version_compare( $php_version, '8.2', '<' ) ) {
 			/* translators: %s: PHP version */
-			$issues[] = sprintf( __( 'PHP %s no longer gets security updates. Ask your host to switch to PHP 8.3 or newer, after a test on a copy of the site.', 'genioussonu-site-checkup' ), $php_version );
+			$issues[] = sprintf( __( 'PHP %s no longer receives security updates. Upgrade to PHP 8.3 or later.', 'genioussonu-site-checkup' ), $php_version );
 		}
 
 		// Check SSL.
 		$is_ssl = is_ssl();
 		if ( ! $is_ssl ) {
-			$issues[] = __( 'The site does not use HTTPS yet. Most hosts offer a free certificate.', 'genioussonu-site-checkup' );
+			$issues[] = __( 'HTTPS is not enabled.', 'genioussonu-site-checkup' );
 		} elseif ( false !== $ssl_expiry && $ssl_expiry <= 14 ) {
 			/* translators: %d: number of days until SSL expiry */
-			$issues[] = sprintf( __( 'The SSL certificate runs out in %d day(s).', 'genioussonu-site-checkup' ), $ssl_expiry );
+			$issues[] = sprintf( __( 'The SSL certificate expires in %d day(s).', 'genioussonu-site-checkup' ), $ssl_expiry );
 		}
 
 		/* translators: %d: days remaining on SSL certificate */
@@ -604,7 +604,7 @@ class GENISICH_Scanner {
 					'perms'    => $perms_octal,
 					'severity' => 'critical',
 					/* translators: %s: octal file permissions */
-					'message'  => sprintf( __( 'wp-config.php can be changed by every account on the server (%s). Set it to 0640 or 0600.', 'genioussonu-site-checkup' ), $perms_octal ),
+					'message'  => sprintf( __( 'wp-config.php is world-writable (%s). Recommended: 0640 or 0600.', 'genioussonu-site-checkup' ), $perms_octal ),
 				);
 			} elseif ( $perms > 0640 ) {
 				$issues[] = array(
@@ -612,7 +612,7 @@ class GENISICH_Scanner {
 					'perms'    => $perms_octal,
 					'severity' => 'attention',
 					/* translators: %s: octal file permissions */
-					'message'  => sprintf( __( 'wp-config.php can be read by other accounts on the server (%s). Set it to 0640 or 0600 if your host allows it.', 'genioussonu-site-checkup' ), $perms_octal ),
+					'message'  => sprintf( __( 'wp-config.php is readable by other server accounts (%s). Recommended: 0640 or 0600.', 'genioussonu-site-checkup' ), $perms_octal ),
 				);
 			}
 		}
@@ -637,7 +637,7 @@ class GENISICH_Scanner {
 						'perms'    => $perms_octal,
 						'severity' => 'critical',
 						/* translators: 1: file name, 2: octal file permissions */
-						'message'  => sprintf( __( '%1$s can be changed by every account on the server (%2$s). Set it to 0644.', 'genioussonu-site-checkup' ), $name, $perms_octal ),
+						'message'  => sprintf( __( '%1$s is world-writable (%2$s). Recommended: 0644.', 'genioussonu-site-checkup' ), $name, $perms_octal ),
 					);
 				} elseif ( ( $perms & 0111 ) !== 0 || $perms > 0644 ) {
 					// Flag execution bit on root files or permissions above 0644 (e.g. 0755 on files)
@@ -646,7 +646,7 @@ class GENISICH_Scanner {
 						'perms'    => $perms_octal,
 						'severity' => 'attention',
 						/* translators: 1: file name, 2: octal file permissions */
-						'message'  => sprintf( __( '%1$s has looser permissions than it needs (%2$s). Set it to 0644.', 'genioussonu-site-checkup' ), $name, $perms_octal ),
+						'message'  => sprintf( __( '%1$s permissions are too permissive (%2$s). Recommended: 0644.', 'genioussonu-site-checkup' ), $name, $perms_octal ),
 					);
 				}
 			}
@@ -675,7 +675,7 @@ class GENISICH_Scanner {
 						'perms'    => $perms_octal,
 						'severity' => ( ( $perms & 0002 ) !== 0 ) ? 'critical' : 'attention',
 						/* translators: 1: directory label, 2: octal file permissions */
-						'message'  => sprintf( __( 'The folder %1$s has looser permissions than it needs (%2$s). Set it to 0755.', 'genioussonu-site-checkup' ), $label, $perms_octal ),
+						'message'  => sprintf( __( 'Directory %1$s permissions are too permissive (%2$s). Recommended: 0755.', 'genioussonu-site-checkup' ), $label, $perms_octal ),
 					);
 				}
 			}
@@ -691,7 +691,7 @@ class GENISICH_Scanner {
 
 		$status = empty( $issues ) ? 'done' : ( $has_critical ? 'failed' : 'attention' );
 		$msg    = empty( $issues )
-			? __( 'Important files and folders have safe permissions.', 'genioussonu-site-checkup' )
+			? __( 'No permission issues detected.', 'genioussonu-site-checkup' )
 			: implode( ' ', array_slice( wp_list_pluck( $issues, 'message' ), 0, 4 ) );
 
 		$result = array(
@@ -740,18 +740,18 @@ class GENISICH_Scanner {
 		if ( ! empty( $unprotected ) ) {
 			$warnings[] = sprintf(
 				/* translators: %s: list of dangerous functions */
-				__( 'PHP can still run server commands (%s). Many hosts leave this on; ask yours to switch them off if nothing on the site needs them.', 'genioussonu-site-checkup' ),
+				__( 'Shell functions enabled: %s.', 'genioussonu-site-checkup' ),
 				implode( ', ', $unprotected )
 			);
 		}
 
 		if ( ! $is_obd_set ) {
-			$warnings[] = __( 'PHP is not limited to your site\'s own folders (open_basedir). Only your host can set this.', 'genioussonu-site-checkup' );
+			$warnings[] = __( 'open_basedir is not configured.', 'genioussonu-site-checkup' );
 		}
 
 		$status = empty( $warnings ) ? 'done' : 'informational'; // Only the host can change php.ini.
 		$msg    = empty( $warnings )
-			? __( 'Your host has switched off server commands in PHP and limits it to your own folders.', 'genioussonu-site-checkup' )
+			? __( 'Shell functions are disabled and open_basedir is configured.', 'genioussonu-site-checkup' )
 			: implode( ' ', $warnings );
 
 		$result = array(
@@ -791,9 +791,9 @@ class GENISICH_Scanner {
 
 		$status = $is_default ? 'informational' : 'done'; // Changing it adds very little, so it is never a fault.
 		/* translators: %s: database table prefix */
-		$default_msg = sprintf( __( 'Your tables use the standard prefix "%s". That is fine; there is no need to change it.', 'genioussonu-site-checkup' ), $prefix );
+		$default_msg = sprintf( __( 'Default table prefix in use ("%s"). No action required.', 'genioussonu-site-checkup' ), $prefix );
 		/* translators: %s: database table prefix */
-		$custom_msg = sprintf( __( 'Your tables use their own prefix ("%s").', 'genioussonu-site-checkup' ), $prefix );
+		$custom_msg = sprintf( __( 'Custom table prefix in use ("%s").', 'genioussonu-site-checkup' ), $prefix );
 		$message    = $is_default ? $default_msg : $custom_msg;
 
 		$result = array(
@@ -857,8 +857,8 @@ class GENISICH_Scanner {
 
 		$status  = $is_display_on ? 'attention' : 'done';
 		$message = $is_display_on
-			? __( 'Debugging is on and errors are printed on your pages, where visitors can see them.', 'genioussonu-site-checkup' )
-			: __( 'Visitors do not see PHP errors.', 'genioussonu-site-checkup' );
+			? __( 'WP_DEBUG_DISPLAY is enabled. PHP errors are visible to visitors.', 'genioussonu-site-checkup' )
+			: __( 'PHP errors are not displayed publicly.', 'genioussonu-site-checkup' );
 
 		$result = array(
 			'status'               => $status,
@@ -912,7 +912,7 @@ class GENISICH_Scanner {
 			$result = array(
 				'status'       => 'not_applicable',
 				'is_na'        => true,
-				'message'      => __( 'Only checked on a live site with HTTPS.', 'genioussonu-site-checkup' ),
+				'message'      => __( 'Available on public HTTPS sites only.', 'genioussonu-site-checkup' ),
 				'last_checked' => current_time( 'mysql' ),
 			);
 			set_transient( $cache_key, $result, 12 * HOUR_IN_SECONDS );
@@ -1065,7 +1065,7 @@ class GENISICH_Scanner {
 			$result = array(
 				'status'       => 'not_applicable',
 				'is_na'        => true,
-				'message'      => __( 'Only checked on a live site with HTTPS.', 'genioussonu-site-checkup' ),
+				'message'      => __( 'Available on public HTTPS sites only.', 'genioussonu-site-checkup' ),
 				'last_checked' => current_time( 'mysql' ),
 			);
 			set_transient( $cache_key, $result, 24 * HOUR_IN_SECONDS );

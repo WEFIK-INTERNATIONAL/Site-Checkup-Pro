@@ -154,7 +154,7 @@ class GENISICH_2fa_Bridge {
 			'has_2fa'     => false,
 			'provider'    => '',
 			'install_url' => admin_url( 'plugin-install.php?s=two-factor&tab=search&type=term' ),
-			'message'     => __( 'No two-step login plugin is active.', 'genioussonu-site-checkup' ),
+			'message'     => __( 'No two-factor authentication plugin detected.', 'genioussonu-site-checkup' ),
 		);
 	}
 }

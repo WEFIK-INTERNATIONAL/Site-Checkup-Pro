@@ -1035,7 +1035,7 @@ class GENISICH_Rest_Controller extends WP_REST_Controller {
 				'note'   => $note,
 			),
 			'success',
-			__( 'Note or reminder saved.', 'genioussonu-site-checkup' )
+			__( 'Note updated.', 'genioussonu-site-checkup' )
 		);
 
 		return rest_ensure_response(

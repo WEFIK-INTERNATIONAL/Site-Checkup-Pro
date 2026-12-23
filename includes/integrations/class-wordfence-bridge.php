@@ -56,7 +56,7 @@ class GENISICH_Wordfence_Bridge {
 				'is_active'   => false,
 				'waf_status'  => 'inactive',
 				'install_url' => admin_url( 'plugin-install.php?s=wordfence&tab=search&type=term' ),
-				'message'     => __( 'No firewall was found here. Wordfence is a free one; if your host or Cloudflare already runs a firewall, you do not need another.', 'genioussonu-site-checkup' ),
+				'message'     => __( 'Wordfence is not active. Not required if a firewall is provided by the host or CDN.', 'genioussonu-site-checkup' ),
 			);
 		}
 

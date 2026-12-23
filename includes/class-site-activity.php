@@ -54,7 +54,7 @@ class GENISICH_Site_Activity {
 			'siteurl'            => __( 'WordPress Address', 'genioussonu-site-checkup' ),
 			'home'               => __( 'Site Address', 'genioussonu-site-checkup' ),
 			'admin_email'        => __( 'Administration Email Address', 'genioussonu-site-checkup' ),
-			'users_can_register' => __( 'Anyone can register', 'genioussonu-site-checkup' ),
+			'users_can_register' => __( 'Membership (anyone can register)', 'genioussonu-site-checkup' ),
 			'default_role'       => __( 'New User Default Role', 'genioussonu-site-checkup' ),
 			'blog_public'        => __( 'Search engine visibility', 'genioussonu-site-checkup' ),
 		);
@@ -101,7 +101,7 @@ class GENISICH_Site_Activity {
 	 */
 	public static function plugin_activated( $file ) {
 		/* translators: %s: plugin name */
-		self::record( 'plugin_activated', sprintf( __( 'Activated the plugin %s.', 'genioussonu-site-checkup' ), self::plugin_name( $file ) ) );
+		self::record( 'plugin_activated', sprintf( __( 'Plugin activated: %s', 'genioussonu-site-checkup' ), self::plugin_name( $file ) ) );
 	}
 
 	/**
@@ -111,7 +111,7 @@ class GENISICH_Site_Activity {
 	 */
 	public static function plugin_deactivated( $file ) {
 		/* translators: %s: plugin name */
-		self::record( 'plugin_deactivated', sprintf( __( 'Deactivated the plugin %s.', 'genioussonu-site-checkup' ), self::plugin_name( $file ) ) );
+		self::record( 'plugin_deactivated', sprintf( __( 'Plugin deactivated: %s', 'genioussonu-site-checkup' ), self::plugin_name( $file ) ) );
 	}
 
 	/**
@@ -121,7 +121,7 @@ class GENISICH_Site_Activity {
 	 */
 	public static function plugin_deleted( $file ) {
 		/* translators: %s: plugin name */
-		self::record( 'plugin_deleted', sprintf( __( 'Deleted the plugin %s.', 'genioussonu-site-checkup' ), self::plugin_name( $file ) ) );
+		self::record( 'plugin_deleted', sprintf( __( 'Plugin deleted: %s', 'genioussonu-site-checkup' ), self::plugin_name( $file ) ) );
 	}
 
 	/**
@@ -131,7 +131,7 @@ class GENISICH_Site_Activity {
 	 */
 	public static function theme_switched( $name ) {
 		/* translators: %s: theme name */
-		self::record( 'theme_switched', sprintf( __( 'Switched the theme to %s.', 'genioussonu-site-checkup' ), $name ) );
+		self::record( 'theme_switched', sprintf( __( 'Theme activated: %s', 'genioussonu-site-checkup' ), $name ) );
 	}
 
 	/**
@@ -144,14 +144,14 @@ class GENISICH_Site_Activity {
 		$type   = isset( $data['type'] ) ? $data['type'] : '';
 		$action = isset( $data['action'] ) ? $data['action'] : '';
 		if ( 'core' === $type ) {
-			self::record( 'core_updated', __( 'Updated WordPress.', 'genioussonu-site-checkup' ) );
+			self::record( 'core_updated', __( 'WordPress updated', 'genioussonu-site-checkup' ) );
 			return;
 		}
 		if ( ! in_array( $type, array( 'plugin', 'theme' ), true ) ) {
 			return; // Translations.
 		}
 		if ( 'install' === $action ) {
-			self::record( $type . '_installed', 'plugin' === $type ? __( 'Installed a plugin.', 'genioussonu-site-checkup' ) : __( 'Installed a theme.', 'genioussonu-site-checkup' ) );
+			self::record( $type . '_installed', 'plugin' === $type ? __( 'Plugin installed', 'genioussonu-site-checkup' ) : __( 'Theme installed', 'genioussonu-site-checkup' ) );
 			return;
 		}
 		$names = array();
@@ -163,7 +163,7 @@ class GENISICH_Site_Activity {
 		}
 		if ( $names ) {
 			/* translators: %s: list of plugins or themes */
-			self::record( $type . '_updated', sprintf( __( 'Updated %s.', 'genioussonu-site-checkup' ), implode( ', ', $names ) ) );
+			self::record( $type . '_updated', sprintf( __( 'Updated: %s', 'genioussonu-site-checkup' ), implode( ', ', $names ) ) );
 		}
 	}
 
@@ -176,7 +176,7 @@ class GENISICH_Site_Activity {
 		$user = get_userdata( $user_id );
 		if ( self::is_staff( $user ) ) {
 			/* translators: 1: username, 2: role */
-			self::record( 'user_added', sprintf( __( 'Added the account %1$s (%2$s).', 'genioussonu-site-checkup' ), $user->user_login, implode( ', ', $user->roles ) ) );
+			self::record( 'user_added', sprintf( __( 'User created: %1$s (%2$s)', 'genioussonu-site-checkup' ), $user->user_login, implode( ', ', $user->roles ) ) );
 		}
 	}
 
@@ -197,7 +197,7 @@ class GENISICH_Site_Activity {
 			return;
 		}
 		/* translators: 1: username, 2: old role, 3: new role */
-		self::record( 'role_changed', sprintf( __( 'Changed the role of %1$s from %2$s to %3$s.', 'genioussonu-site-checkup' ), $user->user_login, implode( ', ', $old_roles ), '' === $role ? __( 'none', 'genioussonu-site-checkup' ) : $role ) );
+		self::record( 'role_changed', sprintf( __( 'User role changed: %1$s, %2$s to %3$s', 'genioussonu-site-checkup' ), $user->user_login, implode( ', ', $old_roles ), '' === $role ? __( 'none', 'genioussonu-site-checkup' ) : $role ) );
 	}
 
 	/**
@@ -209,7 +209,7 @@ class GENISICH_Site_Activity {
 		$user = get_userdata( $user_id );
 		if ( self::is_staff( $user ) ) {
 			/* translators: %s: username */
-			self::record( 'user_deleted', sprintf( __( 'Deleted the account %s.', 'genioussonu-site-checkup' ), $user->user_login ) );
+			self::record( 'user_deleted', sprintf( __( 'User deleted: %s', 'genioussonu-site-checkup' ), $user->user_login ) );
 		}
 	}
 
@@ -222,7 +222,7 @@ class GENISICH_Site_Activity {
 	public static function signed_in( $login, $user = null ) {
 		if ( $user instanceof WP_User && $user->has_cap( 'manage_options' ) ) {
 			/* translators: %s: username */
-			self::record( 'signed_in', sprintf( __( 'Administrator %s signed in.', 'genioussonu-site-checkup' ), $login ) );
+			self::record( 'signed_in', sprintf( __( 'Administrator login: %s', 'genioussonu-site-checkup' ), $login ) );
 		}
 	}
 
@@ -239,6 +239,6 @@ class GENISICH_Site_Activity {
 		}
 		$names = self::watched_settings();
 		/* translators: 1: setting name, 2: old value, 3: new value */
-		self::record( 'setting_changed', sprintf( __( 'Changed "%1$s" from "%2$s" to "%3$s".', 'genioussonu-site-checkup' ), $names[ $option ], $old, $new ) );
+		self::record( 'setting_changed', sprintf( __( 'Setting changed: %1$s, "%2$s" to "%3$s"', 'genioussonu-site-checkup' ), $names[ $option ], $old, $new ) );
 	}
 }

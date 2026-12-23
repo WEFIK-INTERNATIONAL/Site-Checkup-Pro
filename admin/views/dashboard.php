@@ -21,9 +21,9 @@ $genisich_saved = is_array( $genisich_saved ) ? $genisich_saved : array();
 
 $genisich_tabs = array(
 	'overview' => __( 'Overview', 'genioussonu-site-checkup' ),
-	'checks'   => __( 'Checks', 'genioussonu-site-checkup' ),
+	'checks'   => __( 'Security Checks', 'genioussonu-site-checkup' ),
 	'tools'    => __( 'Tools', 'genioussonu-site-checkup' ),
-	'activity' => __( 'Activity', 'genioussonu-site-checkup' ),
+	'activity' => __( 'Activity Log', 'genioussonu-site-checkup' ),
 	'settings' => __( 'Settings', 'genioussonu-site-checkup' ),
 );
 
@@ -31,56 +31,56 @@ $genisich_services = array(
 	array(
 		'optin' => 'wporg_api_optin',
 		'name'  => __( 'WordPress.org', 'genioussonu-site-checkup' ),
-		'desc'  => __( 'Compares WordPress files with the originals and finds closed plugins. Free, and a good first choice.', 'genioussonu-site-checkup' ),
+		'desc'  => __( 'Core file checksums, closed plugin detection and changelogs. No API key required.', 'genioussonu-site-checkup' ),
 	),
 	array(
 		'optin'  => 'patchstack_optin',
 		'name'   => __( 'Patchstack', 'genioussonu-site-checkup' ),
-		'desc'   => __( 'Known vulnerabilities in your plugins and themes. Needs an API key.', 'genioussonu-site-checkup' ),
+		'desc'   => __( 'Plugin and theme vulnerability database. API key required.', 'genioussonu-site-checkup' ),
 		'secret' => 'patchstack_api_key',
 		'stored' => ! empty( $genisich_saved['patchstack_api_key_enc'] ) || ! empty( $genisich_saved['patchstack_api_key'] ),
 	),
 	array(
 		'optin'  => 'wpscan_optin',
 		'name'   => __( 'WPScan', 'genioussonu-site-checkup' ),
-		'desc'   => __( 'The WPScan vulnerability database. Needs an API token. Results are never stored.', 'genioussonu-site-checkup' ),
+		'desc'   => __( 'WordPress vulnerability database. API token required. Results are not cached.', 'genioussonu-site-checkup' ),
 		'secret' => 'wpscan_token',
 		'stored' => ! empty( $genisich_saved['wpscan_api_key_enc'] ),
 	),
 	array(
 		'optin'  => 'nvd_optin',
 		'name'   => __( 'NIST National Vulnerability Database', 'genioussonu-site-checkup' ),
-		'desc'   => __( 'Published CVEs with their exact versions. Works without a key; a free key makes it faster.', 'genioussonu-site-checkup' ),
+		'desc'   => __( 'Published CVEs with affected version ranges. API key optional; increases the request limit.', 'genioussonu-site-checkup' ),
 		'secret' => 'nvd_api_key',
 		'stored' => ! empty( $genisich_saved['nvd_api_key_enc'] ),
 	),
 	array(
 		'optin'  => 'ghsa_optin',
 		'name'   => __( 'GitHub Advisory Database', 'genioussonu-site-checkup' ),
-		'desc'   => __( 'Covers plugins that are also published for Composer, such as WooCommerce. A token is optional.', 'genioussonu-site-checkup' ),
+		'desc'   => __( 'Advisories for plugins distributed through Composer. Token optional.', 'genioussonu-site-checkup' ),
 		'secret' => 'ghsa_api_key',
 		'stored' => ! empty( $genisich_saved['ghsa_api_key_enc'] ),
 	),
 	array(
 		'optin' => 'osv_optin',
 		'name'  => __( 'OSV.dev', 'genioussonu-site-checkup' ),
-		'desc'  => __( 'Another open list for plugins published for Composer. No key needed.', 'genioussonu-site-checkup' ),
+		'desc'  => __( 'Open source advisories for plugins distributed through Composer. No API key required.', 'genioussonu-site-checkup' ),
 	),
 	array(
 		'optin' => 'cisa_kev_optin',
-		'name'  => __( 'CISA exploited vulnerabilities', 'genioussonu-site-checkup' ),
-		'desc'  => __( 'Marks vulnerabilities that criminals are using right now. No key needed and nothing about your site is sent.', 'genioussonu-site-checkup' ),
+		'name'  => __( 'CISA Known Exploited Vulnerabilities', 'genioussonu-site-checkup' ),
+		'desc'  => __( 'Flags actively exploited CVEs. No API key required. No site data is transmitted.', 'genioussonu-site-checkup' ),
 	),
 );
 
 $genisich_switches = array(
 	'quiet' => array(
-		'auto_check'      => array( __( 'Check once a day', 'genioussonu-site-checkup' ), __( 'Repeats the read-only checks daily and shows what changed on the Overview. It fixes nothing and sends nothing.', 'genioussonu-site-checkup' ) ),
-		'record_activity' => array( __( 'Record who changed what', 'genioussonu-site-checkup' ), __( 'Adds plugin, theme, account and important setting changes to Activity, along with administrator sign-ins. Customers and subscribers are never recorded. Entries are deleted after 12 months.', 'genioussonu-site-checkup' ) ),
+		'auto_check'      => array( __( 'Scheduled scan', 'genioussonu-site-checkup' ), __( 'Runs all read-only checks daily and lists changes on the Overview. No fixes are applied and no notifications are sent.', 'genioussonu-site-checkup' ) ),
+		'record_activity' => array( __( 'Site activity logging', 'genioussonu-site-checkup' ), __( 'Logs plugin, theme, user and configuration changes, and administrator logins. Customer and subscriber activity is excluded. Retention: 12 months.', 'genioussonu-site-checkup' ) ),
 	),
 	'safe'  => array(
-		'require_password_confirmation' => array( __( 'Ask for my password before important changes', 'genioussonu-site-checkup' ), __( 'Applies to server files, security keys, the login address and removing plugins.', 'genioussonu-site-checkup' ) ),
-		'show_wp_dashboard'             => array( __( 'Show results on the WordPress Dashboard and in Site Health', 'genioussonu-site-checkup' ), __( 'Every administrator, including clients, will then see which checks found a problem.', 'genioussonu-site-checkup' ) ),
+		'require_password_confirmation' => array( __( 'Require password confirmation', 'genioussonu-site-checkup' ), __( 'Applies to server file changes, key rotation, login URL changes and plugin removal.', 'genioussonu-site-checkup' ) ),
+		'show_wp_dashboard'             => array( __( 'Display results in the WordPress Dashboard and Site Health', 'genioussonu-site-checkup' ), __( 'Results become visible to all administrators, including clients.', 'genioussonu-site-checkup' ) ),
 	),
 );
 
@@ -145,24 +145,24 @@ $genisich_value = function ( $key ) use ( $genisich_saved ) {
 				<?php foreach ( $genisich_tabs as $genisich_id => $genisich_label ) : ?>
 					<a href="#<?php echo esc_attr( $genisich_id ); ?>" data-tab="<?php echo esc_attr( $genisich_id ); ?>"><?php echo esc_html( $genisich_label ); ?></a>
 				<?php endforeach; ?>
-				<a href="<?php echo esc_url( admin_url( 'admin.php?page=genioussonu-site-checkup-report' ) ); ?>"><?php esc_html_e( 'Client report', 'genioussonu-site-checkup' ); ?></a>
+				<a href="<?php echo esc_url( admin_url( 'admin.php?page=genioussonu-site-checkup-report' ) ); ?>"><?php esc_html_e( 'Client Report', 'genioussonu-site-checkup' ); ?></a>
 			</nav>
 		</header>
 
-		<noscript><p class="sc-page"><?php esc_html_e( 'Site Checkup needs JavaScript to show its results.', 'genioussonu-site-checkup' ); ?></p></noscript>
+		<noscript><p class="sc-page"><?php esc_html_e( 'Site Checkup requires JavaScript.', 'genioussonu-site-checkup' ); ?></p></noscript>
 
-		<section id="sc-overview" data-panel="overview" aria-labelledby="sc-overview-title"></section>
+		<section id="sc-overview" class="sc-page" data-panel="overview" aria-labelledby="sc-overview-title"></section>
 		<section id="sc-checks" class="sc-page" data-panel="checks" aria-labelledby="sc-checks-title" hidden></section>
 		<section id="sc-tools" class="sc-page" data-panel="tools" aria-labelledby="sc-tools-title" hidden></section>
 		<section id="sc-activity" class="sc-page" data-panel="activity" aria-labelledby="sc-activity-title" hidden></section>
 
 		<section id="sc-settings" class="sc-page" data-panel="settings" aria-labelledby="sc-settings-title" hidden>
 			<h2 id="sc-settings-title" tabindex="-1"><?php esc_html_e( 'Settings', 'genioussonu-site-checkup' ); ?></h2>
-			<p class="sc-lead"><?php esc_html_e( 'Everything here is off until you switch it on.', 'genioussonu-site-checkup' ); ?></p>
+			<p class="sc-lead"><?php esc_html_e( 'All integrations, notifications and logging are disabled by default.', 'genioussonu-site-checkup' ); ?></p>
 
 			<form id="sc-settings-form" novalidate>
 				<fieldset class="sc-set">
-					<legend><?php esc_html_e( 'Stay informed, quietly', 'genioussonu-site-checkup' ); ?></legend>
+					<legend><?php esc_html_e( 'Monitoring', 'genioussonu-site-checkup' ); ?></legend>
 					<div>
 						<?php
 						foreach ( $genisich_switches['quiet'] as $genisich_key => $genisich_text ) {
@@ -174,8 +174,8 @@ $genisich_value = function ( $key ) use ( $genisich_saved ) {
 
 				<fieldset class="sc-set">
 					<legend>
-						<?php esc_html_e( 'Outside services', 'genioussonu-site-checkup' ); ?>
-						<span class="sc-soft"><?php esc_html_e( 'Only plugin and theme names, versions and your own key are sent. Keys are stored encrypted and never shown again.', 'genioussonu-site-checkup' ); ?></span>
+						<?php esc_html_e( 'Integrations', 'genioussonu-site-checkup' ); ?>
+						<span class="sc-soft"><?php esc_html_e( 'Only plugin and theme identifiers, versions and your API key are transmitted. API keys are stored encrypted.', 'genioussonu-site-checkup' ); ?></span>
 					</legend>
 					<div>
 						<?php foreach ( $genisich_services as $genisich_service ) : ?>
@@ -185,10 +185,10 @@ $genisich_value = function ( $key ) use ( $genisich_saved ) {
 									<div class="sc-secret">
 										<input type="password" autocomplete="new-password" data-secret="<?php echo esc_attr( $genisich_service['secret'] ); ?>"
 											<?php /* translators: %s: service name */ ?>
-											aria-label="<?php echo esc_attr( sprintf( __( 'Key for %s', 'genioussonu-site-checkup' ), $genisich_service['name'] ) ); ?>"
-											placeholder="<?php echo $genisich_service['stored'] ? esc_attr__( 'Key saved. Type to replace it.', 'genioussonu-site-checkup' ) : esc_attr__( 'Paste your key', 'genioussonu-site-checkup' ); ?>" />
+											aria-label="<?php echo esc_attr( sprintf( __( '%s API key', 'genioussonu-site-checkup' ), $genisich_service['name'] ) ); ?>"
+											placeholder="<?php echo $genisich_service['stored'] ? esc_attr__( 'Key saved. Enter a new key to replace it.', 'genioussonu-site-checkup' ) : esc_attr__( 'API key', 'genioussonu-site-checkup' ); ?>" />
 										<?php if ( $genisich_service['stored'] ) : ?>
-											<label><input type="checkbox" data-remove="<?php echo esc_attr( $genisich_service['secret'] ); ?>" /> <?php esc_html_e( 'Remove the saved key', 'genioussonu-site-checkup' ); ?></label>
+											<label><input type="checkbox" data-remove="<?php echo esc_attr( $genisich_service['secret'] ); ?>" /> <?php esc_html_e( 'Remove saved key', 'genioussonu-site-checkup' ); ?></label>
 										<?php endif; ?>
 									</div>
 								<?php endif; ?>
@@ -199,20 +199,20 @@ $genisich_value = function ( $key ) use ( $genisich_saved ) {
 
 				<fieldset class="sc-set">
 					<legend>
-						<?php esc_html_e( 'Alerts', 'genioussonu-site-checkup' ); ?>
-						<span class="sc-soft"><?php esc_html_e( 'Only for repeated login attacks, changed WordPress files and scripts in the uploads folder. Site Checkup never emails anyone you did not enter here.', 'genioussonu-site-checkup' ); ?></span>
+						<?php esc_html_e( 'Notifications', 'genioussonu-site-checkup' ); ?>
+						<span class="sc-soft"><?php esc_html_e( 'Sent for brute-force attacks, modified core files and PHP files in uploads. The site administration address is never used automatically.', 'genioussonu-site-checkup' ); ?></span>
 					</legend>
 					<div>
 						<?php
-						$genisich_field( 'alert_email', __( 'Send alerts to this email address', 'genioussonu-site-checkup' ), 'email', $genisich_value( 'alert_email' ), __( 'Leave empty for no emails.', 'genioussonu-site-checkup' ) );
-						$genisich_field( 'webhook_url', __( 'Webhook address (Slack, Discord or your own)', 'genioussonu-site-checkup' ), 'url', $genisich_value( 'webhook_url' ) );
-						$genisich_switch( 'webhook_optin', __( 'Send alerts to this webhook', 'genioussonu-site-checkup' ), '', ! empty( $genisich_saved['webhook_optin'] ) );
+						$genisich_field( 'alert_email', __( 'Email address', 'genioussonu-site-checkup' ), 'email', $genisich_value( 'alert_email' ), __( 'Leave empty to disable email notifications.', 'genioussonu-site-checkup' ) );
+						$genisich_field( 'webhook_url', __( 'Webhook URL', 'genioussonu-site-checkup' ), 'url', $genisich_value( 'webhook_url' ) );
+						$genisich_switch( 'webhook_optin', __( 'Enable webhook notifications', 'genioussonu-site-checkup' ), '', ! empty( $genisich_saved['webhook_optin'] ) );
 						?>
 					</div>
 				</fieldset>
 
 				<fieldset class="sc-set">
-					<legend><?php esc_html_e( 'Safety and visibility', 'genioussonu-site-checkup' ); ?></legend>
+					<legend><?php esc_html_e( 'Access and Visibility', 'genioussonu-site-checkup' ); ?></legend>
 					<div>
 						<?php
 						foreach ( $genisich_switches['safe'] as $genisich_key => $genisich_text ) {
@@ -224,16 +224,16 @@ $genisich_value = function ( $key ) use ( $genisich_saved ) {
 
 				<fieldset class="sc-set">
 					<legend>
-						<?php esc_html_e( 'Client report', 'genioussonu-site-checkup' ); ?>
-						<span class="sc-soft"><?php esc_html_e( 'Shown on the report, so the right person is called when something goes wrong.', 'genioussonu-site-checkup' ); ?></span>
+						<?php esc_html_e( 'Client Report', 'genioussonu-site-checkup' ); ?>
+						<span class="sc-soft"><?php esc_html_e( 'Displayed on the client report.', 'genioussonu-site-checkup' ); ?></span>
 					</legend>
 					<div class="sc-two">
 						<?php
 						$genisich_field( 'agency_name', __( 'Prepared by', 'genioussonu-site-checkup' ), 'text', $genisich_value( 'agency_name' ) );
-						$genisich_field( 'incident_contact_name', __( 'Emergency contact', 'genioussonu-site-checkup' ), 'text', $genisich_value( 'incident_contact_name' ) );
-						$genisich_field( 'incident_contact_email', __( 'Emergency email', 'genioussonu-site-checkup' ), 'email', $genisich_value( 'incident_contact_email' ) );
-						$genisich_field( 'incident_contact_phone', __( 'Emergency phone', 'genioussonu-site-checkup' ), 'tel', $genisich_value( 'incident_contact_phone' ) );
-						$genisich_field( 'incident_contact_notes', __( 'What to do in an emergency', 'genioussonu-site-checkup' ), 'textarea', $genisich_value( 'incident_contact_notes' ), __( 'Do not write passwords here.', 'genioussonu-site-checkup' ) );
+						$genisich_field( 'incident_contact_name', __( 'Incident contact', 'genioussonu-site-checkup' ), 'text', $genisich_value( 'incident_contact_name' ) );
+						$genisich_field( 'incident_contact_email', __( 'Contact email', 'genioussonu-site-checkup' ), 'email', $genisich_value( 'incident_contact_email' ) );
+						$genisich_field( 'incident_contact_phone', __( 'Contact phone', 'genioussonu-site-checkup' ), 'tel', $genisich_value( 'incident_contact_phone' ) );
+						$genisich_field( 'incident_contact_notes', __( 'Incident response procedure', 'genioussonu-site-checkup' ), 'textarea', $genisich_value( 'incident_contact_notes' ), __( 'Do not include credentials.', 'genioussonu-site-checkup' ) );
 						?>
 					</div>
 				</fieldset>
@@ -252,10 +252,10 @@ $genisich_value = function ( $key ) use ( $genisich_saved ) {
 				echo esc_html( sprintf( __( 'Site Checkup %s', 'genioussonu-site-checkup' ), GENISICH_VERSION ) );
 				?>
 			</span>
-			<a href="https://wordpress.org/plugins/genioussonu-site-checkup/#faq" target="_blank" rel="noopener noreferrer"><?php esc_html_e( 'Help', 'genioussonu-site-checkup' ); ?></a>
+			<a href="https://wordpress.org/plugins/genioussonu-site-checkup/#faq" target="_blank" rel="noopener noreferrer"><?php esc_html_e( 'Documentation', 'genioussonu-site-checkup' ); ?></a>
 			<a href="https://wordpress.org/support/plugin/genioussonu-site-checkup/" target="_blank" rel="noopener noreferrer"><?php esc_html_e( 'Support', 'genioussonu-site-checkup' ); ?></a>
-			<a href="https://wordpress.org/plugins/genioussonu-site-checkup/#developers" target="_blank" rel="noopener noreferrer"><?php esc_html_e( 'What is new', 'genioussonu-site-checkup' ); ?></a>
-			<a href="https://wordpress.org/support/plugin/genioussonu-site-checkup/reviews/#new-post" target="_blank" rel="noopener noreferrer"><?php esc_html_e( 'Write a review', 'genioussonu-site-checkup' ); ?></a>
+			<a href="https://wordpress.org/plugins/genioussonu-site-checkup/#developers" target="_blank" rel="noopener noreferrer"><?php esc_html_e( 'Changelog', 'genioussonu-site-checkup' ); ?></a>
+			<a href="https://wordpress.org/support/plugin/genioussonu-site-checkup/reviews/#new-post" target="_blank" rel="noopener noreferrer"><?php esc_html_e( 'Reviews', 'genioussonu-site-checkup' ); ?></a>
 			<span class="sc-by"><?php esc_html_e( 'by', 'genioussonu-site-checkup' ); ?> <a href="https://www.wefik.world/" target="_blank" rel="noopener noreferrer">WEFIK</a></span>
 		</footer>
 

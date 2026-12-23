@@ -48,7 +48,7 @@ class GENISICH_Integrity_Monitor {
 		if ( empty( $settings['wporg_api_optin'] ) ) {
 			return array(
 				'status'  => 'pending',
-				'message' => __( 'Not checked yet: this needs WordPress.org switched on in Settings.', 'genioussonu-site-checkup' ),
+				'message' => __( 'Not scanned: the WordPress.org integration is disabled.', 'genioussonu-site-checkup' ),
 				'details' => array(),
 			);
 		}
@@ -231,7 +231,7 @@ class GENISICH_Integrity_Monitor {
 			'status'  => $is_clean ? 'done' : 'failed',
 			'files'   => $found,
 			'message' => $is_clean
-				? __( 'No scripts were found in the uploads folder.', 'genioussonu-site-checkup' )
+				? __( 'No PHP files detected.', 'genioussonu-site-checkup' )
 				: $crit_msg,
 		);
 	}

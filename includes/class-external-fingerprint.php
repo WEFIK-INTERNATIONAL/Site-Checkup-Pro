@@ -118,7 +118,7 @@ class GENISICH_External_Fingerprint {
 				'total_probed'  => 0,
 				'exposed_count' => 0,
 				'exposed_items' => array(),
-				'message'       => __( 'The site could not reach its own public URL (loopback request failed), so no paths were checked. Try again later or check that loopback requests are allowed on this server.', 'genioussonu-site-checkup' ),
+				'message'       => __( 'Not scanned: the loopback request to the site failed. Verify that the server allows loopback requests.', 'genioussonu-site-checkup' ),
 				'scanned_at'    => current_time( 'mysql' ),
 			);
 			set_transient( self::CACHE_KEY, $unreachable, 2 * MINUTE_IN_SECONDS );
@@ -129,12 +129,12 @@ class GENISICH_External_Fingerprint {
 		$message = empty( $exposed )
 			? sprintf(
 				/* translators: %d: count */
-				__( 'A visitor cannot see any of the %d things checked.', 'genioussonu-site-checkup' ),
+				__( '%d paths tested. No exposure detected.', 'genioussonu-site-checkup' ),
 				$scanned
 			)
 			: sprintf(
 				/* translators: 1: exposed count, 2: total count */
-				__( 'A visitor can see %1$d of the %2$d things checked. Open the details for the list.', 'genioussonu-site-checkup' ),
+				__( '%1$d of %2$d tested paths expose information. See details.', 'genioussonu-site-checkup' ),
 				count( $exposed ),
 				$scanned
 			);

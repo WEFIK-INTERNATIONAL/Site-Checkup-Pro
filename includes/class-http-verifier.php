@@ -397,7 +397,7 @@ class GENISICH_HTTP_Verifier {
 		return array(
 			'verified' => false,
 			'status'   => 'applied_unverified',
-			'message'  => __( 'Directive applied, but the live HTTP response has no Referrer-Policy header.', 'genioussonu-site-checkup' ),
+			'message'  => __( 'The rule is applied, but the HTTP response does not contain a Referrer-Policy header.', 'genioussonu-site-checkup' ),
 		);
 	}
 
