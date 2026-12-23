@@ -129,12 +129,12 @@ class GENISICH_External_Fingerprint {
 		$message = empty( $exposed )
 			? sprintf(
 				/* translators: %d: count */
-				__( 'External fingerprint probe clean: %d sensitive paths checked with zero exposures.', 'genioussonu-site-checkup' ),
+				__( 'A visitor cannot see any of the %d things checked.', 'genioussonu-site-checkup' ),
 				$scanned
 			)
 			: sprintf(
 				/* translators: 1: exposed count, 2: total count */
-				__( 'Alert: %1$d external exposure(s) detected out of %2$d paths probed.', 'genioussonu-site-checkup' ),
+				__( 'A visitor can see %1$d of the %2$d things checked. Open the details for the list.', 'genioussonu-site-checkup' ),
 				count( $exposed ),
 				$scanned
 			);

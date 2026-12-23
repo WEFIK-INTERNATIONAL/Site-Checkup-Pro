@@ -248,6 +248,9 @@ class GENISICH_HTTP_Verifier {
 			case 'nosniff_header':
 				return self::verify_nosniff( $force_fresh );
 
+			case 'referrer_policy':
+				return self::verify_referrer_policy( $force_fresh );
+
 			case 'hsts_header':
 				return self::verify_hsts( $force_fresh );
 
@@ -363,6 +366,38 @@ class GENISICH_HTTP_Verifier {
 			'verified' => false,
 			'status'   => 'applied_unverified',
 			'message'  => __( 'Directive applied, but live HTTP response lacks X-Content-Type-Options: nosniff header.', 'genioussonu-site-checkup' ),
+		);
+	}
+
+	/**
+	 * 2b. Verify Referrer-Policy. Any policy at least as private as the one Site Checkup sets counts.
+	 */
+	private static function verify_referrer_policy( $force_fresh ) {
+		$res = self::fetch_loopback( home_url( '/' ), 'GET', array(), $force_fresh );
+		if ( is_wp_error( $res ) ) {
+			return array(
+				'verified' => false,
+				'status'   => 'applied_unverified',
+				'message'  => $res->get_error_message(),
+			);
+		}
+
+		$header = isset( $res['headers']['referrer-policy'] ) ? $res['headers']['referrer-policy'] : '';
+		$parts  = array_filter( array_map( 'trim', explode( ',', strtolower( is_array( $header ) ? implode( ',', $header ) : (string) $header ) ) ) );
+		$policy = $parts ? end( $parts ) : ''; // Browsers use the last one they understand.
+		if ( in_array( $policy, array( 'no-referrer', 'same-origin', 'origin', 'strict-origin', 'origin-when-cross-origin', 'strict-origin-when-cross-origin' ), true ) ) {
+			return array(
+				'verified' => true,
+				'status'   => 'done',
+				/* translators: %s: header value */
+				'message'  => sprintf( __( 'Verified live: Referrer-Policy: %s header confirmed.', 'genioussonu-site-checkup' ), $policy ),
+			);
+		}
+
+		return array(
+			'verified' => false,
+			'status'   => 'applied_unverified',
+			'message'  => __( 'Directive applied, but the live HTTP response has no Referrer-Policy header.', 'genioussonu-site-checkup' ),
 		);
 	}
 

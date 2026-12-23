@@ -235,6 +235,15 @@ if ( ! function_exists( 'update_option' ) ) {
 		return true;
 	}
 }
+if ( ! function_exists( 'add_option' ) ) {
+	function add_option( $name, $val ) {
+		if ( isset( $GLOBALS['_mock_options'][ $name ] ) ) {
+			return false;
+		}
+		$GLOBALS['_mock_options'][ $name ] = $val;
+		return true;
+	}
+}
 if ( ! function_exists( 'delete_option' ) ) {
 	function delete_option( $name ) {
 		unset( $GLOBALS['_mock_options'][ $name ] );
@@ -567,6 +576,7 @@ require_once ABSPATH . 'includes/class-task-runner.php';
 require_once ABSPATH . 'includes/class-report-generator.php';
 require_once ABSPATH . 'includes/class-site-health.php';
 require_once ABSPATH . 'includes/class-plugin.php';
+require_once ABSPATH . 'includes/class-auto-check.php';
 require_once ABSPATH . 'admin/class-admin-menu.php';
 
 // Test runner helper
@@ -826,8 +836,8 @@ run_test( "Audit Log: Prune method accepts retention days threshold", function (
 run_test( "Baseline Scanner: Accurately detects new unapproved admin created after baseline", function () {
 	// Mock get_users
 	$GLOBALS['_mock_users'] = array(
-		(object) array( 'ID' => 1, 'user_login' => 'admin_one', 'user_email' => 'admin1@example.com', 'user_registered' => '2026-01-01' ),
-		(object) array( 'ID' => 2, 'user_login' => 'admin_two', 'user_email' => 'admin2@example.com', 'user_registered' => '2026-01-02' ),
+		(object) array( 'ID' => 1, 'user_login' => 'admin_one', 'user_email' => 'admin1@example.com', 'display_name' => 'Someone', 'user_registered' => '2026-01-01' ),
+		(object) array( 'ID' => 2, 'user_login' => 'admin_two', 'user_email' => 'admin2@example.com', 'display_name' => 'Someone', 'user_registered' => '2026-01-02' ),
 	);
 
 	if ( ! function_exists( 'get_users' ) ) {
@@ -849,7 +859,7 @@ run_test( "Baseline Scanner: Accurately detects new unapproved admin created aft
 	}
 
 	// Add rogue admin 3
-	$GLOBALS['_mock_users'][] = (object) array( 'ID' => 3, 'user_login' => 'rogue_admin', 'user_email' => 'rogue@attacker.com', 'user_registered' => '2026-09-16' );
+	$GLOBALS['_mock_users'][] = (object) array( 'ID' => 3, 'user_login' => 'rogue_admin', 'user_email' => 'rogue@attacker.com', 'display_name' => 'Someone', 'user_registered' => '2026-09-16' );
 	$scan2 = GENISICH_Scanner::scan_rogue_admins();
 
 	if ( 'attention' !== $scan2['status'] || 1 !== count( $scan2['rogue_admins'] ) || 3 !== $scan2['rogue_admins'][0]['id'] ) {
@@ -2682,7 +2692,7 @@ run_test( 'Honest Statuses: Evaluates tasks across the 7 honest states and retur
 	) );
 	$auto_data = $task_auto->to_array();
 	if ( 'needs_action' !== $auto_data['status'] ) return false;
-	if ( 'Needs Action (auto-fix available)' !== $auto_data['status_label'] ) return false;
+	if ( 'Fix available' !== $auto_data['status_label'] ) return false;
 	if ( empty( $auto_data['plugin_capability'] ) ) return false;
 
 	// 2. Level B guided task -> needs_host_or_manual
@@ -2696,7 +2706,7 @@ run_test( 'Honest Statuses: Evaluates tasks across the 7 honest states and retur
 	) );
 	$guided_data = $task_guided->to_array();
 	if ( 'needs_host_or_manual' !== $guided_data['status'] ) return false;
-	if ( 'Needs Host or Manual' !== $guided_data['status_label'] ) return false;
+	if ( 'Do it yourself' !== $guided_data['status_label'] ) return false;
 	if ( empty( $guided_data['plugin_capability'] ) ) return false;
 
 	// 3. Informational Level D task -> informational
@@ -2721,7 +2731,7 @@ run_test( 'Honest Statuses: Evaluates tasks across the 7 honest states and retur
 	) );
 	$na_data = $task_na->to_array();
 	if ( 'not_applicable' !== $na_data['status'] ) return false;
-	if ( 'Not Applicable in this environment' !== $na_data['status_label'] ) return false;
+	if ( 'Does not apply here' !== $na_data['status_label'] ) return false;
 
 	// 5. Done & Verified
 	$task_done = new GENISICH_Task( array(
@@ -2733,7 +2743,7 @@ run_test( 'Honest Statuses: Evaluates tasks across the 7 honest states and retur
 	) );
 	$done_data = $task_done->to_array();
 	if ( 'done' !== $done_data['status'] ) return false;
-	if ( 'Done & Verified' !== $done_data['status_label'] ) return false;
+	if ( 'In place' !== $done_data['status_label'] ) return false;
 
 	// 6. Applied, Not Verified
 	$task_unverified = new GENISICH_Task( array(
@@ -2745,7 +2755,7 @@ run_test( 'Honest Statuses: Evaluates tasks across the 7 honest states and retur
 	) );
 	$unverified_data = $task_unverified->to_array();
 	if ( 'applied_unverified' !== $unverified_data['status'] ) return false;
-	if ( 'Applied, Not Verified' !== $unverified_data['status_label'] ) return false;
+	if ( 'Applied, not confirmed' !== $unverified_data['status_label'] ) return false;
 
 	// 7. Failed task
 	$task_failed = new GENISICH_Task( array(
@@ -2773,7 +2783,7 @@ run_test( 'Environment Sensitivity: Treats .local, localhost, and non-HTTPS site
 	if ( 'not_applicable' !== $tls_check['status'] || empty( $tls_check['is_na'] ) ) {
 		return false;
 	}
-	if ( false === strpos( $tls_check['message'], 'Not applicable in local or non-HTTPS environment' ) ) {
+	if ( false === strpos( $tls_check['message'], 'Only checked on a live site with HTTPS' ) ) {
 		return false;
 	}
 
@@ -2781,7 +2791,7 @@ run_test( 'Environment Sensitivity: Treats .local, localhost, and non-HTTPS site
 	if ( 'not_applicable' !== $email_check['status'] || empty( $email_check['is_na'] ) ) {
 		return false;
 	}
-	if ( false === strpos( $email_check['message'], 'Not applicable in local or non-HTTPS environment' ) ) {
+	if ( false === strpos( $email_check['message'], 'Only checked on a live site with HTTPS' ) ) {
 		return false;
 	}
 
@@ -3224,6 +3234,83 @@ run_test( 'Uploads scan: empty and comment-only index.php guards (Imagify and ot
 	unlink( $dir . '/index.php' );
 	rmdir( $dir );
 	return $ok;
+} );
+
+run_test( 'Login limits stay off on a first install and stay on for sites that already had them', function () {
+	delete_option( 'genisich_login_hardening' );
+	GENISICH_Plugin::keep_login_limits_on_upgrade( '0.0.0' );
+	$fresh = get_option( 'genisich_login_hardening', false );
+	GENISICH_Plugin::keep_login_limits_on_upgrade( '1.6.3' );
+	$upgraded = get_option( 'genisich_login_hardening', false );
+	delete_option( 'genisich_login_hardening' );
+	return ! $fresh && (bool) $upgraded;
+} );
+
+run_test( 'Health check: a homepage that starts answering 403 is rolled back, a staging site that always did is not', function () {
+	$r = function ( $code ) {
+		return array( 'healthy' => $code < 500, 'status_code' => $code, 'message' => '' );
+	};
+	$cmp = array( 'GENISICH_Htaccess_Manager', 'compare_health' );
+	$bad = call_user_func( $cmp, $r( 200 ), $r( 403 ) );
+	$ok  = call_user_func( $cmp, $r( 401 ), $r( 401 ) );
+	$mv  = call_user_func( $cmp, $r( 200 ), $r( 301 ) );
+	$err = call_user_func( $cmp, $r( 200 ), $r( 500 ) );
+	return ! $bad['healthy'] && $ok['healthy'] && $mv['healthy'] && ! $err['healthy'];
+} );
+
+run_test( 'Firewall preview shows all four rule groups that Apply writes', function () {
+	$diff = GENISICH_Task_Registry::get_instance()->get( 'basic_firewall_rules' )->get_diff();
+	return 4 === substr_count( $diff['insert_block'], '# BEGIN ' ) && 4 === substr_count( $diff['insert_block'], '# END ' );
+} );
+
+run_test( 'robots.txt: only a block for every search engine is a problem', function () {
+	$blocks = array( 'GENISICH_Task_Registry', 'robots_blocks_everyone' );
+	return true === call_user_func( $blocks, "User-agent: *\nDisallow: /\n" )
+		&& true === call_user_func( $blocks, "User-agent: Googlebot\nUser-agent: *\r\nDisallow: / # all\r\n" )
+		&& false === call_user_func( $blocks, "User-agent: BadBot\nDisallow: /\n\nUser-agent: *\nDisallow: /wp-admin/\n" )
+		&& false === call_user_func( $blocks, "User-agent: *\nDisallow:\n" )
+		&& false === call_user_func( $blocks, "User-agent: *\nDisallow: /\nAllow: /\n" );
+} );
+
+run_test( 'Daily check: reports new and solved problems, and nothing on its first run', function () {
+	$t = function ( $id, $status, $live ) {
+		return array( 'id' => $id, 'status' => $status, 'live_status' => $live );
+	};
+	$first  = GENISICH_Auto_Check::compare( array(), array( $t( 'a', 'needs_action', 'attention' ), $t( 'b', 'done', 'done' ) ), 100 );
+	$second = GENISICH_Auto_Check::compare( $first, array( $t( 'a', 'done', 'done' ), $t( 'b', 'failed', 'failed' ), $t( 'session_governance', 'failed', 'failed' ) ), 200 );
+	$third  = GENISICH_Auto_Check::compare( $second, array( $t( 'a', 'done', 'done' ), $t( 'b', 'not_applicable', 'attention' ) ), 300 );
+	return array() === $first['changes']
+		&& array( 'b', 'a' ) === array_column( $second['changes'], 'id' ) && array( 'new', 'solved' ) === array_column( $second['changes'], 'type' )
+		&& 2 === count( $third['changes'] ); // "Could not be checked" is not "solved".
+} );
+
+run_test( 'Advice never counts as a problem', function () {
+	$p = array( 'GENISICH_Task', 'found_problem' );
+	return call_user_func( $p, array( 'status' => 'needs_action', 'live_status' => 'attention' ) )
+		&& call_user_func( $p, array( 'status' => 'failed', 'live_status' => 'pending' ) )
+		&& ! call_user_func( $p, array( 'status' => 'informational', 'live_status' => 'attention' ) )
+		&& ! call_user_func( $p, array( 'status' => 'needs_action', 'live_status' => 'pending' ) );
+} );
+
+run_test( 'Running a check again never turns advice into a problem', function () {
+	$advice = new GENISICH_Task( array( 'id' => 'advice', 'title' => 'x', 'automation_level' => 'A', 'sub_type' => 'instant', 'run_callback' => 'time', 'status_callback' => function () { return array( 'status' => 'informational', 'message' => 'x' ); } ) );
+	$stale  = $advice->to_array( (object) array( 'status' => 'failed' ) );
+	return in_array( 'informational', GENISICH_Task_Runner::CHECK_RESULTS, true ) && 'informational' === $stale['status'] && ! $stale['problem'];
+} );
+
+run_test( 'Every check has plain wording and no internal jargon', function () {
+	foreach ( GENISICH_Task_Registry::get_instance()->get_all() as $task ) {
+		$text = $task->title . ' ' . $task->description . ' ' . $task->caution;
+		if ( '' === $task->title || '' === $task->description || preg_match( '/\bSOP\b|Level[ -][ABC]\b|baseline|telemetry|payload/i', $text ) ) {
+			echo "    jargon in {$task->id}\n";
+			return false;
+		}
+		// A fix that is offered to everyone in one go must be undoable.
+		if ( $task->recommended && ! $task->has_undo ) {
+			return false;
+		}
+	}
+	return true;
 } );
 
 echo "\n=======================================================\n";

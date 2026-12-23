@@ -180,10 +180,22 @@ class GENISICH_Nginx_Tier2 {
 			);
 		}
 
-		// 2. Syntax-check config using fixed command.
+		// 2. Move it into the live include directory: "nginx -t" only reads that one, so testing the staged file
+		// would test nothing. Nginx keeps running its old configuration until the reload below.
+		$previous = file_exists( $live_file ) ? (string) file_get_contents( $live_file ) : null; // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents
+		$before   = GENISICH_Htaccess_Manager::run_health_check();
+		if ( ! @rename( $staging_file, $live_file ) ) {
+			@unlink( $staging_file );
+			return array(
+				'success' => false,
+				'message' => __( 'Could not move the new rule into the live Nginx directory.', 'genioussonu-site-checkup' ),
+			);
+		}
+
+		// 3. Syntax-check config using fixed command.
 		$test_res = self::execute_fixed_system_command( array( 'sudo', '/usr/sbin/nginx', '-t' ) );
 		if ( ! $test_res['success'] ) {
-			@unlink( $staging_file );
+			self::put_back( $live_file, $previous );
 			return array(
 				'success' => false,
 				'message' => sprintf(
@@ -194,23 +206,10 @@ class GENISICH_Nginx_Tier2 {
 			);
 		}
 
-		// 3. Atomically rename into live include directory.
-		if ( ! @rename( $staging_file, $live_file ) ) {
-			@unlink( $staging_file );
-			return array(
-				'success' => false,
-				'message' => __( 'Could not atomically move validated config into live Nginx directory.', 'genioussonu-site-checkup' ),
-			);
-		}
-
 		// 4. Reload Nginx.
-		$reload_res = self::execute_fixed_system_command( array( 'sudo', '/bin/systemctl', 'reload', 'nginx' ) );
+		$reload_res = self::reload();
 		if ( ! $reload_res['success'] ) {
-			$reload_res = self::execute_fixed_system_command( array( 'sudo', '/usr/sbin/service', 'nginx', 'reload' ) );
-		}
-
-		if ( ! $reload_res['success'] ) {
-			@unlink( $live_file );
+			self::put_back( $live_file, $previous );
 			return array(
 				'success' => false,
 				/* translators: %s: reload error output */
@@ -218,10 +217,49 @@ class GENISICH_Nginx_Tier2 {
 			);
 		}
 
+		// 5. Check the site, exactly as for .htaccess rules.
+		$health = GENISICH_Htaccess_Manager::compare_health( $before, GENISICH_Htaccess_Manager::run_health_check() );
+		if ( ! $health['healthy'] && $before['healthy'] ) {
+			self::put_back( $live_file, $previous );
+			self::reload();
+			return array(
+				'success' => false,
+				/* translators: %s: health check error message */
+				'message' => sprintf( __( 'Self-test failed: %s. Rule was automatically rolled back to prevent site downtime.', 'genioussonu-site-checkup' ), $health['message'] ),
+			);
+		}
+
 		return array(
 			'success' => true,
-			'message' => __( 'Nginx directive validated and applied successfully (Tier 2).', 'genioussonu-site-checkup' ),
+			'message' => __( 'The rule is active in Nginx and your site still answers normally.', 'genioussonu-site-checkup' ),
 		);
+	}
+
+	/**
+	 * Reload Nginx with whichever of the two fixed commands works.
+	 *
+	 * @return array Result of the last command tried.
+	 */
+	private static function reload() {
+		$result = self::execute_fixed_system_command( array( 'sudo', '/bin/systemctl', 'reload', 'nginx' ) );
+		if ( ! $result['success'] ) {
+			$result = self::execute_fixed_system_command( array( 'sudo', '/usr/sbin/service', 'nginx', 'reload' ) );
+		}
+		return $result;
+	}
+
+	/**
+	 * Restore a rule file to its earlier content, or remove it if it did not exist.
+	 *
+	 * @param string      $live_file Rule file.
+	 * @param string|null $previous  Earlier content, null when there was no file.
+	 */
+	private static function put_back( $live_file, $previous ) {
+		if ( null === $previous ) {
+			@unlink( $live_file );
+		} else {
+			file_put_contents( $live_file, $previous ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_file_put_contents
+		}
 	}
 
 	/**
@@ -250,8 +288,16 @@ class GENISICH_Nginx_Tier2 {
 				);
 			}
 
+			$reload_res = self::reload();
+			if ( ! $reload_res['success'] ) {
+				@rename( $staging_file, $live_file );
+				return array(
+					'success' => false,
+					/* translators: %s: reload error output */
+					'message' => sprintf( __( 'Nginx could not be reloaded, so the rule is still active and was kept: %s', 'genioussonu-site-checkup' ), $reload_res['output'] ),
+				);
+			}
 			@unlink( $staging_file );
-			self::execute_fixed_system_command( array( 'sudo', '/bin/systemctl', 'reload', 'nginx' ) );
 		}
 
 		return array(

@@ -70,11 +70,10 @@ class GENISICH_Cron_Auditor {
 					$schedule_name = isset( $data['schedule'] ) && $data['schedule'] ? $data['schedule'] : ( $interval_sec > 0 ? 'custom' : 'single' );
 					$schedule_desc = isset( $schedules[ $schedule_name ]['display'] ) ? $schedules[ $schedule_name ]['display'] : ucfirst( $schedule_name );
 
-					// Overdue assessment: event scheduled > 600s in the past
+					// WP-Cron only runs when someone visits, so on a quiet site events are normally some minutes late.
 					$overdue_diff = $current_time - $timestamp;
 					$is_overdue   = false;
-					if ( $overdue_diff > 600 ) {
-						// Overdue if 10 mins past due, or past 20% of its interval
+					if ( $overdue_diff > HOUR_IN_SECONDS ) {
 						$is_overdue = true;
 						++$overdue_count;
 					}
@@ -97,7 +96,7 @@ class GENISICH_Cron_Auditor {
 						'is_overdue'       => $is_overdue,
 						'overdue_seconds'  => $is_overdue ? $overdue_diff : 0,
 						'is_duplicate'     => $is_duplicate,
-						'duplicate_count'  => isset( $hook_counts[ $hook ] ) ? $hook_counts[ $hook ] : 1,
+						'duplicate_count'  => $hook_counts[ $hook . '|' . $sig ],
 						'source'           => $source['name'],
 						'source_type'      => $source['type'],
 						'args'             => isset( $data['args'] ) ? $data['args'] : array(),

@@ -83,9 +83,20 @@ class GENISICH_Changelog_Digest {
 			'summary' => array(
 				'total_updates'   => count( $digest_items ),
 				'has_updates'     => count( $digest_items ) > 0,
+				'security_updates' => count( array_filter( $digest_items, array( __CLASS__, 'mentions_security' ) ) ),
 				'last_checked_at' => current_time( 'mysql' ),
 			),
 			'items'   => $digest_items,
 		);
+	}
+
+	/**
+	 * Whether the author says that an update fixes a security problem.
+	 *
+	 * @param array $item Digest item.
+	 * @return bool
+	 */
+	public static function mentions_security( $item ) {
+		return (bool) preg_match( '/\b(security|vulnerab\w*|xss|csrf|sql injection|cve-\d+)/i', $item['upgrade_notice'] );
 	}
 }

@@ -568,7 +568,22 @@ class GENISICH_Login_Guard {
 	}
 
 	/**
-	 * Validate login honeypot field silently.
+	 * Stop a submission that filled the hidden field. A browser extension can do that for a real person,
+	 * so say what happened instead of showing an empty page.
+	 */
+	private static function reject_honeypot() {
+		wp_die(
+			esc_html__( 'This form was filled in by an automatic tool, so it was not sent. Go back, clear the form and type your details by hand.', 'genioussonu-site-checkup' ),
+			esc_html__( 'Form not sent', 'genioussonu-site-checkup' ),
+			array(
+				'response'  => 403,
+				'back_link' => true,
+			)
+		);
+	}
+
+	/**
+	 * Validate login honeypot field.
 	 *
 	 * @param WP_User|WP_Error|null $user User.
 	 * @return WP_User|WP_Error
@@ -579,9 +594,7 @@ class GENISICH_Login_Guard {
 		}
 
 		if ( ! empty( $_POST['genisich_hp_field'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Missing
-			// Bot filled honeypot! Terminate silently without error message.
-			status_header( 200 );
-			exit;
+			self::reject_honeypot();
 		}
 		return $user;
 	}
@@ -594,9 +607,7 @@ class GENISICH_Login_Guard {
 	 */
 	public function validate_comment_honeypot( $commentdata ) {
 		if ( ! empty( $_POST['genisich_hp_field'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Missing
-			// Silently drop spam submission.
-			status_header( 200 );
-			exit;
+			self::reject_honeypot();
 		}
 		return $commentdata;
 	}

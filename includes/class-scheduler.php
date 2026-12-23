@@ -47,6 +47,7 @@ class GENISICH_Scheduler {
 		add_action( 'genisich_prune_audit_logs', array( $this, 'run_audit_log_pruning' ) );
 		add_action( 'genisich_prune_rate_limits', array( $this, 'run_rate_limits_pruning' ) );
 		add_action( 'genisich_daily_integrity_scan', array( $this, 'run_daily_integrity_scan' ) );
+		GENISICH_Auto_Check::init();
 	}
 
 	/**
@@ -68,6 +69,8 @@ class GENISICH_Scheduler {
 		if ( ! wp_next_scheduled( 'genisich_daily_integrity_scan' ) ) {
 			wp_schedule_event( time() + 10800, 'daily', 'genisich_daily_integrity_scan' );
 		}
+
+		GENISICH_Auto_Check::sync_schedule();
 	}
 
 	/**
@@ -78,6 +81,7 @@ class GENISICH_Scheduler {
 		wp_clear_scheduled_hook( 'genisich_prune_audit_logs' );
 		wp_clear_scheduled_hook( 'genisich_prune_rate_limits' );
 		wp_clear_scheduled_hook( 'genisich_daily_integrity_scan' );
+		wp_clear_scheduled_hook( GENISICH_Auto_Check::HOOK );
 		wp_clear_scheduled_hook( 'genisich_weekly_changelog_digest' );
 	}
 

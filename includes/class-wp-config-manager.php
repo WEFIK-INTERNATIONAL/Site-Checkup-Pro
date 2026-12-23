@@ -123,7 +123,9 @@ class GENISICH_Wp_Config_Manager {
 		// Put the file back if the site now answers with a server error. A blocked loopback is not treated as one.
 		$health = GENISICH_Htaccess_Manager::run_health_check();
 		if ( ! $health['healthy'] && $health['status_code'] >= 500 ) {
-			file_put_contents( $config_path, $original_content );
+			if ( strlen( $original_content ) !== file_put_contents( $config_path, $original_content ) ) {
+				file_put_contents( $config_path, $original_content, LOCK_EX ); // One more try before giving up.
+			}
 			if ( function_exists( 'opcache_invalidate' ) ) {
 				opcache_invalidate( $config_path, true );
 			}

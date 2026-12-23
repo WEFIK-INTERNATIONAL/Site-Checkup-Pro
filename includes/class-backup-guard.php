@@ -147,7 +147,7 @@ class GENISICH_Backup_Guard {
 			'last_backup_time'  => null,
 			'is_recent'         => false,
 			'trigger_url'       => admin_url( 'plugin-install.php?s=updraftplus&tab=search&type=term' ),
-			'message'           => __( 'No active backup plugin or recent host backup detected within the last 48 hours.', 'genioussonu-site-checkup' ),
+			'message'           => __( 'No backup from the last 48 hours was found. If your host makes them, press "I have a backup".', 'genioussonu-site-checkup' ),
 		);
 	}
 

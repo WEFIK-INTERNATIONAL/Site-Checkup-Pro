@@ -79,6 +79,9 @@ require_once GENISICH_PLUGIN_DIR . 'db/schema.php';
  * Activation hook callback.
  */
 function genisich_activate() {
+	// Must read the stored version before the tables (and that version) are updated.
+	GENISICH_Plugin::keep_login_limits_on_upgrade( get_option( 'genisich_db_version', '0.0.0' ) );
+
 	// 1. Create/update custom DB tables.
 	genisich_create_database_tables();
 

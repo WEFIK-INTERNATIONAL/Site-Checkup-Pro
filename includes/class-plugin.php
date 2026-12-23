@@ -71,6 +71,8 @@ class GENISICH_Plugin {
 		'genisich_focus_mode',
 		'genisich_focus_mode_sitewide',
 		'genisich_environment_type',
+		'genisich_auto_check_result',
+		'genisich_server_software',
 	);
 
 	/**
@@ -83,6 +85,7 @@ class GENISICH_Plugin {
 			if ( function_exists( 'genisich_create_database_tables' ) ) {
 				genisich_create_database_tables();
 			}
+			self::keep_login_limits_on_upgrade( $installed_db_ver );
 			self::migrate_plaintext_secrets();
 			// Cron events added in newer versions must also be scheduled on sites that upgraded in place.
 			if ( class_exists( 'GENISICH_Scheduler' ) ) {
@@ -124,9 +127,19 @@ class GENISICH_Plugin {
 			GENISICH_Login_Renamer::get_instance();
 		}
 
-		// Initialize Login Guard (on by default; the "Login Throttling" task can switch it off).
-		if ( class_exists( 'GENISICH_Login_Guard' ) && get_option( 'genisich_login_hardening', true ) ) {
+		// Login limits run only after an administrator switches them on.
+		if ( class_exists( 'GENISICH_Login_Guard' ) && get_option( 'genisich_login_hardening', false ) ) {
 			GENISICH_Login_Guard::get_instance();
+		}
+
+		// Optional record of who changed what (off by default).
+		if ( class_exists( 'GENISICH_Site_Activity' ) ) {
+			GENISICH_Site_Activity::init();
+		}
+
+		// WP-CLI commands.
+		if ( defined( 'WP_CLI' ) && WP_CLI ) {
+			WP_CLI::add_command( 'site-checkup', 'GENISICH_Cli' );
 		}
 
 		// Initialize Session Manager.
@@ -165,6 +178,18 @@ class GENISICH_Plugin {
 			if ( class_exists( 'GENISICH_Update_Checker' ) ) {
 				new GENISICH_Update_Checker( GENISICH_PLUGIN_FILE, GENISICH_VERSION );
 			}
+		}
+	}
+
+	/**
+	 * Before 1.7.0 login limits were active without being switched on. Installing the plugin must change
+	 * nothing, so they are now off by default; sites that were already protected by them stay protected.
+	 *
+	 * @param string $installed_version Version whose tables are installed, '0.0.0' on a first install.
+	 */
+	public static function keep_login_limits_on_upgrade( $installed_version ) {
+		if ( '0.0.0' !== $installed_version && version_compare( $installed_version, '1.7.0', '<' ) ) {
+			add_option( 'genisich_login_hardening', 1 ); // Does nothing when the choice is already stored.
 		}
 	}
 

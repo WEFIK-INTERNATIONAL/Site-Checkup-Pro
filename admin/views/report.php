@@ -1,6 +1,6 @@
 <?php
 /**
- * Client report view (printable).
+ * Client report (printable).
  *
  * @package Site_Checkup
  * @author  SK Sahinur Islam
@@ -13,247 +13,186 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-try {
-	$genisich_data = GENISICH_Report_Generator::get_report_data();
-} catch ( \Throwable $e ) {
-	$genisich_data = array(
-		'site_name'        => get_bloginfo( 'name' ),
-		'site_url'         => home_url(),
-		'generated_at'     => current_time( 'F j, Y, g:i a' ),
-		'agency_name'      => get_bloginfo( 'name' ),
-		'coverage_pct'     => 0,
-		'total_tasks'      => 0,
-		'done_tasks'       => 0,
-		'completed'        => array(),
-		'manual_done'      => array(),
-		'attention'        => array(),
-		'pending'          => array(),
-		'audit_logs'       => array(),
-		'incident_contact' => array(
-			'name'  => '',
-			'email' => '',
-			'phone' => '',
-			'notes' => '',
-		),
-	);
-}
-
-$genisich_contact     = $genisich_data['incident_contact'];
-$genisich_has_contact = ! empty( $genisich_contact['name'] ) || ! empty( $genisich_contact['email'] ) || ! empty( $genisich_contact['phone'] );
-$genisich_not_set     = __( 'Not set', 'genioussonu-site-checkup' );
-$genisich_status_map  = array(
-	'failed'               => array( 'critical', __( 'Failed', 'genioussonu-site-checkup' ) ),
-	'attention'            => array( 'attention', __( 'Needs attention', 'genioussonu-site-checkup' ) ),
-	'not_applicable'       => array( 'na', __( 'Not applicable', 'genioussonu-site-checkup' ) ),
-	'needs_action'         => array( 'attention', __( 'Fix available', 'genioussonu-site-checkup' ) ),
-	'needs_host_or_manual' => array( 'attention', __( 'Manual step', 'genioussonu-site-checkup' ) ),
-	'applied_unverified'   => array( 'attention', __( 'Not verified', 'genioussonu-site-checkup' ) ),
-	'informational'        => array( 'na', __( 'Information', 'genioussonu-site-checkup' ) ),
+$genisich_data    = GENISICH_Report_Generator::get_report_data();
+$genisich_contact = $genisich_data['incident_contact'];
+$genisich_in      = array_merge( $genisich_data['completed'], $genisich_data['manual_done'] );
+// Advice and things that do not apply here are not open work.
+$genisich_open = array_values(
+	array_filter(
+		$genisich_data['pending'],
+		function ( $task ) {
+			return ! in_array( $task['status'], array( 'informational', 'not_applicable' ), true ) && ( ! empty( $task['recommended'] ) || 'applied_unverified' === $task['status'] );
+		}
+	)
 );
+$genisich_groups = array(
+	array( 'problem', count( $genisich_data['attention'] ), __( 'need a look', 'genioussonu-site-checkup' ) ),
+	array( 'fix', count( $genisich_open ), __( 'recommended', 'genioussonu-site-checkup' ) ),
+	array( 'done', count( $genisich_in ), __( 'in place', 'genioussonu-site-checkup' ) ),
+);
+
+/**
+ * Print a table of checks.
+ *
+ * @param array  $tasks Tasks.
+ * @param string $field Which text to show beside the title.
+ * @param string $class Row class.
+ */
+$genisich_table = function ( array $tasks, $field, $class = '' ) {
+	?>
+	<table>
+		<tbody>
+			<?php
+			foreach ( $tasks as $task ) :
+				// What a check found says more than what it looks for; a fix is explained by what it does.
+				$shown = 'check' === $task['kind'] || 'confirm' === $task['kind'] ? 'live_message' : $field;
+				$text  = ! empty( $task[ $shown ] ) ? $task[ $shown ] : $task['description'];
+				?>
+				<tr class="<?php echo esc_attr( $class ); ?>">
+					<th scope="row"><?php echo esc_html( $task['title'] ); ?></th>
+					<td>
+						<?php
+						echo esc_html( html_entity_decode( wp_strip_all_tags( $text ), ENT_QUOTES, 'UTF-8' ) );
+						if ( 'manual' === $task['kind'] && ! empty( $task['note'] ) ) {
+							echo '<br />' . esc_html( $task['note'] );
+						}
+						?>
+					</td>
+				</tr>
+			<?php endforeach; ?>
+		</tbody>
+	</table>
+	<?php
+};
 ?>
+<div class="wrap sc-report" id="genisich-report-app">
+	<h1 class="screen-reader-text"><?php esc_html_e( 'Client report', 'genioussonu-site-checkup' ); ?></h1>
+	<hr class="wp-header-end" />
 
-<div class="wrap genisich-wrap genisich-report-container" id="genisich-report-app">
-	<h1 class="screen-reader-text"><?php esc_html_e( 'Client Report', 'genioussonu-site-checkup' ); ?></h1>
-
-	<div class="genisich-report-toolbar no-print">
-		<a href="<?php echo esc_url( admin_url( 'admin.php?page=genioussonu-site-checkup' ) ); ?>" class="genisich-btn genisich-btn-secondary">
-			&larr; <?php esc_html_e( 'Back to dashboard', 'genioussonu-site-checkup' ); ?>
-		</a>
-		<div class="genisich-report-actions">
-			<button type="button" class="genisich-btn genisich-btn-primary" id="genisich-btn-print-report">
-				<span class="dashicons dashicons-printer" aria-hidden="true"></span> <?php esc_html_e( 'Print or save as PDF', 'genioussonu-site-checkup' ); ?>
-			</button>
-		</div>
+	<div class="sc-report-bar no-print">
+		<a class="button" href="<?php echo esc_url( admin_url( 'admin.php?page=genioussonu-site-checkup' ) ); ?>"><?php esc_html_e( 'Back to Site Checkup', 'genioussonu-site-checkup' ); ?></a>
+		<a href="<?php echo esc_url( admin_url( 'admin.php?page=genioussonu-site-checkup#settings' ) ); ?>"><?php esc_html_e( 'Edit names and contact', 'genioussonu-site-checkup' ); ?></a>
+		<button type="button" class="button button-primary" id="genisich-btn-print-report"><?php esc_html_e( 'Print or save as PDF', 'genioussonu-site-checkup' ); ?></button>
 	</div>
 
-	<?php if ( ! $genisich_has_contact ) : ?>
-		<div class="genisich-report-hint no-print">
-			<span class="dashicons dashicons-info" aria-hidden="true"></span>
-			<span>
-				<?php esc_html_e( 'No incident contact is set, so the escalation section shows "Not set".', 'genioussonu-site-checkup' ); ?>
-				<a href="<?php echo esc_url( admin_url( 'admin.php?page=genioussonu-site-checkup#settings' ) ); ?>"><?php esc_html_e( 'Add one in Settings', 'genioussonu-site-checkup' ); ?></a>
-			</span>
-		</div>
-	<?php endif; ?>
-
-	<article class="genisich-report-doc" id="genisich-printable-area">
-		<header class="genisich-report-header">
-			<div class="genisich-report-header-left">
-				<img src="<?php echo esc_url( GENISICH_PLUGIN_URL . 'media/logo.svg' ); ?>" alt="<?php esc_attr_e( 'Site Checkup', 'genioussonu-site-checkup' ); ?>" class="genisich-report-logo-img" width="280" height="42" />
-				<h2 class="genisich-report-title"><?php esc_html_e( 'Website Security Report', 'genioussonu-site-checkup' ); ?></h2>
-				<dl class="genisich-report-meta-grid">
-					<div><dt><?php esc_html_e( 'Website', 'genioussonu-site-checkup' ); ?></dt><dd><?php echo esc_html( $genisich_data['site_name'] ); ?> (<?php echo esc_html( $genisich_data['site_url'] ); ?>)</dd></div>
-					<div><dt><?php esc_html_e( 'Generated', 'genioussonu-site-checkup' ); ?></dt><dd><?php echo esc_html( $genisich_data['generated_at'] ); ?></dd></div>
-					<div><dt><?php esc_html_e( 'Prepared by', 'genioussonu-site-checkup' ); ?></dt><dd><?php echo esc_html( $genisich_data['agency_name'] ); ?></dd></div>
-				</dl>
-			</div>
-
-			<div class="genisich-report-score-panel">
-				<?php if ( $genisich_data['coverage_pct'] >= 80 ) : ?>
-					<img src="<?php echo esc_url( GENISICH_PLUGIN_URL . 'media/badge-sop-verified.svg' ); ?>" alt="<?php esc_attr_e( 'Checklist verified', 'genioussonu-site-checkup' ); ?>" class="genisich-report-badge-img" width="68" height="68" />
-				<?php endif; ?>
-				<div>
-					<div class="genisich-report-score-number"><?php echo esc_html( $genisich_data['coverage_pct'] ); ?>%</div>
-					<div class="genisich-report-score-label"><?php esc_html_e( 'Checklist coverage', 'genioussonu-site-checkup' ); ?></div>
-					<div class="genisich-report-score-sub">
-						<?php
-						/* translators: 1: number of done checks, 2: total number of checks */
-						printf( esc_html__( '%1$d of %2$d checks done', 'genioussonu-site-checkup' ), (int) $genisich_data['done_tasks'], (int) $genisich_data['total_tasks'] );
+	<article class="sc-paper">
+		<header class="sc-paper-top">
+			<h2><?php esc_html_e( 'Website security report', 'genioussonu-site-checkup' ); ?></h2>
+			<p>
+				<?php echo esc_html( $genisich_data['site_name'] . ', ' . preg_replace( '#^https?://#', '', $genisich_data['site_url'] ) ); ?><br />
+				<?php
+				/* translators: 1: agency or person, 2: date and time */
+				echo esc_html( sprintf( __( 'Prepared by %1$s on %2$s', 'genioussonu-site-checkup' ), $genisich_data['agency_name'], $genisich_data['generated_at'] ) );
+				?>
+			</p>
+			<svg class="sc-bar" width="100%" height="14" aria-hidden="true">
+				<?php
+				$genisich_total = max( 1, array_sum( array_column( $genisich_groups, 1 ) ) );
+				$genisich_x     = 0;
+				foreach ( $genisich_groups as $genisich_group ) :
+					$genisich_w = 100 * $genisich_group[1] / $genisich_total;
+					if ( $genisich_w > 0 ) :
 						?>
-					</div>
-				</div>
-			</div>
+						<rect x="<?php echo esc_attr( round( $genisich_x, 2 ) ); ?>%" width="<?php echo esc_attr( round( max( 0.5, $genisich_w - 0.4 ), 2 ) ); ?>%" height="14" rx="3" fill="<?php echo esc_attr( array( 'problem' => '#f59e0b', 'fix' => '#6d9bff', 'done' => '#14b8a6' )[ $genisich_group[0] ] ); ?>" />
+						<?php
+						$genisich_x += $genisich_w;
+					endif;
+				endforeach;
+				?>
+			</svg>
+			<p>
+				<?php
+				foreach ( array_reverse( $genisich_groups ) as $genisich_group ) :
+					if ( ! $genisich_group[1] ) {
+						continue;
+					}
+					?>
+					<span><strong><?php echo esc_html( number_format_i18n( $genisich_group[1] ) ); ?></strong> <?php echo esc_html( $genisich_group[2] ); ?></span>
+				<?php endforeach; ?>
+			</p>
 		</header>
 
-		<p class="genisich-report-disclaimer-card">
-			<strong><?php esc_html_e( 'About this report:', 'genioussonu-site-checkup' ); ?></strong>
-			<?php esc_html_e( 'It lists the security checks, server rules and maintenance tasks that were in place when it was generated. No checklist can guarantee protection against every attack.', 'genioussonu-site-checkup' ); ?>
-		</p>
-
-		<section class="genisich-report-block genisich-incident-contact-block">
-			<h3 class="genisich-report-block-heading"><span class="dashicons dashicons-phone" aria-hidden="true"></span> <?php esc_html_e( 'Incident escalation', 'genioussonu-site-checkup' ); ?></h3>
-			<dl class="genisich-report-contact-grid">
-				<div><dt><?php esc_html_e( 'Primary contact', 'genioussonu-site-checkup' ); ?></dt><dd><?php echo esc_html( ! empty( $genisich_contact['name'] ) ? $genisich_contact['name'] : $genisich_not_set ); ?></dd></div>
-				<div><dt><?php esc_html_e( 'Email', 'genioussonu-site-checkup' ); ?></dt><dd><?php echo esc_html( ! empty( $genisich_contact['email'] ) ? $genisich_contact['email'] : $genisich_not_set ); ?></dd></div>
-				<div><dt><?php esc_html_e( 'Phone', 'genioussonu-site-checkup' ); ?></dt><dd><?php echo esc_html( ! empty( $genisich_contact['phone'] ) ? $genisich_contact['phone'] : $genisich_not_set ); ?></dd></div>
-			</dl>
-			<?php if ( ! empty( $genisich_contact['notes'] ) ) : ?>
-				<p class="genisich-report-contact-notes"><strong><?php esc_html_e( 'Procedure:', 'genioussonu-site-checkup' ); ?></strong> <?php echo esc_html( $genisich_contact['notes'] ); ?></p>
+		<div class="sc-paper-body">
+			<?php if ( $genisich_data['attention'] ) : ?>
+				<section>
+					<h3><?php esc_html_e( 'Needs a look', 'genioussonu-site-checkup' ); ?></h3>
+					<?php $genisich_table( $genisich_data['attention'], 'live_message', 'sc-open-item' ); ?>
+				</section>
 			<?php endif; ?>
-		</section>
 
-		<section class="genisich-report-block">
-			<h3 class="genisich-report-block-heading">
+			<?php if ( $genisich_open ) : ?>
+				<section>
+					<h3><?php esc_html_e( 'Recommended next', 'genioussonu-site-checkup' ); ?></h3>
+					<?php $genisich_table( $genisich_open, 'description' ); ?>
+				</section>
+			<?php endif; ?>
+
+			<section>
+				<h3><?php esc_html_e( 'In place', 'genioussonu-site-checkup' ); ?></h3>
 				<?php
-				/* translators: %d: number of items */
-				printf( esc_html__( 'Protections in place (%d)', 'genioussonu-site-checkup' ), count( $genisich_data['completed'] ) );
+				if ( $genisich_in ) {
+					$genisich_table( $genisich_in, 'description' );
+				} else {
+					echo '<p>' . esc_html__( 'Nothing yet.', 'genioussonu-site-checkup' ) . '</p>';
+				}
 				?>
-			</h3>
-			<div class="genisich-report-table-wrap" tabindex="0">
-				<table class="genisich-table genisich-report-table">
-					<thead>
-						<tr>
-							<th scope="col"><?php esc_html_e( 'Check', 'genioussonu-site-checkup' ); ?></th>
-							<th scope="col"><?php esc_html_e( 'What it does', 'genioussonu-site-checkup' ); ?></th>
-							<th scope="col"><?php esc_html_e( 'Status', 'genioussonu-site-checkup' ); ?></th>
-						</tr>
-					</thead>
-					<tbody>
-						<?php if ( empty( $genisich_data['completed'] ) ) : ?>
-							<tr><td colspan="3" class="genisich-report-empty"><?php esc_html_e( 'No checks are complete yet.', 'genioussonu-site-checkup' ); ?></td></tr>
-						<?php else : ?>
-							<?php foreach ( $genisich_data['completed'] as $genisich_task ) : ?>
-								<tr>
-									<td><strong><?php echo esc_html( $genisich_task['title'] ); ?></strong></td>
-									<td><?php echo esc_html( $genisich_task['description'] ); ?></td>
-									<td><span class="genisich-status-indicator genisich-status-done"><span class="genisich-status-dot" aria-hidden="true"></span> <?php esc_html_e( 'Verified', 'genioussonu-site-checkup' ); ?></span></td>
-								</tr>
-							<?php endforeach; ?>
-						<?php endif; ?>
-					</tbody>
-				</table>
-			</div>
-		</section>
-
-		<?php if ( ! empty( $genisich_data['manual_done'] ) ) : ?>
-			<section class="genisich-report-block">
-				<h3 class="genisich-report-block-heading">
-					<?php
-					/* translators: %d: number of items */
-					printf( esc_html__( 'Maintenance completed (%d)', 'genioussonu-site-checkup' ), count( $genisich_data['manual_done'] ) );
-					?>
-				</h3>
-				<div class="genisich-report-table-wrap" tabindex="0">
-					<table class="genisich-table genisich-report-table">
-						<thead>
-							<tr>
-								<th scope="col"><?php esc_html_e( 'Task', 'genioussonu-site-checkup' ); ?></th>
-								<th scope="col"><?php esc_html_e( 'Notes', 'genioussonu-site-checkup' ); ?></th>
-								<th scope="col"><?php esc_html_e( 'Status', 'genioussonu-site-checkup' ); ?></th>
-							</tr>
-						</thead>
-						<tbody>
-							<?php foreach ( $genisich_data['manual_done'] as $genisich_task ) : ?>
-								<tr>
-									<td><strong><?php echo esc_html( $genisich_task['title'] ); ?></strong></td>
-									<td><?php echo ! empty( $genisich_task['note'] ) ? esc_html( $genisich_task['note'] ) : '&mdash;'; ?></td>
-									<td><span class="genisich-status-indicator genisich-status-done"><span class="genisich-status-dot" aria-hidden="true"></span> <?php esc_html_e( 'Done', 'genioussonu-site-checkup' ); ?></span></td>
-								</tr>
-							<?php endforeach; ?>
-						</tbody>
-					</table>
-				</div>
 			</section>
-		<?php endif; ?>
 
-		<?php if ( ! empty( $genisich_data['attention'] ) || ! empty( $genisich_data['pending'] ) ) : ?>
-			<section class="genisich-report-block">
-				<h3 class="genisich-report-block-heading"><?php esc_html_e( 'Open items and recommendations', 'genioussonu-site-checkup' ); ?></h3>
-				<div class="genisich-report-table-wrap" tabindex="0">
-					<table class="genisich-table genisich-report-table">
-						<thead>
-							<tr>
-								<th scope="col"><?php esc_html_e( 'Check', 'genioussonu-site-checkup' ); ?></th>
-								<th scope="col"><?php esc_html_e( 'Status', 'genioussonu-site-checkup' ); ?></th>
-								<th scope="col"><?php esc_html_e( 'Details', 'genioussonu-site-checkup' ); ?></th>
-							</tr>
-						</thead>
-						<tbody>
-							<?php
-							foreach ( array_merge( $genisich_data['attention'], $genisich_data['pending'] ) as $genisich_task ) :
-								$genisich_state = isset( $genisich_status_map[ $genisich_task['status'] ] ) ? $genisich_status_map[ $genisich_task['status'] ] : array( 'pending', __( 'Open', 'genioussonu-site-checkup' ) );
+			<?php if ( $genisich_contact['name'] || $genisich_contact['email'] || $genisich_contact['phone'] ) : ?>
+				<section>
+					<h3><?php esc_html_e( 'In an emergency', 'genioussonu-site-checkup' ); ?></h3>
+					<dl>
+						<?php
+						foreach ( array(
+							'name'  => __( 'Contact', 'genioussonu-site-checkup' ),
+							'email' => __( 'Email', 'genioussonu-site-checkup' ),
+							'phone' => __( 'Phone', 'genioussonu-site-checkup' ),
+						) as $genisich_key => $genisich_label ) :
+							if ( $genisich_contact[ $genisich_key ] ) :
 								?>
-								<tr>
-									<td><strong><?php echo esc_html( $genisich_task['title'] ); ?></strong></td>
-									<td><span class="genisich-status-indicator genisich-status-<?php echo esc_attr( $genisich_state[0] ); ?>"><span class="genisich-status-dot" aria-hidden="true"></span> <?php echo esc_html( $genisich_state[1] ); ?></span></td>
-									<td><?php echo esc_html( wp_strip_all_tags( ! empty( $genisich_task['live_message'] ) ? $genisich_task['live_message'] : $genisich_task['description'] ) ); ?></td>
-								</tr>
-							<?php endforeach; ?>
-						</tbody>
-					</table>
-				</div>
-			</section>
-		<?php endif; ?>
+								<div><dt><?php echo esc_html( $genisich_label ); ?></dt><dd><?php echo esc_html( $genisich_contact[ $genisich_key ] ); ?></dd></div>
+								<?php
+							endif;
+						endforeach;
+						?>
+					</dl>
+					<?php if ( $genisich_contact['notes'] ) : ?>
+						<p><?php echo nl2br( esc_html( $genisich_contact['notes'] ) ); ?></p>
+					<?php endif; ?>
+				</section>
+			<?php endif; ?>
 
-		<section class="genisich-report-block">
-			<h3 class="genisich-report-block-heading"><?php esc_html_e( 'Recent activity', 'genioussonu-site-checkup' ); ?></h3>
-			<div class="genisich-report-table-wrap" tabindex="0">
-				<table class="genisich-table genisich-report-table">
-					<thead>
-						<tr>
-							<th scope="col"><?php esc_html_e( 'Date', 'genioussonu-site-checkup' ); ?></th>
-							<th scope="col"><?php esc_html_e( 'Action', 'genioussonu-site-checkup' ); ?></th>
-							<th scope="col"><?php esc_html_e( 'By', 'genioussonu-site-checkup' ); ?></th>
-							<th scope="col"><?php esc_html_e( 'Result', 'genioussonu-site-checkup' ); ?></th>
-						</tr>
-					</thead>
-					<tbody>
-						<?php if ( empty( $genisich_data['audit_logs'] ) ) : ?>
-							<tr><td colspan="4" class="genisich-report-empty"><?php esc_html_e( 'No activity recorded yet.', 'genioussonu-site-checkup' ); ?></td></tr>
-						<?php else : ?>
+			<?php if ( $genisich_data['audit_logs'] ) : ?>
+				<section>
+					<h3><?php esc_html_e( 'Recent activity', 'genioussonu-site-checkup' ); ?></h3>
+					<table>
+						<tbody>
 							<?php
 							foreach ( array_slice( $genisich_data['audit_logs'], 0, 15 ) as $genisich_log ) :
 								// Never print login names on a document that leaves the site; they are half of a credential.
-								$genisich_by = ( ! empty( $genisich_log->display_name ) && $genisich_log->display_name !== $genisich_log->user_login ) ? $genisich_log->display_name : ( empty( $genisich_log->user_login ) ? __( 'System', 'genioussonu-site-checkup' ) : __( 'Site administrator', 'genioussonu-site-checkup' ) );
+								if ( 'login_guard' === $genisich_log->task_id || ( 'site_activity' === $genisich_log->task_id && preg_match( '/^(user_|role_|signed_in)/', $genisich_log->action ) ) ) {
+									continue;
+								}
+								$genisich_by = ( ! empty( $genisich_log->display_name ) && $genisich_log->display_name !== $genisich_log->user_login ) ? $genisich_log->display_name : '';
 								?>
 								<tr>
-									<td class="genisich-report-date"><?php echo esc_html( $genisich_log->created_at ); ?></td>
-									<td><?php echo esc_html( $genisich_log->task_id . ' · ' . $genisich_log->action ); ?></td>
-									<td><?php echo esc_html( $genisich_by ); ?></td>
-									<td><span class="genisich-status-indicator genisich-status-<?php echo 'success' === $genisich_log->result ? 'done' : 'critical'; ?>"><span class="genisich-status-dot" aria-hidden="true"></span> <?php echo esc_html( ucfirst( $genisich_log->result ) ); ?></span></td>
+									<th scope="row"><?php echo esc_html( mysql2date( get_option( 'date_format' ) . ' ' . get_option( 'time_format' ), $genisich_log->created_at ) ); ?></th>
+									<td>
+										<?php
+										echo esc_html( 'site_activity' === $genisich_log->task_id ? $genisich_log->message : GENISICH_Audit_Log::item_label( $genisich_log->task_id ) . ': ' . GENISICH_Audit_Log::action_label( $genisich_log->action ) );
+										if ( $genisich_by ) {
+											echo esc_html( ' (' . $genisich_by . ')' );
+										}
+										?>
+									</td>
 								</tr>
 							<?php endforeach; ?>
-						<?php endif; ?>
-					</tbody>
-				</table>
-			</div>
-		</section>
+						</tbody>
+					</table>
+				</section>
+			<?php endif; ?>
 
-		<footer class="genisich-report-footer">
-			<?php
-			/* translators: 1: generation date/time, 2: site URL */
-			printf( esc_html__( 'Generated by Site Checkup on %1$s for %2$s.', 'genioussonu-site-checkup' ), esc_html( $genisich_data['generated_at'] ), esc_html( $genisich_data['site_url'] ) );
-			?>
-		</footer>
+			<footer><?php esc_html_e( 'This report lists what was in place when it was made. No checklist can rule out every attack. Made with Site Checkup.', 'genioussonu-site-checkup' ); ?></footer>
+		</div>
 	</article>
 </div>

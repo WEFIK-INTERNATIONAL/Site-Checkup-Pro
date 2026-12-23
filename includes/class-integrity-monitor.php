@@ -48,7 +48,7 @@ class GENISICH_Integrity_Monitor {
 		if ( empty( $settings['wporg_api_optin'] ) ) {
 			return array(
 				'status'  => 'pending',
-				'message' => __( 'WordPress.org API integration is disabled in settings. Enable it under Settings to perform remote core checksum verification.', 'genioussonu-site-checkup' ),
+				'message' => __( 'Not checked yet: this needs WordPress.org switched on in Settings.', 'genioussonu-site-checkup' ),
 				'details' => array(),
 			);
 		}
@@ -66,7 +66,7 @@ class GENISICH_Integrity_Monitor {
 		$body = is_wp_error( $response ) ? null : json_decode( wp_remote_retrieve_body( $response ), true );
 		if ( empty( $body['checksums'] ) || ! is_array( $body['checksums'] ) ) {
 			$failure = array(
-				'status'  => 'attention',
+				'status'  => 'pending', // Not checked is not the same as changed.
 				'message' => is_wp_error( $response )
 					? __( 'Could not connect to WordPress.org checksums API.', 'genioussonu-site-checkup' )
 					: __( 'Invalid checksum data received from WordPress.org.', 'genioussonu-site-checkup' ),
@@ -231,7 +231,7 @@ class GENISICH_Integrity_Monitor {
 			'status'  => $is_clean ? 'done' : 'failed',
 			'files'   => $found,
 			'message' => $is_clean
-				? __( 'Zero executable PHP/phar scripts discovered in /wp-content/uploads/.', 'genioussonu-site-checkup' )
+				? __( 'No scripts were found in the uploads folder.', 'genioussonu-site-checkup' )
 				: $crit_msg,
 		);
 	}

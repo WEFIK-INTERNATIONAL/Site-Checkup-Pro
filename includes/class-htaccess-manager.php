@@ -300,6 +300,11 @@ class GENISICH_Htaccess_Manager {
 	public static function get_server_type() {
 		$software = isset( $_SERVER['SERVER_SOFTWARE'] ) ? strtolower( sanitize_text_field( wp_unslash( $_SERVER['SERVER_SOFTWARE'] ) ) ) : '';
 
+		if ( '' === $software ) {
+			// WP-CLI and server cron have no web server; use the one seen on the last dashboard visit.
+			$software = (string) get_option( 'genisich_server_software', '' );
+		}
+
 		if ( false !== strpos( $software, 'litespeed' ) ) {
 			return 'litespeed';
 		}
@@ -414,7 +419,7 @@ class GENISICH_Htaccess_Manager {
 
 		return array(
 			'success' => false,
-			'message' => __( 'Cannot be applied automatically on this hosting setup — manual step required.', 'genioussonu-site-checkup' ),
+			'message' => __( 'Your server does not read .htaccess, so this rule has to be added to the server settings by hand.', 'genioussonu-site-checkup' ),
 		);
 	}
 
@@ -566,7 +571,7 @@ class GENISICH_Htaccess_Manager {
 			return array(
 				'success' => false,
 				'is_na'   => true,
-				'message' => __( 'Cannot be applied automatically on this hosting setup — manual step required.', 'genioussonu-site-checkup' ),
+				'message' => __( 'Your server does not read .htaccess, so this rule has to be added to the server settings by hand.', 'genioussonu-site-checkup' ),
 			);
 		}
 
@@ -638,6 +643,23 @@ class GENISICH_Htaccess_Manager {
 		}
 
 		return self::get_diff( $registry[ $rule_key ]['marker'], $registry[ $rule_key ]['rules'] );
+	}
+
+	/**
+	 * One preview for a fix that writes several rules, so everything it writes is shown.
+	 *
+	 * @param string[] $rule_keys Keys from get_rule_registry().
+	 * @return array
+	 */
+	public static function get_named_rules_diff( array $rule_keys ) {
+		$diff   = array();
+		$blocks = array();
+		foreach ( $rule_keys as $rule_key ) {
+			$diff     = self::get_named_rule_diff( $rule_key );
+			$blocks[] = $diff['insert_block'];
+		}
+		$diff['insert_block'] = implode( "\n", $blocks );
+		return $diff;
 	}
 
 	/**
@@ -735,6 +757,7 @@ class GENISICH_Htaccess_Manager {
 		}
 
 		$full_marker = self::MARKER_PREFIX . $marker;
+		$before      = self::run_health_check();
 
 		// 3. Write under a flock() file lock.
 		$lock_file = $htaccess_file . '.lock';
@@ -762,13 +785,17 @@ class GENISICH_Htaccess_Manager {
 		}
 
 		// 4. Perform loopback health check.
-		$health = self::run_health_check();
+		$health = self::compare_health( $before, self::run_health_check() );
 		if ( ! $health['healthy'] ) {
 			// Rollback immediately!
+			$restored = true;
 			if ( $backup_path && file_exists( $backup_path ) ) {
-				copy( $backup_path, $htaccess_file );
+				$restored = self::restore_htaccess( $backup_path, $htaccess_file );
 			} elseif ( ! $existed_before ) {
 				wp_delete_file( $htaccess_file );
+			}
+			if ( ! $restored ) {
+				return self::rollback_failed( $backup_path );
 			}
 			return array(
 				'success' => false,
@@ -783,6 +810,53 @@ class GENISICH_Htaccess_Manager {
 		return array(
 			'success' => true,
 			'message' => __( 'Rule applied and verified successfully.', 'genioussonu-site-checkup' ),
+		);
+	}
+
+	/**
+	 * Judge a health check against the one made before the change: a homepage that answered normally and
+	 * now answers 403 or 404 was broken by the change, while a staging site that always answers 401 was not.
+	 *
+	 * @param array $before Health check before the change.
+	 * @param array $after  Health check after the change.
+	 * @return array The result after the change, marked unhealthy when it got worse.
+	 */
+	public static function compare_health( array $before, array $after ) {
+		if ( $after['healthy'] && $before['healthy'] && $before['status_code'] < 400 && $after['status_code'] >= 400 ) {
+			$after['healthy'] = false;
+			/* translators: 1: HTTP status after the change, 2: HTTP status before the change */
+			$after['message'] = sprintf( __( 'your homepage answered HTTP %1$d after the change (HTTP %2$d before)', 'genioussonu-site-checkup' ), $after['status_code'], $before['status_code'] );
+		}
+		return $after;
+	}
+
+	/**
+	 * Put a backup back in place and make sure it really is there.
+	 *
+	 * @param string $backup_path   Backup file.
+	 * @param string $htaccess_file Path to .htaccess.
+	 * @return bool
+	 */
+	private static function restore_htaccess( $backup_path, $htaccess_file ) {
+		$content = file_get_contents( $backup_path ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents
+		if ( false === $content ) {
+			return false;
+		}
+		return strlen( $content ) === file_put_contents( $htaccess_file, $content ) || copy( $backup_path, $htaccess_file ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_file_put_contents
+	}
+
+	/**
+	 * The one result that must never be worded as a success.
+	 *
+	 * @param string $backup_path Backup file.
+	 * @return array
+	 */
+	private static function rollback_failed( $backup_path ) {
+		return array(
+			'success' => false,
+			'status'  => 'failed',
+			/* translators: %s: backup file name */
+			'message' => sprintf( __( 'The change made your site fail its test, and .htaccess could not be put back (the disk may be full or the file locked). Restore it by hand from the backup %s in wp-content/uploads/genioussonu-site-checkup/backups/.', 'genioussonu-site-checkup' ), basename( (string) $backup_path ) ),
 		);
 	}
 
@@ -864,6 +938,7 @@ class GENISICH_Htaccess_Manager {
 		}
 
 		$backup_path = self::backup_htaccess();
+		$before      = self::run_health_check();
 
 		// Remove the block under a flock() file lock.
 		$lock_file = $htaccess_file . '.lock';
@@ -890,9 +965,12 @@ class GENISICH_Htaccess_Manager {
 		}
 
 		// Run health check after removal.
-		$health = self::run_health_check();
-		if ( ! $health['healthy'] && $backup_path && file_exists( $backup_path ) ) {
-			copy( $backup_path, $htaccess_file );
+		$health = self::compare_health( $before, self::run_health_check() );
+		// If the site could not be reached before the change either, the removal is not what broke it.
+		if ( ! $health['healthy'] && $before['healthy'] && $backup_path && file_exists( $backup_path ) ) {
+			if ( ! self::restore_htaccess( $backup_path, $htaccess_file ) ) {
+				return self::rollback_failed( $backup_path );
+			}
 			return array(
 				'success' => false,
 				'message' => __( 'Self-test failed after rule removal. Rolled back.', 'genioussonu-site-checkup' ),

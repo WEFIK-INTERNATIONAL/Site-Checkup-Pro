@@ -55,7 +55,7 @@ class GENISICH_Child_Theme {
 		$child_slug  = $parent_slug . '-child';
 
 		return array(
-			'status'      => 'attention',
+			'status'      => 'informational',
 			'is_child'    => false,
 			'theme_name'  => $theme->get( 'Name' ),
 			'parent_slug' => $parent_slug,

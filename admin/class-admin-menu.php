@@ -79,8 +79,8 @@ class GENISICH_Admin_Menu {
 
 		add_submenu_page(
 			'genioussonu-site-checkup',
-			__( 'Site Checkup Dashboard', 'genioussonu-site-checkup' ),
-			__( 'Dashboard', 'genioussonu-site-checkup' ),
+			__( 'Site Checkup', 'genioussonu-site-checkup' ),
+			__( 'Overview', 'genioussonu-site-checkup' ),
 			genisich_capability(),
 			'genioussonu-site-checkup',
 			array( $this, 'render_dashboard' )
@@ -88,8 +88,8 @@ class GENISICH_Admin_Menu {
 
 		add_submenu_page(
 			'genioussonu-site-checkup',
-			__( 'Site Checkup Audit Log', 'genioussonu-site-checkup' ),
-			__( 'Audit Log', 'genioussonu-site-checkup' ),
+			__( 'Site Checkup Activity', 'genioussonu-site-checkup' ),
+			__( 'Activity', 'genioussonu-site-checkup' ),
 			genisich_capability(),
 			'genioussonu-site-checkup-audit',
 			array( $this, 'render_audit_log' )
@@ -121,19 +121,7 @@ class GENISICH_Admin_Menu {
 
 		$ver = ( defined( 'WP_DEBUG' ) && WP_DEBUG ) ? time() : GENISICH_VERSION;
 
-		wp_enqueue_style(
-			'genisich-design-tokens',
-			GENISICH_PLUGIN_URL . 'admin/assets/css/design-tokens.css',
-			array(),
-			$ver
-		);
-
-		wp_enqueue_style(
-			'genisich-admin-css',
-			GENISICH_PLUGIN_URL . 'admin/assets/css/admin.css',
-			array( 'dashicons', 'genisich-design-tokens' ),
-			$ver
-		);
+		wp_enqueue_style( 'genisich-admin-css', GENISICH_PLUGIN_URL . 'admin/assets/css/admin.css', array(), $ver );
 
 		if ( false !== strpos( (string) $hook, 'genioussonu-site-checkup-report' ) ) {
 			wp_enqueue_script(
@@ -156,39 +144,17 @@ class GENISICH_Admin_Menu {
 		// JS strings are translated through the same text domain (language packs from translate.wordpress.org).
 		wp_set_script_translations( 'genisich-admin-js', 'genioussonu-site-checkup' );
 
-		$initial_catalog = null;
-		if ( ! class_exists( 'WP_REST_Controller' ) ) {
-			// REST API not initialized; skip server-side catalog preload.
-			$initial_catalog = null;
-		}
-		if ( class_exists( 'GENISICH_Rest_Controller' ) ) {
-			try {
-				$initial_catalog = GENISICH_Rest_Controller::get_instance()->get_tasks_catalog();
-			} catch ( \Throwable $e ) {
-				if ( defined( 'WP_DEBUG' ) && WP_DEBUG ) {
-					// phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_error_log -- This call is reachable only when WP_DEBUG is enabled.
-					error_log( sprintf( '[Site Checkup] Failed to generate initial tasks catalog: %s in %s:%d', $e->getMessage(), $e->getFile(), $e->getLine() ) );
-				}
-				$initial_catalog = null;
-			}
-		}
-
 		$genisich_settings = get_option( 'genisich_settings', array() );
 		wp_localize_script(
 			'genisich-admin-js',
 			'genisichData',
 			array(
-				'restUrl'          => esc_url_raw( rest_url( 'genioussonu-site-checkup/v1' ) ),
-				'nonce'            => wp_create_nonce( 'wp_rest' ),
-				'homeUrl'          => home_url(),
-				'adminUrl'         => admin_url(),
-				'mediaUrl'         => esc_url_raw( GENISICH_PLUGIN_URL . 'media/' ),
-				'serverType'       => GENISICH_Htaccess_Manager::get_server_type(),
-				'supportsHtaccess' => GENISICH_Htaccess_Manager::supports_htaccess(),
-				'environmentType'  => class_exists( 'GENISICH_Environment_Badge' ) ? GENISICH_Environment_Badge::get_environment_type() : 'production',
-				'initialData'      => $initial_catalog,
-				'requireReauth'    => ! empty( $genisich_settings['require_password_confirmation'] ),
-				'nonces'           => array(
+				'homeUrl'         => home_url( '/' ),
+				'adminUrl'        => admin_url(),
+				'loginSlug'       => GENISICH_Login_Renamer::get_login_slug(),
+				'environmentType' => class_exists( 'GENISICH_Environment_Badge' ) ? GENISICH_Environment_Badge::get_environment_type() : 'production',
+				'recordActivity'  => ! empty( $genisich_settings['record_activity'] ),
+				'nonces'          => array(
 					'run_task'        => wp_create_nonce( 'genisich_run_task' ),
 					'undo_task'       => wp_create_nonce( 'genisich_undo_task' ),
 					'update_status'   => wp_create_nonce( 'genisich_update_status' ),
@@ -259,7 +225,7 @@ class GENISICH_Admin_Menu {
 	 * @return array
 	 */
 	public function add_action_links( $actions ) {
-		$settings_url  = admin_url( 'admin.php?page=genioussonu-site-checkup' );
+		$settings_url  = admin_url( 'admin.php?page=genioussonu-site-checkup#settings' );
 		$settings_link = sprintf(
 			'<a href="%s">%s</a>',
 			esc_url( $settings_url ),
@@ -288,7 +254,7 @@ class GENISICH_Admin_Menu {
 		$links = array(
 			sprintf(
 				'<a href="%s">%s</a>',
-				esc_url( admin_url( 'admin.php?page=genioussonu-site-checkup' ) ),
+				esc_url( admin_url( 'admin.php?page=genioussonu-site-checkup#settings' ) ),
 				esc_html__( 'Settings', 'genioussonu-site-checkup' )
 			),
 			sprintf(

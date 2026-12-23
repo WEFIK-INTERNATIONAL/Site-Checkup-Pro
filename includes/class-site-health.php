@@ -83,13 +83,12 @@ class GENISICH_Site_Health {
 		foreach ( $tasks as $task ) {
 			$id     = isset( $task['id'] ) ? (string) $task['id'] : '';
 			$status = isset( $task['status'] ) ? $task['status'] : '';
-			$live   = isset( $task['live_status'] ) ? $task['live_status'] : '';
 			if ( 'done' === $status ) {
 				++$done;
 			}
 			if ( 'failed' === $status ) {
 				$failed[] = $id;
-			} elseif ( in_array( $live, array( 'attention', 'failed' ), true ) && ! in_array( $status, array( 'done', 'not_applicable' ), true ) ) {
+			} elseif ( GENISICH_Task::found_problem( $task ) ) {
 				$problems[] = $id;
 			} elseif ( in_array( $status, array( 'needs_action', 'needs_host_or_manual', 'pending', 'applied_unverified' ), true ) ) {
 				++$todo;

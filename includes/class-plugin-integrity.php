@@ -93,7 +93,7 @@ class GENISICH_Plugin_Integrity {
 		return array(
 			'status'  => 'done',
 			'plugins' => array(),
-			'message' => __( 'No leftover or risky development plugins detected from the denylist.', 'genioussonu-site-checkup' ),
+			'message' => __( 'No leftover tools were found.', 'genioussonu-site-checkup' ),
 		);
 	}
 
@@ -439,7 +439,7 @@ class GENISICH_Plugin_Integrity {
 		if ( empty( $settings['wporg_api_optin'] ) ) {
 			return array(
 				'status'  => 'pending',
-				'message' => __( 'WordPress.org API integration is disabled in settings. Enable it under Settings to check for closed plugins.', 'genioussonu-site-checkup' ),
+				'message' => __( 'Not checked yet: this needs WordPress.org switched on in Settings.', 'genioussonu-site-checkup' ),
 				'details' => array(),
 			);
 		}
@@ -462,6 +462,10 @@ class GENISICH_Plugin_Integrity {
 		$closed      = array();
 		$total       = 0;
 		$failed      = 0;
+		$started     = microtime( true );
+		$progress    = get_transient( self::CACHE_KEY . '_progress' );
+		$progress    = is_array( $progress ) ? $progress : array(); // Plugins an earlier, unfinished run found open.
+		$remaining   = 0;
 
 		foreach ( $all_plugins as $plugin_file => $data ) {
 			$slug = dirname( $plugin_file );
@@ -470,6 +474,14 @@ class GENISICH_Plugin_Integrity {
 			}
 
 			++$total;
+			if ( isset( $progress[ $slug ] ) ) {
+				continue;
+			}
+			// One request per plugin: stop well before PHP's time limit and carry on in the next run.
+			if ( microtime( true ) - $started > 15 ) {
+				++$remaining;
+				continue;
+			}
 			$api = plugins_api(
 				'plugin_information',
 				array(
@@ -479,6 +491,7 @@ class GENISICH_Plugin_Integrity {
 			);
 
 			if ( ! is_wp_error( $api ) ) {
+				$progress[ $slug ] = 1;
 				continue;
 			}
 			$error = $api->get_error_message();
@@ -495,15 +508,30 @@ class GENISICH_Plugin_Integrity {
 				);
 			} elseif ( 0 !== strpos( $error, 'Plugin not found' ) ) {
 				++$failed; // Network or API error: this plugin was not checked.
+			} else {
+				$progress[ $slug ] = 1;
 			}
+		}
+		if ( $remaining > 0 ) {
+			set_transient( self::CACHE_KEY . '_progress', $progress, HOUR_IN_SECONDS );
+		} else {
+			delete_transient( self::CACHE_KEY . '_progress' );
 		}
 
 		if ( ! empty( $closed ) ) {
 			$status  = 'attention';
 			$message = sprintf(
 				/* translators: %d: count */
-				__( 'Warning: %d plugin(s) appear to be removed or closed on WordPress.org.', 'genioussonu-site-checkup' ),
+				_n( '%d plugin has been closed on WordPress.org and will get no more updates. Look for a replacement.', '%d plugins have been closed on WordPress.org and will get no more updates. Look for replacements.', count( $closed ), 'genioussonu-site-checkup' ),
 				count( $closed )
+			);
+		} elseif ( $remaining > 0 ) {
+			$status  = 'pending';
+			$message = sprintf(
+				/* translators: 1: plugins checked so far, 2: total plugins */
+				__( 'Checked %1$d of %2$d plugins so far. Run it again to finish.', 'genioussonu-site-checkup' ),
+				$total - $remaining,
+				$total
 			);
 		} elseif ( $failed > 0 ) {
 			$status  = 'attention';
@@ -532,7 +560,7 @@ class GENISICH_Plugin_Integrity {
 		);
 
 		// Cache a complete answer for 24 hours; retry an incomplete one after 15 minutes.
-		set_transient( self::CACHE_KEY, $result, $failed > 0 ? 900 : self::CACHE_TTL );
+		set_transient( self::CACHE_KEY, $result, $failed > 0 || $remaining > 0 ? 900 : self::CACHE_TTL );
 
 		return $result;
 	}

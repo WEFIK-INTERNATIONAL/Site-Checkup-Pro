@@ -133,6 +133,20 @@ class GENISICH_Task {
 	public $nginx_snippet = '';
 
 	/**
+	 * What may be affected when this fix is applied, in plain words.
+	 *
+	 * @var string
+	 */
+	public $caution;
+
+	/**
+	 * Whether this fix is safe for practically every site.
+	 *
+	 * @var bool
+	 */
+	public $recommended;
+
+	/**
 	 * Seconds to reuse a computed status for, for checks too slow to run on every page load (0 = never cache).
 	 *
 	 * @var int
@@ -161,7 +175,64 @@ class GENISICH_Task {
 		$this->diff_callback    = isset( $args['diff_callback'] ) ? $args['diff_callback'] : null;
 		$this->guide_data       = isset( $args['guide_data'] ) ? $args['guide_data'] : array();
 		$this->nginx_snippet    = isset( $args['nginx_snippet'] ) ? $args['nginx_snippet'] : '';
+		$this->caution          = isset( $args['caution'] ) ? $args['caution'] : '';
+		$this->recommended      = ! empty( $args['recommended'] );
 		$this->status_cache_ttl = isset( $args['status_cache_ttl'] ) ? absint( $args['status_cache_ttl'] ) : 0;
+	}
+
+	/**
+	 * Whether a check found something wrong. The dashboard, the Dashboard widget, the daily check and WP-CLI
+	 * all use this one rule, so they always agree. Advice and fixes that were never applied do not count.
+	 *
+	 * @param array $task Task as returned by to_array().
+	 * @return bool
+	 */
+	public static function found_problem( array $task ) {
+		$status = isset( $task['status'] ) ? $task['status'] : '';
+		$live   = isset( $task['live_status'] ) ? $task['live_status'] : '';
+		return 'failed' === $status || ( in_array( $live, array( 'attention', 'failed' ), true ) && ! in_array( $status, array( 'done', 'not_applicable', 'informational' ), true ) );
+	}
+
+	/**
+	 * What the interface can do with this item: 'file' (previewed change to a server file), 'switch' (a setting
+	 * that can be turned off again), 'check' (read-only), 'guide' or 'manual'.
+	 *
+	 * @return string
+	 */
+	public function get_kind() {
+		if ( 'A' !== $this->automation_level ) {
+			return 'C' === $this->automation_level ? 'manual' : 'guide';
+		}
+		if ( 'writes_files' === $this->sub_type ) {
+			return 'file';
+		}
+		if ( $this->has_undo ) {
+			return 'switch';
+		}
+		// These two ask the owner to confirm something, so they are not part of "run all checks".
+		return in_array( $this->id, array( 'trigger_backup', 'environment_badge_check' ), true ) ? 'confirm' : 'check';
+	}
+
+	/**
+	 * What may be affected by this fix, including a security plugin that already does the same job.
+	 *
+	 * @return string
+	 */
+	private function get_caution() {
+		$overlaps = array(
+			'login_hardening'         => 'login_protection',
+			'disable_xmlrpc'          => 'xmlrpc',
+			'block_xmlrpc_htaccess'   => 'xmlrpc',
+			'clickjacking_protection' => 'security_headers',
+			'nosniff_header'          => 'security_headers',
+			'referrer_policy'         => 'security_headers',
+			'hsts_header'             => 'security_headers',
+		);
+		if ( ! isset( $overlaps[ $this->id ] ) || ! class_exists( 'GENISICH_Compatibility_Guard' ) ) {
+			return $this->caution;
+		}
+		$overlap = GENISICH_Compatibility_Guard::detect_feature_overlap( $overlaps[ $this->id ] );
+		return trim( $overlap['advice'] . ' ' . $this->caution );
 	}
 
 	/**
@@ -249,7 +320,7 @@ class GENISICH_Task {
 				return array(
 					'status'  => 'attention',
 					/* translators: %s: environmental notice / error message */
-					'message' => sprintf( __( 'Check encountered an environmental notice: %s', 'genioussonu-site-checkup' ), $e->getMessage() ),
+					'message' => sprintf( __( 'This check could not finish: %s', 'genioussonu-site-checkup' ), $e->getMessage() ),
 				);
 			}
 		}
@@ -313,7 +384,7 @@ class GENISICH_Task {
 				$can_apply_automated = false;
 				$is_na               = false;
 				if ( empty( $live_message ) || 'not_applicable' === $status ) {
-					$live_message = __( 'Cannot be applied automatically on this hosting setup — manual step required.', 'genioussonu-site-checkup' );
+					$live_message = __( 'Your server does not read .htaccess, so this rule has to be added to the server settings by hand.', 'genioussonu-site-checkup' );
 				}
 				if ( 'not_applicable' === $status || 'pending' === $status ) {
 					$status = ( $db_obj && in_array( $db_obj->status, array( 'done', 'applied_unverified' ), true ) ) ? $db_obj->status : 'needs_host_or_manual';
@@ -331,7 +402,7 @@ class GENISICH_Task {
 		if ( $next_reminder_at && strtotime( $next_reminder_at ) <= time() ) {
 			$status = 'needs_action';
 			/* translators: %s: due date/time string */
-			$live_message = sprintf( __( 'Overdue reminder: scheduled review was due on %s.', 'genioussonu-site-checkup' ), $next_reminder_at );
+			$live_message = sprintf( __( 'Your reminder for this was due on %s.', 'genioussonu-site-checkup' ), $next_reminder_at );
 		}
 
 		// Resolve into the 7 Honest Task Result States
@@ -341,37 +412,37 @@ class GENISICH_Task {
 
 		if ( $is_na || 'not_applicable' === $status ) {
 			$honest_status     = 'not_applicable';
-			$status_label      = __( 'Not Applicable in this environment', 'genioussonu-site-checkup' );
-			$plugin_capability = __( 'Not applicable in this environment (.local, localhost, or non-HTTPS).', 'genioussonu-site-checkup' );
-		} elseif ( 'failed' === $status || ( $db_obj && 'failed' === $db_obj->status && 'done' !== $status ) ) {
+			$status_label      = __( 'Does not apply here', 'genioussonu-site-checkup' );
+			$plugin_capability = __( 'This does not apply here (for example on a test site or without HTTPS).', 'genioussonu-site-checkup' );
+		} elseif ( 'failed' === $status || ( $db_obj && 'failed' === $db_obj->status && 'done' !== $status && 'check' !== $this->get_kind() ) ) {
 			$honest_status     = 'failed';
 			$status_label      = __( 'Failed', 'genioussonu-site-checkup' );
-			$plugin_capability = __( 'Review the error details, resolve system permissions or host restrictions, and retry.', 'genioussonu-site-checkup' );
+			$plugin_capability = __( 'Something went wrong. Read the result above, then try again.', 'genioussonu-site-checkup' );
 		} elseif ( 'done' === $status ) {
 			$honest_status     = 'done';
-			$status_label      = __( 'Done & Verified', 'genioussonu-site-checkup' );
-			$plugin_capability = __( 'Active and verified; plugin continuously verifies live status.', 'genioussonu-site-checkup' );
+			$status_label      = __( 'In place', 'genioussonu-site-checkup' );
+			$plugin_capability = __( 'In place. This is checked again every time you open Site Checkup.', 'genioussonu-site-checkup' );
 		} elseif ( 'applied_unverified' === $status ) {
 			$honest_status     = 'applied_unverified';
-			$status_label      = __( 'Applied, Not Verified', 'genioussonu-site-checkup' );
-			$plugin_capability = __( 'Directive applied; click Check Now to verify live HTTP response.', 'genioussonu-site-checkup' );
+			$status_label      = __( 'Applied, not confirmed', 'genioussonu-site-checkup' );
+			$plugin_capability = __( 'The change was made, but a test of your live site could not confirm it yet.', 'genioussonu-site-checkup' );
 		} elseif ( 'informational' === $status || 'D' === $this->automation_level || 'report' === $this->sub_type || ! empty( $live['is_info_only'] ) ) {
 			$honest_status     = 'informational';
 			$status_label      = __( 'Informational', 'genioussonu-site-checkup' );
-			$plugin_capability = __( 'Informational audit report providing visibility without modifying site files.', 'genioussonu-site-checkup' );
+			$plugin_capability = __( 'For your information. Nothing needs to be fixed.', 'genioussonu-site-checkup' );
 		} elseif ( $can_apply_automated ) {
 			$honest_status     = 'needs_action';
-			$status_label      = __( 'Needs Action (auto-fix available)', 'genioussonu-site-checkup' );
-			$plugin_capability = __( 'Can be fixed automatically: click Run to apply and verify.', 'genioussonu-site-checkup' );
+			$status_label      = __( 'Fix available', 'genioussonu-site-checkup' );
+			$plugin_capability = __( 'Site Checkup can do this for you and test the result.', 'genioussonu-site-checkup' );
 		} else {
 			$honest_status = 'needs_host_or_manual';
-			$status_label  = __( 'Needs Host or Manual', 'genioussonu-site-checkup' );
+			$status_label  = __( 'Do it yourself', 'genioussonu-site-checkup' );
 			if ( ! $supports_htaccess && ! empty( $this->nginx_snippet ) && ! $has_nginx_tier2 ) {
-				$plugin_capability = __( 'Provides copy-ready Nginx server block snippet and live HTTP verification.', 'genioussonu-site-checkup' );
+				$plugin_capability = __( 'Your server uses Nginx. Copy the ready-made rule, or send it to your host. Site Checkup then tests it.', 'genioussonu-site-checkup' );
 			} elseif ( 'B' === $this->automation_level ) {
-				$plugin_capability = __( 'Provides guided step-by-step procedure and deep-links; plugin validates configuration status.', 'genioussonu-site-checkup' );
+				$plugin_capability = __( 'Open the guide and follow the steps.', 'genioussonu-site-checkup' );
 			} else {
-				$plugin_capability = __( 'Manual SOP checklist tracking with audit notes and reminder alerts.', 'genioussonu-site-checkup' );
+				$plugin_capability = __( 'You check this yourself. Add a note and a reminder if you like.', 'genioussonu-site-checkup' );
 			}
 		}
 
@@ -383,10 +454,16 @@ class GENISICH_Task {
 
 		$can_verify = ( 'writes_files' === $this->sub_type || ! empty( $this->nginx_snippet ) || in_array( $this->id, array( 'block_user_enumeration', 'hide_wordpress_fingerprint', 'security_headers_csp', 'security_txt_check', 'login_url_rename', 'disable_file_edit', 'wp_debug_display_check', 'vulnerability_database_check' ), true ) );
 
-		$live_data = isset( $live['data'] ) ? $live['data'] : ( isset( $live['plugins'] ) ? array( 'plugins' => $live['plugins'] ) : ( isset( $live['vulnerable'] ) ? array( 'vulnerable' => $live['vulnerable'] ) : null ) );
+		$live_data = isset( $live['data'] ) ? $live['data'] : null;
+		foreach ( array( 'plugins', 'vulnerable', 'rogue_admins', 'exposed_items', 'closed_list', 'issues' ) as $list ) {
+			if ( null === $live_data && ! empty( $live[ $list ] ) ) {
+				$live_data = array( $list => $live[ $list ] );
+			}
+		}
 
-		return array(
+		$data            = array(
 			'id'                  => $this->id,
+			'kind'                => $this->get_kind(),
 			// What the check itself reported ('attention' = it found something), before the display mapping
 			// above folds "found a problem" and "fix not applied yet" into one 'needs_action' state.
 			'live_status'         => isset( $live['status'] ) ? (string) $live['status'] : '',
@@ -399,6 +476,8 @@ class GENISICH_Task {
 			'requires_backup'     => $this->requires_backup,
 			'requires_reauth'     => $this->requires_reauth,
 			'has_undo'            => $this->has_undo,
+			'caution'             => $this->get_caution(),
+			'recommended'         => $this->recommended,
 			'has_diff'            => $this->has_diff,
 			'guide_data'          => $this->guide_data,
 			'nginx_snippet'       => $this->nginx_snippet,
@@ -415,5 +494,7 @@ class GENISICH_Task {
 			'supports_htaccess'   => $supports_htaccess,
 			'has_nginx_tier2'     => $has_nginx_tier2,
 		);
+		$data['problem'] = self::found_problem( $data );
+		return $data;
 	}
 }

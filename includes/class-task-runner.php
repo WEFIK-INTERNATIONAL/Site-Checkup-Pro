@@ -39,6 +39,11 @@ class GENISICH_Task_Runner {
 	);
 
 	/**
+	 * Every answer a read-only check may give. All of them mean the check itself ran.
+	 */
+	const CHECK_RESULTS = array( 'done', 'attention', 'failed', 'informational', 'not_applicable', 'pending' );
+
+	/**
 	 * Run a task safely following Validate -> Authorize -> Perform -> Verify -> Log -> Recover.
 	 *
 	 * @param string      $task_id       Task identifier.
@@ -140,8 +145,7 @@ class GENISICH_Task_Runner {
 			$is_scanner                = ( 'instant' === $task->sub_type );
 			$is_success                = $run_returned_success_flag
 				|| 'done' === $result_status
-				|| ( $is_scanner && in_array( $result_status, array( 'done', 'attention', 'failed' ), true ) )
-				|| ( 'attention' === $result_status && $is_scanner );
+				|| ( $is_scanner && in_array( $result_status, self::CHECK_RESULTS, true ) );
 			$message                   = isset( $result['message'] ) ? $result['message'] : '';
 
 			// 7. Post-action verification (Verify).
@@ -186,7 +190,7 @@ class GENISICH_Task_Runner {
 						$new_status    = 'done';
 						$verified_live = true;
 					} elseif ( 'instant' === $task->sub_type ) {
-						$new_status    = in_array( $live_st, array( 'done', 'attention', 'failed' ), true ) ? $live_st : 'attention';
+						$new_status    = in_array( $live_st, self::CHECK_RESULTS, true ) ? $live_st : 'attention';
 						$verified_live = true;
 					} elseif ( 'writes_files' === $task->sub_type ) {
 						// File write succeeded but live check not confirmed
@@ -218,7 +222,7 @@ class GENISICH_Task_Runner {
 				'run',
 				$before_status,
 				$after_status,
-				( 'done' === $new_status || 'attention' === $new_status || 'applied_unverified' === $new_status ) ? 'success' : 'failed',
+				'failed' === $new_status && 'check' !== $task->get_kind() ? 'failed' : 'success', // A check that found something still ran.
 				$message
 			);
 
@@ -365,7 +369,7 @@ class GENISICH_Task_Runner {
 			return array(
 				'success'      => $is_success,
 				'task_id'      => $task_id,
-				'status'       => 'pending',
+				'status'       => $is_success ? 'pending' : 'failed',
 				'message'      => $message,
 				'live_message' => isset( $after_status['message'] ) ? $after_status['message'] : $message,
 			);

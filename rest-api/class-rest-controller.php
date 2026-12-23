@@ -674,6 +674,17 @@ class GENISICH_Rest_Controller extends WP_REST_Controller {
 	}
 
 	/**
+	 * One task exactly as the full list returns it, so the interface can replace its copy after an action.
+	 *
+	 * @param string $task_id Task ID.
+	 * @return array|null
+	 */
+	private function get_task_data( $task_id ) {
+		$task = GENISICH_Task_Registry::get_instance()->get( $task_id );
+		return $task ? $task->to_array( GENISICH_Task_Runner::get_db_record( $task_id ) ) : null;
+	}
+
+	/**
 	 * Get tasks catalog array with live status and section groupings.
 	 *
 	 * @return array
@@ -775,7 +786,15 @@ class GENISICH_Rest_Controller extends WP_REST_Controller {
 	 * @return WP_REST_Response
 	 */
 	public function get_tasks( $request ) {
-		return rest_ensure_response( $this->get_tasks_catalog() );
+		// Remembered for WP-CLI and server cron, where PHP cannot tell which web server the site uses.
+		$software = isset( $_SERVER['SERVER_SOFTWARE'] ) ? strtolower( sanitize_text_field( wp_unslash( $_SERVER['SERVER_SOFTWARE'] ) ) ) : '';
+		if ( '' !== $software && get_option( 'genisich_server_software' ) !== $software ) {
+			update_option( 'genisich_server_software', $software, false );
+		}
+
+		$catalog               = $this->get_tasks_catalog();
+		$catalog['auto_check'] = GENISICH_Auto_Check::summary();
+		return rest_ensure_response( $catalog );
 	}
 
 	/**
@@ -813,7 +832,8 @@ class GENISICH_Rest_Controller extends WP_REST_Controller {
 			$force_refresh = (bool) $request->get_param( 'force_refresh' );
 		}
 
-		$result = GENISICH_Task_Runner::run( $task_id, $reauth_token, $force_refresh );
+		$result         = GENISICH_Task_Runner::run( $task_id, $reauth_token, $force_refresh );
+		$result['task'] = $this->get_task_data( $task_id );
 
 		return rest_ensure_response( $result );
 	}
@@ -836,7 +856,8 @@ class GENISICH_Rest_Controller extends WP_REST_Controller {
 			$reauth_token = $request->get_param( 'reauth_token' );
 		}
 
-		$result = GENISICH_Task_Runner::undo( $task_id, $reauth_token );
+		$result         = GENISICH_Task_Runner::undo( $task_id, $reauth_token );
+		$result['task'] = $this->get_task_data( $task_id );
 
 		return rest_ensure_response( $result );
 	}
@@ -1014,7 +1035,7 @@ class GENISICH_Rest_Controller extends WP_REST_Controller {
 				'note'   => $note,
 			),
 			'success',
-			__( 'Manual SOP checklist item updated.', 'genioussonu-site-checkup' )
+			__( 'Note or reminder saved.', 'genioussonu-site-checkup' )
 		);
 
 		return rest_ensure_response(
@@ -1022,6 +1043,7 @@ class GENISICH_Rest_Controller extends WP_REST_Controller {
 				'success' => $updated,
 				'task_id' => $task_id,
 				'status'  => $status,
+				'task'    => $this->get_task_data( $task_id ),
 			)
 		);
 	}
@@ -1191,8 +1213,8 @@ class GENISICH_Rest_Controller extends WP_REST_Controller {
 			GENISICH_Audit_Log::log(
 				'detect_unwanted_plugins',
 				'delete_plugin',
-				'attention',
-				'done',
+				array( 'plugin' => $plugin_path ),
+				array( 'deleted' => true ),
 				'success',
 				sprintf( 'Safely archived and deleted plugin: %s', $slug )
 			);
@@ -1234,6 +1256,11 @@ class GENISICH_Rest_Controller extends WP_REST_Controller {
 		$offset = $request->get_param( 'offset' ) ? absint( $request->get_param( 'offset' ) ) : 0;
 
 		$logs = GENISICH_Audit_Log::get_logs( $limit, $offset );
+		foreach ( $logs as $log ) {
+			$log->title        = GENISICH_Audit_Log::item_label( $log->task_id );
+			$log->action_label = GENISICH_Audit_Log::action_label( $log->action );
+			unset( $log->before_snapshot, $log->after_snapshot ); // Not shown, and they can be large.
+		}
 
 		return rest_ensure_response(
 			array(
@@ -1583,6 +1610,8 @@ class GENISICH_Rest_Controller extends WP_REST_Controller {
 					'webhook_url'                   => isset( $settings['webhook_url'] ) ? $settings['webhook_url'] : '',
 					'webhook_optin'                 => ! empty( $settings['webhook_optin'] ),
 					'show_wp_dashboard'             => ! empty( $settings['show_wp_dashboard'] ),
+					'auto_check'                    => ! empty( $settings['auto_check'] ),
+					'record_activity'               => ! empty( $settings['record_activity'] ),
 					'incident_contact_name'         => isset( $settings['incident_contact_name'] ) ? $settings['incident_contact_name'] : '',
 					'incident_contact_email'        => isset( $settings['incident_contact_email'] ) ? $settings['incident_contact_email'] : '',
 					'incident_contact_phone'        => isset( $settings['incident_contact_phone'] ) ? $settings['incident_contact_phone'] : '',
@@ -1626,6 +1655,10 @@ class GENISICH_Rest_Controller extends WP_REST_Controller {
 			'webhook_optin'                 => function ( $v ) {
 				return ! empty( $v ) ? 1 : 0; },
 			'show_wp_dashboard'             => function ( $v ) {
+				return ! empty( $v ) ? 1 : 0; },
+			'auto_check'                    => function ( $v ) {
+				return ! empty( $v ) ? 1 : 0; },
+			'record_activity'               => function ( $v ) {
 				return ! empty( $v ) ? 1 : 0; },
 			'incident_contact_name'         => function ( $v ) {
 				return sanitize_text_field( trim( (string) $v ) ); },
@@ -1722,6 +1755,7 @@ class GENISICH_Rest_Controller extends WP_REST_Controller {
 		}
 
 		update_option( 'genisich_settings', $current_settings );
+		GENISICH_Auto_Check::sync_schedule();
 
 		// Invalidate vulnerability cache if API keys or opt-ins were updated
 		$optin_keys = array( 'patchstack_optin', 'ghsa_optin', 'osv_optin', 'nvd_optin', 'cisa_kev_optin', 'wporg_api_optin', 'wpscan_optin' );

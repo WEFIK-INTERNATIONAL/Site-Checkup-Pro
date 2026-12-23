@@ -72,6 +72,45 @@ class GENISICH_Audit_Log {
 	}
 
 	/**
+	 * Readable name for a log entry's subject: the check's title instead of its internal ID.
+	 *
+	 * @param string $task_id Task ID or another subject.
+	 * @return string
+	 */
+	public static function item_label( $task_id ) {
+		$other = array(
+			'login_guard'   => __( 'Login protection', 'genioussonu-site-checkup' ),
+			'site_activity' => __( 'Site change', 'genioussonu-site-checkup' ),
+			'baseline_update' => __( 'Approved administrators', 'genioussonu-site-checkup' ),
+		);
+		if ( isset( $other[ $task_id ] ) ) {
+			return $other[ $task_id ];
+		}
+		$task = class_exists( 'GENISICH_Task_Registry' ) ? GENISICH_Task_Registry::get_instance()->get( $task_id ) : null;
+		return $task ? $task->title : ucfirst( str_replace( '_', ' ', (string) $task_id ) );
+	}
+
+	/**
+	 * Readable name for a log entry's action.
+	 *
+	 * @param string $action Stored action.
+	 * @return string
+	 */
+	public static function action_label( $action ) {
+		$labels = array(
+			'run'            => __( 'Ran', 'genioussonu-site-checkup' ),
+			'undo'           => __( 'Undone', 'genioussonu-site-checkup' ),
+			'update_baseline' => __( 'Saved', 'genioussonu-site-checkup' ),
+			'mark_done'      => __( 'Saved', 'genioussonu-site-checkup' ),
+			'failed_attempt' => __( 'Failed login', 'genioussonu-site-checkup' ),
+			'delete_plugin'  => __( 'Plugin removed', 'genioussonu-site-checkup' ),
+			'rename_login'   => __( 'Changed', 'genioussonu-site-checkup' ),
+			'cleanup'        => __( 'Cleaned up', 'genioussonu-site-checkup' ),
+		);
+		return isset( $labels[ $action ] ) ? $labels[ $action ] : ucfirst( str_replace( '_', ' ', (string) $action ) );
+	}
+
+	/**
 	 * Sanitizes snapshot data to protect database credentials, salts, and secret keys.
 	 *
 	 * @param string $task_id Task ID.
@@ -222,8 +261,8 @@ class GENISICH_Audit_Log {
 		$deleted = $wpdb->query(
 			$wpdb->prepare(
 				// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Table identifier is allowlisted and escaped; retention days are prepared.
-				"DELETE FROM {$table_name} WHERE created_at < DATE_SUB(NOW(), INTERVAL %d DAY)",
-				$days
+				"DELETE FROM {$table_name} WHERE created_at < %s",
+				gmdate( 'Y-m-d H:i:s', strtotime( current_time( 'mysql' ) . ' UTC' ) - $days * DAY_IN_SECONDS ) // Rows are stored in site time.
 			)
 		);
 

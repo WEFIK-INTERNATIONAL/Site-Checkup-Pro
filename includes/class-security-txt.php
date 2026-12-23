@@ -81,10 +81,10 @@ class GENISICH_Security_Txt {
 		$file = self::get_target_file_path();
 		if ( ! $file || ! file_exists( $file ) ) {
 			return array(
-				'status'  => 'attention',
+				'status'  => 'pending',
 				'exists'  => false,
 				'path'    => $file ? $file : '/.well-known/security.txt',
-				'message' => __( 'Missing /.well-known/security.txt. Generating one provides a standardized contact channel for responsible vulnerability disclosure.', 'genioussonu-site-checkup' ),
+				'message' => __( 'There is no security.txt yet. It is optional, but it helps a researcher reach you first.', 'genioussonu-site-checkup' ),
 			);
 		}
 
@@ -94,7 +94,7 @@ class GENISICH_Security_Txt {
 				'status'  => 'attention',
 				'exists'  => true,
 				'path'    => $file,
-				'message' => __( 'A /.well-known/security.txt file exists but does not contain a valid Contact: directive.', 'genioussonu-site-checkup' ),
+				'message' => __( 'There is a security.txt file, but it has no valid Contact line.', 'genioussonu-site-checkup' ),
 			);
 		}
 
@@ -107,8 +107,8 @@ class GENISICH_Security_Txt {
 				'path'    => $file,
 				'message' => $expires
 					/* translators: %s: expiry date of security.txt */
-					? sprintf( __( 'security.txt expires on %s. Click Run to renew it for another year.', 'genioussonu-site-checkup' ), wp_date( get_option( 'date_format' ), $expires ) )
-					: __( 'security.txt has no valid Expires: date, so clients may ignore it. Click Run to regenerate it.', 'genioussonu-site-checkup' ),
+					? sprintf( __( 'security.txt expires on %s. Apply it again to renew it for another year.', 'genioussonu-site-checkup' ), wp_date( get_option( 'date_format' ), $expires ) )
+					: __( 'security.txt has no valid Expires: date, so clients may ignore it. Apply it again to create a new one.', 'genioussonu-site-checkup' ),
 			);
 		}
 

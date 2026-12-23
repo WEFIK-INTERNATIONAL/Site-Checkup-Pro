@@ -56,7 +56,7 @@ class GENISICH_Wordfence_Bridge {
 				'is_active'   => false,
 				'waf_status'  => 'inactive',
 				'install_url' => admin_url( 'plugin-install.php?s=wordfence&tab=search&type=term' ),
-				'message'     => __( 'Wordfence is not active. Install and activate it to enable web application firewall and malware scanning.', 'genioussonu-site-checkup' ),
+				'message'     => __( 'No firewall was found here. Wordfence is a free one; if your host or Cloudflare already runs a firewall, you do not need another.', 'genioussonu-site-checkup' ),
 			);
 		}
 
@@ -106,7 +106,7 @@ class GENISICH_Wordfence_Bridge {
 			'recommendations' => $recommendations,
 			'message'         => sprintf(
 				/* translators: %s: WAF status */
-				__( 'Wordfence is active (%s). Review agency recommended settings.', 'genioussonu-site-checkup' ),
+				__( 'Wordfence is active (%s).', 'genioussonu-site-checkup' ),
 				$waf_status
 			),
 		);
