@@ -1,15 +1,15 @@
 {
     "name": "Site Checkup",
     "slug": "genioussonu-site-checkup",
-    "version": "1.6.3",
-    "download_url": "https://github.com/GeniousSonu/Site-Checkup-Pro/releases/download/v1.6.3/genioussonu-site-checkup-selfhosted.zip",
+    "version": "1.7.0",
+    "download_url": "https://github.com/GeniousSonu/Site-Checkup-Pro/releases/download/v1.7.0/genioussonu-site-checkup-selfhosted.zip",
     "homepage": "https://wordpress.org/plugins/genioussonu-site-checkup/",
     "author": "<a href=\"https://www.wefik.world/\">WEFIK</a>",
     "author_profile": "https://profiles.wordpress.org/genioussonu/",
     "requires": "5.8",
     "tested": "7.2",
     "requires_php": "7.4",
-    "last_updated": "2026-12-23 13:00:26",
+    "last_updated": "2026-12-23 13:03:46",
     "upgrade_notice": "Recommended update with security fixes and reliability improvements.",
     "sections": {
         "description": "<p>Security hardening checklist, vulnerability scanner, and site audit for WordPress, with safe one-click fixes and client-ready reports.</p>",
