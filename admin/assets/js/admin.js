@@ -494,7 +494,7 @@
 		return html`<form class="sc-noteform" data-note="${ t.id }">
 			<p class="sc-field"><label for="sc-n-${ t.id }">${ __( 'Note', 'genioussonu-site-checkup' ) }</label><textarea id="sc-n-${ t.id }" name="note" rows="2" data-key="note:${ t.id }">${ t.note || '' }</textarea></p>
 			<p class="sc-field"><label for="sc-r-${ t.id }">${ __( 'Review reminder', 'genioussonu-site-checkup' ) }</label><select id="sc-r-${ t.id }" name="remind">
-				${ due ? html`<option value="keep">${ /* translators: %s: date */ sprintf( __( '%s', 'genioussonu-site-checkup' ), due.toLocaleDateString() ) }</option>` : '' }
+				${ due ? html`<option value="keep">${ due.toLocaleDateString() }</option>` : '' }
 				<option value="">${ __( 'None', 'genioussonu-site-checkup' ) }</option><option value="1">${ __( '1 month', 'genioussonu-site-checkup' ) }</option><option value="3">${ __( '3 months', 'genioussonu-site-checkup' ) }</option><option value="6">${ __( '6 months', 'genioussonu-site-checkup' ) }</option><option value="12">${ __( '12 months', 'genioussonu-site-checkup' ) }</option></select></p>
 			<label class="sc-tick"><input type="checkbox" name="done" ${ 'done' === t.status ? new Safe( 'checked' ) : '' } /> ${ __( 'Completed', 'genioussonu-site-checkup' ) }</label>
 			<button type="submit" class="sc-btn sc-btn-main">${ __( 'Save', 'genioussonu-site-checkup' ) }</button>

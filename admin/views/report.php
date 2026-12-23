@@ -26,9 +26,9 @@ $genisich_open = array_values(
 	)
 );
 $genisich_groups = array(
-	array( 'problem', count( $genisich_data['attention'] ), __( 'issues', 'genioussonu-site-checkup' ) ),
-	array( 'fix', count( $genisich_open ), __( 'recommended fixes', 'genioussonu-site-checkup' ) ),
-	array( 'done', count( $genisich_in ), __( 'passed', 'genioussonu-site-checkup' ) ),
+	array( '#f59e0b', count( $genisich_data['attention'] ), __( 'issues', 'genioussonu-site-checkup' ) ),
+	array( '#6d9bff', count( $genisich_open ), __( 'recommended fixes', 'genioussonu-site-checkup' ) ),
+	array( '#14b8a6', count( $genisich_in ), __( 'passed', 'genioussonu-site-checkup' ) ),
 );
 
 /**
@@ -93,7 +93,7 @@ $genisich_table = function ( array $tasks, $field, $class = '' ) {
 					$genisich_w = 100 * $genisich_group[1] / $genisich_total;
 					if ( $genisich_w > 0 ) :
 						?>
-						<rect x="<?php echo esc_attr( round( $genisich_x, 2 ) ); ?>%" width="<?php echo esc_attr( round( max( 0.5, $genisich_w - 0.4 ), 2 ) ); ?>%" height="14" rx="3" fill="<?php echo esc_attr( array( 'problem' => '#f59e0b', 'fix' => '#6d9bff', 'done' => '#14b8a6' )[ $genisich_group[0] ] ); ?>" />
+						<rect x="<?php echo esc_attr( round( $genisich_x, 2 ) ); ?>%" width="<?php echo esc_attr( round( max( 0.5, $genisich_w - 0.4 ), 2 ) ); ?>%" height="14" rx="3" fill="<?php echo esc_attr( $genisich_group[0] ); ?>" />
 						<?php
 						$genisich_x += $genisich_w;
 					endif;
