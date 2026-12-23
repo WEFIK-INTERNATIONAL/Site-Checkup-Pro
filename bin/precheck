@@ -88,7 +88,7 @@ FORBIDDEN_FAILURES=0
 
 # Pattern A: home_url('/wp- or site_url('/wp-
 URL_MATCHES=$(grep -rnE "(home_url|site_url)\([[:space:]]*['\"][^'\"]*/wp-" . \
-    --exclude-dir={tests,build,vendor,node_modules,.git,bin,docs} 2>/dev/null || true)
+    --exclude-dir={tests,build,vendor,node_modules,.git,bin,docs,site} 2>/dev/null || true)
 if [ -n "${URL_MATCHES}" ]; then
     echo "    Error: Forbidden hardcoded /wp- path inside site_url/home_url found:"
     echo "${URL_MATCHES}" | head -n 5
@@ -97,7 +97,7 @@ fi
 
 # Pattern B: Direct require/include of wp-load, wp-config, or wp-blog-header
 CORE_INCLUDES=$(grep -rnE "(require|include)(_once)?[[:space:]]+.*(wp-load\.php|wp-config\.php|wp-blog-header\.php)" . \
-    --exclude-dir={tests,build,vendor,node_modules,.git,bin,docs} 2>/dev/null || true)
+    --exclude-dir={tests,build,vendor,node_modules,.git,bin,docs,site} 2>/dev/null || true)
 if [ -n "${CORE_INCLUDES}" ]; then
     echo "    Error: Forbidden include of wp-load/wp-config/wp-blog-header found:"
     echo "${CORE_INCLUDES}" | head -n 5
@@ -106,7 +106,7 @@ fi
 
 # Pattern C: eval, unserialize, proc_open, system, passthru outside Tier 2
 EXEC_MATCHES=$(grep -rnE "\b(eval|passthru|system)\(" . \
-    --exclude-dir={tests,build,vendor,node_modules,.git,bin,docs} \
+    --exclude-dir={tests,build,vendor,node_modules,.git,bin,docs,site} \
     --exclude="class-nginx-tier2.php" 2>/dev/null || true)
 if [ -n "${EXEC_MATCHES}" ]; then
     echo "    Error: Dangerous execution function found:"
@@ -132,7 +132,7 @@ fi
 
 # Pattern F: Legacy prefix 'wpsg' in code
 WPSG_CODE=$(grep -rn "wpsg" . \
-    --exclude-dir={tests,build,vendor,node_modules,.git,bin,docs,media} \
+    --exclude-dir={tests,build,vendor,node_modules,.git,bin,docs,media,site} \
     --exclude="uninstall.php" 2>/dev/null || true)
 if [ -n "${WPSG_CODE}" ]; then
     echo "    Error: Legacy prefix wpsg found in active code:"
@@ -155,7 +155,7 @@ SALT_LEAK_FAILURES=0
 
 # Check if code reads constant values of salts
 SALT_READS=$(grep -rnE "(constant\([[:space:]]*['\"](AUTH_KEY|SECURE_AUTH_KEY|LOGGED_IN_KEY|NONCE_KEY)|echo[[:space:]]+(AUTH_KEY|SECURE_AUTH_KEY|LOGGED_IN_KEY|NONCE_KEY))" . \
-    --exclude-dir={tests,build,vendor,node_modules,.git,bin,docs} 2>/dev/null || true)
+    --exclude-dir={tests,build,vendor,node_modules,.git,bin,docs,site} 2>/dev/null || true)
 if [ -n "${SALT_READS}" ]; then
     echo "    Error: Direct read of authentication salt constant found:"
     echo "${SALT_READS}" | head -n 5
