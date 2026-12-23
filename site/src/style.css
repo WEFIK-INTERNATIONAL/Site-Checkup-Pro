@@ -121,7 +121,7 @@ figcaption{margin-top:.9rem;font-size:.92rem;color:var(--soft)}
 .demo-side>p:not(.sr){margin-top:1.2rem;max-width:30rem;color:var(--soft)}
 .score{display:flex;align-items:center;gap:1.4rem;margin:2rem 0}
 .score .ring{width:clamp(96px,11vw,150px)}
-.score strong{display:block;font-size:clamp(2.6rem,5vw,4.4rem);line-height:1;font-weight:780;font-stretch:118%;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+.score strong{display:block;font-size:clamp(2.6rem,5vw,4.4rem);line-height:1;font-weight:780;font-stretch:118%;letter-spacing:-.03em}
 .score span{color:var(--soft)}
 .ring-score .ring-arc{stroke-dasharray:var(--done,50) 200;stroke-dashoffset:0;transition:stroke-dasharray .9s var(--ease)}
 .ring-score .ring-tick{stroke:var(--line);transition:stroke .5s}
@@ -144,7 +144,7 @@ figcaption{margin-top:.9rem;font-size:.92rem;color:var(--soft)}
 .checks{padding:var(--gap) 0}
 .checks-head{display:grid;grid-template-columns:minmax(0,8fr) minmax(0,4fr);gap:1.5rem 4rem;align-items:end}
 .checks-head p{color:var(--soft)}
-.big-n{font-variant-numeric:tabular-nums;color:var(--blue)}
+.big-n{color:var(--blue)}
 .tools{display:grid;gap:1rem;margin-top:clamp(2rem,4vw,3.5rem)}
 .find-box input{width:100%;min-height:62px;padding:.8rem 1.3rem;border:0;border-radius:12px;background:#fff;font-size:1.15rem}
 .find-box input::placeholder{color:#5a6782}

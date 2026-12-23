@@ -59,7 +59,7 @@ const body = `
 <section class="hero" data-hero>
 <div class="stage">
 <div class="wrap hero-text">
-<h1><span class="ln"><span>WordPress security audit</span></span> <span class="ln"><span>and hardening</span></span></h1>
+<h1><span class="ln"><span>WordPress security</span></span> <span class="ln"><span>audit and hardening</span></span></h1>
 <p>Scan a WordPress site against ${checks.length} security checks, apply verified and reversible fixes, and generate client-ready reports.</p>
 <div class="acts">${install('Install free', 'btn-white')}<a class="btn btn-ghost" href="#demo"><span>View example</span></a></div>
 </div>
