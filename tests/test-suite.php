@@ -3535,6 +3535,22 @@ run_test( 'Cache: nothing is called cleared without proof (addresses without a p
 	return 'unavailable' === $archive && array( 'cleared', 'cleared', 'unavailable', 'failed' ) === $got;
 } );
 
+run_test( 'Cache: Cloudflare uses the settings read at the start, even if they change while other caches are cleared', function () {
+	$saved = get_option( 'genisich_settings' );
+	$sent  = array();
+	$GLOBALS['_mock_remote_handler'] = function ( $url, $args ) use ( &$sent ) {
+		$sent[] = $url;
+		return array( 'response' => array( 'code' => 200 ), 'headers' => array(), 'body' => '{"success":true}' );
+	};
+	update_option( 'genisich_settings', array( 'cloudflare_optin' => 1, 'cloudflare_zone_id' => str_repeat( 'b2', 16 ), 'cloudflare_api_token_enc' => GENISICH_Encryption::encrypt( 'T', GENISICH_Encryption::HKDF_INFO_CLOUDFLARE ) ) );
+	$layers = GENISICH_Cache::layers();
+	update_option( 'genisich_settings', array() );
+	$rows = GENISICH_Cache::run_layers( array_values( array_filter( $layers, function ( $l ) { return 'cloudflare' === $l['id']; } ) ) );
+	unset( $GLOBALS['_mock_remote_handler'] );
+	update_option( 'genisich_settings', $saved );
+	return 'cleared' === $rows[0]['state'] && false !== strpos( end( $sent ), str_repeat( 'b2', 16 ) );
+} );
+
 echo "\n=======================================================\n";
 echo " Test Results: {$tests_passed} Passed, {$tests_failed} Failed\n";
 echo "=======================================================\n";

@@ -795,11 +795,11 @@ class GENISICH_Cache {
 			'id'    => 'cloudflare',
 			'label' => 'Cloudflare',
 			'on'    => true,
-			'all'   => function () {
-				return self::purge_cloudflare( array( 'purge_everything' => true ) );
+			'all'   => function () use ( $settings ) {
+				return self::purge_cloudflare( $settings, array( 'purge_everything' => true ) );
 			},
-			'url'   => function ( $url ) {
-				return self::purge_cloudflare( array( 'files' => array( $url ) ) );
+			'url'   => function ( $url ) use ( $settings ) {
+				return self::purge_cloudflare( $settings, array( 'files' => array( $url ) ) );
 			},
 		);
 		if ( ! $enabled || empty( $settings['cloudflare_zone_id'] ) || empty( $settings['cloudflare_api_token_enc'] ) ) {
@@ -811,11 +811,11 @@ class GENISICH_Cache {
 	/**
 	 * Call Cloudflare's purge endpoint.
 	 *
-	 * @param array $what Request body.
+	 * @param array $settings Settings as they were when clearing started.
+	 * @param array $what     Request body.
 	 * @return true|WP_Error
 	 */
-	private static function purge_cloudflare( array $what ) {
-		$settings = self::settings();
+	private static function purge_cloudflare( array $settings, array $what ) {
 		$token    = GENISICH_Encryption::decrypt( $settings['cloudflare_api_token_enc'], GENISICH_Encryption::HKDF_INFO_CLOUDFLARE );
 		if ( ! $token ) {
 			return new WP_Error( 'cloudflare', __( 'The saved API token cannot be read. Enter it again in Settings.', 'genioussonu-site-checkup' ) );
