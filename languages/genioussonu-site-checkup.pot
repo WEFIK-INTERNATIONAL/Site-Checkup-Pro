@@ -2,14 +2,14 @@
 # This file is distributed under the GPLv2 or later.
 msgid ""
 msgstr ""
-"Project-Id-Version: Site Checkup 1.6.3\n"
+"Project-Id-Version: Site Checkup 1.7.0\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/genioussonu-site-checkup\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-23T13:02:54+00:00\n"
+"POT-Creation-Date: 2026-12-24T14:26:37+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: genioussonu-site-checkup\n"
@@ -19,12 +19,12 @@ msgstr ""
 #: admin/class-admin-menu.php:71
 #: admin/class-admin-menu.php:72
 #: admin/class-admin-menu.php:82
-#: admin/views/dashboard.php:134
-#: admin/views/dashboard.php:142
-#: admin/views/dashboard.php:144
+#: admin/views/dashboard.php:137
+#: admin/views/dashboard.php:145
+#: admin/views/dashboard.php:147
 #: includes/class-site-health.php:266
 #: includes/class-site-health.php:302
-#: admin/assets/js/admin.js:1001
+#: admin/assets/js/admin.js:1018
 msgid "Site Checkup"
 msgstr ""
 
@@ -59,7 +59,7 @@ msgstr ""
 
 #: admin/class-admin-menu.php:92
 #: admin/views/dashboard.php:26
-#: admin/assets/js/admin.js:1004
+#: admin/assets/js/admin.js:1021
 msgid "Activity Log"
 msgstr ""
 
@@ -68,41 +68,41 @@ msgid "Site Checkup Client Report"
 msgstr ""
 
 #: admin/class-admin-menu.php:101
-#: admin/views/dashboard.php:148
-#: admin/views/dashboard.php:227
+#: admin/views/dashboard.php:151
+#: admin/views/dashboard.php:259
 #: admin/views/report.php:69
 #: includes/class-task-registry.php:75
 #: includes/class-task-registry.php:2525
 msgid "Client Report"
 msgstr ""
 
-#: admin/class-admin-menu.php:181
-#: admin/class-admin-menu.php:196
-#: admin/class-admin-menu.php:211
+#: admin/class-admin-menu.php:182
+#: admin/class-admin-menu.php:197
+#: admin/class-admin-menu.php:212
 msgid "Sorry, you are not allowed to access this page."
 msgstr ""
 
 #. translators: %s: error message
-#: admin/class-admin-menu.php:187
-#: admin/class-admin-menu.php:202
+#: admin/class-admin-menu.php:188
+#: admin/class-admin-menu.php:203
 #, php-format
 msgid "Site Checkup encountered an unexpected error: %s"
 msgstr ""
 
 #. translators: %s: error message
-#: admin/class-admin-menu.php:217
+#: admin/class-admin-menu.php:218
 #, php-format
 msgid "Site Checkup could not generate the report: %s"
 msgstr ""
 
-#: admin/class-admin-menu.php:232
-#: admin/class-admin-menu.php:258
+#: admin/class-admin-menu.php:233
+#: admin/class-admin-menu.php:259
 #: admin/views/dashboard.php:27
-#: admin/views/dashboard.php:160
+#: admin/views/dashboard.php:163
 msgid "Settings"
 msgstr ""
 
-#: admin/class-admin-menu.php:263
+#: admin/class-admin-menu.php:264
 msgid "Docs & FAQs"
 msgstr ""
 
@@ -112,7 +112,7 @@ msgid "Security Checks"
 msgstr ""
 
 #: admin/views/dashboard.php:25
-#: admin/assets/js/admin.js:690
+#: admin/assets/js/admin.js:691
 msgid "Tools"
 msgstr ""
 
@@ -190,144 +190,188 @@ msgid "Logs plugin, theme, user and configuration changes, and administrator log
 msgstr ""
 
 #: admin/views/dashboard.php:82
-msgid "Require password confirmation"
+msgid "Clear caches automatically"
 msgstr ""
 
 #: admin/views/dashboard.php:82
+msgid "Runs after WordPress, plugin and theme updates, and after a plugin or theme is activated or deactivated."
+msgstr ""
+
+#: admin/views/dashboard.php:85
+msgid "Require password confirmation"
+msgstr ""
+
+#: admin/views/dashboard.php:85
 msgid "Applies to server file changes, key rotation, login URL changes and plugin removal."
 msgstr ""
 
-#: admin/views/dashboard.php:83
+#: admin/views/dashboard.php:86
 msgid "Display results in the WordPress Dashboard and Site Health"
 msgstr ""
 
-#: admin/views/dashboard.php:83
+#: admin/views/dashboard.php:86
 msgid "Results become visible to all administrators, including clients."
 msgstr ""
 
-#: admin/views/dashboard.php:152
+#: admin/views/dashboard.php:155
 msgid "Site Checkup requires JavaScript."
 msgstr ""
 
-#: admin/views/dashboard.php:161
+#: admin/views/dashboard.php:164
 msgid "All integrations, notifications and logging are disabled by default."
 msgstr ""
 
-#: admin/views/dashboard.php:165
+#: admin/views/dashboard.php:168
 msgid "Monitoring"
 msgstr ""
 
-#: admin/views/dashboard.php:177
+#: admin/views/dashboard.php:180
 msgid "Integrations"
 msgstr ""
 
-#: admin/views/dashboard.php:178
+#: admin/views/dashboard.php:181
 msgid "Only plugin and theme identifiers, versions and your API key are transmitted. API keys are stored encrypted."
 msgstr ""
 
 #. translators: %s: service name
-#: admin/views/dashboard.php:188
+#: admin/views/dashboard.php:191
 #, php-format
 msgid "%s API key"
 msgstr ""
 
-#: admin/views/dashboard.php:189
-#: admin/assets/js/admin.js:1064
+#: admin/views/dashboard.php:192
+#: admin/views/dashboard.php:223
+#: admin/assets/js/admin.js:1081
 msgid "Key saved. Enter a new key to replace it."
 msgstr ""
 
-#: admin/views/dashboard.php:189
-#: admin/assets/js/admin.js:1064
+#: admin/views/dashboard.php:192
+#: admin/assets/js/admin.js:1081
 msgid "API key"
 msgstr ""
 
-#: admin/views/dashboard.php:191
+#: admin/views/dashboard.php:194
+#: admin/views/dashboard.php:225
 msgid "Remove saved key"
 msgstr ""
 
-#: admin/views/dashboard.php:202
-msgid "Notifications"
+#: admin/views/dashboard.php:205
+#: includes/class-audit-log.php:83
+#: admin/assets/js/admin.js:843
+msgid "Cache"
 msgstr ""
 
-#: admin/views/dashboard.php:203
-msgid "Sent for brute-force attacks, modified core files and PHP files in uploads. The site administration address is never used automatically."
+#: admin/views/dashboard.php:206
+msgid "Clear Cache is available in the admin bar. Supported cache plugins and hosts are detected automatically."
 msgstr ""
 
-#: admin/views/dashboard.php:207
-msgid "Email address"
+#: admin/views/dashboard.php:216
+msgid "Cloudflare"
 msgstr ""
 
-#: admin/views/dashboard.php:207
-msgid "Leave empty to disable email notifications."
+#: admin/views/dashboard.php:216
+msgid "Clears the Cloudflare cache. Requires an API token with the Cache Purge permission. Page addresses are transmitted when a single page is cleared."
 msgstr ""
 
-#: admin/views/dashboard.php:208
-msgid "Webhook URL"
+#: admin/views/dashboard.php:217
+msgid "Zone ID"
 msgstr ""
 
-#: admin/views/dashboard.php:209
-msgid "Enable webhook notifications"
+#: admin/views/dashboard.php:217
+msgid "Listed on the zone overview page in the Cloudflare dashboard."
 msgstr ""
 
-#: admin/views/dashboard.php:215
-msgid "Access and Visibility"
+#: admin/views/dashboard.php:222
+msgid "Cloudflare API token"
 msgstr ""
 
-#: admin/views/dashboard.php:228
-msgid "Displayed on the client report."
-msgstr ""
-
-#: admin/views/dashboard.php:232
-msgid "Prepared by"
-msgstr ""
-
-#: admin/views/dashboard.php:233
-msgid "Incident contact"
+#: admin/views/dashboard.php:223
+msgid "API token"
 msgstr ""
 
 #: admin/views/dashboard.php:234
-msgid "Contact email"
+msgid "Notifications"
 msgstr ""
 
 #: admin/views/dashboard.php:235
+msgid "Sent for brute-force attacks, modified core files and PHP files in uploads. The site administration address is never used automatically."
+msgstr ""
+
+#: admin/views/dashboard.php:239
+msgid "Email address"
+msgstr ""
+
+#: admin/views/dashboard.php:239
+msgid "Leave empty to disable email notifications."
+msgstr ""
+
+#: admin/views/dashboard.php:240
+msgid "Webhook URL"
+msgstr ""
+
+#: admin/views/dashboard.php:241
+msgid "Enable webhook notifications"
+msgstr ""
+
+#: admin/views/dashboard.php:247
+msgid "Access and Visibility"
+msgstr ""
+
+#: admin/views/dashboard.php:260
+msgid "Displayed on the client report."
+msgstr ""
+
+#: admin/views/dashboard.php:264
+msgid "Prepared by"
+msgstr ""
+
+#: admin/views/dashboard.php:265
+msgid "Incident contact"
+msgstr ""
+
+#: admin/views/dashboard.php:266
+msgid "Contact email"
+msgstr ""
+
+#: admin/views/dashboard.php:267
 msgid "Contact phone"
 msgstr ""
 
-#: admin/views/dashboard.php:236
+#: admin/views/dashboard.php:268
 msgid "Incident response procedure"
 msgstr ""
 
-#: admin/views/dashboard.php:236
+#: admin/views/dashboard.php:268
 msgid "Do not include credentials."
 msgstr ""
 
-#: admin/views/dashboard.php:242
+#: admin/views/dashboard.php:274
 msgid "Save settings"
 msgstr ""
 
 #. translators: %s: version number
-#: admin/views/dashboard.php:252
+#: admin/views/dashboard.php:284
 #, php-format
 msgid "Site Checkup %s"
 msgstr ""
 
-#: admin/views/dashboard.php:255
+#: admin/views/dashboard.php:287
 msgid "Documentation"
 msgstr ""
 
-#: admin/views/dashboard.php:256
+#: admin/views/dashboard.php:288
 msgid "Support"
 msgstr ""
 
-#: admin/views/dashboard.php:257
+#: admin/views/dashboard.php:289
 msgid "Changelog"
 msgstr ""
 
-#: admin/views/dashboard.php:258
+#: admin/views/dashboard.php:290
 msgid "Reviews"
 msgstr ""
 
-#: admin/views/dashboard.php:259
+#: admin/views/dashboard.php:291
 msgid "by"
 msgstr ""
 
@@ -451,40 +495,45 @@ msgstr ""
 msgid "Login Rate Limiting"
 msgstr ""
 
-#: includes/class-audit-log.php:83
+#: includes/class-audit-log.php:84
 msgid "Site"
 msgstr ""
 
-#: includes/class-audit-log.php:84
+#: includes/class-audit-log.php:85
 msgid "Approved Administrators"
 msgstr ""
 
-#: includes/class-audit-log.php:101
+#: includes/class-audit-log.php:102
 msgid "Scan"
 msgstr ""
 
-#: includes/class-audit-log.php:102
+#: includes/class-audit-log.php:103
 msgid "Reverted"
 msgstr ""
 
-#: includes/class-audit-log.php:103
 #: includes/class-audit-log.php:104
+#: includes/class-audit-log.php:105
 msgid "Saved"
 msgstr ""
 
-#: includes/class-audit-log.php:105
+#: includes/class-audit-log.php:106
 msgid "Failed login"
 msgstr ""
 
-#: includes/class-audit-log.php:106
+#: includes/class-audit-log.php:107
 msgid "Plugin removed"
 msgstr ""
 
-#: includes/class-audit-log.php:107
+#: includes/class-audit-log.php:108
 msgid "Changed"
 msgstr ""
 
-#: includes/class-audit-log.php:108
+#: includes/class-audit-log.php:109
+#: includes/class-cache.php:982
+msgid "Cache cleared"
+msgstr ""
+
+#: includes/class-audit-log.php:110
 msgid "Cleanup"
 msgstr ""
 
@@ -507,6 +556,211 @@ msgstr ""
 
 #: includes/class-backup-guard.php:150
 msgid "No backup detected within the last 48 hours."
+msgstr ""
+
+#: includes/class-cache.php:80
+msgid "Only pages on this site can be cleared."
+msgstr ""
+
+#. translators: %d: number of cache layers
+#: includes/class-cache.php:91
+#, php-format
+msgid "%d cache layer cleared."
+msgid_plural "%d cache layers cleared."
+msgstr[0] ""
+msgstr[1] ""
+
+#. translators: %d: number of cache layers
+#: includes/class-cache.php:94
+#, php-format
+msgid "%d failed."
+msgid_plural "%d failed."
+msgstr[0] ""
+msgstr[1] ""
+
+#: includes/class-cache.php:102
+msgid "Automatic, after an update or a plugin or theme change."
+msgstr ""
+
+#: includes/class-cache.php:160
+msgid "Clearing a single page is not supported. Clear all caches instead."
+msgstr ""
+
+#: includes/class-cache.php:181
+#: includes/class-cache.php:480
+msgid "The cache provider reported an error."
+msgstr ""
+
+#: includes/class-cache.php:270
+msgid "WordPress cache"
+msgstr ""
+
+#. translators: %s: Redis or Memcached
+#: includes/class-cache.php:284
+#, php-format
+msgid "Object cache (%s)"
+msgstr ""
+
+#. translators: %s: Redis or Memcached
+#: includes/class-cache.php:284
+msgid "Object cache"
+msgstr ""
+
+#: includes/class-cache.php:298
+msgid "Visitor CSS and JavaScript"
+msgstr ""
+
+#: includes/class-cache.php:304
+msgid "Reloaded by visitors on their next page view."
+msgstr ""
+
+#: includes/class-cache.php:320
+msgid "This address cannot be cleared on its own. Clear all caches instead."
+msgstr ""
+
+#: includes/class-cache.php:518
+msgid "The server did not confirm that this page was cleared."
+msgstr ""
+
+#: includes/class-cache.php:648
+msgid "Not accessible from the command line. Clear the cache from wp-admin."
+msgstr ""
+
+#: includes/class-cache.php:656
+msgid "Restricted by the server configuration."
+msgstr ""
+
+#. translators: %s: number of files
+#: includes/class-cache.php:680
+#, php-format
+msgid "%s PHP file"
+msgid_plural "%s PHP files"
+msgstr[0] ""
+msgstr[1] ""
+
+#: includes/class-cache.php:735
+msgid "Nginx cache"
+msgstr ""
+
+#: includes/class-cache.php:765
+msgid "The server does not accept purge requests from this site. Contact the hosting provider."
+msgstr ""
+
+#: includes/class-cache.php:772
+msgid "The server accepted the request but still serves a stored copy."
+msgstr ""
+
+#: includes/class-cache.php:806
+msgid "Add a Zone ID and API token in Settings to clear Cloudflare."
+msgstr ""
+
+#: includes/class-cache.php:821
+msgid "The saved API token cannot be read. Enter it again in Settings."
+msgstr ""
+
+#: includes/class-cache.php:844
+msgid "Access denied. The API token needs the Cache Purge permission for this zone."
+msgstr ""
+
+#: includes/class-cache.php:847
+msgid "Rate limit reached. Try again in a minute."
+msgstr ""
+
+#. translators: 1: HTTP status code, 2: reason
+#: includes/class-cache.php:851
+#, php-format
+msgid "Cloudflare returned an error (HTTP %1$d). %2$s"
+msgstr ""
+
+#: includes/class-cache.php:941
+#: admin/assets/js/admin.js:682
+#: admin/assets/js/admin.js:844
+msgid "Clear Cache"
+msgstr ""
+
+#: includes/class-cache.php:945
+#: admin/assets/js/admin.js:845
+msgid "Clear all caches"
+msgstr ""
+
+#: includes/class-cache.php:947
+msgid "Clear this page"
+msgstr ""
+
+#: includes/class-cache.php:949
+msgid "Cache settings"
+msgstr ""
+
+#: includes/class-cache.php:981
+msgid "Clearing cache…"
+msgstr ""
+
+#: includes/class-cache.php:983
+msgid "Cache cleared with errors"
+msgstr ""
+
+#: includes/class-cache.php:984
+msgid "Cache not cleared"
+msgstr ""
+
+#: includes/class-cache.php:985
+msgid "This browser"
+msgstr ""
+
+#: includes/class-cache.php:986
+msgid "Still in progress. Reload the page if it looks unchanged."
+msgstr ""
+
+#: includes/class-cache.php:987
+msgid "Reload page"
+msgstr ""
+
+#: includes/class-cache.php:988
+#: admin/assets/js/admin.js:159
+#: admin/assets/js/admin.js:220
+#: admin/assets/js/admin.js:658
+msgid "Close"
+msgstr ""
+
+#: includes/class-cache.php:989
+msgid "Your session has expired. Reload the page and try again."
+msgstr ""
+
+#: includes/class-cache.php:990
+msgid "The server did not respond. Check your connection and try again."
+msgstr ""
+
+#. translators: %d: HTTP status code
+#: includes/class-cache.php:992
+#, php-format
+msgid "The request failed (HTTP %d)."
+msgstr ""
+
+#: includes/class-cache.php:993
+#: admin/assets/js/admin.js:842
+msgid "Cleared"
+msgstr ""
+
+#: includes/class-cache.php:994
+#: admin/assets/js/admin.js:842
+msgid "Requested"
+msgstr ""
+
+#: includes/class-cache.php:995
+#: includes/class-task.php:419
+#: admin/assets/js/admin.js:842
+#: admin/assets/js/admin.js:1030
+msgid "Failed"
+msgstr ""
+
+#: includes/class-cache.php:996
+#: admin/assets/js/admin.js:842
+msgid "Setup required"
+msgstr ""
+
+#: includes/class-cache.php:997
+#: admin/assets/js/admin.js:842
+msgid "Not available"
 msgstr ""
 
 #. translators: 1: theme name, 2: parent theme name
@@ -636,17 +890,17 @@ msgid "Single-author / business site detected. Safe to block author enumeration.
 msgstr ""
 
 #: includes/class-environment-badge.php:165
-#: admin/assets/js/admin.js:937
+#: admin/assets/js/admin.js:954
 msgid "Production"
 msgstr ""
 
 #: includes/class-environment-badge.php:166
-#: admin/assets/js/admin.js:937
+#: admin/assets/js/admin.js:954
 msgid "Staging"
 msgstr ""
 
 #: includes/class-environment-badge.php:167
-#: admin/assets/js/admin.js:937
+#: admin/assets/js/admin.js:954
 msgid "Development"
 msgstr ""
 
@@ -1397,7 +1651,7 @@ msgstr ""
 msgid "%d plugins checked. No closed plugins detected."
 msgstr ""
 
-#: includes/class-plugin.php:283
+#: includes/class-plugin.php:289
 msgid "User enumeration via REST API is disabled for unauthenticated visitors."
 msgstr ""
 
@@ -2432,8 +2686,8 @@ msgid "%d endpoints audited. No unprotected write endpoints detected."
 msgstr ""
 
 #: includes/class-task-registry.php:572
-#: admin/assets/js/admin.js:685
-#: admin/assets/js/admin.js:940
+#: admin/assets/js/admin.js:686
+#: admin/assets/js/admin.js:957
 msgid "Environment Type"
 msgstr ""
 
@@ -2465,8 +2719,8 @@ msgid "Environment confirmed as %s. Admin bar badge updated."
 msgstr ""
 
 #: includes/class-task-registry.php:636
-#: admin/assets/js/admin.js:684
-#: admin/assets/js/admin.js:931
+#: admin/assets/js/admin.js:685
+#: admin/assets/js/admin.js:948
 msgid "System Report"
 msgstr ""
 
@@ -2520,8 +2774,8 @@ msgid "%1$d overdue and %2$d duplicate event(s) detected."
 msgstr ""
 
 #: includes/class-task-registry.php:740
-#: admin/assets/js/admin.js:682
-#: admin/assets/js/admin.js:907
+#: admin/assets/js/admin.js:683
+#: admin/assets/js/admin.js:924
 msgid "Database Optimization"
 msgstr ""
 
@@ -2543,7 +2797,7 @@ msgstr ""
 
 #: includes/class-task-registry.php:765
 #: includes/class-task-registry.php:784
-#: admin/assets/js/admin.js:905
+#: admin/assets/js/admin.js:922
 msgid "No removable data detected."
 msgstr ""
 
@@ -2580,8 +2834,8 @@ msgid "%d serialized value(s) contain the site URL. Use \"wp search-replace\" or
 msgstr ""
 
 #: includes/class-task-registry.php:857
-#: admin/assets/js/admin.js:683
-#: admin/assets/js/admin.js:877
+#: admin/assets/js/admin.js:684
+#: admin/assets/js/admin.js:894
 msgid "Pending Updates"
 msgstr ""
 
@@ -2828,7 +3082,7 @@ msgstr ""
 
 #: includes/class-task-registry.php:1614
 #: admin/assets/js/admin.js:671
-#: admin/assets/js/admin.js:810
+#: admin/assets/js/admin.js:811
 msgid "Custom Login URL"
 msgstr ""
 
@@ -3048,7 +3302,7 @@ msgstr ""
 
 #: includes/class-task-registry.php:2056
 #: admin/assets/js/admin.js:672
-#: admin/assets/js/admin.js:841
+#: admin/assets/js/admin.js:858
 msgid "Active Sessions"
 msgstr ""
 
@@ -3233,7 +3487,7 @@ msgstr ""
 
 #: includes/class-task-registry.php:2496
 #: admin/assets/js/admin.js:673
-#: admin/assets/js/admin.js:858
+#: admin/assets/js/admin.js:875
 msgid "Application Passwords"
 msgstr ""
 
@@ -3242,7 +3496,7 @@ msgid "Lists application passwords for all users with publishing access."
 msgstr ""
 
 #: includes/class-task-registry.php:2507
-#: admin/assets/js/admin.js:858
+#: admin/assets/js/admin.js:875
 msgid "No application passwords in use."
 msgstr ""
 
@@ -3326,11 +3580,6 @@ msgstr ""
 
 #: includes/class-task.php:416
 msgid "Not applicable in this environment."
-msgstr ""
-
-#: includes/class-task.php:419
-#: admin/assets/js/admin.js:1013
-msgid "Failed"
 msgstr ""
 
 #: includes/class-task.php:420
@@ -3688,176 +3937,174 @@ msgstr ""
 msgid "Wordfence is active (%s)."
 msgstr ""
 
-#: rest-api/class-rest-controller.php:644
+#: rest-api/class-rest-controller.php:679
 msgid "You do not have administrative permissions to access Site Checkup."
 msgstr ""
 
-#: rest-api/class-rest-controller.php:668
+#: rest-api/class-rest-controller.php:703
 msgid "Invalid or expired security token for this action."
 msgstr ""
 
-#: rest-api/class-rest-controller.php:817
+#: rest-api/class-rest-controller.php:852
 msgid "Too many task execution requests. Please pause a moment."
 msgstr ""
 
-#: rest-api/class-rest-controller.php:876
-#: rest-api/class-rest-controller.php:972
-#: rest-api/class-rest-controller.php:1004
+#: rest-api/class-rest-controller.php:911
+#: rest-api/class-rest-controller.php:1007
+#: rest-api/class-rest-controller.php:1039
 msgid "Task not found."
 msgstr ""
 
-#: rest-api/class-rest-controller.php:895
+#: rest-api/class-rest-controller.php:930
 msgid "This fix is not applied."
 msgstr ""
 
-#: rest-api/class-rest-controller.php:938
+#: rest-api/class-rest-controller.php:973
 msgid "Access denied."
 msgstr ""
 
-#: rest-api/class-rest-controller.php:1011
+#: rest-api/class-rest-controller.php:1046
 msgid "Automated Level A and guided Level B tasks cannot be manually marked done. They must be executed or verified through their respective procedures."
 msgstr ""
 
-#: rest-api/class-rest-controller.php:1018
+#: rest-api/class-rest-controller.php:1053
 msgid "Manual checklist items can only be marked done or pending."
 msgstr ""
 
-#: rest-api/class-rest-controller.php:1038
+#: rest-api/class-rest-controller.php:1073
 msgid "Note updated."
 msgstr ""
 
-#: rest-api/class-rest-controller.php:1068
+#: rest-api/class-rest-controller.php:1103
 msgid "Manual backup confirmation recorded."
 msgstr ""
 
-#: rest-api/class-rest-controller.php:1093
+#: rest-api/class-rest-controller.php:1128
 msgid "Security baseline snapshot updated with current administrators and options."
 msgstr ""
 
-#: rest-api/class-rest-controller.php:1099
+#: rest-api/class-rest-controller.php:1134
 msgid "Baseline updated successfully."
 msgstr ""
 
-#: rest-api/class-rest-controller.php:1128
+#: rest-api/class-rest-controller.php:1163
 msgid "Administrator password confirmation is required before changing the login URL."
 msgstr ""
 
 #. translators: %s: custom login slug
-#: rest-api/class-rest-controller.php:1149
+#: rest-api/class-rest-controller.php:1184
 #, php-format
 msgid "Custom login URL activated: /%s/"
 msgstr ""
 
-#: rest-api/class-rest-controller.php:1150
+#: rest-api/class-rest-controller.php:1185
 msgid "Custom login URL disabled; wp-login.php is the login page again."
 msgstr ""
 
-#: rest-api/class-rest-controller.php:1181
+#: rest-api/class-rest-controller.php:1216
 msgid "Administrator password confirmation is required before deleting plugins."
 msgstr ""
 
-#: rest-api/class-rest-controller.php:1188
+#: rest-api/class-rest-controller.php:1223
 msgid "You are not allowed to delete plugins on this site."
 msgstr ""
 
-#: rest-api/class-rest-controller.php:1239
+#: rest-api/class-rest-controller.php:1274
 msgid "You are not allowed to install plugins on this site."
 msgstr ""
 
-#: rest-api/class-rest-controller.php:1299
+#: rest-api/class-rest-controller.php:1334
 msgid "Password is required."
 msgstr ""
 
-#: rest-api/class-rest-controller.php:1303
+#: rest-api/class-rest-controller.php:1338
 msgid "Session manager is not available."
 msgstr ""
 
-#: rest-api/class-rest-controller.php:1327
+#: rest-api/class-rest-controller.php:1362
 msgid "You cannot inspect sessions for other users."
 msgstr ""
 
-#: rest-api/class-rest-controller.php:1357
+#: rest-api/class-rest-controller.php:1392
 msgid "Session verifier required."
 msgstr ""
 
-#: rest-api/class-rest-controller.php:1442
+#: rest-api/class-rest-controller.php:1477
 msgid "Too many reports from this IP."
 msgstr ""
 
-#: rest-api/class-rest-controller.php:1454
+#: rest-api/class-rest-controller.php:1489
 msgid "CSP report payload exceeds 10KB size limit."
 msgstr ""
 
-#: rest-api/class-rest-controller.php:1463
+#: rest-api/class-rest-controller.php:1498
 msgid "Invalid JSON payload."
 msgstr ""
 
-#: rest-api/class-rest-controller.php:1715
+#: rest-api/class-rest-controller.php:1732
+msgid "The Cloudflare Zone ID must be 32 characters long and contain only 0-9 and a-f. Settings were not saved."
+msgstr ""
+
+#: rest-api/class-rest-controller.php:1766
 msgid "Confirm your password to turn off password confirmation for destructive actions."
 msgstr ""
 
-#: rest-api/class-rest-controller.php:1752
+#: rest-api/class-rest-controller.php:1804
 msgid "The API key could not be encrypted on this server, so it was not saved. Your previous key is unchanged."
 msgstr ""
 
-#: rest-api/class-rest-controller.php:1769
+#: rest-api/class-rest-controller.php:1821
 msgid "Plugin settings updated successfully."
 msgstr ""
 
-#: rest-api/class-rest-controller.php:1785
-#: rest-api/class-rest-controller.php:1802
+#: rest-api/class-rest-controller.php:1883
+#: rest-api/class-rest-controller.php:1900
 msgid "Vulnerability module unavailable."
 msgstr ""
 
-#: rest-api/class-rest-controller.php:1821
+#: rest-api/class-rest-controller.php:1919
 msgid "Component slug is required."
 msgstr ""
 
-#: rest-api/class-rest-controller.php:1829
+#: rest-api/class-rest-controller.php:1927
 msgid "Vulnerability checker module unavailable."
 msgstr ""
 
-#: rest-api/class-rest-controller.php:1850
+#: rest-api/class-rest-controller.php:1948
 msgid "Security.txt module unavailable."
 msgstr ""
 
-#: rest-api/class-rest-controller.php:1866
+#: rest-api/class-rest-controller.php:1964
 msgid "Review prompt dismissed."
 msgstr ""
 
-#: rest-api/class-rest-controller.php:1879
+#: rest-api/class-rest-controller.php:1977
 msgid "REST API Auditor component missing."
 msgstr ""
 
-#: rest-api/class-rest-controller.php:1899
+#: rest-api/class-rest-controller.php:1997
 msgid "Diagnostic Snapshot component missing."
 msgstr ""
 
-#: rest-api/class-rest-controller.php:1919
+#: rest-api/class-rest-controller.php:2017
 msgid "Cron Auditor component missing."
 msgstr ""
 
-#: rest-api/class-rest-controller.php:1939
-#: rest-api/class-rest-controller.php:1959
+#: rest-api/class-rest-controller.php:2037
+#: rest-api/class-rest-controller.php:2057
 msgid "Database Health Scanner component missing."
 msgstr ""
 
-#: rest-api/class-rest-controller.php:2008
+#: rest-api/class-rest-controller.php:2106
 msgid "Migration Readiness component missing."
 msgstr ""
 
-#: rest-api/class-rest-controller.php:2028
+#: rest-api/class-rest-controller.php:2126
 msgid "Changelog Digest component missing."
 msgstr ""
 
 #: admin/assets/js/admin.js:120
 msgid "Results could not be loaded."
-msgstr ""
-
-#: admin/assets/js/admin.js:159
-#: admin/assets/js/admin.js:220
-#: admin/assets/js/admin.js:658
-msgid "Close"
 msgstr ""
 
 #: admin/assets/js/admin.js:219
@@ -3881,7 +4128,7 @@ msgid "Continue"
 msgstr ""
 
 #: admin/assets/js/admin.js:237
-#: admin/assets/js/admin.js:1132
+#: admin/assets/js/admin.js:1149
 msgid "The request failed. Please try again."
 msgstr ""
 
@@ -3906,7 +4153,7 @@ msgstr ""
 #: admin/assets/js/admin.js:255
 #: admin/assets/js/admin.js:311
 #: admin/assets/js/admin.js:390
-#: admin/assets/js/admin.js:772
+#: admin/assets/js/admin.js:773
 msgid "Confirm backup"
 msgstr ""
 
@@ -3947,16 +4194,16 @@ msgstr ""
 #: admin/assets/js/admin.js:677
 #: admin/assets/js/admin.js:678
 #: admin/assets/js/admin.js:679
-#: admin/assets/js/admin.js:683
 #: admin/assets/js/admin.js:684
-#: admin/assets/js/admin.js:1006
+#: admin/assets/js/admin.js:685
+#: admin/assets/js/admin.js:1023
 msgid "View"
 msgstr ""
 
 #: admin/assets/js/admin.js:317
 #: admin/assets/js/admin.js:331
 #: admin/assets/js/admin.js:671
-#: admin/assets/js/admin.js:685
+#: admin/assets/js/admin.js:686
 msgid "Configure"
 msgstr ""
 
@@ -3979,7 +4226,7 @@ msgstr ""
 
 #: admin/assets/js/admin.js:336
 #: admin/assets/js/admin.js:450
-#: admin/assets/js/admin.js:793
+#: admin/assets/js/admin.js:794
 msgid "Verify"
 msgstr ""
 
@@ -3988,13 +4235,13 @@ msgid "Preview changes"
 msgstr ""
 
 #: admin/assets/js/admin.js:339
-#: admin/assets/js/admin.js:758
+#: admin/assets/js/admin.js:759
 msgid "Generate"
 msgstr ""
 
 #: admin/assets/js/admin.js:339
 #: admin/assets/js/admin.js:391
-#: admin/assets/js/admin.js:758
+#: admin/assets/js/admin.js:759
 msgid "Enable"
 msgstr ""
 
@@ -4136,12 +4383,12 @@ msgid "Search checks"
 msgstr ""
 
 #: admin/assets/js/admin.js:421
-#: admin/assets/js/admin.js:1001
+#: admin/assets/js/admin.js:1018
 msgid "All"
 msgstr ""
 
 #: admin/assets/js/admin.js:426
-#: admin/assets/js/admin.js:882
+#: admin/assets/js/admin.js:899
 msgid "No matching results."
 msgstr ""
 
@@ -4171,13 +4418,13 @@ msgstr ""
 
 #: admin/assets/js/admin.js:465
 #: admin/assets/js/admin.js:674
-#: admin/assets/js/admin.js:785
+#: admin/assets/js/admin.js:786
 msgid "Approve"
 msgstr ""
 
 #: admin/assets/js/admin.js:468
 #: admin/assets/js/admin.js:593
-#: admin/assets/js/admin.js:793
+#: admin/assets/js/admin.js:794
 msgid "Compatibility"
 msgstr ""
 
@@ -4203,7 +4450,7 @@ msgid "Source: %s"
 msgstr ""
 
 #: admin/assets/js/admin.js:481
-#: admin/assets/js/admin.js:877
+#: admin/assets/js/admin.js:894
 msgid "Open Updates"
 msgstr ""
 
@@ -4240,12 +4487,12 @@ msgid "Completed"
 msgstr ""
 
 #: admin/assets/js/admin.js:500
-#: admin/assets/js/admin.js:942
+#: admin/assets/js/admin.js:959
 msgid "Save"
 msgstr ""
 
 #: admin/assets/js/admin.js:517
-#: admin/assets/js/admin.js:1069
+#: admin/assets/js/admin.js:1086
 msgid "Saved."
 msgstr ""
 
@@ -4330,7 +4577,7 @@ msgid "Applied"
 msgstr ""
 
 #: admin/assets/js/admin.js:670
-#: admin/assets/js/admin.js:882
+#: admin/assets/js/admin.js:899
 msgid "Access"
 msgstr ""
 
@@ -4353,7 +4600,7 @@ msgid "Review and revoke application passwords."
 msgstr ""
 
 #: admin/assets/js/admin.js:674
-#: admin/assets/js/admin.js:785
+#: admin/assets/js/admin.js:786
 msgid "Administrator Baseline"
 msgstr ""
 
@@ -4366,7 +4613,7 @@ msgid "Diagnostics"
 msgstr ""
 
 #: admin/assets/js/admin.js:677
-#: admin/assets/js/admin.js:883
+#: admin/assets/js/admin.js:900
 msgid "REST API Endpoints"
 msgstr ""
 
@@ -4375,7 +4622,7 @@ msgid "Lists registered endpoints and their access restrictions."
 msgstr ""
 
 #: admin/assets/js/admin.js:678
-#: admin/assets/js/admin.js:873
+#: admin/assets/js/admin.js:890
 msgid "Scheduled Events"
 msgstr ""
 
@@ -4384,7 +4631,7 @@ msgid "Lists WP-Cron events and their status."
 msgstr ""
 
 #: admin/assets/js/admin.js:679
-#: admin/assets/js/admin.js:872
+#: admin/assets/js/admin.js:889
 msgid "CSP Violations"
 msgstr ""
 
@@ -4393,375 +4640,392 @@ msgid "Displays Content Security Policy violations."
 msgstr ""
 
 #: admin/assets/js/admin.js:682
-msgid "Removes excess revisions, expired transients and orphaned metadata."
+msgid "Clears WordPress, PHP, plugin, server, CDN and browser caches."
 msgstr ""
 
 #: admin/assets/js/admin.js:682
+#: admin/assets/js/admin.js:683
 msgid "Review"
 msgstr ""
 
 #: admin/assets/js/admin.js:683
-msgid "Lists available updates and upgrade notices."
+msgid "Removes excess revisions, expired transients and orphaned metadata."
 msgstr ""
 
 #: admin/assets/js/admin.js:684
-msgid "Sanitized environment and configuration data for support requests."
+msgid "Lists available updates and upgrade notices."
 msgstr ""
 
 #: admin/assets/js/admin.js:685
+msgid "Sanitized environment and configuration data for support requests."
+msgstr ""
+
+#: admin/assets/js/admin.js:686
 msgid "Sets the environment type displayed in the admin bar."
 msgstr ""
 
-#: admin/assets/js/admin.js:763
+#: admin/assets/js/admin.js:764
 msgid "Setting updated."
 msgstr ""
 
-#: admin/assets/js/admin.js:769
+#: admin/assets/js/admin.js:770
 msgid "Change reverted."
 msgstr ""
 
-#: admin/assets/js/admin.js:772
+#: admin/assets/js/admin.js:773
 msgid "Confirm Backup"
 msgstr ""
 
-#: admin/assets/js/admin.js:772
+#: admin/assets/js/admin.js:773
 msgid "Confirm that a complete, restorable backup was created within the last 48 hours."
 msgstr ""
 
-#: admin/assets/js/admin.js:775
+#: admin/assets/js/admin.js:776
 msgid "Backup confirmed. Valid for 48 hours."
 msgstr ""
 
-#: admin/assets/js/admin.js:782
+#: admin/assets/js/admin.js:783
 msgid "Scheduled scan enabled."
 msgstr ""
 
-#: admin/assets/js/admin.js:785
+#: admin/assets/js/admin.js:786
 msgid "Saves the current administrator accounts, site URL and must-use plugins as the approved state. Review the accounts under Users before continuing."
 msgstr ""
 
-#: admin/assets/js/admin.js:788
+#: admin/assets/js/admin.js:789
 msgid "Administrator accounts approved."
 msgstr ""
 
-#: admin/assets/js/admin.js:793
+#: admin/assets/js/admin.js:794
 msgid "Add this directive to the server block and reload Nginx, then verify."
 msgstr ""
 
-#: admin/assets/js/admin.js:793
-#: admin/assets/js/admin.js:934
+#: admin/assets/js/admin.js:794
+#: admin/assets/js/admin.js:951
 msgid "Copy"
 msgstr ""
 
 #. translators: %s: plugin name
-#: admin/assets/js/admin.js:798
+#: admin/assets/js/admin.js:799
 #, js-format
 msgid "Remove %s?"
 msgstr ""
 
-#: admin/assets/js/admin.js:798
+#: admin/assets/js/admin.js:799
 msgid "A ZIP archive is created in the uploads directory before removal. The plugin may delete its own database settings when uninstalled."
 msgstr ""
 
-#: admin/assets/js/admin.js:798
+#: admin/assets/js/admin.js:799
 msgid "Archive and remove"
 msgstr ""
 
-#: admin/assets/js/admin.js:811
+#: admin/assets/js/admin.js:812
 msgid "wp-login.php will be disabled and the login page will be available at the following URL."
 msgstr ""
 
-#: admin/assets/js/admin.js:812
+#: admin/assets/js/admin.js:813
 msgid "Login URL"
 msgstr ""
 
-#: admin/assets/js/admin.js:813
+#: admin/assets/js/admin.js:814
 msgid "Recovery"
 msgstr ""
 
-#: admin/assets/js/admin.js:813
+#: admin/assets/js/admin.js:814
 msgid "To restore wp-login.php, add this constant to wp-config.php:"
 msgstr ""
 
-#: admin/assets/js/admin.js:814
+#: admin/assets/js/admin.js:815
 msgid "I have recorded the new login URL and the recovery constant"
 msgstr ""
 
-#: admin/assets/js/admin.js:815
+#: admin/assets/js/admin.js:816
 msgid "Restore default"
 msgstr ""
 
-#: admin/assets/js/admin.js:815
+#: admin/assets/js/admin.js:816
 msgid "Save login URL"
 msgstr ""
 
-#: admin/assets/js/admin.js:820
+#: admin/assets/js/admin.js:821
 msgid "Enter a login URL."
 msgstr ""
 
-#: admin/assets/js/admin.js:823
+#: admin/assets/js/admin.js:824
 msgid "Confirm that the new login URL and recovery constant have been recorded."
 msgstr ""
 
-#: admin/assets/js/admin.js:841
+#: admin/assets/js/admin.js:842
+msgid "Detected"
+msgstr ""
+
+#: admin/assets/js/admin.js:843
+msgid "Status"
+msgstr ""
+
+#: admin/assets/js/admin.js:843
+msgid "Details"
+msgstr ""
+
+#: admin/assets/js/admin.js:858
 msgid "Browser"
 msgstr ""
 
-#: admin/assets/js/admin.js:841
+#: admin/assets/js/admin.js:858
 msgid "IP address"
 msgstr ""
 
-#: admin/assets/js/admin.js:841
+#: admin/assets/js/admin.js:858
 msgid "Login time"
 msgstr ""
 
-#: admin/assets/js/admin.js:841
+#: admin/assets/js/admin.js:858
 msgid "Current session"
 msgstr ""
 
-#: admin/assets/js/admin.js:841
+#: admin/assets/js/admin.js:858
 msgid "Terminate"
 msgstr ""
 
-#: admin/assets/js/admin.js:841
+#: admin/assets/js/admin.js:858
 msgid "No active sessions."
 msgstr ""
 
-#: admin/assets/js/admin.js:842
+#: admin/assets/js/admin.js:859
 msgid "Terminate all other sessions"
 msgstr ""
 
-#: admin/assets/js/admin.js:845
+#: admin/assets/js/admin.js:862
 msgid "All other sessions have been terminated."
 msgstr ""
 
-#: admin/assets/js/admin.js:854
+#: admin/assets/js/admin.js:871
 msgid "Session terminated."
 msgstr ""
 
-#: admin/assets/js/admin.js:858
-#: admin/assets/js/admin.js:877
+#: admin/assets/js/admin.js:875
+#: admin/assets/js/admin.js:894
 msgid "Name"
 msgstr ""
 
-#: admin/assets/js/admin.js:858
+#: admin/assets/js/admin.js:875
 msgid "User"
 msgstr ""
 
-#: admin/assets/js/admin.js:858
+#: admin/assets/js/admin.js:875
 msgid "Created"
 msgstr ""
 
-#: admin/assets/js/admin.js:858
+#: admin/assets/js/admin.js:875
 msgid "Last used"
 msgstr ""
 
-#: admin/assets/js/admin.js:858
-#: admin/assets/js/admin.js:861
+#: admin/assets/js/admin.js:875
+#: admin/assets/js/admin.js:878
 msgid "Revoke"
 msgstr ""
 
-#: admin/assets/js/admin.js:861
+#: admin/assets/js/admin.js:878
 msgid "Revoke Application Password"
 msgstr ""
 
-#: admin/assets/js/admin.js:861
+#: admin/assets/js/admin.js:878
 msgid "Applications using this password will lose access immediately."
 msgstr ""
 
-#: admin/assets/js/admin.js:869
+#: admin/assets/js/admin.js:886
 msgid "Application password revoked."
 msgstr ""
 
-#: admin/assets/js/admin.js:872
+#: admin/assets/js/admin.js:889
 msgid "Time"
 msgstr ""
 
-#: admin/assets/js/admin.js:872
+#: admin/assets/js/admin.js:889
 msgid "Type"
 msgstr ""
 
-#: admin/assets/js/admin.js:872
+#: admin/assets/js/admin.js:889
 msgid "Blocked URI"
 msgstr ""
 
-#: admin/assets/js/admin.js:872
+#: admin/assets/js/admin.js:889
 msgid "Document URI"
 msgstr ""
 
-#: admin/assets/js/admin.js:872
+#: admin/assets/js/admin.js:889
 msgid "No violation reports. Requires Content Security Policy (Report-Only) to be enabled."
 msgstr ""
 
-#: admin/assets/js/admin.js:875
+#: admin/assets/js/admin.js:892
 msgid "Hook"
 msgstr ""
 
-#: admin/assets/js/admin.js:875
-#: admin/assets/js/admin.js:882
+#: admin/assets/js/admin.js:892
+#: admin/assets/js/admin.js:899
 msgid "Source"
 msgstr ""
 
-#: admin/assets/js/admin.js:875
+#: admin/assets/js/admin.js:892
 msgid "Next run"
 msgstr ""
 
-#: admin/assets/js/admin.js:875
+#: admin/assets/js/admin.js:892
 msgid "Recurrence"
 msgstr ""
 
-#: admin/assets/js/admin.js:875
+#: admin/assets/js/admin.js:892
 msgid "Overdue"
 msgstr ""
 
-#: admin/assets/js/admin.js:875
+#: admin/assets/js/admin.js:892
 msgid "Duplicate"
 msgstr ""
 
-#: admin/assets/js/admin.js:875
+#: admin/assets/js/admin.js:892
 msgid "No scheduled events."
 msgstr ""
 
-#: admin/assets/js/admin.js:877
+#: admin/assets/js/admin.js:894
 msgid "Installed"
 msgstr ""
 
-#: admin/assets/js/admin.js:877
+#: admin/assets/js/admin.js:894
 msgid "Available"
 msgstr ""
 
-#: admin/assets/js/admin.js:877
+#: admin/assets/js/admin.js:894
 msgid "Upgrade notice"
 msgstr ""
 
-#: admin/assets/js/admin.js:877
+#: admin/assets/js/admin.js:894
 msgid "No updates available."
 msgstr ""
 
-#: admin/assets/js/admin.js:880
+#: admin/assets/js/admin.js:897
 msgid "Public"
 msgstr ""
 
-#: admin/assets/js/admin.js:880
+#: admin/assets/js/admin.js:897
 msgid "Restricted"
 msgstr ""
 
-#: admin/assets/js/admin.js:880
+#: admin/assets/js/admin.js:897
 msgid "Custom permission callback"
 msgstr ""
 
-#: admin/assets/js/admin.js:882
+#: admin/assets/js/admin.js:899
 msgid "Endpoint"
 msgstr ""
 
-#: admin/assets/js/admin.js:882
+#: admin/assets/js/admin.js:899
 msgid "Method"
 msgstr ""
 
-#: admin/assets/js/admin.js:882
+#: admin/assets/js/admin.js:899
 msgid "Public write access"
 msgstr ""
 
-#: admin/assets/js/admin.js:887
+#: admin/assets/js/admin.js:904
 msgid "Search endpoints or plugins"
 msgstr ""
 
-#: admin/assets/js/admin.js:904
+#: admin/assets/js/admin.js:921
 msgid "Item"
 msgstr ""
 
-#: admin/assets/js/admin.js:904
+#: admin/assets/js/admin.js:921
 msgid "Count"
 msgstr ""
 
-#: admin/assets/js/admin.js:904
+#: admin/assets/js/admin.js:921
 msgid "Size"
 msgstr ""
 
-#: admin/assets/js/admin.js:905
+#: admin/assets/js/admin.js:922
 msgid "This permanently deletes the items listed above. The five most recent revisions of each post are retained. Password confirmation is required."
 msgstr ""
 
-#: admin/assets/js/admin.js:908
+#: admin/assets/js/admin.js:925
 msgid "Delete permanently"
 msgstr ""
 
 #. translators: %d: number of items
-#: admin/assets/js/admin.js:917
+#: admin/assets/js/admin.js:934
 #, js-format
 msgid "%d item deleted."
 msgid_plural "%d items deleted."
 msgstr[0] ""
 msgstr[1] ""
 
-#: admin/assets/js/admin.js:941
+#: admin/assets/js/admin.js:958
 msgid "Environment type"
 msgstr ""
 
-#: admin/assets/js/admin.js:941
+#: admin/assets/js/admin.js:958
 msgid "Displayed in the admin bar for Site Checkup users only."
 msgstr ""
 
-#: admin/assets/js/admin.js:949
+#: admin/assets/js/admin.js:966
 msgid "Environment type updated."
 msgstr ""
 
-#: admin/assets/js/admin.js:957
+#: admin/assets/js/admin.js:974
 msgid "Activity logging enabled."
 msgstr ""
 
-#: admin/assets/js/admin.js:979
+#: admin/assets/js/admin.js:996
 msgid "Clipboard access was denied by the browser. Copy the text manually."
 msgstr ""
 
-#: admin/assets/js/admin.js:983
+#: admin/assets/js/admin.js:1000
 msgid "Copied to clipboard."
 msgstr ""
 
-#: admin/assets/js/admin.js:1001
+#: admin/assets/js/admin.js:1018
 msgid "Site changes"
 msgstr ""
 
-#: admin/assets/js/admin.js:1001
+#: admin/assets/js/admin.js:1018
 msgid "Failed logins"
 msgstr ""
 
-#: admin/assets/js/admin.js:1004
+#: admin/assets/js/admin.js:1021
 msgid "Export CSV"
 msgstr ""
 
-#: admin/assets/js/admin.js:1005
+#: admin/assets/js/admin.js:1022
 msgid "Site activity logging is disabled."
 msgstr ""
 
-#: admin/assets/js/admin.js:1005
+#: admin/assets/js/admin.js:1022
 msgid "Records plugin, theme, user and configuration changes, and administrator logins."
 msgstr ""
 
-#: admin/assets/js/admin.js:1005
+#: admin/assets/js/admin.js:1022
 msgid "Enable logging"
 msgstr ""
 
-#: admin/assets/js/admin.js:1013
+#: admin/assets/js/admin.js:1030
 msgid "Guest"
 msgstr ""
 
-#: admin/assets/js/admin.js:1013
+#: admin/assets/js/admin.js:1030
 msgid "System"
 msgstr ""
 
-#: admin/assets/js/admin.js:1014
+#: admin/assets/js/admin.js:1031
 msgid "No activity recorded."
 msgstr ""
 
-#: admin/assets/js/admin.js:1015
+#: admin/assets/js/admin.js:1032
 msgid "Load more"
 msgstr ""
 
-#: admin/assets/js/admin.js:1053
+#: admin/assets/js/admin.js:1070
 msgid "Saving…"
 msgstr ""
 
-#: admin/assets/js/admin.js:1072
+#: admin/assets/js/admin.js:1089
 msgid "Changes not saved."
 msgstr ""

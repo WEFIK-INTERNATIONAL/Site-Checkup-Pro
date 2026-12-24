@@ -203,8 +203,8 @@ class GENISICH_Environment_Badge {
 		wp_add_inline_style(
 			$handle,
 			'#wpadminbar .genisich-env-badge-item > a { padding: 0 8px !important; display: flex !important; align-items: center !important; }' .
-			'.genisich-adminbar-badge { display: inline-flex; align-items: center; gap: 5px; font-size: 11px; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; padding: 2px 7px; border-radius: 4px; line-height: 1.4; }' .
-			'.genisich-badge-dot { width: 6px; height: 6px; border-radius: 50%; display: inline-block; }' .
+			'#wpadminbar .genisich-adminbar-badge { display: inline-flex; align-items: center; gap: 5px; font-size: 11px; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; padding: 2px 7px; border-radius: 4px; line-height: 1.4; }' .
+			'#wpadminbar .genisich-badge-dot { width: 6px; height: 6px; border-radius: 50%; display: inline-block; }' .
 			'.genisich-badge-production { background: rgba(239, 68, 68, 0.18); color: #fca5a5; border: 1px solid rgba(239, 68, 68, 0.4); }' .
 			'.genisich-badge-production .genisich-badge-dot { background: #ef4444; box-shadow: 0 0 6px #ef4444; }' .
 			'.genisich-badge-staging { background: rgba(245, 158, 11, 0.18); color: #fde68a; border: 1px solid rgba(245, 158, 11, 0.4); }' .

@@ -173,6 +173,7 @@ Settings and actions require an administrator who can manage options. Each site 
 2. Recommended fixes with a preview of every change.
 3. Security checks with results, details and actions.
 4. The printable client report.
+5. Clear Cache in the admin bar with the result of each cache layer.
 
 == Upgrade Notice ==
 
@@ -223,6 +224,7 @@ Security release: login lockouts are now enforced, the custom login URL works ag
 * New: optional automatic clearing after updates and after plugin or theme changes.
 * New: WP-CLI command "wp site-checkup clear-cache" with --url-path and --format options.
 * New: cache clears are recorded in the Activity Log.
+* Fixed: the environment label in the admin bar was displayed without spacing.
 
 = 1.7.0 =
 * New: redesigned interface with a security overview, status by category, searchable checks and full keyboard and mobile support.
