@@ -864,6 +864,10 @@
 	margin: 10px 0 0 54px;
 }
 
+.sc-app .sc-service .sc-field {
+	margin: 12px 0 0 54px;
+}
+
 .sc-tick {
 	display: flex;
 	align-items: center;

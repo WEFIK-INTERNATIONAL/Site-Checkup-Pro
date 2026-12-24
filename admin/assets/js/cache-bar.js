@@ -150,6 +150,14 @@
 				return;
 			}
 			e.preventDefault();
+			// Without a mouse, a tap opens the menu (WordPress does that), as everywhere else in the admin bar.
+			if ( link.parentNode === bar && window.matchMedia( '(hover: none)' ).matches ) {
+				if ( ! busy ) {
+					close();
+				}
+				return;
+			}
+			bar.classList.remove( 'hover' );
 			run( link.closest( '#wp-admin-bar-genisich-cache-page' ) ? boot.page || window.location.href : '' );
 		} );
 	}

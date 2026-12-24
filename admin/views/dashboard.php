@@ -214,13 +214,13 @@ $genisich_value = function ( $key ) use ( $genisich_saved ) {
 						<div class="sc-service">
 							<?php
 							$genisich_switch( 'cloudflare_optin', __( 'Cloudflare', 'genioussonu-site-checkup' ), __( 'Clears the Cloudflare cache. Requires an API token with the Cache Purge permission. Page addresses are transmitted when a single page is cleared.', 'genioussonu-site-checkup' ), ! empty( $genisich_saved['cloudflare_optin'] ) );
-							$genisich_field( 'cloudflare_zone_id', __( 'Zone ID', 'genioussonu-site-checkup' ), 'text', $genisich_value( 'cloudflare_zone_id' ) );
+							$genisich_field( 'cloudflare_zone_id', __( 'Zone ID', 'genioussonu-site-checkup' ), 'text', $genisich_value( 'cloudflare_zone_id' ), __( 'Listed on the zone overview page in the Cloudflare dashboard.', 'genioussonu-site-checkup' ) );
 							$genisich_token = ! empty( $genisich_saved['cloudflare_api_token_enc'] );
 							?>
 							<div class="sc-secret">
 								<input type="password" autocomplete="new-password" data-secret="cloudflare_api_token"
 									aria-label="<?php esc_attr_e( 'Cloudflare API token', 'genioussonu-site-checkup' ); ?>"
-									placeholder="<?php echo $genisich_token ? esc_attr__( 'Key saved. Enter a new key to replace it.', 'genioussonu-site-checkup' ) : esc_attr__( 'API key', 'genioussonu-site-checkup' ); ?>" />
+									placeholder="<?php echo $genisich_token ? esc_attr__( 'Key saved. Enter a new key to replace it.', 'genioussonu-site-checkup' ) : esc_attr__( 'API token', 'genioussonu-site-checkup' ); ?>" />
 								<?php if ( $genisich_token ) : ?>
 									<label><input type="checkbox" data-remove="cloudflare_api_token" /> <?php esc_html_e( 'Remove saved key', 'genioussonu-site-checkup' ); ?></label>
 								<?php endif; ?>

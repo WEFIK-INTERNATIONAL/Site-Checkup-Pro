@@ -16,7 +16,7 @@
 
 .genisich-cache-panel {
 	position: fixed;
-	z-index: 99999;
+	z-index: 99998; /* Below the admin bar, so its menus stay reachable. */
 	top: 44px;
 	right: 12px;
 	box-sizing: border-box;
@@ -129,7 +129,10 @@
 
 /* WordPress hides added items on small screens; this one stays. */
 @media screen and (max-width: 782px) {
-	#wpadminbar li#wp-admin-bar-genisich-cache { display: block; }
+	#wpadminbar li#wp-admin-bar-genisich-cache {
+		display: block;
+		position: static; /* The menu spans the screen, like New. */
+	}
 
 	#wpadminbar #wp-admin-bar-genisich-cache > .ab-item {
 		width: 52px;
@@ -141,6 +144,12 @@
 		width: 52px;
 		margin: 0;
 		padding: 0;
+	}
+
+	#wpadminbar #wp-admin-bar-genisich-cache > .ab-item .ab-icon::before {
+		top: 0;
+		font-size: 26px;
+		line-height: 46px;
 	}
 
 	.genisich-cache-panel { top: 58px; }
