@@ -272,9 +272,10 @@ class GENISICH_Cache {
 				'all'   => array( __CLASS__, 'clear_wordpress' ),
 				'url'   => function ( $url ) {
 					$id = url_to_postid( $url );
-					if ( $id ) {
-						clean_post_cache( $id );
+					if ( ! $id ) { // Archives and the blog page are not stored as one item.
+						return self::whole_site_only();
 					}
+					clean_post_cache( $id );
 				},
 			),
 			array(
@@ -512,7 +513,10 @@ class GENISICH_Cache {
 				'on'    => $spinup && method_exists( $spinup, 'purge_page_cache' ),
 				'all'   => array( $spinup, 'purge_page_cache' ),
 				'url'   => function ( $url ) use ( $spinup ) {
-					$spinup->purge_url( $url ); // Reports false for a page that was not stored.
+					return $spinup->purge_url( $url ) ? true : array(
+						'state'   => 'unavailable',
+						'message' => __( 'The server did not confirm that this page was cleared.', 'genioussonu-site-checkup' ),
+					);
 				},
 			),
 			array(
@@ -979,6 +983,7 @@ class GENISICH_Cache {
 					'errors'      => __( 'Cache cleared with errors', 'genioussonu-site-checkup' ),
 					'error'       => __( 'Cache not cleared', 'genioussonu-site-checkup' ),
 					'browser'     => __( 'This browser', 'genioussonu-site-checkup' ),
+					'slow'        => __( 'Still in progress. Reload the page if it looks unchanged.', 'genioussonu-site-checkup' ),
 					'reload'      => __( 'Reload page', 'genioussonu-site-checkup' ),
 					'close'       => __( 'Close', 'genioussonu-site-checkup' ),
 					'expired'     => __( 'Your session has expired. Reload the page and try again.', 'genioussonu-site-checkup' ),

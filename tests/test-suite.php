@@ -3506,6 +3506,35 @@ run_test( 'Cache settings: off by default, Zone ID is validated and the token is
 		&& $on['cache_auto'] && $on['has_cloudflare_token'] && false === strpos( json_encode( $on ), 'SECRET-TOKEN' );
 } );
 
+$GLOBALS['_mock_spinup'] = null;
+function spinupwp() { return $GLOBALS['_mock_spinup']; }
+
+run_test( 'Cache: nothing is called cleared without proof (addresses without a post, SpinupWP without an answer)', function () {
+	$state = function ( $url, $id ) {
+		$out = GENISICH_Cache::clear( $url );
+		foreach ( $out['layers'] as $l ) {
+			if ( $id === $l['id'] ) {
+				return $l['state'];
+			}
+		}
+		return 'absent';
+	};
+	$archive = $state( 'https://example.com/category/news/', 'wordpress' );
+	$got     = array();
+	foreach ( array( 1, 0 ) as $answer ) { // SpinupWP combines its results with &=, so it returns 1 or 0.
+		$GLOBALS['_mock_spinup'] = (object) array( 'cache' => new class( $answer ) {
+			public $a;
+			public function __construct( $a ) { $this->a = $a; }
+			public function purge_page_cache() { return (bool) $this->a; }
+			public function purge_url( $u ) { return $this->a; }
+		} );
+		$got[] = $state( 'https://example.com/shop/', 'spinupwp' );
+		$got[] = $state( '', 'spinupwp' );
+	}
+	$GLOBALS['_mock_spinup'] = null;
+	return 'unavailable' === $archive && array( 'cleared', 'cleared', 'unavailable', 'failed' ) === $got;
+} );
+
 echo "\n=======================================================\n";
 echo " Test Results: {$tests_passed} Passed, {$tests_failed} Failed\n";
 echo "=======================================================\n";

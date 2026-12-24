@@ -30,6 +30,12 @@ To provide security integrity checks, vulnerability notifications, and administr
 - **Purpose:** Delivers real-time notifications to administrators when security events occur (e.g., brute-force lockouts or rogue administrator creation).
 - **Data Transmitted:** Factual event summaries (timestamp, alert severity, event description). All passwords, security keys, salts, and database credentials are automatically redacted before transmission.
 
+### D. Cloudflare API (Optional)
+- **Endpoint:** `https://api.cloudflare.com/client/v4/zones/{zone}/purge_cache`
+- **Purpose:** Clears the Cloudflare cache when an administrator selects Clear Cache, or automatically if enabled.
+- **Data Transmitted:** The Zone ID, the administrator's API token and, when a single page is cleared, the address of that page.
+- **Privacy Policy:** [Cloudflare Privacy Policy](https://www.cloudflare.com/privacypolicy/)
+
 ## 3. Local Data Storage
 
 The plugin creates three custom database tables on your server:

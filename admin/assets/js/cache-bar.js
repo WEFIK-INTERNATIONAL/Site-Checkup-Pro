@@ -23,10 +23,19 @@
 		return node;
 	};
 
-	/* The live region has to exist before its content changes, or screen readers stay silent. */
+	/*
+	 * Announced text and the visible panel are separate: buttons inside a live region are hard to reach with a
+	 * screen reader. Both follow the admin bar, so Tab moves from the bar into the panel.
+	 */
 	const live = el( 'div', 'genisich-cache-live' );
+	const box = el( 'div' );
 	live.setAttribute( 'role', 'status' );
-	document.body.appendChild( live );
+	const top = bar && bar.closest( '#wpadminbar' );
+	if ( top ) {
+		top.after( live, box );
+	} else {
+		document.body.append( live, box );
+	}
 
 	async function post( path, data ) {
 		let res;
@@ -68,15 +77,17 @@
 			const files = new Set( window.performance.getEntriesByType( 'resource' ).map( ( r ) => r.name ).filter( ( u ) => u.startsWith( window.location.origin + '/' ) && /\.(css|m?js)(\?|$)/.test( u ) ) );
 			await Promise.all( Array.from( files, ( u ) => fetch( u, { cache: 'reload', credentials: 'same-origin' } ).catch( () => null ) ) );
 		};
-		await Promise.race( [ work().catch( () => null ), wait( 8000 ) ] );
-		return { id: 'browser', label: text.browser, state: 'cleared', message: '' };
+		const done = await Promise.race( [ work().then( () => true, () => false ), wait( 8000 ) ] );
+		return { id: 'browser', label: text.browser, state: done ? 'cleared' : 'requested', message: done ? '' : text.slow };
 	}
 
 	function close() {
-		const had = live.contains( document.activeElement );
+		const had = box.contains( document.activeElement );
+		const back = bar && bar.querySelector( 'a' );
+		box.textContent = '';
 		live.textContent = '';
-		if ( had && bar ) {
-			bar.querySelector( 'a' ).focus();
+		if ( had && back ) {
+			back.focus();
 		}
 	}
 
@@ -117,8 +128,10 @@
 			} );
 			panel.appendChild( again );
 		}
-		live.textContent = '';
-		live.appendChild( panel );
+		box.textContent = '';
+		box.appendChild( panel );
+		const failed = rows.filter( ( r ) => 'failed' === r.state ).map( ( r ) => r.label + ': ' + text.failed );
+		live.textContent = [ title, note, ...failed ].filter( Boolean ).join( '. ' );
 	}
 
 	async function run( url ) {
@@ -162,7 +175,7 @@
 		} );
 	}
 	document.addEventListener( 'keydown', ( e ) => {
-		if ( 'Escape' === e.key && ! busy && live.firstChild ) {
+		if ( 'Escape' === e.key && ! busy && box.firstChild ) {
 			close();
 		}
 	} );

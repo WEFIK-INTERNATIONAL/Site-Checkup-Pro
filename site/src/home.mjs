@@ -146,6 +146,16 @@ ${ring('ring-hero')}
 </div>
 </section>
 
+<section class="report" id="cache">
+<div class="wrap report-in">
+<div class="report-text"><h2>Cache clearing</h2>
+<p>Clear Cache is available in the admin bar on every screen. It clears WordPress and PHP caches, the installed cache plugin, the server or host cache, Cloudflare and the current browser, and lists the result of each layer.</p>
+<p>Clear the entire site or a single page. Automatic clearing after updates is optional. Site Checkup does not add a page cache.</p>
+<p><a href="/docs#cache">Supported plugins and hosts</a></p></div>
+<figure class="sheet">${pic('cache', '(min-width: 900px) 50vw, 92vw', [640, 1000, 1600], 1000, 700, 'Clear Cache in the WordPress admin bar, with a panel listing the result of each cache layer.')}<figcaption>Version ${plugin.version} on a test site.</figcaption></figure>
+</div>
+</section>
+
 <section class="report mist" id="report">
 <div class="wrap report-in">
 <div class="report-text"><h2>Client reports</h2>

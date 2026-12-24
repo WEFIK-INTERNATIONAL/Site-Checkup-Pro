@@ -14,6 +14,16 @@
 	to { transform: rotate(360deg); }
 }
 
+.genisich-cache-live {
+	position: absolute;
+	overflow: hidden;
+	width: 1px;
+	height: 1px;
+	margin: -1px;
+	clip-path: inset(50%);
+	white-space: nowrap;
+}
+
 .genisich-cache-panel {
 	position: fixed;
 	z-index: 99998; /* Below the admin bar, so its menus stay reachable. */
@@ -147,7 +157,7 @@
 	}
 
 	#wpadminbar #wp-admin-bar-genisich-cache > .ab-item .ab-icon::before {
-		top: 0;
+		top: -4px;
 		font-size: 26px;
 		line-height: 46px;
 	}

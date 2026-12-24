@@ -1,6 +1,6 @@
 === Site Checkup ===
 Contributors: genioussonu
-Tags: security, hardening, vulnerability scanner, audit, login security
+Tags: security, hardening, clear cache, vulnerability scanner, login security
 Requires at least: 5.8
 Tested up to: 7.2
 Requires PHP: 7.4
@@ -32,12 +32,24 @@ It is designed to sit next to your firewall and backup plugin, not to replace th
 
 On Apache and LiteSpeed, fixes are written to clearly marked blocks in .htaccess and checked with a live request; if the site stops responding the change is rolled back automatically. On Nginx, Site Checkup shows copy-ready server snippets instead.
 
+= Cache clearing =
+
+* **Clear Cache in the admin bar**, on every wp-admin screen and on the front end, with the result of each layer. Clear everything, or only the page being viewed or edited.
+* **WordPress and PHP:** expired transients, theme and pattern caches, the persistent object cache (Redis, Memcached) and OPcache. OPcache is cleared for this site only, not for other sites on the same server.
+* **Cache plugins:** WP Rocket, LiteSpeed Cache, W3 Total Cache, WP Super Cache, WP Fastest Cache, WP-Optimize, Cache Enabler, Hummingbird, Breeze, SiteGround Speed Optimizer, NitroPack, Swift Performance, Powered Cache, Perfmatters, Super Page Cache, Autoptimize and Elementor files.
+* **Hosts and servers:** Kinsta, WP Engine, Pantheon, Pagely, Savvii, WordPress VIP, SpinupWP, Nginx Helper, and Varnish or Nginx caches that accept purge requests.
+* **Cloudflare:** optional, with your own API token.
+* **Browsers:** clears the current browser without signing you out, and gives this site's CSS and JavaScript new addresses so visitors load the current files.
+* Optional automatic clearing after updates and after plugin or theme changes.
+
+Site Checkup clears caches. It does not add a page cache, and can be used with or without a caching plugin.
+
 = Maintenance and reports =
 
 * Optional daily scheduled scan with a list of new and resolved issues.
 * Optional site activity logging for plugin, theme, user and configuration changes, with CSV export.
 * Notes and review reminders for manual tasks such as restore tests, renewals and access reviews.
-* WP-CLI support: `wp site-checkup status`.
+* WP-CLI support: `wp site-checkup status` and `wp site-checkup clear-cache`.
 * Session and application password reviews, an environment badge (production, staging, development) and a sanitized diagnostic snapshot for support tickets.
 * A printable client report with the checks in place, open items and your incident contacts.
 * Quiet by default: no emails, no wp-admin banners. Alert emails, a WordPress Dashboard widget and a Tools > Site Health result are available if you switch them on in Settings.
@@ -82,7 +94,12 @@ Site Checkup only contacts outside services that you switch on in **Site Checkup
    - Data sent: nothing about your site; the public catalog is downloaded.
    - Privacy policy: https://www.cisa.gov/privacy-policy
 
-8. **Your own alert webhook (optional)**
+8. **Cloudflare (api.cloudflare.com)**
+   - Used for: clearing the Cloudflare cache when you select Clear Cache, or automatically if you enable that. Requires your own API token.
+   - Data sent: your Zone ID and API token and, when a single page is cleared, the address of that page.
+   - Privacy policy: https://www.cloudflare.com/privacypolicy/ - Terms: https://www.cloudflare.com/terms/
+
+9. **Your own alert webhook (optional)**
    - Used for: sending security alerts (repeated login attacks, changed core files, PHP files in uploads) to an address you choose, such as Slack or Discord.
    - Data sent: your site's name and address, the event type, time and a sanitized message. Passwords, salts and tokens are never included.
 
@@ -126,6 +143,21 @@ Lockouts are counted per visitor IP address and username. Behind a reverse proxy
 `define( 'GENISICH_TRUSTED_PROXIES', '203.0.113.10, 203.0.113.11' );`
 Developers can also supply the list with the `genisich_trusted_proxies` filter.
 
+= What does Clear Cache clear? =
+Every cache found on the site, from the server to the browser: WordPress and PHP caches, the installed cache plugin, the host or server cache, Cloudflare if configured, and the current browser. The result lists each layer as Cleared, Requested, Failed, Setup required or Not available. Requested means that the provider accepted the request and applies it separately.
+
+= Do I still need a caching plugin? =
+Not for clearing caches. Site Checkup does not store pages, so keep your caching plugin or host cache if you use one for speed. Clear Cache works with both.
+
+= Can it clear the browser cache of my visitors? =
+No website can clear another person's browser remotely. After a clear, this site's CSS and JavaScript files get new addresses, so visitors load the current files on their next page view. Files referenced inside a stylesheet, such as fonts and background images, keep their address.
+
+= Does clearing the cache sign out users or empty carts? =
+Site Checkup keeps logins, cookies, saved data and transients that have not expired. With a persistent object cache such as Redis, clearing also removes transients stored there, as with any object cache flush. If several sites share one Redis database, set a key prefix and enable selective flush in your Redis plugin.
+
+= How do I connect Cloudflare? =
+In the Cloudflare dashboard, create an API token with the permission Zone > Cache Purge for your domain. Enter the token and the Zone ID under **Site Checkup > Settings > Cache**. The token is stored encrypted.
+
 = Are my API keys and passwords stored safely? =
 API keys are stored encrypted and are never shown again after saving. The audit log never records passwords, salts or keys, and failed logins only record usernames that belong to real accounts.
 
@@ -143,6 +175,9 @@ Settings and actions require an administrator who can manage options. Each site 
 4. The printable client report.
 
 == Upgrade Notice ==
+
+= 1.8.0 =
+Adds Clear Cache to the admin bar for WordPress, PHP, cache plugin, server, Cloudflare and browser caches. No caches are cleared and no settings change until you use it.
 
 = 1.7.0 =
 Redesigned interface, single-step application of recommended fixes, optional scheduled scans and activity logging, and fewer false positives. Settings, applied fixes and logs are retained.
@@ -178,6 +213,16 @@ Site Checkup has a new name and a redesigned, mobile-friendly dashboard, plus ma
 Security release: login lockouts are now enforced, the custom login URL works again, and API keys are always stored encrypted. Update as soon as possible.
 
 == Changelog ==
+
+= 1.8.0 =
+* New: Clear Cache in the admin bar, on every wp-admin screen and on the front end, with the result of each cache layer.
+* New: clears WordPress caches, persistent object caches, OPcache, 17 cache and optimization plugins, 8 hosting and server integrations, and Varnish or Nginx caches that accept purge requests.
+* New: clear only the page being viewed or edited.
+* New: clears the current browser without signing out, and gives this site's CSS and JavaScript new addresses so visitors load the current files.
+* New: optional Cloudflare integration using an API token limited to cache purge.
+* New: optional automatic clearing after updates and after plugin or theme changes.
+* New: WP-CLI command "wp site-checkup clear-cache" with --url-path and --format options.
+* New: cache clears are recorded in the Activity Log.
 
 = 1.7.0 =
 * New: redesigned interface with a security overview, status by category, searchable checks and full keyboard and mobile support.
