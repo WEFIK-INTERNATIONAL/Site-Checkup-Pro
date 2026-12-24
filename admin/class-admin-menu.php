@@ -167,6 +167,7 @@ class GENISICH_Admin_Menu {
 					'destroy_session' => wp_create_nonce( 'genisich_destroy_session' ),
 					'revoke_app_pass' => wp_create_nonce( 'genisich_revoke_app_pass' ),
 					'dismiss_notice'  => wp_create_nonce( 'genisich_dismiss_notice' ),
+					'clear_cache'     => wp_create_nonce( 'genisich_clear_cache' ),
 					'integrity_scan'  => wp_create_nonce( 'genisich_integrity_scan' ),
 				),
 			)

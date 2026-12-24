@@ -536,6 +536,41 @@ class GENISICH_Rest_Controller extends WP_REST_Controller {
 			)
 		);
 
+		// Cache: what is present, clear on the server, clear in the current browser.
+		register_rest_route(
+			$this->namespace,
+			'/cache',
+			array(
+				'methods'             => WP_REST_Server::READABLE,
+				'callback'            => array( $this, 'get_cache_layers' ),
+				'permission_callback' => array( $this, 'check_permissions' ),
+			)
+		);
+		register_rest_route(
+			$this->namespace,
+			'/cache/clear',
+			array(
+				'methods'             => WP_REST_Server::CREATABLE,
+				'callback'            => array( $this, 'clear_cache' ),
+				'permission_callback' => array( $this, 'check_permissions' ),
+				'args'                => array(
+					'url' => array(
+						'type'    => 'string',
+						'default' => '',
+					),
+				),
+			)
+		);
+		register_rest_route(
+			$this->namespace,
+			'/cache/browser',
+			array(
+				'methods'             => WP_REST_Server::CREATABLE,
+				'callback'            => array( $this, 'clear_browser_cache' ),
+				'permission_callback' => array( $this, 'check_permissions' ),
+			)
+		);
+
 		// 27. Dismiss Review Prompt
 		register_rest_route(
 			$this->namespace,
@@ -1612,6 +1647,10 @@ class GENISICH_Rest_Controller extends WP_REST_Controller {
 					'show_wp_dashboard'             => ! empty( $settings['show_wp_dashboard'] ),
 					'auto_check'                    => ! empty( $settings['auto_check'] ),
 					'record_activity'               => ! empty( $settings['record_activity'] ),
+					'cache_auto'                    => ! empty( $settings['cache_auto'] ),
+					'cloudflare_optin'              => ! empty( $settings['cloudflare_optin'] ),
+					'cloudflare_zone_id'            => isset( $settings['cloudflare_zone_id'] ) ? $settings['cloudflare_zone_id'] : '',
+					'has_cloudflare_token'          => ! empty( $settings['cloudflare_api_token_enc'] ),
 					'incident_contact_name'         => isset( $settings['incident_contact_name'] ) ? $settings['incident_contact_name'] : '',
 					'incident_contact_email'        => isset( $settings['incident_contact_email'] ) ? $settings['incident_contact_email'] : '',
 					'incident_contact_phone'        => isset( $settings['incident_contact_phone'] ) ? $settings['incident_contact_phone'] : '',
@@ -1660,6 +1699,12 @@ class GENISICH_Rest_Controller extends WP_REST_Controller {
 				return ! empty( $v ) ? 1 : 0; },
 			'record_activity'               => function ( $v ) {
 				return ! empty( $v ) ? 1 : 0; },
+			'cache_auto'                    => function ( $v ) {
+				return ! empty( $v ) ? 1 : 0; },
+			'cloudflare_optin'              => function ( $v ) {
+				return ! empty( $v ) ? 1 : 0; },
+			'cloudflare_zone_id'            => function ( $v ) {
+				return strtolower( trim( (string) $v ) ); }, // Format checked below.
 			'incident_contact_name'         => function ( $v ) {
 				return sanitize_text_field( trim( (string) $v ) ); },
 			'incident_contact_email'        => function ( $v ) {
@@ -1679,6 +1724,12 @@ class GENISICH_Rest_Controller extends WP_REST_Controller {
 		$params = $request->get_json_params();
 		if ( ! is_array( $params ) ) {
 			$params = $request->get_params();
+		}
+
+		// The Zone ID becomes part of the address of a request that carries the API token.
+		$zone = isset( $params['cloudflare_zone_id'] ) ? $params['cloudflare_zone_id'] : '';
+		if ( ! is_string( $zone ) || ! preg_match( '/^([a-f0-9]{32})?$/iD', trim( $zone ) ) ) {
+			return new WP_Error( 'invalid_zone_id', __( 'The Cloudflare Zone ID must be 32 characters long and contain only 0-9 and a-f. Settings were not saved.', 'genioussonu-site-checkup' ), array( 'status' => 400 ) );
 		}
 
 		$current_settings = get_option( 'genisich_settings', array() );
@@ -1720,12 +1771,13 @@ class GENISICH_Rest_Controller extends WP_REST_Controller {
 
 		// Secrets are only ever stored encrypted. A masked value (•) means "unchanged"; an empty value removes the key.
 		$secret_fields   = array(
-			'patchstack_api_key_enc' => array( array( 'patchstack_api_key' ), GENISICH_Encryption::HKDF_INFO_PATCHSTACK ),
-			'wpscan_api_key_enc'     => array( array( 'wpscan_token', 'wpscan_api_key' ), GENISICH_Encryption::HKDF_INFO_WPSCAN ),
-			'ghsa_api_key_enc'       => array( array( 'ghsa_token', 'ghsa_api_key' ), GENISICH_Encryption::HKDF_INFO_GHSA ),
-			'osv_api_key_enc'        => array( array( 'osv_api_key' ), GENISICH_Encryption::HKDF_INFO_OSV ),
-			'nvd_api_key_enc'        => array( array( 'nvd_api_key' ), GENISICH_Encryption::HKDF_INFO_NVD ),
-			'cisa_kev_api_key_enc'   => array( array( 'cisa_kev_api_key' ), GENISICH_Encryption::HKDF_INFO_CISA_KEV ),
+			'patchstack_api_key_enc'   => array( array( 'patchstack_api_key' ), GENISICH_Encryption::HKDF_INFO_PATCHSTACK ),
+			'wpscan_api_key_enc'       => array( array( 'wpscan_token', 'wpscan_api_key' ), GENISICH_Encryption::HKDF_INFO_WPSCAN ),
+			'ghsa_api_key_enc'         => array( array( 'ghsa_token', 'ghsa_api_key' ), GENISICH_Encryption::HKDF_INFO_GHSA ),
+			'osv_api_key_enc'          => array( array( 'osv_api_key' ), GENISICH_Encryption::HKDF_INFO_OSV ),
+			'nvd_api_key_enc'          => array( array( 'nvd_api_key' ), GENISICH_Encryption::HKDF_INFO_NVD ),
+			'cisa_kev_api_key_enc'     => array( array( 'cisa_kev_api_key' ), GENISICH_Encryption::HKDF_INFO_CISA_KEV ),
+			'cloudflare_api_token_enc' => array( array( 'cloudflare_api_token' ), GENISICH_Encryption::HKDF_INFO_CLOUDFLARE ),
 		);
 		$secrets_changed = false;
 		foreach ( $secret_fields as $store_key => $field ) {
@@ -1769,6 +1821,52 @@ class GENISICH_Rest_Controller extends WP_REST_Controller {
 				'message' => __( 'Plugin settings updated successfully.', 'genioussonu-site-checkup' ),
 			)
 		);
+	}
+
+	/**
+	 * List the caches found on this site.
+	 *
+	 * @return WP_REST_Response
+	 */
+	public function get_cache_layers() {
+		return rest_ensure_response(
+			array(
+				'success' => true,
+				'layers'  => GENISICH_Cache::detected(),
+			)
+		);
+	}
+
+	/**
+	 * Clear every server-side cache, or one page of this site.
+	 *
+	 * @param WP_REST_Request $request Request object.
+	 * @return WP_REST_Response|WP_Error
+	 */
+	public function clear_cache( $request ) {
+		$allowed = $this->verify_action_nonce( $request, 'clear_cache' );
+		if ( is_wp_error( $allowed ) ) {
+			return $allowed;
+		}
+		$result = GENISICH_Cache::clear( (string) $request->get_param( 'url' ) );
+		return is_wp_error( $result ) ? $result : rest_ensure_response( array( 'success' => ! $result['failed'] ) + $result );
+	}
+
+	/**
+	 * Ask the browser that sent this request to drop its cache for this site. Cookies and stored data are kept.
+	 * A request of its own, because some browsers take several seconds to act on the header.
+	 *
+	 * @param WP_REST_Request $request Request object.
+	 * @return WP_REST_Response|WP_Error
+	 */
+	public function clear_browser_cache( $request ) {
+		$allowed = $this->verify_action_nonce( $request, 'clear_cache' );
+		if ( is_wp_error( $allowed ) ) {
+			return $allowed;
+		}
+		$response = new WP_REST_Response( array( 'success' => true ) );
+		$response->header( 'Clear-Site-Data', '"cache"' );
+		return $response;
 	}
 
 	/**

@@ -78,6 +78,9 @@ $genisich_switches = array(
 		'auto_check'      => array( __( 'Scheduled scan', 'genioussonu-site-checkup' ), __( 'Runs all read-only checks daily and lists changes on the Overview. No fixes are applied and no notifications are sent.', 'genioussonu-site-checkup' ) ),
 		'record_activity' => array( __( 'Site activity logging', 'genioussonu-site-checkup' ), __( 'Logs plugin, theme, user and configuration changes, and administrator logins. Customer and subscriber activity is excluded. Retention: 12 months.', 'genioussonu-site-checkup' ) ),
 	),
+	'cache' => array(
+		'cache_auto' => array( __( 'Clear caches automatically', 'genioussonu-site-checkup' ), __( 'Runs after WordPress, plugin and theme updates, and after a plugin or theme is activated or deactivated.', 'genioussonu-site-checkup' ) ),
+	),
 	'safe'  => array(
 		'require_password_confirmation' => array( __( 'Require password confirmation', 'genioussonu-site-checkup' ), __( 'Applies to server file changes, key rotation, login URL changes and plugin removal.', 'genioussonu-site-checkup' ) ),
 		'show_wp_dashboard'             => array( __( 'Display results in the WordPress Dashboard and Site Health', 'genioussonu-site-checkup' ), __( 'Results become visible to all administrators, including clients.', 'genioussonu-site-checkup' ) ),
@@ -194,6 +197,35 @@ $genisich_value = function ( $key ) use ( $genisich_saved ) {
 								<?php endif; ?>
 							</div>
 						<?php endforeach; ?>
+					</div>
+				</fieldset>
+
+				<fieldset class="sc-set">
+					<legend>
+						<?php esc_html_e( 'Cache', 'genioussonu-site-checkup' ); ?>
+						<span class="sc-soft"><?php esc_html_e( 'Clear Cache is available in the admin bar. Supported cache plugins and hosts are detected automatically.', 'genioussonu-site-checkup' ); ?></span>
+					</legend>
+					<div>
+						<?php
+						foreach ( $genisich_switches['cache'] as $genisich_key => $genisich_text ) {
+							$genisich_switch( $genisich_key, $genisich_text[0], $genisich_text[1], ! empty( $genisich_saved[ $genisich_key ] ) );
+						}
+						?>
+						<div class="sc-service">
+							<?php
+							$genisich_switch( 'cloudflare_optin', __( 'Cloudflare', 'genioussonu-site-checkup' ), __( 'Clears the Cloudflare cache. Requires an API token with the Cache Purge permission. Page addresses are transmitted when a single page is cleared.', 'genioussonu-site-checkup' ), ! empty( $genisich_saved['cloudflare_optin'] ) );
+							$genisich_field( 'cloudflare_zone_id', __( 'Zone ID', 'genioussonu-site-checkup' ), 'text', $genisich_value( 'cloudflare_zone_id' ) );
+							$genisich_token = ! empty( $genisich_saved['cloudflare_api_token_enc'] );
+							?>
+							<div class="sc-secret">
+								<input type="password" autocomplete="new-password" data-secret="cloudflare_api_token"
+									aria-label="<?php esc_attr_e( 'Cloudflare API token', 'genioussonu-site-checkup' ); ?>"
+									placeholder="<?php echo $genisich_token ? esc_attr__( 'Key saved. Enter a new key to replace it.', 'genioussonu-site-checkup' ) : esc_attr__( 'API key', 'genioussonu-site-checkup' ); ?>" />
+								<?php if ( $genisich_token ) : ?>
+									<label><input type="checkbox" data-remove="cloudflare_api_token" /> <?php esc_html_e( 'Remove saved key', 'genioussonu-site-checkup' ); ?></label>
+								<?php endif; ?>
+							</div>
+						</div>
 					</div>
 				</fieldset>
 

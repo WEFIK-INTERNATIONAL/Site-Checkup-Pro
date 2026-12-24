@@ -1,0 +1,153 @@
+/* Clear Cache in the admin bar. Loaded for administrators only. */
+
+#wpadminbar #wp-admin-bar-genisich-cache > .ab-item .ab-icon::before {
+	content: "\f463";
+	top: 2px;
+}
+
+#wpadminbar #wp-admin-bar-genisich-cache.is-busy > .ab-item .ab-icon::before {
+	display: inline-block;
+	animation: genisich-cache-turn 1s linear infinite;
+}
+
+@keyframes genisich-cache-turn {
+	to { transform: rotate(360deg); }
+}
+
+.genisich-cache-panel {
+	position: fixed;
+	z-index: 99999;
+	top: 44px;
+	right: 12px;
+	box-sizing: border-box;
+	width: 340px;
+	max-width: calc(100vw - 24px);
+	max-height: calc(100vh - 60px);
+	overflow: auto;
+	padding: 14px 16px;
+	border: 1px solid #c3c4c7;
+	border-top: 3px solid #2271b1;
+	border-radius: 4px;
+	background: #fff;
+	box-shadow: 0 6px 24px rgba(0, 0, 0, 0.16);
+	color: #1d2327;
+	font: 13px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen-Sans, Ubuntu, Cantarell, "Helvetica Neue", sans-serif;
+	text-align: start;
+}
+
+.rtl .genisich-cache-panel {
+	right: auto;
+	left: 12px;
+}
+
+.genisich-cache-panel.is-done { border-top-color: #007017; }
+.genisich-cache-panel.is-errors { border-top-color: #bd8600; }
+.genisich-cache-panel.is-error { border-top-color: #b32d2e; }
+
+.genisich-cache-head {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	min-height: 28px;
+}
+
+.genisich-cache-head strong {
+	color: inherit;
+	font-size: 14px;
+	font-weight: 600;
+}
+
+.genisich-cache-panel p {
+	margin: 4px 0 0;
+	font-size: 13px;
+}
+
+.genisich-cache-panel ul {
+	margin: 8px 0 0;
+	padding: 0;
+	list-style: none;
+}
+
+.genisich-cache-panel li {
+	display: grid;
+	grid-template-columns: 1fr auto;
+	gap: 0 12px;
+	margin: 0;
+	padding: 7px 0;
+	border-top: 1px solid #f0f0f1;
+}
+
+.genisich-cache-state { font-weight: 600; }
+.is-cleared .genisich-cache-state { color: #007017; }
+.is-failed .genisich-cache-state { color: #b32d2e; }
+
+.genisich-cache-note {
+	grid-column: 1 / -1;
+	color: #50575e;
+	font-size: 12px;
+	overflow-wrap: anywhere;
+}
+
+.genisich-cache-panel button {
+	min-height: 0;
+	margin: 0;
+	border: 0;
+	border-radius: 3px;
+	box-shadow: none;
+	font: inherit;
+	letter-spacing: normal;
+	text-transform: none;
+	cursor: pointer;
+}
+
+.genisich-cache-panel .genisich-cache-close {
+	width: 28px;
+	height: 28px;
+	margin-inline-end: -6px;
+	padding: 0;
+	background: transparent;
+	color: #50575e;
+}
+
+.genisich-cache-close::before {
+	content: "\00d7";
+	font-size: 20px;
+	line-height: 26px;
+}
+
+.genisich-cache-panel .genisich-cache-reload {
+	margin-top: 10px;
+	padding: 6px 14px;
+	background: #2271b1;
+	color: #fff;
+}
+
+.genisich-cache-panel button:focus-visible {
+	outline: 2px solid #2271b1;
+	outline-offset: 2px;
+}
+
+/* WordPress hides added items on small screens; this one stays. */
+@media screen and (max-width: 782px) {
+	#wpadminbar li#wp-admin-bar-genisich-cache { display: block; }
+
+	#wpadminbar #wp-admin-bar-genisich-cache > .ab-item {
+		width: 52px;
+		padding: 0;
+		text-align: center;
+	}
+
+	#wpadminbar #wp-admin-bar-genisich-cache > .ab-item .ab-icon {
+		width: 52px;
+		margin: 0;
+		padding: 0;
+	}
+
+	.genisich-cache-panel { top: 58px; }
+	.genisich-cache-panel button { min-height: 44px; }
+	.genisich-cache-panel .genisich-cache-close { width: 44px; height: 44px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+	#wpadminbar #wp-admin-bar-genisich-cache.is-busy > .ab-item .ab-icon::before { animation: none; }
+}

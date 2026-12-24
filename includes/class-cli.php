@@ -14,7 +14,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /**
- * Read Site Checkup results from the command line. Nothing here changes the site.
+ * Read Site Checkup results and clear caches from the command line.
  */
 class GENISICH_Cli {
 
@@ -65,6 +65,50 @@ class GENISICH_Cli {
 		$format = isset( $assoc_args['format'] ) ? $assoc_args['format'] : 'table';
 		WP_CLI\Utils\format_items( $format, $rows, array( 'check', 'title', 'result', 'detail' ) );
 		if ( $only_problems && $rows ) {
+			WP_CLI::halt( 1 );
+		}
+	}
+
+	/**
+	 * Clear every cache Site Checkup finds, or one page.
+	 *
+	 * PHP's OPcache cannot be reached from the command line. Clear it from wp-admin.
+	 *
+	 * ## OPTIONS
+	 *
+	 * [--url-path=<path>]
+	 * : Clear one page only, for example /shop/.
+	 *
+	 * [--format=<format>]
+	 * : Output format.
+	 * ---
+	 * default: table
+	 * options:
+	 *   - table
+	 *   - json
+	 *   - csv
+	 *   - yaml
+	 * ---
+	 *
+	 * ## EXAMPLES
+	 *
+	 *     wp site-checkup clear-cache
+	 *     wp site-checkup clear-cache --url-path=/shop/
+	 *
+	 * @subcommand clear-cache
+	 *
+	 * @param array $args       Positional arguments (none).
+	 * @param array $assoc_args Options.
+	 */
+	public function clear_cache( $args, $assoc_args ) {
+		$path   = isset( $assoc_args['url-path'] ) ? (string) $assoc_args['url-path'] : '';
+		$result = GENISICH_Cache::clear( '' === $path ? '' : home_url( '/' . ltrim( $path, '/' ) ) );
+		if ( is_wp_error( $result ) ) {
+			WP_CLI::error( $result->get_error_message() );
+		}
+		$format = isset( $assoc_args['format'] ) ? $assoc_args['format'] : 'table';
+		WP_CLI\Utils\format_items( $format, $result['layers'], array( 'label', 'state', 'message' ) );
+		if ( $result['failed'] ) {
 			WP_CLI::halt( 1 );
 		}
 	}

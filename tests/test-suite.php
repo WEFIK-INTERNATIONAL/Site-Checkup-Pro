@@ -3472,6 +3472,40 @@ run_test( 'Cache: page caches are cleared after the content they store and befor
 		&& $at['wp-rocket'] < $at['nginx-helper'] && $at['nginx-helper'] < $at['proxy'] && $at['proxy'] < $at['cloudflare'] && count( $ids ) === count( $at );
 } );
 
+class Cache_Test_Request extends WP_REST_Request {
+	public $headers = array();
+	public function get_header( $k ) { return isset( $this->headers[ $k ] ) ? $this->headers[ $k ] : null; }
+}
+
+run_test( 'Cache REST: clearing needs the action token, and a page on another site is refused', function () {
+	$api = GENISICH_Rest_Controller::get_instance();
+	$req = new Cache_Test_Request( array() );
+	$no  = is_wp_error( $api->clear_cache( $req ) ) && is_wp_error( $api->clear_browser_cache( $req ) );
+	$req->headers['X-GENISICH-Nonce'] = wp_create_nonce( 'genisich_clear_cache' );
+	$ok  = $api->clear_cache( $req )->get_data();
+	$req->set_param( 'url', 'https://evil.com/' );
+	return $no && ! empty( $ok['success'] ) && ! empty( $ok['layers'] ) && is_wp_error( $api->clear_cache( $req ) );
+} );
+
+run_test( 'Cache settings: off by default, Zone ID is validated and the token is stored encrypted', function () {
+	$saved = get_option( 'genisich_settings' );
+	update_option( 'genisich_settings', array() );
+	$api = GENISICH_Rest_Controller::get_instance();
+	$get = function () use ( $api ) { $d = $api->get_settings( new Cache_Test_Request() )->get_data(); return $d['settings']; };
+	$off = $get();
+	$bad = $api->save_settings( new Cache_Test_Request( array( 'cloudflare_zone_id' => '../../user/tokens', 'cloudflare_optin' => 1 ) ) );
+	$kept = array() === get_option( 'genisich_settings' );
+	$zone = str_repeat( 'AB', 16 );
+	$api->save_settings( new Cache_Test_Request( array( 'cache_auto' => 1, 'cloudflare_optin' => 1, 'cloudflare_zone_id' => " $zone ", 'cloudflare_api_token' => 'SECRET-TOKEN' ) ) );
+	$raw = get_option( 'genisich_settings' );
+	$on  = $get();
+	update_option( 'genisich_settings', $saved );
+	return ! $off['cache_auto'] && ! $off['cloudflare_optin'] && ! $off['has_cloudflare_token'] && is_wp_error( $bad ) && $kept
+		&& strtolower( $zone ) === $raw['cloudflare_zone_id'] && false === strpos( json_encode( $raw ), 'SECRET-TOKEN' )
+		&& 'SECRET-TOKEN' === GENISICH_Encryption::decrypt( $raw['cloudflare_api_token_enc'], GENISICH_Encryption::HKDF_INFO_CLOUDFLARE )
+		&& $on['cache_auto'] && $on['has_cloudflare_token'] && false === strpos( json_encode( $on ), 'SECRET-TOKEN' );
+} );
+
 echo "\n=======================================================\n";
 echo " Test Results: {$tests_passed} Passed, {$tests_failed} Failed\n";
 echo "=======================================================\n";

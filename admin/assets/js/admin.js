@@ -679,6 +679,7 @@
 			[ 'csp', __( 'CSP Violations', 'genioussonu-site-checkup' ), __( 'Displays Content Security Policy violations.', 'genioussonu-site-checkup' ), __( 'View', 'genioussonu-site-checkup' ) ],
 		] ],
 		[ __( 'Maintenance', 'genioussonu-site-checkup' ), [
+			[ 'cache', __( 'Clear Cache', 'genioussonu-site-checkup' ), __( 'Clears WordPress, PHP, plugin, server, CDN and browser caches.', 'genioussonu-site-checkup' ), __( 'Review', 'genioussonu-site-checkup' ) ],
 			[ 'database', __( 'Database Optimization', 'genioussonu-site-checkup' ), __( 'Removes excess revisions, expired transients and orphaned metadata.', 'genioussonu-site-checkup' ), __( 'Review', 'genioussonu-site-checkup' ) ],
 			[ 'updates', __( 'Pending Updates', 'genioussonu-site-checkup' ), __( 'Lists available updates and upgrade notices.', 'genioussonu-site-checkup' ), __( 'View', 'genioussonu-site-checkup' ) ],
 			[ 'support', __( 'System Report', 'genioussonu-site-checkup' ), __( 'Sanitized environment and configuration data for support requests.', 'genioussonu-site-checkup' ), __( 'View', 'genioussonu-site-checkup' ) ],
@@ -834,6 +835,22 @@
 					} catch ( e ) {
 						return e instanceof Cancelled ? false : fail( e.message );
 					}
+				},
+			} );
+		},
+		cache: async () => {
+			const words = { present: __( 'Detected', 'genioussonu-site-checkup' ), cleared: __( 'Cleared', 'genioussonu-site-checkup' ), requested: __( 'Requested', 'genioussonu-site-checkup' ), failed: __( 'Failed', 'genioussonu-site-checkup' ), setup: __( 'Setup required', 'genioussonu-site-checkup' ), unavailable: __( 'Not available', 'genioussonu-site-checkup' ) };
+			const draw = ( r ) => table( [ __( 'Cache', 'genioussonu-site-checkup' ), __( 'Status', 'genioussonu-site-checkup' ), __( 'Details', 'genioussonu-site-checkup' ) ], r.layers.map( ( l ) => [ l.label, words[ l.state ] || l.state, l.message ] ), '' );
+			await sheet( __( 'Clear Cache', 'genioussonu-site-checkup' ), '/cache', draw, {
+				buttons: [ close(), { label: __( 'Clear all caches', 'genioussonu-site-checkup' ), value: 'yes', kind: 'sc-btn-main' } ],
+				onAct: async ( v, el ) => {
+					const res = await change( '/cache/clear', 'clear_cache' );
+					if ( window.genisichClearBrowserCache ) {
+						res.layers.push( await window.genisichClearBrowserCache() );
+					}
+					$( '.sc-dialog-body', el ).innerHTML = put( draw( res ) );
+					toast( res.message, res.failed > 0 );
+					return false;
 				},
 			} );
 		},

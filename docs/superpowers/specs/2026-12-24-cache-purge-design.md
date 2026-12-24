@@ -18,7 +18,7 @@ After changing a site, an administrator clears every cache with one click and se
 - **Order, origin to edge:** object cache, OPcache, visitor asset versions, generated CSS/JS, page cache, server and host cache, Cloudflare, then the administrator's browser. A page rebuilt midway cannot store older content in a later layer.
 - **Tools tab:** "Clear Cache" shows detected layers before clearing.
 - **Settings, all off by default:** automatic clearing after updates, theme switches and plugin activation; Cloudflare (Zone ID and an API token limited to Cache Purge, stored encrypted).
-- **WP-CLI:** `wp site-checkup clear-cache [--url=<url>]`. OPcache is reported as not reachable from the command line.
+- **WP-CLI:** `wp site-checkup clear-cache [--url-path=<path>]` (WP-CLI reserves `--url` for choosing a site). OPcache is reported as not reachable from the command line.
 - **Log:** every clear is recorded in the Activity Log.
 
 ## Safety rules
