@@ -82,6 +82,7 @@ class GENISICH_Scheduler {
 		wp_clear_scheduled_hook( 'genisich_prune_rate_limits' );
 		wp_clear_scheduled_hook( 'genisich_daily_integrity_scan' );
 		wp_clear_scheduled_hook( GENISICH_Auto_Check::HOOK );
+		wp_clear_scheduled_hook( GENISICH_Cache::AUTO_HOOK );
 		wp_clear_scheduled_hook( 'genisich_weekly_changelog_digest' );
 	}
 

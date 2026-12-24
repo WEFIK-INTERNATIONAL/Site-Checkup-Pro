@@ -57,7 +57,7 @@ function genisich_uninstall_current_site() {
 	wp_cache_flush();
 
 	// Scheduled events.
-	$hooks = array( 'scheduled_reminders', 'prune_audit_logs', 'prune_rate_limits', 'daily_integrity_scan', 'auto_check', 'weekly_changelog_digest' );
+	$hooks = array( 'scheduled_reminders', 'prune_audit_logs', 'prune_rate_limits', 'daily_integrity_scan', 'auto_check', 'auto_clear_cache', 'weekly_changelog_digest' );
 	foreach ( $hooks as $hook ) {
 		wp_clear_scheduled_hook( 'genisich_' . $hook );
 		wp_clear_scheduled_hook( 'wpsg_' . $hook );

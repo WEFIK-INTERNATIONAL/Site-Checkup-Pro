@@ -80,6 +80,7 @@ class GENISICH_Audit_Log {
 	public static function item_label( $task_id ) {
 		$other = array(
 			'login_guard'   => __( 'Login Rate Limiting', 'genioussonu-site-checkup' ),
+			'cache'         => __( 'Cache', 'genioussonu-site-checkup' ),
 			'site_activity' => __( 'Site', 'genioussonu-site-checkup' ),
 			'baseline_update' => __( 'Approved Administrators', 'genioussonu-site-checkup' ),
 		);
@@ -105,6 +106,7 @@ class GENISICH_Audit_Log {
 			'failed_attempt' => __( 'Failed login', 'genioussonu-site-checkup' ),
 			'delete_plugin'  => __( 'Plugin removed', 'genioussonu-site-checkup' ),
 			'rename_login'   => __( 'Changed', 'genioussonu-site-checkup' ),
+			'cache_cleared'  => __( 'Cache cleared', 'genioussonu-site-checkup' ),
 			'cleanup'        => __( 'Cleanup', 'genioussonu-site-checkup' ),
 		);
 		return isset( $labels[ $action ] ) ? $labels[ $action ] : ucfirst( str_replace( '_', ' ', (string) $action ) );

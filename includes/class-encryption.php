@@ -58,18 +58,24 @@ class GENISICH_Encryption {
 	const HKDF_INFO_CISA_KEV = 'genisich_cisa_kev_encryption_v1';
 
 	/**
+	 * HKDF Info context string for Cloudflare API token encryption.
+	 */
+	const HKDF_INFO_CLOUDFLARE = 'genisich_cloudflare_encryption_v1';
+
+	/**
 	 * Encrypted settings keys and the HKDF context each one uses.
 	 *
 	 * @return array<string,string>
 	 */
 	public static function stored_secret_contexts() {
 		return array(
-			'patchstack_api_key_enc' => self::HKDF_INFO_PATCHSTACK,
-			'wpscan_api_key_enc'     => self::HKDF_INFO_WPSCAN,
-			'ghsa_api_key_enc'       => self::HKDF_INFO_GHSA,
-			'osv_api_key_enc'        => self::HKDF_INFO_OSV,
-			'nvd_api_key_enc'        => self::HKDF_INFO_NVD,
-			'cisa_kev_api_key_enc'   => self::HKDF_INFO_CISA_KEV,
+			'patchstack_api_key_enc'   => self::HKDF_INFO_PATCHSTACK,
+			'wpscan_api_key_enc'       => self::HKDF_INFO_WPSCAN,
+			'ghsa_api_key_enc'         => self::HKDF_INFO_GHSA,
+			'osv_api_key_enc'          => self::HKDF_INFO_OSV,
+			'nvd_api_key_enc'          => self::HKDF_INFO_NVD,
+			'cisa_kev_api_key_enc'     => self::HKDF_INFO_CISA_KEV,
+			'cloudflare_api_token_enc' => self::HKDF_INFO_CLOUDFLARE,
 		);
 	}
 

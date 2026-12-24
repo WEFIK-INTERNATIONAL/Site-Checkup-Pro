@@ -295,6 +295,10 @@ if ( ! function_exists( 'apply_filters' ) ) {
 if ( ! function_exists( 'add_action' ) ) { function add_action( $tag, $callback, $priority = 10, $accepted_args = 1 ) {} }
 if ( ! function_exists( 'add_filter' ) ) { function add_filter( $tag, $callback, $priority = 10, $accepted_args = 1 ) {} }
 if ( ! function_exists( 'do_action' ) ) { function do_action( $tag, ...$args ) {} }
+if ( ! function_exists( 'has_action' ) ) { function has_action( $tag, $callback = false ) { return false; } }
+if ( ! function_exists( 'url_to_postid' ) ) { function url_to_postid( $url ) { return 0; } }
+if ( ! function_exists( 'number_format_i18n' ) ) { function number_format_i18n( $n ) { return number_format( $n ); } }
+if ( ! function_exists( 'wp_cache_flush' ) ) { function wp_cache_flush() { return true; } }
 if ( ! function_exists( 'did_action' ) ) { function did_action( $tag ) { return 0; } }
 if ( ! function_exists( 'is_admin' ) ) { function is_admin() { return true; } }
 if ( ! function_exists( 'wp_next_scheduled' ) ) { function wp_next_scheduled( $hook, $args = array() ) { return false; } }
@@ -577,6 +581,7 @@ require_once ABSPATH . 'includes/class-report-generator.php';
 require_once ABSPATH . 'includes/class-site-health.php';
 require_once ABSPATH . 'includes/class-plugin.php';
 require_once ABSPATH . 'includes/class-auto-check.php';
+if ( file_exists( ABSPATH . 'includes/class-cache.php' ) ) { require_once ABSPATH . 'includes/class-cache.php'; }
 require_once ABSPATH . 'admin/class-admin-menu.php';
 
 // Test runner helper
@@ -3321,6 +3326,150 @@ run_test( 'Every check has plain wording and no internal jargon', function () {
 		}
 	}
 	return true;
+} );
+
+run_test( 'Cache: one broken or noisy cache plugin never stops the others or leaks output', function () {
+	$row = function ( $id, $all, $extra = array() ) {
+		return array_merge( array( 'id' => $id, 'label' => $id, 'all' => $all, 'url' => null ), $extra );
+	};
+	ob_start();
+	$rows = GENISICH_Cache::run_layers( array(
+		$row( 'throws', function () { throw new Error( 'boom' ); } ),
+		$row( 'prints', function () { echo 'NOISE'; ob_start(); echo 'MORE'; } ),
+		$row( 'false', '__cache_test_false' ),
+		$row( 'later', function () {}, array( 'later' => true ) ),
+		$row( 'refused', function () { return array( 'success' => false, 'message' => 'Disabled' ); } ),
+		$row( 'good', function () { return true; } ),
+	) );
+	$leaked = ob_get_clean();
+	return '' === $leaked
+		&& array( 'failed', 'cleared', 'failed', 'requested', 'failed', 'cleared' ) === array_column( $rows, 'state' )
+		&& 'boom' === $rows[0]['message'] && 'Disabled' === $rows[4]['message'];
+} );
+function __cache_test_false() { return false; }
+
+run_test( 'Cache: clearing one page runs only layers that support it and says which do not', function () {
+	$rows = GENISICH_Cache::run_layers( array(
+		array( 'id' => 'a', 'label' => 'a', 'all' => 'time', 'url' => function ( $u ) { return 'https://example.com/x/' === $u; } ),
+		array( 'id' => 'b', 'label' => 'b', 'all' => 'time', 'url' => false ),
+		array( 'id' => 'c', 'label' => 'c', 'all' => 'time', 'url' => null ),
+	), 'https://example.com/x/' );
+	return array( 'a', 'b' ) === array_column( $rows, 'id' ) && array( 'cleared', 'unavailable' ) === array_column( $rows, 'state' );
+} );
+
+run_test( 'Cache: only addresses on this site can be cleared', function () {
+	foreach ( array( 'https://evil.com/', 'https://example.com.evil.com/', 'https://example.com@evil.com/', 'https://u:p@example.com/', '//evil.com/x', 'ftp://example.com/', 'https://example.com:8443/', 'javascript:alert(1)', '/relative' ) as $bad ) {
+		if ( ! is_wp_error( GENISICH_Cache::clear( $bad ) ) ) {
+			echo "    accepted {$bad}\n";
+			return false;
+		}
+	}
+	return 'https://example.com/shop/?a=1' === GENISICH_Cache::own_url( 'https://EXAMPLE.com/shop/?a=1#top' );
+} );
+
+run_test( 'Cache: Cloudflare makes no request until it is enabled and configured, and never reveals the token', function () {
+	$saved = get_option( 'genisich_settings' );
+	$calls = array();
+	$reply = array( 200, '{"success":true,"errors":[]}' );
+	$GLOBALS['_mock_remote_handler'] = function ( $url, $args ) use ( &$calls, &$reply ) {
+		if ( false !== strpos( $url, 'api.cloudflare.com' ) ) {
+			$calls[] = array( $url, $args );
+			return $reply instanceof WP_Error ? $reply : array( 'response' => array( 'code' => $reply[0] ), 'headers' => array(), 'body' => $reply[1] );
+		}
+		return array( 'response' => array( 'code' => 200 ), 'headers' => array(), 'body' => '' );
+	};
+	$zone = str_repeat( 'a1', 16 );
+	$row  = function ( $url = '' ) {
+		$out = GENISICH_Cache::clear( $url );
+		foreach ( $out['layers'] as $l ) {
+			if ( 'cloudflare' === $l['id'] ) {
+				return $l;
+			}
+		}
+		return null;
+	};
+	$base = array( 'cloudflare_zone_id' => $zone, 'cloudflare_api_token_enc' => GENISICH_Encryption::encrypt( 'SECRET-TOKEN', GENISICH_Encryption::HKDF_INFO_CLOUDFLARE ) );
+	update_option( 'genisich_settings', $base );
+	$off = null === $row() && array() === $calls;
+	update_option( 'genisich_settings', array( 'cloudflare_optin' => 1 ) );
+	$setup = $row();
+	update_option( 'genisich_settings', $base + array( 'cloudflare_optin' => 1 ) );
+	$ok       = $row();
+	$all_body = $calls[0][1]['body'];
+	$auth     = $calls[0][1]['headers']['Authorization'];
+	$address  = $calls[0][0];
+	$row( 'https://example.com/shop/' );
+	$one_body = $calls[1][1]['body'];
+	$reply    = array( 403, '{"success":false,"errors":[{"code":10000,"message":"Authentication error SECRET-TOKEN"}]}' );
+	$denied   = $row();
+	$reply    = array( 502, '<html>bad gateway' );
+	$broken   = $row();
+	$reply    = new WP_Error( 'http', 'timed out' );
+	$timeout  = $row();
+	unset( $GLOBALS['_mock_remote_handler'] );
+	update_option( 'genisich_settings', $saved );
+	return $off && 'setup' === $setup['state'] && 'cleared' === $ok['state']
+		&& '{"purge_everything":true}' === $all_body && 'Bearer SECRET-TOKEN' === $auth
+		&& "https://api.cloudflare.com/client/v4/zones/{$zone}/purge_cache" === $address
+		&& array( 'files' => array( 'https://example.com/shop/' ) ) === json_decode( $one_body, true )
+		&& 'failed' === $denied['state'] && false === strpos( $denied['message'], 'SECRET-TOKEN' )
+		&& 'failed' === $broken['state'] && 'failed' === $timeout['state'];
+} );
+
+run_test( 'Cache: a proxy that passes PURGE on to WordPress is not reported as cleared', function () {
+	$mode = 'varnish';
+	$age  = 90;
+	$GLOBALS['_mock_remote_handler'] = function ( $url, $args ) use ( &$mode, &$age ) {
+		$method = isset( $args['method'] ) ? $args['method'] : 'GET';
+		if ( 'PURGE' !== $method ) {
+			return array( 'response' => array( 'code' => 200 ), 'headers' => 'none' === $mode ? array() : array( 'X-Varnish' => '1 2', 'Age' => (string) $age ), 'body' => '' );
+		}
+		if ( 'passes' === $mode ) {
+			return array( 'response' => array( 'code' => 200 ), 'headers' => array( 'link' => '<https://example.com/wp-json/>; rel="https://api.w.org/"' ), 'body' => '<html>' );
+		}
+		if ( 'refuses' === $mode ) {
+			return array( 'response' => array( 'code' => 405 ), 'headers' => array(), 'body' => '' );
+		}
+		$age = 'ignores' === $mode ? $age + 1 : 0;
+		return array( 'response' => array( 'code' => 200 ), 'headers' => array(), 'body' => 'Purged' );
+	};
+	$got = array();
+	foreach ( array( 'varnish', 'passes', 'refuses', 'ignores', 'none' ) as $mode ) {
+		$age   = 90;
+		$state = 'absent';
+		$out   = GENISICH_Cache::clear();
+		foreach ( $out['layers'] as $l ) {
+			if ( 'proxy' === $l['id'] ) {
+				$state = $l['state'];
+			}
+		}
+		$got[] = $state;
+	}
+	unset( $GLOBALS['_mock_remote_handler'] );
+	return array( 'cleared', 'unavailable', 'unavailable', 'failed', 'absent' ) === $got;
+} );
+
+run_test( 'Cache: visitors get new addresses for this site\'s CSS and JavaScript only, and only after a clear', function () {
+	delete_option( GENISICH_Cache::VERSION_OPTION );
+	$css    = 'https://example.com/wp-content/themes/a/style.css?ver=1';
+	$before = GENISICH_Cache::version_asset( $css ) === $css;
+	GENISICH_Cache::clear( 'https://example.com/shop/' );
+	$page   = GENISICH_Cache::version_asset( $css ) === $css; // Clearing one page leaves assets alone.
+	GENISICH_Cache::clear();
+	$v      = get_option( GENISICH_Cache::VERSION_OPTION );
+	$after  = GENISICH_Cache::version_asset( $css ) === $css . '&cv=' . $v && $v > 0;
+	$same   = true;
+	foreach ( array( 'https://cdn.other.com/a.js', '//cdn.other.com/a.js', 'https://example.com/a.php?x=1', 'https://example.com/wp-json/x', '', false ) as $src ) {
+		$same = $same && GENISICH_Cache::version_asset( $src ) === $src;
+	}
+	return $before && $page && $after && $same && false !== strpos( GENISICH_Cache::version_asset( '/wp-content/a.js' ), 'cv=' );
+} );
+
+run_test( 'Cache: page caches are cleared after the content they store and before the edge', function () {
+	$ids = array_column( GENISICH_Cache::layers( true ), 'id' );
+	$at  = array_flip( $ids );
+	return $at['wordpress'] < $at['object'] && $at['object'] < $at['assets'] && $at['assets'] < $at['autoptimize'] && $at['autoptimize'] < $at['wp-rocket']
+		&& $at['wp-rocket'] < $at['nginx-helper'] && $at['nginx-helper'] < $at['proxy'] && $at['proxy'] < $at['cloudflare'] && count( $ids ) === count( $at );
 } );
 
 echo "\n=======================================================\n";

@@ -73,6 +73,7 @@ class GENISICH_Plugin {
 		'genisich_environment_type',
 		'genisich_auto_check_result',
 		'genisich_server_software',
+		'genisich_asset_version',
 	);
 
 	/**
@@ -135,6 +136,11 @@ class GENISICH_Plugin {
 		// Optional record of who changed what (off by default).
 		if ( class_exists( 'GENISICH_Site_Activity' ) ) {
 			GENISICH_Site_Activity::init();
+		}
+
+		// Cache clearing and its admin bar control.
+		if ( class_exists( 'GENISICH_Cache' ) ) {
+			GENISICH_Cache::init();
 		}
 
 		// WP-CLI commands.
